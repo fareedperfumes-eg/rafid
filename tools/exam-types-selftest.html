@@ -100,7 +100,8 @@
     var shot = new URLSearchParams(location.search).get("shot");
     if (shot) { out.style.display = "none"; shotMode(shot); return; }
     App.boot();
-    var kinds = E().itemKinds();
+    var kinds = {};
+    items().forEach(function (it) { kinds[it.k] = (kinds[it.k] || 0) + 1; });
     var want = ["q", "tf", "num", "fill", "match", "label", "case", "rub"];
     line(want.every(function (k) { return kinds[k] > 0; }), "the index carries all eight question types", JSON.stringify(kinds));
     line(want.reduce(function (s, k) { return s + kinds[k]; }, 0) === items().length, "every index item has a known type");

@@ -97,6 +97,41 @@
     for (var i = 0; i < I.items.length; i++) if (I.items[i].i === id) return I.items[i];
     return null;
   }
+  function OPEN() { return window.BANK_INDEX || { items: [] }; }
+
+  /* ------------------------------------------ أسئلة الفهرس والملاحة
+     «الشكل مطبوع في أي فصل»، «أي عبارة تجدها في فصل … دون غيره»، «المصطلح «…»
+     — دي بتتحل بالبحث في الفهرس، مش بفهم الهندسة. 701 من 936 سؤال اختيار في
+     البنك من الصنف ده. مش بتدخل أي ورقة، ومفيش padding بيها: الورقة اللي
+     الفصل بتاعها مالوش أسئلة نظيفة بتقول إن تغطيتها ناقصة بدل ما تتملى. */
+  var INDEX_Q = /في أي فصل|في أنهي فصل|في انهي فصل|أي مما يلي يرد في فصل|أي العبارات التالية تخص فصل|الشكل مطبوع في|مطبوع في|ينتمي إلى أي فصل|يتبع أي فصل|المصطلح «|لوحة «|المثال المحلول «|تجدها في فصل|دون غيره|MKCH|S1Z|المعادلة \(|الشكل \(\d|الجدول \(\d|الفصل \d/;
+  var STOPW = {};
+  "من في على عن الي الى مع هذا هذه ذلك التي الذي كل بعض بين عند بعد قبل هو هي ما لا ان او ثم قد كان يكون حتى حيث كما لكن غير التالي التالية عبارات تخص فصل".split(" ").forEach(function (w) { STOPW[w] = 1; });
+  function toks(s) { return norm(s).split(/\s+/).filter(function (w) { return w.length >= 3 && !STOPW[w]; }); }
+  /* الإجابة مكتوبة جوه نص السؤال نفسه؟ السؤال بيجاوب نفسه، مش بيقيس حاجة. */
+  function leaksAnswer(it) {
+    var opts = it.o || [], right = opts[it.a];
+    if (!right) return false;
+    var qt = {}, at = toks(it.q), i;
+    toks(it.q).forEach(function (w) { qt[w] = 1; });
+    var r = toks(right);
+    if (!r.length) return false;
+    var hit = 0;
+    for (i = 0; i < r.length; i++) if (qt[r[i]]) hit++;
+    return hit >= Math.max(2, Math.ceil(r.length * 0.6));
+  }
+  function isIndex(it) { return it.k === "q" && (INDEX_Q.test(it.q) || leaksAnswer(it)); }
+  var CLEAN = null;
+  function cleanPool() {
+    if (!CLEAN) CLEAN = I.items.filter(function (it) { return !isIndex(it); });
+    return CLEAN;
+  }
+  function optPlanFor(items) {
+    if (!window.OPT) return null;
+    return window.OPT.plan(items.map(function (it) {
+      return { key: it.i, a: it.a, n: (it.o || []).length };
+    }));
+  }
 
   /* --------------------------------------------------------------- search */
   /* Same folding the site search uses, so «التبطين» finds «تبطين». */
@@ -121,16 +156,23 @@
 
   function specs() {
     var out = [];
-    var perTopic = {}, perTrack = {};
-    I.items.forEach(function (it) {
+    var perTopic = {}, perTrack = {}, totTopic = {};
+    cleanPool().forEach(function (it) {
       perTopic[it.t] = (perTopic[it.t] || 0) + 1;
       perTrack[it.tr] = (perTrack[it.tr] || 0) + 1;
     });
+    I.items.forEach(function (it) { totTopic[it.t] = (totTopic[it.t] || 0) + 1; });
+    var cleanN = cleanPool().length;
 
+    var mockEssay = Math.min(4, openAvail({ kind: "mock" }));
     out.push({
-      id: "all", kind: "mock", n: 30, min: 45,
+      id: "all", kind: "mock", n: Math.min(30, cleanN), min: 45, essay: mockEssay,
       title: { ar: "الامتحان الشامل", en: "Full mock exam" },
-      sub: { ar: "30 سؤالًا من كل الفصول، 45 دقيقة", en: "30 questions from every chapter, 45 minutes" }
+      sub: {
+        ar: Math.min(30, cleanN) + " سؤالًا من كل الفصول" + (mockEssay ? "، " + mockEssay + " أسئلة مقالية" : "") + "، 45 دقيقة",
+        en: Math.min(30, cleanN) + " questions from every chapter" + (mockEssay ? ", " + mockEssay + " written questions" : "") + ", 45 minutes"
+      },
+      cov: { clean: cleanN, total: I.items.length, short: false }
     });
 
     /* Each level belongs to a path; without the path's name, three different
@@ -144,36 +186,47 @@
       var lv = SPINE.levels[lid];
       var pool = 0;
       (lv.topics || []).forEach(function (t) { pool += perTopic[t] || 0; });
-      if (pool < 8) return;
+      if (pool < 4) return;
       var n = Math.min(15, pool);
       var path = pathOf(lid);
       var where = path ? (path.id === "core" ? "" : " · " + path.ar) : "";
+      var lvEssay = Math.min(3, openAvail({ kind: "level", key: lid }));
       out.push({
-        id: "lv:" + lid, kind: "level", key: lid, n: n, min: 20,
+        id: "lv:" + lid, kind: "level", key: lid, n: n, min: 20, essay: lvEssay,
         title: { ar: "امتحان " + lv.ar, en: lv.en + " exam" },
         sub: {
           ar: n + " سؤالًا من فصول هذا المستوى" + where + "، 20 دقيقة",
           en: n + " questions from this level's chapters" + (path && path.id !== "core" ? " · " + path.en : "") + ", 20 minutes"
-        }
+        },
+        cov: { clean: pool, total: pool, short: false }
       });
     });
 
     Object.keys(perTrack).sort().forEach(function (tr) {
-      if (perTrack[tr] < 20) return;
+      if (perTrack[tr] < 12) return;
+      var trEssay = Math.min(3, openAvail({ kind: "track", key: tr }));
       out.push({
-        id: "tr:" + tr, kind: "track", key: tr, n: 20, min: 25,
+        id: "tr:" + tr, kind: "track", key: tr, n: Math.min(20, perTrack[tr]), min: 25, essay: trEssay,
         title: { ar: "امتحان مسار " + trackTitle(tr), en: trackTitle(tr) + " track exam" },
-        sub: { ar: "20 سؤالًا من كل فصول المسار، 25 دقيقة", en: "20 questions across the track, 25 minutes" }
+        sub: { ar: Math.min(20, perTrack[tr]) + " سؤالًا من كل فصول المسار، 25 دقيقة", en: Math.min(20, perTrack[tr]) + " questions across the track, 25 minutes" },
+        cov: { clean: perTrack[tr], total: perTrack[tr], short: false }
       });
     });
 
-    Object.keys(perTopic).sort().forEach(function (t) {
-      var n = perTopic[t];
-      if (!n) return;
+    /* كل فصل له ورقة، حتى اللي ماعندهوش سؤال اختيار نظيف: الورقة بتاعة الفصل
+       ده بتصير مقالية، والورقة بتقول تغطيتها ناقصة. مفيش ملء بأسئلة فهرس. */
+    Object.keys(totTopic).sort().forEach(function (t) {
+      var n = perTopic[t] || 0;
+      var tot = totTopic[t] || 0;
+      var chEssay = Math.min(3, openAvail({ kind: "chapter", key: t }));
       out.push({
-        id: "ch:" + t, kind: "chapter", key: t, n: n, min: Math.max(5, Math.round(n * 1.2)),
+        id: "ch:" + t, kind: "chapter", key: t, n: n, min: Math.max(6, Math.round((n + chEssay) * 1.2)), essay: chEssay,
         title: { ar: topicTitle(t), en: topicTitle(t) },
-        sub: { ar: n + " أسئلة على هذا الفصل", en: n + " questions on this chapter" }
+        sub: {
+          ar: n + (n === 1 ? " سؤال اختيار نظيف" : " أسئلة اختيار نظيفة") + (chEssay ? " · " + chEssay + " أسئلة مقالية" : " · مفيش سؤال مقالي مطابق"),
+          en: n + " clean multiple-choice questions" + (chEssay ? " · " + chEssay + " written questions" : " · no matching written question")
+        },
+        cov: { clean: n, total: tot, short: n < 2 }
       });
     });
     return out;
@@ -186,15 +239,85 @@
   }
 
   function poolOf(spec) {
-    if (spec.kind === "chapter") return I.items.filter(function (i) { return i.t === spec.key; });
-    if (spec.kind === "track") return I.items.filter(function (i) { return i.tr === spec.key; });
+    var C = cleanPool();
+    if (spec.kind === "chapter") return C.filter(function (i) { return i.t === spec.key; });
+    if (spec.kind === "track") return C.filter(function (i) { return i.tr === spec.key; });
     if (spec.kind === "level") {
       var lv = SPINE.levels[spec.key] || { topics: [] };
       var set = {};
       (lv.topics || []).forEach(function (t) { set[t] = 1; });
-      return I.items.filter(function (i) { return set[i.t]; });
+      return C.filter(function (i) { return set[i.t]; });
     }
-    return I.items.slice();
+    return C.slice();
+  }
+
+  /* ------------------------------------------------ المسار المقالي
+     السؤال المفتوح من بنك الفصول (3,901 سؤال) مش محتاج اختيارات، فجودته في
+     السؤال نفسه. بيدخل الورقة في الآخر، بيتقيّم ذاتيًا بعد كشف الإجابة
+     النموذجية، وعلامته مش بتتحسب في نسبة الاختيار: الطالب مش بيصحح لنفسه.
+     ده اللي بيملا الفصول اللي ماعندهاش سؤال اختيار نظيف. */
+  function topicsOf(spec) {
+    if (spec.kind === "chapter") { var a = {}; a[spec.key] = 1; return a; }
+    if (spec.kind === "level") {
+      var b = {};
+      ((SPINE.levels[spec.key] || {}).topics || []).forEach(function (t) { b[t] = 1; });
+      return b;
+    }
+    if (spec.kind === "track") {
+      var c = {};
+      I.items.forEach(function (it) { if (it.tr === spec.key) c[it.t] = 1; });
+      return c;
+    }
+    return null;
+  }
+  /* السؤال المفتوح لازم يكون سؤال فعلًا: مش «أي العبارات تجدها في فصل»، ومش
+     قالب «ما حدود X ووحداتها»، وإجابته النموذجية إجابة مش إحالة للمجلد.
+     البنك المفتوح 3,901 سؤال، اللي بيعدّي الشرط ده 121. */
+  var OPEN_BADQ = /أي العبارات التالية تخص|تخص فصل|من مادة فصل|وما وحدة كل حد فيها|ما حدود .*وحداتها|^أي تعبير يطابق|ماذا يقول الشرح|^مراجعة:|في أي فصل|أي مما يلي|المصطلح «|لوحة «|المثال المحلول «|تجدها في فصل|أين يظهر|ماذا تقرأ في اللوحة|يرد في أي|مطبوع/;
+  var OPEN_BADA = /من مصطلحات هذا الفصل|في المجلد|كما ورد|كما وردت|منقول|في المستند|هذا الفصل/;
+  function usableOpen(it) {
+    return !OPEN_BADQ.test(it.q) && !OPEN_BADA.test(it.n || "") && (it.n || "").length >= 80;
+  }
+  /* العدد من data/essay-count.js: صفحات الامتحانات مش بتحمّل بنك الأسئلة كله
+     (1.6 ميجا) عشان تعرف هل الفصل عنده سؤال مقالي. البنك بيتحمّل وقت البدء. */
+  function essayCounts() { return window.ESSAY_COUNT || {}; }
+  function openAvail(spec) {
+    var c = essayCounts(), set = topicsOf(spec), n = 0;
+    if (!set) { for (var k in c) if (c.hasOwnProperty(k)) n += c[k]; return n; }
+    for (var t in set) if (set.hasOwnProperty(t)) n += (c[t] || 0);
+    return n;
+  }
+  var bankWaiters = null;
+  function ensureBank(cb) {
+    if (window.BANK_INDEX) { cb(); return; }
+    if (bankWaiters) { bankWaiters.push(cb); return; }
+    bankWaiters = [cb];
+    var s = document.createElement("script");
+    s.src = "data/bank-index.js";
+    var done = function () {
+      var q = bankWaiters; bankWaiters = null;
+      (q || []).forEach(function (f) { try { f(); } catch (e) {} });
+    };
+    s.onload = done; s.onerror = done;
+    document.head.appendChild(s);
+  }
+  function openPick(spec, seed) {
+    var want = Math.min(spec.essay || 0, openAvail(spec));
+    if (!want) return [];
+    var set = topicsOf(spec);
+    var list = OPEN().items.filter(function (it) { return (!set || set[it.t]) && usableOpen(it); });
+    if (!list.length) return [];
+    list = shuffle(list.slice(), mulberry((seed || 1) + 7717));
+    /* واحد لكل فصل الأول، عشان الورقة ماتسألش نفس الفصل تلات مرات */
+    var seen = {}, first = [], rest = [];
+    list.forEach(function (it) { if (seen[it.t]) rest.push(it); else { seen[it.t] = 1; first.push(it); } });
+    return first.concat(rest).slice(0, want).map(function (it) {
+      return {
+        i: "o:" + it.i, t: it.t, tt: topicTitle(it.t), k: it.k,
+        g: it.k === "i" ? "interview" : "concept",
+        q: it.q, e: it.e || "", n: it.n || "", m: it.m || "", x: "", o: null, a: null
+      };
+    });
   }
 
   function pick(spec, seed) {
@@ -240,8 +363,43 @@
     }));
   }
 
+  function paper(spec, seed) { return pick(spec, seed).concat(openPick(spec, seed)); }
+
+  /* فصل ماعندهوش ولا سؤال اختيار نظيف ولا سؤال مفتوح صالح: مفيش ورقة، والصفحة
+     بتقول ليه بدل ما تفتح ورقة فاضية. */
+  function emptyPaper(spec) {
+    var main = document.getElementById("main");
+    if (!main) return;
+    var cov = spec.cov || { clean: 0, total: 0 };
+    main.innerHTML = '<div class="page-head"><div class="wrap"><h1>' + esc(App.L(spec.title)) + "</h1>" +
+      '<p class="lede">' + T("مفيش ورقة على الفصل ده.", "There is no paper for this chapter.") + "</p></div></div>" +
+      '<section class="section tight"><div class="wrap"><div class="ex-cov">' +
+      "<b>" + T("ليه؟", "Why?") + "</b> " +
+      T("الفصل فيه", "The chapter holds") + " " + ltr(cov.total) + " " +
+      T("سؤالًا في البنك، وكلهم أسئلة فهرس أو أسئلة بتجاوب نفسها أو نقل حرفي من المجلد: بيسألوا الشكل مطبوع فين أو أي عبارة في أي فصل، مش بيختبروا فهم. مفيش سؤال مفتوح مطابق للفصل ده كمان. فمفيش ورقة بتقيس حاجة، ومش هنملاها بأسئلة ملاحة.",
+        "questions in the bank, and every one of them is an index question, a question that answers itself, or a verbatim lift from the volume: they ask where a figure is printed or which wording sits in which chapter, they do not test understanding. There is no matching open question for this chapter either. So there is no paper that measures anything, and we are not padding one with index questions.") +
+      "</div>" +
+      '<div class="ex-actions" style="margin-top:16px">' +
+      '<a class="btn" href="' + topicHref(spec.key) + '">' + T("اقرأ الفصل", "Read the chapter") + "</a>" +
+      '<a class="btn ghost" href="exams.html">' + T("كل الامتحانات", "All exams") + "</a></div>" +
+      "</div></section>";
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
   function startExam(spec, opts) {
     opts = opts || {};
+    /* الورقة اللي فيها جزء مقالي محتاجة بنك الأسئلة المفتوح. بنجيبه وقت البدء
+       بس، وبعدين بنكمل من نفس النقطة. */
+    if (!opts._bankReady && !window.BANK_INDEX && !(opts.items && opts.items.length) && (spec.essay || 0) > 0) {
+      var main0 = document.getElementById("main");
+      if (main0) main0.innerHTML = '<div class="page-head"><div class="wrap"><h1>' + T("بنجهّز الورقة", "Preparing the paper") + "</h1>" +
+        '<p class="lede">' + T("بنحمّل أسئلة الجزء المقالي…", "Loading the written-part questions…") + "</p></div></div>";
+      var o2 = {};
+      for (var kk in opts) if (opts.hasOwnProperty(kk)) o2[kk] = opts[kk];
+      o2._bankReady = true;
+      ensureBank(function () { startExam(spec, o2); });
+      return;
+    }
     /* A draft carries the draw it belongs to. Rebuilding from that seed keeps the
        same paper under the same answers; without it a refresh redrew the paper and
        laid the old answers onto different questions. */
@@ -251,11 +409,14 @@
     if (opts.items && opts.items.length) items = opts.items;
     else if (opts.wrongIds && opts.wrongIds.length) {
       items = opts.wrongIds.map(byId).filter(Boolean);
-      if (!items.length) items = pick(spec, seed);
-    } else items = pick(spec, seed);
+      if (!items.length) items = paper(spec, seed);
+    } else items = paper(spec, seed);
+
+    if (!items.length) { emptyPaper(spec); return; }
 
     S = {
       spec: spec, items: items, answers: {}, flags: {},
+      optPlan: optPlanFor(items),
       mode: opts.mode || "exam",
       seed: seed,
       startedAt: Date.now(),
@@ -343,7 +504,17 @@
         return '<button class="' + cls + '" data-go="' + i + '" title="' + T("سؤال", "Question") + " " + (i + 1) + '">' + (i + 1) + "</button>";
       }).join("") + "</div></div>";
 
-    var body = '<div class="wrap"><div class="ex-list">' + S.items.map(function (it, i) { return questionHtml(it, i); }).join("") + "</div>" +
+    var seenEssay = false;
+    var body = '<div class="wrap"><div class="ex-list">' + S.items.map(function (it, i) {
+      var head = "";
+      if (!seenEssay && (it.k === "b" || it.k === "i")) {
+        seenEssay = true;
+        head = '<div class="ex-essay-head"><h2>' + T("الجزء المقالي", "Written part") + "</h2><p>" +
+          T("اكتب إجابتك، ثم اكشف الإجابة النموذجية وقيّم نفسك. علامة الجزء ده بتتسجل لوحدها ومش بتدخل نسبة الاختيار.",
+            "Write your answer, then reveal the model answer and mark yourself. These marks are recorded on their own and do not count toward the multiple-choice percentage.") + "</p></div>";
+      }
+      return head + questionHtml(it, i);
+    }).join("") + "</div>" +
       '<div class="ex-foot"><button class="btn" id="exSubmit2">' + (practice ? T("أنهِ التدريب", "Finish practice") : T("سلّم الامتحان", "Submit")) + "</button>" +
       '<span class="ex-hint">' + T("النجاح من ٧٠٪. التصحيح آلي، وكل سؤال معه شرحه.", "70% to pass. Marking is automatic and every question carries its explanation.") + "</span></div></div>";
 
@@ -491,6 +662,11 @@
     var n = it.o ? it.o.length : 0, out = [], k;
     for (k = 0; k < n; k++) out.push(k);
     if (it.k !== "q" || n < 3) return out;            /* true/false keeps its order */
+    /* الترتيب جاي من assets/js/opt-shuffle.js: واحد لكل المنصة، ومتوازن على
+       كل مكان للإجابة الصح. الترتيب محسوب من الـid، فالرسم وإعادة الرسم
+       واستعادة المسودة كلهم بيشوفوا نفس الترتيب. */
+    if (S && S.optPlan && S.optPlan[it.i]) return S.optPlan[it.i].slice();
+    if (window.OPT) return window.OPT.perm(n, window.OPT.hash(it.i));
     var str = String(S && S.seed) + "|" + it.i, h = 2166136261;
     for (k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); }
     for (k = n - 1; k > 0; k--) {
@@ -764,7 +940,11 @@
       });
       m.ok = !m.pending.length && m.detail.every(function (d) { return d.ok; });
     } else {
-      m.autoW = 1;                       /* b / i: the learner's own mark */
+      /* b / i: تقييم ذاتي بعد كشف الإجابة النموذجية. بيتسجل، ومش بيدخل
+         نسبة الاختيار: الطالب مش بيصحح لنفسه درجة نجاح. */
+      m.self = true;
+      m.w = 1;
+      m.autoW = 0;
       m.ok = v === "ok";
       m.won = m.ok ? 1 : 0;
     }
@@ -774,17 +954,18 @@
   }
 
   function grade() {
-    var rows = [], won = 0, autoW = 0, pending = [], byTag = {}, byTopic = {};
+    var rows = [], won = 0, autoW = 0, selfWon = 0, selfW = 0, pending = [], byTag = {}, byTopic = {};
     S.items.forEach(function (it) {
       var v = S.answers[it.i];
       var m = markItem(it, v);
       rows.push({
         item: it, picked: v, ok: m.ok, answered: answered(it, v),
-        weight: m.w, won: m.won, autoW: m.autoW, detail: m.detail, pending: m.pending.length > 0
+        weight: m.w, won: m.won, autoW: m.autoW, detail: m.detail, pending: m.pending.length > 0,
+        self: !!m.self
       });
       if (m.pending.length) pending = pending.concat(m.pending);
-      won += m.won;
-      autoW += m.autoW;
+      if (m.self) { selfWon += m.won; selfW += m.w; }
+      else { won += m.won; autoW += m.autoW; }
 
       /* A pending part is never counted as a weakness: it has not been marked
          yet, so the analysis covers the auto-marked part only. */
@@ -805,13 +986,16 @@
       exam: S.spec.id, title: S.spec.title, kind: S.spec.kind,
       at: Date.now(), ms: Date.now() - S.startedAt,
       score: Math.round(won * 100) / 100, total: Math.round(autoW * 100) / 100, pct: pct,
-      passed: pending.length ? null : pct >= PASS,
-      state: pending.length ? "pending" : "done",
+      passed: (pending.length || !autoW) ? null : pct >= PASS,
+      state: pending.length ? "pending" : (autoW ? "done" : "self"),
       mode: S.mode,
       rows: rows, byTag: byTag, byTopic: byTopic,
       pending: pending, pendingMarks: Math.round(pendingMarks * 100) / 100,
       autoWon: Math.round(won * 100) / 100, autoW: Math.round(autoW * 100) / 100,
-      wrongIds: rows.filter(function (r) { return !r.ok && !r.pending; }).map(function (r) { return r.item.i; })
+      selfWon: Math.round(selfWon * 100) / 100, selfW: selfW,
+      cov: S.spec.cov || null,
+      essayN: rows.filter(function (r) { return r.self; }).length,
+      wrongIds: rows.filter(function (r) { return !r.ok && !r.pending && !r.self; }).map(function (r) { return r.item.i; })
     };
   }
 
@@ -865,13 +1049,15 @@
       '<p class="ex-run-sub">' + T("النتيجة والتحليل", "Result and analysis") + "</p></div></div>";
 
     var scoreCard = '<section class="section tight"><div class="wrap"><div class="ex-result-card">' +
-      '<div class="ex-score-big"><span class="ex-pct">' + ltr(res.pct) + "%</span>" +
-      '<span class="ex-frac">' + ltr(res.score + " / " + res.total) + "</span></div>" +
+      '<div class="ex-score-big"><span class="ex-pct">' + (res.autoW ? ltr(res.pct) + "%" : "—") + "</span>" +
+      '<span class="ex-frac">' + (res.autoW ? ltr(res.score + " / " + res.total) : T("ورقة مقالية", "written paper")) + "</span></div>" +
       '<div class="ex-result-side">' +
       (res.state === "pending"
         ? '<span class="ex-verdict pending">' + T("بانتظار المراجعة اليدوية", "Pending manual review") + "</span>"
-        : '<span class="ex-verdict ' + (res.passed ? "pass" : "fail") + '">' +
-          (res.passed ? T("ناجح", "Passed") : T("لم تصل إلى ٧٠٪", "Below 70%")) + "</span>") +
+        : res.state === "self"
+          ? '<span class="ex-verdict pending">' + T("تقييم ذاتي", "Self-marked") + "</span>"
+          : '<span class="ex-verdict ' + (res.passed ? "pass" : "fail") + '">' +
+            (res.passed ? T("ناجح", "Passed") : T("لم تصل إلى ٧٠٪", "Below 70%")) + "</span>") +
       "<p>" + T("الوقت المستغرق", "Time taken") + ": <b>" + ltr(mmss(res.ms / 1000)) + "</b>" +
       (best ? " · " + T("أفضل نتيجة", "Best") + ": <b>" + ltr(best.pct + "%") + "</b>" : "") +
       (auto ? " · " + T("سُلّم تلقائيًا لانتهاء الوقت", "submitted automatically when time ran out") : "") + "</p>" +
@@ -880,6 +1066,10 @@
           T("النسبة أعلاه من الجزء المصحح آليًا فقط", "The percentage above covers the auto-marked part only") +
           " (" + ltr(res.autoWon + " / " + res.autoW) + "). " +
           T("ما زال", "Still") + " " + ltr(res.pendingMarks) + " " + T("درجة بانتظار التصحيح على المعايير.", "marks await marking against the criteria.") + "</p>"
+        : "") +
+      (res.selfW
+        ? '<p class="ex-self-note"><b>' + T("الجزء المقالي", "Written part") + ":</b> " + ltr(res.selfWon + " / " + res.selfW) +
+          " · " + T("تقييم ذاتي، مش داخل النسبة.", "self-marked, not part of the percentage.") + "</p>"
         : "") +
       '<p class="ex-hint">' + T("محفوظ على هذا الجهاز فقط. سجّل الشاشة أو اطبع الصفحة إن أردت الاحتفاظ بها.", "Stored on this device only. Screenshot or print this page if you want to keep it.") + "</p>" +
       "</div></div>" +
@@ -922,7 +1112,20 @@
           "</div></details>";
       }).join("") + "</div></div></section>";
 
-    return head + scoreCard + actions + review;
+    /* الورقة اللي الفصل بتاعها مالوش أسئلة نظيفة كفاية بتقول الحقيقة في الآخر،
+       بدل ما تتملى بأسئلة فهرس تدي إحساس بتغطية مش موجودة. */
+    var covNote = "";
+    if (res.cov && res.cov.short) {
+      covNote = '<section class="section tight"><div class="wrap"><div class="ex-cov">' +
+        "<b>" + T("تغطية ناقصة.", "Coverage is short.") + "</b> " +
+        T("هذا الفصل فيه", "This chapter has") + " " + ltr(res.cov.clean) + " " +
+        T("سؤال اختيار نظيف من", "clean multiple-choice questions out of") + " " + ltr(res.cov.total) + ". " +
+        T("الباقي أسئلة فهرس بتسأل الشكل مطبوع فين أو أي عبارة تجدها في فصل، وهي مش بتختبر فهم، فمش بنسحبها في الامتحان. الجزء المقالي هو اللي بيكمّل.",
+          "The rest are index questions asking where a figure is printed or which wording appears in a chapter; they do not test understanding, so they are not drawn. The written part is what fills the gap.") +
+        "</div></div></section>";
+    }
+
+    return head + scoreCard + covNote + actions + review;
   }
 
   /* ------------------------------------------------------------ catalogue */
@@ -953,9 +1156,17 @@
       (last ? '<span class="mini-chip">' + T("آخر محاولة", "last") + ": " + ltr(fmtDate(last.at)) + "</span>" : "") +
       (spec.kind === "level" && levelPassed(spec.key)
         ? '<span class="mini-chip go">' + T("المستوى ناجح", "level passed") + "</span>" : "") +
+      ((spec.n || 0) + (spec.essay || 0) === 0
+        ? '<span class="mini-chip warn">' + T("مفيش سؤال يصلح للامتحان", "no usable question") + "</span>"
+        : spec.cov && spec.cov.short
+          ? '<span class="mini-chip warn">' + T("تغطية ناقصة", "short coverage") + ": " + ltr(spec.cov.clean) +
+            T(" سؤال نظيف", " clean") + (spec.essay ? " + " + ltr(spec.essay) + T(" مقالي", " written") : "") + "</span>" : "") +
       "</div></div>" +
-      '<div class="ex-card-act"><button class="btn sm" data-start="' + esc(spec.id) + '">' +
-      T("ابدأ", "Start") + "</button></div></article>";
+      '<div class="ex-card-act">' +
+      ((spec.n || 0) + (spec.essay || 0) === 0
+        ? '<a class="btn sm ghost" href="' + topicHref(spec.key) + '">' + T("اقرأ الفصل", "Read the chapter") + "</a>"
+        : '<button class="btn sm" data-start="' + esc(spec.id) + '">' + T("ابدأ", "Start") + "</button>") +
+      "</div></article>";
   }
 
   function catalogueHtml() {
@@ -964,8 +1175,9 @@
     var levels = all.filter(function (s) { return s.kind === "level"; });
     var tracks = all.filter(function (s) { return s.kind === "track"; });
     var chapters = all.filter(function (s) { return s.kind === "chapter"; });
-    var mcq = I.count || I.items.length;
-    var chaptersWith = chapters.length;
+    var mcq = cleanPool().length;
+    var chaptersWith = chapters.filter(function (s) { return (s.n || 0) + (s.essay || 0) > 0; }).length;
+    var chaptersWithout = chapters.length - chaptersWith;
 
     var head = '<div class="page-head"><div class="wrap"><h1>' + T("الامتحانات", "Exams") + "</h1>" +
       '<p class="lede">' + T(
@@ -975,11 +1187,16 @@
       '<p class="local-note">' + T(
         "وضع محلي: النتائج وسجل المحاولات محفوظة في هذا المتصفح فقط، بلا حساب ولا خادم.",
         "Local mode: results and attempt history live in this browser only. No account, no server."
+      ) + "</p>" +
+      '<p class="local-note">' + T(
+        "الأسئلة اللي بتسأل «الشكل مطبوع في أي فصل» أو «أي عبارة تجدها في فصل» مش بتدخل الامتحان: بتتحل بالبحث في الفهرس، مش بفهم. الفصل اللي أسئلته النظيفة أقل من اثنين بيقول إن تغطيته ناقصة بدل ما تتملى.",
+        "Questions that ask where a figure is printed or which wording appears in a chapter are not drawn in exams: they are answered by searching the index, not by understanding. A chapter with fewer than two clean questions says its coverage is short instead of being padded."
       ) + "</p></div></div>";
 
     var stats = '<div class="wrap"><div class="ex-stats">' +
-      '<div class="ex-stat"><b>' + ltr(App.fmt(mcq)) + "</b><span>" + T("سؤالًا في بنك الامتحانات", "questions in the exam bank") + "</span></div>" +
+      '<div class="ex-stat"><b>' + ltr(App.fmt(mcq)) + "</b><span>" + T("سؤالًا نظيفًا في بنك الامتحانات", "clean questions in the exam bank") + "</span></div>" +
       '<div class="ex-stat"><b>' + ltr(App.fmt(chaptersWith)) + "</b><span>" + T("فصل عليه امتحان", "chapters with an exam") + "</span></div>" +
+      '<div class="ex-stat"><b>' + ltr(App.fmt(chaptersWithout)) + "</b><span>" + T("فصل مفيش له ورقة تصلح", "chapters with no usable paper") + "</span></div>" +
       '<div class="ex-stat"><b>' + ltr(App.fmt(store.attempts.length)) + "</b><span>" + T("محاولة مسجّلة على هذا الجهاز", "attempts on this device") + "</span></div>" +
       "</div></div>";
 
@@ -1632,7 +1849,7 @@
           '<p class="lede">' + T("بنجهّز بنك الأسئلة… الصفحة شغالة، والقائمة تظهر بعد لحظة.",
             "Preparing the question bank… the page is usable; the list follows in a moment.") + "</p></div></div>" +
           '<div class="wrap"><div class="ex-stats"><div class="ex-stat"><b>…</b><span>' +
-          T("سؤالًا في بنك الامتحانات", "questions in the exam bank") + "</span></div></div></div>";
+          T("سؤالًا نظيفًا في بنك الامتحانات", "clean questions in the exam bank") + "</span></div></div></div>";
       }
       var f = filtersFromUrl();
       var list = filtered(f);
@@ -1742,8 +1959,9 @@
   /* Expose the pieces the test page exercises. */
   window.ExamEngine = {
     specs: specs, specById: specById, poolOf: poolOf, pick: pick,
+    cleanPool: cleanPool, isIndex: isIndex, usableOpen: usableOpen, openPick: openPick,
     grade: grade, store: store, norm: norm, matches: matches, filtered: filtered,
     attemptsOf: attemptsOf, bestOf: bestOf, startExam: startExam, finish: finish,
-    session: function () { return S; }, mmss: mmss, PASS: PASS
+    session: function () { return S; }, mmss: mmss, PASS: PASS, queue: pendingAttempts
   };
 })();

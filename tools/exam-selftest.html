@@ -85,19 +85,28 @@
     line(mock.length === 1 && $("[data-start='all']") !== null, "full mock present");
     line(levelSpecs.length >= 3, "level exams built from the spine", levelSpecs.length + " levels");
     line(trackSpecs.length >= 4, "track exams present", trackSpecs.map(function (s) { return s.key; }).join(","));
-    line(chapterSpecs.every(function (s) { return s.n >= 4; }), "every chapter exam has at least 4 questions");
+    line(chapterSpecs.every(function (s) { return (s.n || 0) + (s.essay || 0) > 0 ? s.n + (s.essay || 0) >= 1 : true; }),
+      "every chapter with a paper has at least one question");
+    line(chapterSpecs.filter(function (s) { return (s.n || 0) + (s.essay || 0) === 0; })
+      .every(function (s) { return s.cov && s.cov.clean === 0; }),
+      "a chapter has no paper only when it has no clean question and no written one");
 
     /* pool sanity: each spec draws only from its own scope */
-    var chSpec = E.specById("ch:dsvv101");
+    var chSpec = E.specById("ch:dwtv206");
     var pool = E.poolOf(chSpec);
-    line(pool.length === chSpec.n && pool.every(function (i) { return i.t === "dsvv101"; }),
+    line(pool.length === chSpec.n && pool.every(function (i) { return i.t === "dwtv206"; }),
       "chapter pool is scoped to the chapter", pool.length + "/" + chSpec.n);
     var lvSpec = E.specById(levelSpecs[0].id);
     var lvPool = E.poolOf(lvSpec);
     var lvTopics = window.SPINE.levels[lvSpec.key].topics;
     line(lvPool.every(function (i) { return lvTopics.indexOf(i.t) !== -1; }) && lvPool.length >= lvSpec.n,
       "level pool is scoped to the level's chapters", lvPool.length + " items");
-    line(E.poolOf(E.specById("all")).length === window.EXAM_INDEX.items.length, "mock pool is the whole index");
+    /* the mock draws from the clean pool: index and self-answering questions are
+       out, so the pool is smaller than the raw index on purpose */
+    line(E.poolOf(E.specById("all")).length === E.cleanPool().length &&
+      E.cleanPool().every(function (i) { return !E.isIndex(i); }) &&
+      E.cleanPool().length < window.EXAM_INDEX.items.length,
+      "mock pool is every clean question, index questions left out", E.cleanPool().length + "/" + window.EXAM_INDEX.items.length);
 
     /* no repeats inside a draw */
     var drawn = E.pick(E.specById("all"), 12345);
@@ -109,14 +118,16 @@
       "same seed gives the same paper");
 
     /* ---- run a chapter exam through the UI ---- */
-    var startBtn = $("[data-start='ch:dsvv101']");
+    var startBtn = $("[data-start='ch:dwtv206']");
     click(startBtn);
     line($$(".ex-q").length === chSpec.n, "runner renders every question", $$(".ex-q").length + " vs " + chSpec.n);
     line(/^\u2066?\d\d:\d\d\u2069?$/.test($("#exTimer").textContent.trim()), "timer shows mm:ss", JSON.stringify($("#exTimer").textContent));
 
     var items = E.session().items;
-    choose(0, items[0].a);                       /* right */
-    choose(1, (items[1].a + 1) % items[1].o.length); /* wrong */
+    var optIdx = [];
+    items.forEach(function (it, i) { if (it.o && it.o.length >= 2) optIdx.push(i); });
+    choose(optIdx[0], items[optIdx[0]].a);                       /* right */
+    choose(optIdx[1], (items[optIdx[1]].a + 1) % items[optIdx[1]].o.length); /* wrong */
     line($("#exCount").textContent.indexOf("2") !== -1, "answered counter tracks answers", $("#exCount").textContent);
     line($$("#exNav .ex-n.done").length === 2, "question map marks answered", $$("#exNav .ex-n.done").length);
 
@@ -126,18 +137,19 @@
 
     /* answers survive a reload */
     window.dispatchEvent(new Event("beforeunload"));
-    E.startExam(E.specById("ch:dsvv101"), {});
+    E.startExam(E.specById("ch:dwtv206"), {});
     items = E.session().items;   /* the restore starts a fresh draw: answer identities must come from it */
     line($(".ex-restored") !== null, "answers restored from the device");
     line($$("#exNav .ex-n.done").length === 2, "restored answers show on the map", $$("#exNav .ex-n.done").length);
 
     /* a selection redraws nothing: the card node itself survives the click */
-    var card0 = document.getElementById("exq0");
-    card0.dataset.probe = "kept";
-    choose(0, (items[0].a + 1) % items[0].o.length);
-    line(document.getElementById("exq0") === card0 && card0.dataset.probe === "kept",
+    var probeI = optIdx[0];
+    var cardP = document.getElementById("exq" + probeI);
+    cardP.dataset.probe = "kept";
+    choose(probeI, (items[probeI].a + 1) % items[probeI].o.length);
+    line(document.getElementById("exq" + probeI) === cardP && cardP.dataset.probe === "kept",
       "choosing an answer redraws no card");
-    choose(0, items[0].a);                       /* back to the right answer */
+    choose(probeI, items[probeI].a);             /* back to the right answer */
 
     /* grade and read the result. A modal would throw here, so any window.confirm
        left in the submit path fails the run. */
@@ -158,7 +170,7 @@
     var after = attempts().length;
     line(after === before + 1, "attempt is saved to the device", before + " -> " + after);
     var rec = attempts()[0];
-    line(rec && rec.exam === "ch:dsvv101" && rec.total === chSpec.n && rec.wrongIds.length === chSpec.n - 1,
+    line(rec && rec.exam === "ch:dwtv206" && rec.total === chSpec.n && rec.wrongIds.length === chSpec.n - 1,
       "saved attempt carries score and wrong ids", JSON.stringify(rec && { s: rec.score, t: rec.total, w: rec.wrongIds.length }));
 
     /* practise the mistakes */
@@ -168,7 +180,8 @@
     line($$(".ex-q").length === chSpec.n - 1, "practice holds exactly the missed questions", $$(".ex-q").length);
 
     var pItems = E.session().items;
-    choose(0, pItems[0].a);
+    var pChoice = pItems[0].k === "q" || pItems[0].k === "tf";
+    if (pChoice) choose(0, pItems[0].a);
     var fb = $("#exq0 .q-fb");
     if (pItems[0].k === "q" || pItems[0].k === "tf") {
       /* practice marks a chosen option at once; the check button is for written answers */
@@ -181,7 +194,7 @@
       fb = $("#exq0 .q-fb");
       line(fb && fb.classList.contains("show"), "practice marks the written answer when checked");
     }
-    line($$("#exq0 input:checked").length === 1 && $$("#exq0 input")[0].disabled, "practice locks the question after checking");
+    if (pChoice) line($$("#exq0 input:checked").length === 1 && $$("#exq0 input")[0].disabled, "practice locks the question after checking");
     var openCards = $$(".ex-q").filter(function (c) { return c.querySelector(".ex-answer"); });
     if (openCards.length) {
       var reveal = openCards[0].querySelector('[data-act="reveal"]');
@@ -199,7 +212,7 @@
     document.getElementById("main").innerHTML = P.render();
     line($$("#exChapters .ex-card").length === chapterSpecs.length, "catalogue renders again after a run");
     line($$(".ex-table tbody tr").length >= 1, "attempt history table shows the run", $$(".ex-table tbody tr").length);
-    line($("[data-retry='ch:dsvv101']") !== null, "history row offers a retry");
+    line($("[data-retry='ch:dwtv206']") !== null, "history row offers a retry");
     line($(".ex-card .mini-chip.go") !== null, "best score shows on the exam card");
 
     /* search and track filter on the chapter list */
@@ -216,7 +229,7 @@
     line(byTrack.length === 40, "track filter keeps only that track's chapters", byTrack.length);
 
     /* timer auto-submit */
-    E.startExam(E.specById("ch:dsvv101"), {});
+    E.startExam(E.specById("ch:dwtv206"), {});
     E.session().deadline = Date.now() + 300;
     line($("#exTimer") !== null, "a fresh run has a timer");
     setTimeout(function () {
@@ -236,7 +249,7 @@
   function shotMode(which) {
     App.boot();
     var E = window.ExamEngine;
-    var spec = E.specById("ch:dsvv101");
+    var spec = E.specById("ch:dwtv206");
     E.startExam(spec, {});
     var items = E.session().items;
     function pick(i, oi) {

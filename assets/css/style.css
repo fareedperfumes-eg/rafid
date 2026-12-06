@@ -856,3 +856,14 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 .cp .q-fb.no{color:#8a2a2a;background:#fdeeee;border:1px solid #f0c9c9;border-radius:6px;padding:8px 10px;font-size:14px}
 .cp .opts label.correct{border-color:#bfe4cd;background:#eaf7ef}
 .cp .opts label.wrong{border-color:#f0c9c9;background:#fdeeee}
+
+/* ------------------------------------- فكّر ثم اكشف (نوع نقطة التفتيش التاني) */
+.cp-reveal{border-color:#d9e3cf}
+.cp-reveal .cp-in{width:100%;box-sizing:border-box;font-family:inherit;font-size:14.5px;line-height:1.7;
+  padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);
+  resize:vertical;min-height:110px;margin:6px 0 10px}
+.cp-reveal .cp-in:focus{outline:2px solid #cfe0ea;outline-offset:1px}
+.cp-reveal .cp-model{margin-top:14px;padding:13px 15px;border:1px solid #bfe4cd;background:#f4faf6;border-radius:10px}
+.cp-reveal .cp-model h4{margin:0 0 6px;font-size:13px;color:#146c43;font-weight:600}
+.cp-reveal .cp-model p{margin:0;font-size:14.5px;line-height:1.85;color:var(--ink)}
+.cp-reveal .cp-grade{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:var(--ink-2)}

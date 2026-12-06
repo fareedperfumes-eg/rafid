@@ -148,6 +148,15 @@
 .ex-pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:18px}
 .ex-pager-n{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
+/* ------------------------------------------- الجزء المقالي وتغطية الفصل */
+.ex-essay-head{margin:26px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.ex-essay-head h2{font-size:16px;margin:0 0 6px}
+.ex-essay-head p{font-size:13px;color:var(--ink-3);margin:0;max-width:62ch;line-height:1.65}
+.ex-cov{background:#fdf6e8;border:1px solid #e8d9b4;border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.75;color:var(--ink-2)}
+.ex-cov b{color:var(--ink)}
+.ex-self-note{font-size:13px;color:var(--ink-2);margin:6px 0 0}
+.mini-chip.warn{background:#fdf6e8;border-color:#e8d9b4;color:#8a6a1f}
+
 /* ------------------------------------------------------------ responsive */
 @media (max-width:900px){
   .ex-grid{grid-template-columns:1fr}
