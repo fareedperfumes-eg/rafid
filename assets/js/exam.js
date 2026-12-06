@@ -1213,6 +1213,14 @@
         "، والفصول اللي عليها ورقة " + ltr(App.fmt(chaptersWith)) + " من " + ltr(App.fmt(chapters.length)) + ".",
         "Bank: " + ltr(App.fmt(I.items.length)) + " questions, " + ltr(App.fmt(mcq)) + " clean, " +
         ltr(App.fmt(chaptersWith)) + " of " + ltr(App.fmt(chapters.length)) + " chapters with a paper.") + "</p>" +
+      "<p>" + T("البنك ده هو البركة الأصلية. جنبه بنك تاني مولّد من نص الفصول، جوابه حرفيًا من الكتاب: " +
+        ltr(App.fmt((window.TEXT_QUESTIONS && window.TEXT_QUESTIONS.meta && window.TEXT_QUESTIONS.meta.count) || 0)) +
+        " سؤال من " + ltr(App.fmt((window.TEXT_QUESTIONS && window.TEXT_QUESTIONS.meta && window.TEXT_QUESTIONS.meta.chapters) || 0)) +
+        " فصل، ومش مدموج فيه.",
+        "That is the original pool. Beside it sits a bank generated from the chapters' own text, every answer literal: " +
+        ltr(App.fmt((window.TEXT_QUESTIONS && window.TEXT_QUESTIONS.meta && window.TEXT_QUESTIONS.meta.count) || 0)) +
+        " questions from " + ltr(App.fmt((window.TEXT_QUESTIONS && window.TEXT_QUESTIONS.meta && window.TEXT_QUESTIONS.meta.chapters) || 0)) +
+        " chapters, not merged into it.") + "</p>" +
       "<p>" + T("منهم " + ltr(App.fmt(meta.draft || 0)) + " فصل لسه بلا نص: معلَّم «قيد الإعداد»، ومش في المسارات ولا في سحب الامتحان ولا في البحث.",
         ltr(App.fmt(meta.draft || 0)) + " of the chapters carry no prose yet: marked in preparation, and out of the tracks, the exam draw and search.") + "</p>" +
       '<p class="src-stamp">' + T("الأرقام دي محسوبة في المتصفح من بيانات المنصة نفسها يوم " + ltr(meta.built_at || "") +
