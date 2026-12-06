@@ -244,7 +244,7 @@
     g.push('<path d="M' + X(h.H).toFixed(1) + " " + B + "L" + X(h.H).toFixed(1) + " " + Y(h.Qs).toFixed(1) +
       "L" + L + " " + Y(h.Qs).toFixed(1) + '" fill="none" stroke="var(--accent,#2fd3c0)" stroke-width="1" stroke-dasharray="2 2"/>');
     g.push('<circle cx="' + X(h.H).toFixed(1) + '" cy="' + Y(h.Qs).toFixed(1) + '" r="3.4" fill="var(--accent,#2fd3c0)"/>');
-    g.push('<text class="rp3d-m is-key" x="' + (X(h.H) - 8).toFixed(1) + '" y="' + (Y(h.Qs) - 8).toFixed(1) + '" text-anchor="end" style="font-size:10px">' +
+    g.push('<text class="rp3d-m is-key" x="' + (L + 2) + '" y="' + (T - 4) + '" style="font-size:10px">' +
       h.Qs.toFixed(0) + " m³/s</text>");
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="منحنى تصريف المفيض عند منسوب الخزان">' + g.join("") + "</svg>";
   }
@@ -349,6 +349,15 @@
   /* ------------------------------------------------------------------ mount */
   function mount(el, options) {
     options = options || {};
+    /* a page that mounts the scene itself and the module's own auto-mount both
+       reach here: inject once per container, never twice */
+    if (el.querySelector(".rh3d-canvas,.rp3d-fb,.rh3d-fb")) {
+      return el._rd3d || el._rh3d || el._rw3d ||
+        { duplicate: true, stats: { drawCalls: 0, triangles: 0, frames: 0, avgFrameMs: 0 },
+          still: function () { return null; }, retint: function () {}, pause: function () {},
+          resume: function () {}, destroy: function () { el.innerHTML = ""; } };
+    }
+
     ensureCss();
     var model = {}, k;
     for (k in MODEL) model[k] = MODEL[k];

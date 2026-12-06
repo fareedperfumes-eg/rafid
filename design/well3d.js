@@ -1,21 +1,19 @@
 /* ==========================================================================
    رافد — well3d.js
-   A hand-written WebGL cutaway of a pumped well: the cone of depression in an
-   unconfined aquifer, drawn to a Dupuit solve. No libraries, no textures.
+   A hand-written WebGL cutaway of a pumped well: the cone of depression drawn
+   to the transient Theis solve. No libraries, no textures.
 
-   Stated problem (every number on screen comes from these):
-     K = 10.0 m/day (sandy gravel) · saturated thickness H = 25.00 m
-     drawdown in the well s_w = 5.00 m  ->  h_w = 20.00 m
-     well radius r_w = 0.15 m · radius of influence R = 300 m
-   Equation used: Dupuit, steady radial flow to a well in an unconfined aquifer
-     Q = pi K (H^2 - h_w^2) / ln(R / r_w)
-     h(r)^2 = h_w^2 + (H^2 - h_w^2) ln(r / r_w) / ln(R / r_w)
-   Why Dupuit and not Thiem: the aquifer is unconfined, so the saturated
-   thickness falls as the water table drops and the flow area shrinks with it.
-   Dupuit takes the water table as the upper boundary; Thiem
-   (Q = 2 pi K D (h2 - h1) / ln(r2 / r1)) assumes a constant thickness and is
-   the confined-aquifer form.
-   Derived: Q = 930 m^3/day = 38.8 m^3/h, specific capacity 186 m^3/day per m.
+   Interactive: the pumping rate Q and the transmissivity T are the two inputs;
+   the drawdown at the well s_w is the number on screen. Every other number in
+   the picture (the cone, the well head, R, the log-r chart) is derived from
+   the same solve.
+
+   Equation used, from the ONE shared implementation in design/theis.js — the
+   same file the 2D simulation (sims/drawdown-cone.html) reads, so the two
+   surfaces cannot disagree:
+     s(r,t) = Q W(u) / (4 pi T),  u = r^2 S / (4 T t),  R = 1.5 sqrt(T t / S)
+   Defaults: Q = 1500 m^3/day, T = 500 m^2/day, log10 S = -3.0, t = 30 d,
+   r_w = 0.20 m, aquifer thickness H = 25 m.
 
    Contract (same as the other scenes):
      RafidWell3D.mount(element, options) -> { stats, still(), retint(), pause(), resume(), destroy() }
@@ -26,30 +24,34 @@
 
   /* ---------------------------------------------------------------- model */
   var MODEL = {
-    K: 10.0,      /* m/day   saturated conductivity */
-    H: 25.0,      /* m       saturated thickness before pumping */
-    sw: 5.0,      /* m       drawdown in the well */
-    rw: 0.15,     /* m       well radius */
-    R: 300.0      /* m       radius of influence */
+    Q: 1500,      /* m3/day  pumping rate */
+    T: 500,       /* m2/day  transmissivity */
+    lS: -3.0,     /* -       log10 storativity */
+    t: 30,        /* days    pumping time */
+    rw: 0.20,     /* m       well radius */
+    H: 25.0       /* m       aquifer thickness */
   };
 
-  /* Dupuit: for an unconfined aquifer the head squared is linear in ln(r) */
-  function head2(r, m, hw, H) {
-    if (r <= m.rw) return hw * hw;
-    var lr = Math.log(r / m.rw), lR = Math.log(m.R / m.rw);
-    return hw * hw + (H * H - hw * hw) * Math.min(1, lr / lR);
+  /* The piezometric surface is H minus the Theis drawdown, read from the one
+     shared solve (design/theis.js) that the 2D simulation also reads, so the
+     picture and the number cannot drift apart. */
+  var THEIS = global.RF && global.RF.Theis;
+  function head(r, m, hw, H) {
+    if (!m.th) return H;
+    return Math.max(0.15, H - m.th.sAt(r));
   }
-  function head(r, m, hw, H) { return Math.sqrt(Math.max(0, head2(r, m, hw, H))); }
   function solve(m) {
-    var hw = m.H - m.sw;
-    var Q = Math.PI * m.K * (m.H * m.H - hw * hw) / Math.log(m.R / m.rw);
+    m.th = THEIS.solve({ Q: m.Q, T: m.T, lS: m.lS, t: m.t, rw: m.rw });
+    m.sw = m.th.sw;
+    m.R = m.th.R;
+    var hw = Math.max(0.15, m.H - m.sw);
     var pts = [1, 2, 5, 10, 25, 50, 100, 200, 300], prof = [], i, r, hh;
     for (i = 0; i < pts.length; i++) {
       r = pts[i];
       hh = head(r, m, hw, m.H);
       prof.push({ r: r, h: hh, s: m.H - hh });
     }
-    return { hw: hw, Q: Q, Qh: Q / 24, sc: Q / m.sw, prof: prof, logR: Math.log(m.R / m.rw) };
+    return { hw: hw, Q: m.Q, Qh: m.Q / 24, sc: m.Q / Math.max(0.1, m.sw), prof: prof, logR: Math.log(m.R / m.rw) };
   }
 
   /* --------------------------------------------------------- geometry ----- */
@@ -210,7 +212,8 @@
     }
     g.push('<text class="rp3d-m" x="' + (L - 6) + '" y="' + (T - 12) + '" text-anchor="end" font-size="8.5">h m</text>');
     g.push('<text class="rp3d-m" x="' + R + '" y="' + (T - 12) + '" text-anchor="end" font-size="8.5">r m</text>');
-    var ticks = [1, 10, 100, 300];
+    var ticks = [], dk;
+    for (dk = 1; dk < m.R; dk *= 10) if (dk >= m.rw) ticks.push(dk);
     for (i = 0; i < ticks.length; i++) {
       var anch = i === ticks.length - 1 ? "end" : (i === ticks.length - 2 ? "end" : "middle");
       g.push('<text class="rp3d-m" x="' + (X(ticks[i]) - (anch === "end" && i < ticks.length - 1 ? 3 : 0)).toFixed(1) + '" y="' + (B + 13) + '" text-anchor="' + anch + '" font-size="9">' + ticks[i] + "</text>");
@@ -233,9 +236,9 @@
     function row(k, v, unit) {
       return "<div><span>" + k + "</span><b>" + v + (unit ? " " + unit : "") + "</b></div>";
     }
-    return row("K", m.K.toFixed(1), "m/d") + row("H", m.H.toFixed(1), "m") +
+    return row("Q", m.Q.toFixed(0), "m³/d") + row("T", m.T.toFixed(0), "m²/d") +
       row("sw", m.sw.toFixed(2), "m") + row("R", m.R.toFixed(0), "m") +
-      row("Q", s.Qh.toFixed(1), "m³/h");
+      row("S", m.th ? m.th.S.toExponential(1) : "-", "");
   }
 
   /* ------------------------------------------------------- fallback (SVG) -- */
@@ -277,10 +280,26 @@
   /* ------------------------------------------------------------------ mount */
   function mount(el, options) {
     options = options || {};
+    /* a page that mounts the scene itself and the module's own auto-mount both
+       reach here: inject once per container, never twice */
+    if (el.querySelector(".rh3d-canvas,.rp3d-fb,.rh3d-fb")) {
+      return el._rd3d || el._rh3d || el._rw3d ||
+        { duplicate: true, stats: { drawCalls: 0, triangles: 0, frames: 0, avgFrameMs: 0 },
+          still: function () { return null; }, retint: function () {}, pause: function () {},
+          resume: function () {}, destroy: function () { el.innerHTML = ""; } };
+    }
+
     ensureCss();
     var model = {}, k;
     for (k in MODEL) model[k] = MODEL[k];
     if (options.model) for (k in options.model) model[k] = options.model[k];
+    if (!THEIS) {
+      el.insertAdjacentHTML("beforeend", '<p style="padding:12px;font:13px/1.6 system-ui;color:#b45309">' +
+        "design/theis.js غير محمّل: المشهد يقرأ حل ثايس منه، فلازم يُحمَّل قبله.</p>");
+      return { fallback: true, hydraulics: null, model: model, stats: { drawCalls: 0, triangles: 0, frames: 0, avgFrameMs: 0 },
+        still: function () { return null; }, retint: function () {}, pause: function () {}, resume: function () {},
+        destroy: function () { el.innerHTML = ""; } };
+    }
     var s = solve(model);
 
     var reduce = global.matchMedia ? global.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
@@ -404,6 +423,64 @@
     chart.innerHTML = chartSVG(model, s);
     el.appendChild(chart);
 
+    /* ------------------------------------------------ the two controls ---- */
+    /* Q and T are the only inputs. s_w is the product: it is solved by the
+       shared Theis function and printed with its unit on the same line as the
+       slider that moves it, so it stays readable on a 390 panel where the HUD
+       is hidden. */
+    var ctl = null, swOut = null;
+    function buildCtl() {
+      ctl = document.createElement("div");
+      ctl.className = "rw3d-ctl";
+      ctl.innerHTML =
+        '<div class="rw3d-ctl-row"><label>معدل الضخ Q <b>' + model.Q.toFixed(0) + '</b><span>m³/d</span></label>' +
+        '<input type="range" min="200" max="4000" step="50" value="' + model.Q + '" aria-label="معدل الضخ Q بالمتر المكعب في اليوم"></div>' +
+        '<div class="rw3d-ctl-row"><label>الناقلية T <b>' + model.T.toFixed(0) + '</b><span>m²/d</span></label>' +
+        '<input type="range" min="50" max="2000" step="10" value="' + model.T + '" aria-label="الناقلية T بالمتر المربع في اليوم"></div>' +
+        '<p class="rw3d-ctl-sw"><span>الهبوط عند البئر s_w</span><b>' + model.sw.toFixed(2) + ' m</b></p>';
+      el.appendChild(ctl);
+      swOut = ctl.querySelector(".rw3d-ctl-sw b");
+      var ins = ctl.querySelectorAll("input"), i2;
+      for (i2 = 0; i2 < ins.length; i2++) ins[i2].addEventListener("input", onCtl, { passive: true });
+    }
+    function onCtl() {
+      var ins = ctl.querySelectorAll("input");
+      model.Q = Number(ins[0].value);
+      model.T = Number(ins[1].value);
+      var lb = ctl.querySelectorAll(".rw3d-ctl-row b");
+      lb[0].textContent = model.Q.toFixed(0);
+      lb[1].textContent = model.T.toFixed(0);
+      rebuild();
+      swOut.textContent = model.sw.toFixed(2) + " m";
+    }
+
+    /* every geometric buffer is a function of (model, solve), so a change of
+       input rebuilds the section, the wedge, the well and the dimension lines */
+    function rebuild() {
+      s = solve(model);
+      [gWet, gDry, gTop, gBase, gWedge, gWell].forEach(function (g) {
+        if (g) { gl.deleteBuffer(g.pos); gl.deleteBuffer(g.nrm); gl.deleteBuffer(g.idx); }
+      });
+      var soil2 = buildSoil(model, s);
+      gWet = upload(gl, soil2.wet); gDry = upload(gl, soil2.dry); gTop = upload(gl, soil2.top);
+      gBase = upload(gl, buildBase(model, s));
+      gWedge = upload(gl, buildWedge(model, s));
+      gWell = upload(gl, buildWell(model, s));
+      var d2 = buildLines(model, s);
+      gl.deleteBuffer(bWt); gl.deleteBuffer(bDim);
+      bWt = buffer(gl, d2.wt); bDim = buffer(gl, d2.dim);
+      hud.innerHTML = hudHTML(model, s);
+      chart.innerHTML = chartSVG(model, s);
+      lv[0].t = "sw " + model.sw.toFixed(2) + " m";
+      lv[0].y = hgt(model.H - model.sw / 2);
+      lv[2].t = "R " + model.R.toFixed(0) + " m";
+      for (lk = 0; lk < lv.length; lk++) labs[lk].textContent = lv[lk].t;
+      canvas.setAttribute("aria-label", "مخروط الهبوط حول بئر: التصريف " + s.Qh.toFixed(1) +
+        " متر مكعب في الساعة، الهبوط في البئر " + model.sw.toFixed(2) + " م");
+      stats.triangles = gWet.tris + gDry.tris + gTop.tris + gBase.tris + gWell.tris + gWedge.tris;
+      frame(st.time);
+    }
+
     var lv = [
       { t: "sw " + model.sw.toFixed(2) + " m", x: -WX - 1.45, y: hgt(model.H - model.sw / 2), under: false },
       { t: "H " + model.H.toFixed(1) + " m", x: WX + 1.45, y: hgt(model.H * 0.5), under: false },
@@ -421,6 +498,7 @@
       var bandTop = narrow ? H - ((chart && chart.offsetHeight ? chart.offsetHeight : 0) + 14) : H;
       if (chart && chart.offsetHeight) used.push({ x: chart.offsetLeft - 4, y: chart.offsetTop - 4, w: chart.offsetWidth + 8, h: chart.offsetHeight + 8 });
       if (hud && hud.offsetHeight && hud.offsetParent) used.push({ x: hud.offsetLeft - 4, y: hud.offsetTop - 4, w: hud.offsetWidth + 8, h: hud.offsetHeight + 8 });
+      if (ctl && ctl.offsetHeight) used.push({ x: ctl.offsetLeft - 4, y: ctl.offsetTop - 4, w: ctl.offsetWidth + 8, h: ctl.offsetHeight + 8 });
       function hits(r) {
         for (var j = 0; j < used.length; j++) {
           var u = used[j];
@@ -449,6 +527,11 @@
       }
     }
 
+    buildCtl();
+    /* the controls are part of the scene: give a short panel the room to hold
+       both the bar and the section */
+    if (el.clientHeight && el.clientHeight < 380) el.style.minHeight = "380px";
+
     function resize() {
       var r = el.getBoundingClientRect();
       W = Math.max(1, Math.round(r.width));
@@ -460,7 +543,9 @@
       el.classList.toggle("rh3d--short", short);
       el.classList.toggle("rh3d--tiny", tiny);
       var chEst = Math.round(W * (narrow ? 0.44 : 0.32) * 0.565 + 14);
-      el.classList.toggle("rh3d--nochart", chEst > H * 0.50 || H - chEst < 96);
+      /* with the two controls at the top of a narrow panel there is no room for
+         the chart as well: s_w already sits in the control bar */
+      el.classList.toggle("rh3d--nochart", (ctl && W < 560) || chEst > H * 0.50 || H - chEst < 96);
       if (chart) chart.style.inlineSize = narrow ? "50%" : "30%";
       var dpr = Math.min(global.devicePixelRatio || 1, (small || W * H > 420000) ? 1.5 : 2) * scale;
       canvas.width = Math.round(W * dpr);
@@ -499,7 +584,7 @@
     }
     function cam() {
       var t15 = Math.tan(15 * Math.PI / 180);
-      var padX = 14, padTop = 16;
+      var padX = 14, padTop = ctl && ctl.offsetHeight ? ctl.offsetHeight + 14 : 16;
       var plateH = Math.max(chart && chart.offsetHeight ? chart.offsetHeight : 0, hud && hud.offsetHeight ? hud.offsetHeight : 0);
       var padBottom = plateH + 20;
       var availW = Math.max(1, W - padX * 2);
@@ -654,7 +739,7 @@
     return handle;
   }
 
-  var API = { version: "1.0.0", model: MODEL, mount: mount, solve: solve, head: head, head2: head2, chartSVG: chartSVG };
+  var API = { version: "1.1.0", model: MODEL, mount: mount, solve: solve, head: head, chartSVG: chartSVG };
   global.RafidWell3D = API;
   function auto() {
     var nodes = document.querySelectorAll("[data-rafid-well3d]");

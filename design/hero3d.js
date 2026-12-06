@@ -533,6 +533,15 @@
   /* ------------------------------------------------------------------ mount */
   function mount(el, options) {
     options = options || {};
+    /* a page that mounts the scene itself and the module's own auto-mount both
+       reach here: inject once per container, never twice */
+    if (el.querySelector(".rh3d-canvas,.rp3d-fb,.rh3d-fb")) {
+      return el._rd3d || el._rh3d || el._rw3d ||
+        { duplicate: true, stats: { drawCalls: 0, triangles: 0, frames: 0, avgFrameMs: 0 },
+          still: function () { return null; }, retint: function () {}, pause: function () {},
+          resume: function () {}, destroy: function () { el.innerHTML = ""; } };
+    }
+
     ensureCss();
     var model = {}, k;
     for (k in MODEL) model[k] = MODEL[k];

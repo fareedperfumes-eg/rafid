@@ -371,7 +371,7 @@
     g.push('<path d="M' + X(d.Q).toFixed(1) + " " + B + "L" + X(d.Q).toFixed(1) + " " + Y(d.H).toFixed(1) +
       "L" + L + " " + Y(d.H).toFixed(1) + '" fill="none" stroke="var(--accent,#2fd3c0)" stroke-width="1" stroke-dasharray="2 2"/>');
     g.push('<circle cx="' + X(d.Q).toFixed(1) + '" cy="' + Y(d.H).toFixed(1) + '" r="3.4" fill="var(--accent,#2fd3c0)"/>');
-    g.push('<text class="rp3d-m is-key" x="' + (X(d.Q) - 8).toFixed(1) + '" y="' + (Y(d.H) + 13).toFixed(1) + '" text-anchor="end" style="font-size:10px">' +
+    g.push('<text class="rp3d-m is-key" x="' + (R - 2) + '" y="' + (T - 4) + '" text-anchor="end" style="font-size:10px">' +
       d.Q.toFixed(1) + " m³/h</text>");
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="منحنى المضخة ومنحنى الشبكة ونقطة التشغيل">' +
       g.join("") + "</svg>";
@@ -433,7 +433,7 @@
       return '<text class="rp3d-m' + (cls ? " " + cls : "") + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '"' +
         (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + body + "</text>";
     }
-    P.push(lab(pad + 4, L.cy - sy - 10, "Q* = " + d.Q.toFixed(1) + " m³/h", "is-key"));
+    P.push(lab(pad + 2, L.cy - (Rc(1) + ro(1)) * L.sc - 12, "Q* = " + d.Q.toFixed(1) + " m³/h", "is-key"));
     P.push(lab(L.cx + 0.040 * L.sc, dy0 + 4, "H* = " + d.H.toFixed(1) + " m", "is-key"));
     /* the nameplate sits under the casing, not across it */
     var caseBot = L.cy + (Rc(1) + ro(1)) * L.sc + 18;
@@ -467,6 +467,15 @@
   /* ------------------------------------------------------------------ mount */
   function mount(el, options) {
     options = options || {};
+    /* a page that mounts the scene itself and the module's own auto-mount both
+       reach here: inject once per container, never twice */
+    if (el.querySelector(".rh3d-canvas,.rp3d-fb,.rh3d-fb")) {
+      return el._rd3d || el._rh3d || el._rw3d ||
+        { duplicate: true, stats: { drawCalls: 0, triangles: 0, frames: 0, avgFrameMs: 0 },
+          still: function () { return null; }, retint: function () {}, pause: function () {},
+          resume: function () {}, destroy: function () { el.innerHTML = ""; } };
+    }
+
     ensureCss();
     var model = {}, k;
     for (k in MODEL) model[k] = MODEL[k];
