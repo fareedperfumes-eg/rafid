@@ -1,6 +1,15 @@
 /* Bundle manifest: file, hash, size and shape of every syllabus bundle used. */
 window.BUNDLES = [
  {
+  "file": "syllabus-desalination-379c77ff.json",
+  "sha256": "57770eea11a5cdaeae2765e799a53039f2caa4557dc5b92ae4ab4bdc7fbc60fc",
+  "bytes": 107320,
+  "specialty": "التحلية",
+  "volumes": 4,
+  "chapters": 43,
+  "status": "active"
+ },
+ {
   "file": "syllabus-desalination-5266f3b5.json",
   "sha256": "95e7ba5a7ba76144fcac6186468a2792930db861dd741adbec2a76fd70fc6bf2",
   "bytes": 107192,
@@ -16,6 +25,15 @@ window.BUNDLES = [
   "specialty": "التحلية",
   "volumes": 4,
   "chapters": 43,
+  "status": "superseded"
+ },
+ {
+  "file": "syllabus-floods-3985c811.json",
+  "sha256": "aefdf7a087d699fa1db3e977bd562a65cd96755a314fcfb767080e9cb961a32c",
+  "bytes": 79964,
+  "specialty": "السيول وتصريف مياه الأمطار والحماية من الفيضانات",
+  "volumes": 1,
+  "chapters": 17,
   "status": "active"
  },
  {
@@ -25,7 +43,7 @@ window.BUNDLES = [
   "specialty": "السيول وتصريف مياه الأمطار والحماية من الفيضانات",
   "volumes": 1,
   "chapters": 17,
-  "status": "active"
+  "status": "superseded"
  },
  {
   "file": "syllabus-groundwater-e776c487.json",

@@ -1,4 +1,4 @@
-/* السيول وتصريف مياه الأمطار - التوجيه والموازنة المائية, volume 1, chapter 12. Generated from syllabus-floods-dbcedcd4.json */
+/* السيول وتصريف مياه الأمطار - التوجيه والموازنة المائية, volume 1, chapter 12. Generated from syllabus-floods-3985c811.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["flvv112"] = {
@@ -69,7 +69,7 @@ window.TOPIC_CONTENT["flvv112"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_2 = C_0 I_2 + C_1 I_1 + C_2 Q_1"
+       "Q_(2) = C_(0) I_(2) + C_(1) I_(1) + C_(2) Q_(1)"
       ],
       "cap": {
        "ar": "المعادلة (12.1) — معادلة Muskingum: I الدخل وQ الخرج، والرمز 2 للزمن الحالي و1 للزمن السابق. ومجموع المعاملات الثلاثة يساوي واحداً. في سجل المعادلات: E-21.",
@@ -325,7 +325,7 @@ window.TOPIC_CONTENT["flvv112"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_2 = C_0 I_2 + C_1 I_1 + C_2 Q_1"
+       "Q_(2) = C_(0) I_(2) + C_(1) I_(1) + C_(2) Q_(1)"
       ],
       "cap": {
        "ar": "المعادلة (12.1) — معادلة Muskingum: I الدخل وQ الخرج، والرمز 2 للزمن الحالي و1 للزمن السابق. ومجموع المعاملات الثلاثة يساوي واحداً. في سجل المعادلات: E-21.",
@@ -381,7 +381,7 @@ window.TOPIC_CONTENT["flvv112"] = {
        "en": ""
       },
       "calc": [
-       "الخطوة 1 — المعاملات: المقام المشترك 12.6 = 12 − 2.4 + 3. ومنه C_0 = 0.6 ÷ 12.6 = 0.0476، وC_1 = 5.4 ÷ 12.6 = 0.4286، وC_2 = 6.6 ÷ 12.6 = 0.5238. والمجموع 1.000، وهو أول فحص."
+       "الخطوة 1 — المعاملات: المقام المشترك 12.6 = 12 − 2.4 + 3. ومنه C_(0) = 0.6 ÷ 12.6 = 0.0476، وC_(1) = 5.4 ÷ 12.6 = 0.4286، وC_(2) = 6.6 ÷ 12.6 = 0.5238. والمجموع 1.000، وهو أول فحص."
       ],
       "note": ""
      },
@@ -600,7 +600,7 @@ window.TOPIC_CONTENT["flvv112"] = {
       },
       "options": [
        {
-        "ar": "Q_2 = C_0 I_2 + C_1 I_1 + C_2 Q_1",
+        "ar": "Q_(2) = C_(0) I_(2) + C_(1) I_(1) + C_(2) Q_(1)",
         "en": ""
        },
        {
@@ -1138,8 +1138,8 @@ window.TOPIC_CONTENT["flvv112"] = {
  "related": [],
  "volume": 1,
  "source": {
-  "file": "syllabus-floods-dbcedcd4.json",
-  "hash": "69a512240306",
+  "file": "syllabus-floods-3985c811.json",
+  "hash": "aefdf7a087d6",
   "kind": "syllabus bundle"
  }
 };

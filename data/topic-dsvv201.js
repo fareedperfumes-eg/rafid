@@ -1,4 +1,4 @@
-/* التحلية - نظرة شاملة على عملية التناضح العكسي لمياه البحر, volume 2, chapter 1. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - نظرة شاملة على عملية التناضح العكسي لمياه البحر, volume 2, chapter 1. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv201"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv201"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_f = Q_p + Q_b , Q_f·C_f = Q_p·C_p + Q_b·C_b"
+       "Q_(f) = Q_(p) + Q_(b) , Q_(f)·C_(f) = Q_(p)·C_(p) + Q_(b)·C_(b)"
       ],
       "cap": {
        "ar": "موازنة الكتلة والملح — ",
@@ -72,7 +72,7 @@ window.TOPIC_CONTENT["dsvv201"] = {
      {
       "t": "formula",
       "lines": [
-       "R = Q_p / Q_f"
+       "R = Q_(p) / Q_(f)"
       ],
       "cap": {
        "ar": "موازنة الكتلة والملح — حيث f تغذية وp ناتج وb مركّز، وQ تدفق وC تركيز.",
@@ -308,7 +308,7 @@ window.TOPIC_CONTENT["dsvv201"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_f = Q_p + Q_b , Q_f·C_f = Q_p·C_p + Q_b·C_b"
+       "Q_(f) = Q_(p) + Q_(b) , Q_(f)·C_(f) = Q_(p)·C_(p) + Q_(b)·C_(b)"
       ],
       "cap": {
        "ar": "موازنة الكتلة والملح — ",
@@ -319,7 +319,7 @@ window.TOPIC_CONTENT["dsvv201"] = {
      {
       "t": "formula",
       "lines": [
-       "R = Q_p / Q_f"
+       "R = Q_(p) / Q_(f)"
       ],
       "cap": {
        "ar": "موازنة الكتلة والملح — حيث f تغذية وp ناتج وb مركّز، وQ تدفق وC تركيز.",
@@ -479,7 +479,7 @@ window.TOPIC_CONTENT["dsvv201"] = {
       },
       "options": [
        {
-        "ar": "Q_f = Q_p + Q_b , Q_f·C_f = Q_p·C_p + Q_b·C_b",
+        "ar": "Q_(f) = Q_(p) + Q_(b) , Q_(f)·C_(f) = Q_(p)·C_(p) + Q_(b)·C_(b)",
         "en": ""
        },
        {
@@ -505,7 +505,7 @@ window.TOPIC_CONTENT["dsvv201"] = {
       },
       "options": [
        {
-        "ar": "R = Q_p / Q_f",
+        "ar": "R = Q_(p) / Q_(f)",
         "en": ""
        },
        {
@@ -1066,8 +1066,8 @@ window.TOPIC_CONTENT["dsvv201"] = {
  "related": [],
  "volume": 2,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

@@ -1,4 +1,4 @@
-/* التحلية - كيمياء مياه البحر, volume 1, chapter 3. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - كيمياء مياه البحر, volume 1, chapter 3. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv103"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv103"] = {
      {
       "t": "formula",
       "lines": [
-       "I = ½ Σ m_i z_i^2"
+       "I = ½ Σ m_(i) z_(i)^(2)"
       ],
       "cap": {
        "ar": "قوة الأيونات (Ionic Strength) — حيث mi المولالية (mol/kg) للأيون i وzi شحنته.",
@@ -307,7 +307,7 @@ window.TOPIC_CONTENT["dsvv103"] = {
      {
       "t": "formula",
       "lines": [
-       "I = ½ Σ m_i z_i^2"
+       "I = ½ Σ m_(i) z_(i)^(2)"
       ],
       "cap": {
        "ar": "قوة الأيونات (Ionic Strength) — حيث mi المولالية (mol/kg) للأيون i وzi شحنته.",
@@ -457,7 +457,7 @@ window.TOPIC_CONTENT["dsvv103"] = {
       },
       "options": [
        {
-        "ar": "I = ½ Σ m_i z_i^2",
+        "ar": "I = ½ Σ m_(i) z_(i)^(2)",
         "en": ""
        },
        {
@@ -1076,8 +1076,8 @@ window.TOPIC_CONTENT["dsvv103"] = {
  "related": [],
  "volume": 1,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

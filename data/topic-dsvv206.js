@@ -1,4 +1,4 @@
-/* التحلية - تشكيلات أنظمة SWRO, volume 2, chapter 6. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - تشكيلات أنظمة SWRO, volume 2, chapter 6. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv206"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv206"] = {
      {
       "t": "formula",
       "lines": [
-       "R_tot = r_1 + (1 − r_1) · r_2"
+       "R_(tot) = r_(1) + (1 − r_(1)) · r_(2)"
       ],
       "cap": {
        "ar": "المراحل المتعددة وتوزيع الاسترجاع — ",
@@ -297,7 +297,7 @@ window.TOPIC_CONTENT["dsvv206"] = {
      {
       "t": "formula",
       "lines": [
-       "R_tot = r_1 + (1 − r_1) · r_2"
+       "R_(tot) = r_(1) + (1 − r_(1)) · r_(2)"
       ],
       "cap": {
        "ar": "المراحل المتعددة وتوزيع الاسترجاع — ",
@@ -447,7 +447,7 @@ window.TOPIC_CONTENT["dsvv206"] = {
       },
       "options": [
        {
-        "ar": "R_tot = r_1 + (1 − r_1) · r_2",
+        "ar": "R_(tot) = r_(1) + (1 − r_(1)) · r_(2)",
         "en": ""
        },
        {
@@ -1012,8 +1012,8 @@ window.TOPIC_CONTENT["dsvv206"] = {
  "related": [],
  "volume": 2,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

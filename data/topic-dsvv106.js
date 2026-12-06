@@ -1,4 +1,4 @@
-/* التحلية - نظرة عامة على تكنولوجيات التحلية, volume 1, chapter 6. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - نظرة عامة على تكنولوجيات التحلية, volume 1, chapter 6. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv106"] = {
@@ -1209,8 +1209,8 @@ window.TOPIC_CONTENT["dsvv106"] = {
  "related": [],
  "volume": 1,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

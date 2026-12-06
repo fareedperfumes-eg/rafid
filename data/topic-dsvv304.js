@@ -1,4 +1,4 @@
-/* التحلية - التنظيف الكيميائي في الموقع, volume 3, chapter 4. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - التنظيف الكيميائي في الموقع, volume 3, chapter 4. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv304"] = {
@@ -906,8 +906,8 @@ window.TOPIC_CONTENT["dsvv304"] = {
  "related": [],
  "volume": 3,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

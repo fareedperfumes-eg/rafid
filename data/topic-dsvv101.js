@@ -1,4 +1,4 @@
-/* التحلية - مدخل إلى تحلية المياه, volume 1, chapter 1. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - مدخل إلى تحلية المياه, volume 1, chapter 1. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv101"] = {
@@ -956,8 +956,8 @@ window.TOPIC_CONTENT["dsvv101"] = {
  "related": [],
  "volume": 1,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

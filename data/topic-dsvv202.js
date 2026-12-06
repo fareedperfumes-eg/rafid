@@ -1,4 +1,4 @@
-/* التحلية - هندسة مآخذ مياه البحر, volume 2, chapter 2. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - هندسة مآخذ مياه البحر, volume 2, chapter 2. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv202"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv202"] = {
      {
       "t": "formula",
       "lines": [
-       "h_f = f · (L / D) · v^2 / (2g)"
+       "h_(f) = f · (L / D) · v^(2) / (2g)"
       ],
       "cap": {
        "ar": "الهيدروليكا — ",
@@ -293,7 +293,7 @@ window.TOPIC_CONTENT["dsvv202"] = {
      {
       "t": "formula",
       "lines": [
-       "h_f = f · (L / D) · v^2 / (2g)"
+       "h_(f) = f · (L / D) · v^(2) / (2g)"
       ],
       "cap": {
        "ar": "الهيدروليكا — ",
@@ -464,7 +464,7 @@ window.TOPIC_CONTENT["dsvv202"] = {
       },
       "options": [
        {
-        "ar": "h_f = f · (L / D) · v^2 / (2g)",
+        "ar": "h_(f) = f · (L / D) · v^(2) / (2g)",
         "en": ""
        },
        {
@@ -1013,8 +1013,8 @@ window.TOPIC_CONTENT["dsvv202"] = {
  "related": [],
  "volume": 2,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

@@ -1,4 +1,4 @@
-/* التحلية - منظومات الجرعات الكيميائية, volume 2, chapter 4. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - منظومات الجرعات الكيميائية, volume 2, chapter 4. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv204"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv204"] = {
      {
       "t": "formula",
       "lines": [
-       "HOCl + NaHSO_3 → NaHSO_4 + HCl"
+       "HOCl + NaHSO_(3) → NaHSO_(4) + HCl"
       ],
       "cap": {
        "ar": "التفاعلات الأساسية — ",
@@ -72,7 +72,7 @@ window.TOPIC_CONTENT["dsvv204"] = {
      {
       "t": "formula",
       "lines": [
-       "H_2SO_4 + 2 HCO_3^− → SO_4^2− + 2 CO_2 + 2 H_2O"
+       "H_(2)SO_(4) + 2 HCO_(3)^(−) → SO_(4)^(2−) + 2 CO_(2) + 2 H_(2)O"
       ],
       "cap": {
        "ar": "التفاعلات الأساسية — يخفض الحمض pH ويحول القلوية إلى CO₂ الذائب، فيقلل ميل ترسب CaCO₃.",
@@ -83,7 +83,7 @@ window.TOPIC_CONTENT["dsvv204"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_chem = (C · Q_water) / (w · ρ)"
+       "Q_(chem) = (C · Q_(water)) / (w · ρ)"
       ],
       "cap": {
        "ar": "الجرعات: الطريقة والحسابات — حيث C الجرعة (ملغم/لتر)، Q_water تدفق الماء (م³/ساعة)، w الكسر الكتلي للمادة في المحلول، ρ كثافة المحلول (كغم/لتر).",
@@ -304,7 +304,7 @@ window.TOPIC_CONTENT["dsvv204"] = {
      {
       "t": "formula",
       "lines": [
-       "HOCl + NaHSO_3 → NaHSO_4 + HCl"
+       "HOCl + NaHSO_(3) → NaHSO_(4) + HCl"
       ],
       "cap": {
        "ar": "التفاعلات الأساسية — ",
@@ -315,7 +315,7 @@ window.TOPIC_CONTENT["dsvv204"] = {
      {
       "t": "formula",
       "lines": [
-       "H_2SO_4 + 2 HCO_3^− → SO_4^2− + 2 CO_2 + 2 H_2O"
+       "H_(2)SO_(4) + 2 HCO_(3)^(−) → SO_(4)^(2−) + 2 CO_(2) + 2 H_(2)O"
       ],
       "cap": {
        "ar": "التفاعلات الأساسية — يخفض الحمض pH ويحول القلوية إلى CO₂ الذائب، فيقلل ميل ترسب CaCO₃.",
@@ -326,7 +326,7 @@ window.TOPIC_CONTENT["dsvv204"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_chem = (C · Q_water) / (w · ρ)"
+       "Q_(chem) = (C · Q_(water)) / (w · ρ)"
       ],
       "cap": {
        "ar": "الجرعات: الطريقة والحسابات — حيث C الجرعة (ملغم/لتر)، Q_water تدفق الماء (م³/ساعة)، w الكسر الكتلي للمادة في المحلول، ρ كثافة المحلول (كغم/لتر).",
@@ -516,7 +516,7 @@ window.TOPIC_CONTENT["dsvv204"] = {
       },
       "options": [
        {
-        "ar": "HOCl + NaHSO_3 → NaHSO_4 + HCl",
+        "ar": "HOCl + NaHSO_(3) → NaHSO_(4) + HCl",
         "en": ""
        },
        {
@@ -542,7 +542,7 @@ window.TOPIC_CONTENT["dsvv204"] = {
       },
       "options": [
        {
-        "ar": "H_2SO_4 + 2 HCO_3^− → SO_4^2− + 2 CO_2 + 2 H_2O",
+        "ar": "H_(2)SO_(4) + 2 HCO_(3)^(−) → SO_(4)^(2−) + 2 CO_(2) + 2 H_(2)O",
         "en": ""
        },
        {
@@ -594,7 +594,7 @@ window.TOPIC_CONTENT["dsvv204"] = {
       },
       "options": [
        {
-        "ar": "Q_chem = (C · Q_water) / (w · ρ)",
+        "ar": "Q_(chem) = (C · Q_(water)) / (w · ρ)",
         "en": ""
        },
        {
@@ -1098,8 +1098,8 @@ window.TOPIC_CONTENT["dsvv204"] = {
  "related": [],
  "volume": 2,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

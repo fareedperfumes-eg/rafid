@@ -1,4 +1,4 @@
-/* التحلية - مراقبة أداء التناضح العكسي, volume 3, chapter 2. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - مراقبة أداء التناضح العكسي, volume 3, chapter 2. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv302"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv302"] = {
      {
       "t": "formula",
       "lines": [
-       "R = Q_p / Q_f × 100%"
+       "R = Q_(p) / Q_(f) × 100%"
       ],
       "cap": {
        "ar": "المؤشرات الخام — ",
@@ -72,7 +72,7 @@ window.TOPIC_CONTENT["dsvv302"] = {
      {
       "t": "formula",
       "lines": [
-       "Salt passage = C_p / C_f × 100% · Rejection = 100% − passage"
+       "Salt passage = C_(p) / C_(f) × 100% · Rejection = 100% − passage"
       ],
       "cap": {
        "ar": "المؤشرات الخام — ",
@@ -293,7 +293,7 @@ window.TOPIC_CONTENT["dsvv302"] = {
      {
       "t": "formula",
       "lines": [
-       "R = Q_p / Q_f × 100%"
+       "R = Q_(p) / Q_(f) × 100%"
       ],
       "cap": {
        "ar": "المؤشرات الخام — ",
@@ -304,7 +304,7 @@ window.TOPIC_CONTENT["dsvv302"] = {
      {
       "t": "formula",
       "lines": [
-       "Salt passage = C_p / C_f × 100% · Rejection = 100% − passage"
+       "Salt passage = C_(p) / C_(f) × 100% · Rejection = 100% − passage"
       ],
       "cap": {
        "ar": "المؤشرات الخام — ",
@@ -534,7 +534,7 @@ window.TOPIC_CONTENT["dsvv302"] = {
       },
       "options": [
        {
-        "ar": "R = Q_p / Q_f × 100%",
+        "ar": "R = Q_(p) / Q_(f) × 100%",
         "en": ""
        },
        {
@@ -560,7 +560,7 @@ window.TOPIC_CONTENT["dsvv302"] = {
       },
       "options": [
        {
-        "ar": "Salt passage = C_p / C_f × 100% · Rejection = 100% − passage",
+        "ar": "Salt passage = C_(p) / C_(f) × 100% · Rejection = 100% − passage",
         "en": ""
        },
        {
@@ -1083,8 +1083,8 @@ window.TOPIC_CONTENT["dsvv302"] = {
  "related": [],
  "volume": 3,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

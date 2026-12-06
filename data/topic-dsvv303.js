@@ -1,4 +1,4 @@
-/* التحلية - تلوث الأغشية والترسبات, volume 3, chapter 3. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - تلوث الأغشية والترسبات, volume 3, chapter 3. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv303"] = {
@@ -57,7 +57,7 @@ window.TOPIC_CONTENT["dsvv303"] = {
      {
       "t": "formula",
       "lines": [
-       "LSI = pH − pH_s (pH_s من الحرارة وTDS وCa والقلوية)"
+       "LSI = pH − pH_(s) (pH_(s) من الحرارة وTDS وCa والقلوية)"
       ],
       "cap": {
        "ar": "ترسب كربونات الكالسيوم — ",
@@ -271,7 +271,7 @@ window.TOPIC_CONTENT["dsvv303"] = {
      {
       "t": "formula",
       "lines": [
-       "LSI = pH − pH_s (pH_s من الحرارة وTDS وCa والقلوية)"
+       "LSI = pH − pH_(s) (pH_(s) من الحرارة وTDS وCa والقلوية)"
       ],
       "cap": {
        "ar": "ترسب كربونات الكالسيوم — ",
@@ -339,7 +339,7 @@ window.TOPIC_CONTENT["dsvv303"] = {
       },
       "options": [
        {
-        "ar": "LSI = pH − pH_s (pH_s من الحرارة وTDS وCa والقلوية)",
+        "ar": "LSI = pH − pH_(s) (pH_(s) من الحرارة وTDS وCa والقلوية)",
         "en": ""
        },
        {
@@ -547,7 +547,7 @@ window.TOPIC_CONTENT["dsvv303"] = {
       },
       "options": [
        {
-        "ar": "LSI = pH − pH_s (pH_s من الحرارة وTDS وCa والقلوية)",
+        "ar": "LSI = pH − pH_(s) (pH_(s) من الحرارة وTDS وCa والقلوية)",
         "en": ""
        },
        {
@@ -929,8 +929,8 @@ window.TOPIC_CONTENT["dsvv303"] = {
  "related": [],
  "volume": 3,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

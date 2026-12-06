@@ -9,6 +9,19 @@ never turned into a question with its answer attached.
 import json, sys, hashlib, os
 
 
+BIDI = dict.fromkeys(map(ord, "\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"))
+
+
+def clean(v):
+    if isinstance(v, str):
+        return v.translate(BIDI)
+    if isinstance(v, list):
+        return [clean(x) for x in v]
+    if isinstance(v, dict):
+        return {k: clean(x) for k, x in v.items()}
+    return v
+
+
 def L(ar, en=""):
     return {"ar": ar, "en": en}
 
@@ -309,7 +322,7 @@ def sha8(path):
 
 def main():
     cfg = json.load(open(sys.argv[1]))
-    bundle = json.load(open(cfg["bundle"]))
+    bundle = clean(json.load(open(cfg["bundle"])))
     src_hash = sha8(cfg["bundle"])
     src_file = os.path.basename(cfg["bundle"])
     out_dir = cfg["out_dir"]

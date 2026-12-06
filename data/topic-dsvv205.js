@@ -1,4 +1,4 @@
-/* التحلية - هندسة الأغشية, volume 2, chapter 5. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - هندسة الأغشية, volume 2, chapter 5. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv205"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv205"] = {
      {
       "t": "formula",
       "lines": [
-       "J_w = Q_p / S , NDP = P_f − ΔP_fc/2 − π_fb + π_p"
+       "J_(w) = Q_(p) / S , NDP = P_(f) − ΔP_(fc)/2 − π_(fb) + π_(p)"
       ],
       "cap": {
        "ar": "المعادلات الأساسية — حيث J_w التدفق (لتر/م²·ساعة، LMH)، Q_p إنتاج، S المساحة، NDP ضغط التشغيل الصافي، P_f ضغط التغذية، ΔP_fc هبوط الضغط في قناة التغذية، π_fb الضغط الأسموزي للتغذية-المركّز (متوسط على سطح الغشاء بعد الاستقطاب)، π_p الضغط الأسموزي للناتج.",
@@ -297,7 +297,7 @@ window.TOPIC_CONTENT["dsvv205"] = {
      {
       "t": "formula",
       "lines": [
-       "J_w = Q_p / S , NDP = P_f − ΔP_fc/2 − π_fb + π_p"
+       "J_(w) = Q_(p) / S , NDP = P_(f) − ΔP_(fc)/2 − π_(fb) + π_(p)"
       ],
       "cap": {
        "ar": "المعادلات الأساسية — حيث J_w التدفق (لتر/م²·ساعة، LMH)، Q_p إنتاج، S المساحة، NDP ضغط التشغيل الصافي، P_f ضغط التغذية، ΔP_fc هبوط الضغط في قناة التغذية، π_fb الضغط الأسموزي للتغذية-المركّز (متوسط على سطح الغشاء بعد الاستقطاب)، π_p الضغط الأسموزي للناتج.",
@@ -467,7 +467,7 @@ window.TOPIC_CONTENT["dsvv205"] = {
       },
       "options": [
        {
-        "ar": "J_w = Q_p / S , NDP = P_f − ΔP_fc/2 − π_fb + π_p",
+        "ar": "J_(w) = Q_(p) / S , NDP = P_(f) − ΔP_(fc)/2 − π_(fb) + π_(p)",
         "en": ""
        },
        {
@@ -1032,8 +1032,8 @@ window.TOPIC_CONTENT["dsvv205"] = {
  "related": [],
  "volume": 2,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

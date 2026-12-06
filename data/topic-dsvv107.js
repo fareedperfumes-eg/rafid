@@ -1,4 +1,4 @@
-/* التحلية - الأسس العلمية للتناضح العكسي, volume 1, chapter 7. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - الأسس العلمية للتناضح العكسي, volume 1, chapter 7. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv107"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv107"] = {
      {
       "t": "formula",
       "lines": [
-       "J_w = A (ΔP − Δπ) , J_s = B ΔC"
+       "J_(w) = A (ΔP − Δπ) , J_(s) = B ΔC"
       ],
       "cap": {
        "ar": "نموذج الذوبان والانتشار — A نفاذية الماء (تعتمد على الغشاء والحرارة)، وB نفاذية الملح.",
@@ -72,7 +72,7 @@ window.TOPIC_CONTENT["dsvv107"] = {
      {
       "t": "formula",
       "lines": [
-       "Rej = 1 − C_p / C_f , مرور الملح = 1 − Rej"
+       "Rej = 1 − C_(p) / C_(f) , مرور الملح = 1 − Rej"
       ],
       "cap": {
        "ar": "الرفض ومرور الملح — ",
@@ -338,7 +338,7 @@ window.TOPIC_CONTENT["dsvv107"] = {
      {
       "t": "formula",
       "lines": [
-       "J_w = A (ΔP − Δπ) , J_s = B ΔC"
+       "J_(w) = A (ΔP − Δπ) , J_(s) = B ΔC"
       ],
       "cap": {
        "ar": "نموذج الذوبان والانتشار — A نفاذية الماء (تعتمد على الغشاء والحرارة)، وB نفاذية الملح.",
@@ -349,7 +349,7 @@ window.TOPIC_CONTENT["dsvv107"] = {
      {
       "t": "formula",
       "lines": [
-       "Rej = 1 − C_p / C_f , مرور الملح = 1 − Rej"
+       "Rej = 1 − C_(p) / C_(f) , مرور الملح = 1 − Rej"
       ],
       "cap": {
        "ar": "الرفض ومرور الملح — ",
@@ -509,7 +509,7 @@ window.TOPIC_CONTENT["dsvv107"] = {
       },
       "options": [
        {
-        "ar": "J_w = A (ΔP − Δπ) , J_s = B ΔC",
+        "ar": "J_(w) = A (ΔP − Δπ) , J_(s) = B ΔC",
         "en": ""
        },
        {
@@ -561,7 +561,7 @@ window.TOPIC_CONTENT["dsvv107"] = {
       },
       "options": [
        {
-        "ar": "Rej = 1 − C_p / C_f , مرور الملح = 1 − Rej",
+        "ar": "Rej = 1 − C_(p) / C_(f) , مرور الملح = 1 − Rej",
         "en": ""
        },
        {
@@ -1236,8 +1236,8 @@ window.TOPIC_CONTENT["dsvv107"] = {
  "related": [],
  "volume": 1,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

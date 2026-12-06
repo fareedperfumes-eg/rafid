@@ -1,4 +1,4 @@
-/* التحلية - المضخات عالية الضغط والهيدروليكا, volume 2, chapter 7. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - المضخات عالية الضغط والهيدروليكا, volume 2, chapter 7. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv207"] = {
@@ -65,7 +65,7 @@ window.TOPIC_CONTENT["dsvv207"] = {
      {
       "t": "formula",
       "lines": [
-       "P_h = Q · ΔP , P_shaft = P_h / η_pump , P_el = P_shaft / η_motor"
+       "P_(h) = Q · ΔP , P_(shaft) = P_(h) / η_(pump) , P_(el) = P_(shaft) / η_(motor)"
       ],
       "cap": {
        "ar": "الهيدروليكا الأساسية — الارتفاع (Head) H = ΔP / (ρ g).",
@@ -76,7 +76,7 @@ window.TOPIC_CONTENT["dsvv207"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_2/Q_1 = N_2/N_1 , H_2/H_1 = (N_2/N_1)^2 , P_2/P_1 = (N_2/N_1)^3"
+       "Q_(2)/Q_(1) = N_(2)/N_(1) , H_(2)/H_(1) = (N_(2)/N_(1))^(2) , P_(2)/P_(1) = (N_(2)/N_(1))^(3)"
       ],
       "cap": {
        "ar": "قوانين التشابه والمحرك متغير السرعة — ",
@@ -87,7 +87,7 @@ window.TOPIC_CONTENT["dsvv207"] = {
      {
       "t": "formula",
       "lines": [
-       "NPSH_a = (P_atm − P_v)/(ρg) + z_s − h_L"
+       "NPSH_(a) = (P_(atm) − P_(v))/(ρg) + z_(s) − h_(L)"
       ],
       "cap": {
        "ar": "NPSH والتكهف — ",
@@ -313,7 +313,7 @@ window.TOPIC_CONTENT["dsvv207"] = {
      {
       "t": "formula",
       "lines": [
-       "P_h = Q · ΔP , P_shaft = P_h / η_pump , P_el = P_shaft / η_motor"
+       "P_(h) = Q · ΔP , P_(shaft) = P_(h) / η_(pump) , P_(el) = P_(shaft) / η_(motor)"
       ],
       "cap": {
        "ar": "الهيدروليكا الأساسية — الارتفاع (Head) H = ΔP / (ρ g).",
@@ -324,7 +324,7 @@ window.TOPIC_CONTENT["dsvv207"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_2/Q_1 = N_2/N_1 , H_2/H_1 = (N_2/N_1)^2 , P_2/P_1 = (N_2/N_1)^3"
+       "Q_(2)/Q_(1) = N_(2)/N_(1) , H_(2)/H_(1) = (N_(2)/N_(1))^(2) , P_(2)/P_(1) = (N_(2)/N_(1))^(3)"
       ],
       "cap": {
        "ar": "قوانين التشابه والمحرك متغير السرعة — ",
@@ -335,7 +335,7 @@ window.TOPIC_CONTENT["dsvv207"] = {
      {
       "t": "formula",
       "lines": [
-       "NPSH_a = (P_atm − P_v)/(ρg) + z_s − h_L"
+       "NPSH_(a) = (P_(atm) − P_(v))/(ρg) + z_(s) − h_(L)"
       ],
       "cap": {
        "ar": "NPSH والتكهف — ",
@@ -537,7 +537,7 @@ window.TOPIC_CONTENT["dsvv207"] = {
       },
       "options": [
        {
-        "ar": "P_h = Q · ΔP , P_shaft = P_h / η_pump , P_el = P_shaft / η_motor",
+        "ar": "P_(h) = Q · ΔP , P_(shaft) = P_(h) / η_(pump) , P_(el) = P_(shaft) / η_(motor)",
         "en": ""
        },
        {
@@ -589,7 +589,7 @@ window.TOPIC_CONTENT["dsvv207"] = {
       },
       "options": [
        {
-        "ar": "Q_2/Q_1 = N_2/N_1 , H_2/H_1 = (N_2/N_1)^2 , P_2/P_1 = (N_2/N_1)^3",
+        "ar": "Q_(2)/Q_(1) = N_(2)/N_(1) , H_(2)/H_(1) = (N_(2)/N_(1))^(2) , P_(2)/P_(1) = (N_(2)/N_(1))^(3)",
         "en": ""
        },
        {
@@ -615,7 +615,7 @@ window.TOPIC_CONTENT["dsvv207"] = {
       },
       "options": [
        {
-        "ar": "NPSH_a = (P_atm − P_v)/(ρg) + z_s − h_L",
+        "ar": "NPSH_(a) = (P_(atm) − P_(v))/(ρg) + z_(s) − h_(L)",
         "en": ""
        },
        {
@@ -1078,8 +1078,8 @@ window.TOPIC_CONTENT["dsvv207"] = {
  "related": [],
  "volume": 2,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

@@ -1,4 +1,4 @@
-/* التحلية - معايير جودة المياه وتحليلها, volume 1, chapter 4. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - معايير جودة المياه وتحليلها, volume 1, chapter 4. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv104"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv104"] = {
      {
       "t": "formula",
       "lines": [
-       "SDI_T = 100 · (1 − t_1 / t_2)T"
+       "SDI_(T) = 100 · (1 − t_(1) / t_(2))T"
       ],
       "cap": {
        "ar": "مؤشر كثافة الطمي (SDI) — حيث t1 زمن جمع أول 500 مل (ثانية)، وt2 زمن جمع 500 مل بعد مرور T دقيقة (ثانية)، وT الزمن الكلي (دقيقة).",
@@ -83,7 +83,7 @@ window.TOPIC_CONTENT["dsvv104"] = {
      {
       "t": "formula",
       "lines": [
-       "LSI = pH − pH_s , pH_s = (9.3 + A + B) − (C + D)"
+       "LSI = pH − pH_(s) , pH_(s) = (9.3 + A + B) − (C + D)"
       ],
       "cap": {
        "ar": "مؤشرات التشبع: LSI وSDSI — حيث A = (log₁₀[TDS] − 1)/10، وB = −13.12·log₁₀(T + 273) + 34.55، وC = log₁₀[Ca²⁺ كـ CaCO₃] − 0.4، وD = log₁₀[القلوية كـ CaCO₃]، وT بالدرجة المئوية والتراكيز بملغم/لتر.",
@@ -340,7 +340,7 @@ window.TOPIC_CONTENT["dsvv104"] = {
      {
       "t": "formula",
       "lines": [
-       "SDI_T = 100 · (1 − t_1 / t_2)T"
+       "SDI_(T) = 100 · (1 − t_(1) / t_(2))T"
       ],
       "cap": {
        "ar": "مؤشر كثافة الطمي (SDI) — حيث t1 زمن جمع أول 500 مل (ثانية)، وt2 زمن جمع 500 مل بعد مرور T دقيقة (ثانية)، وT الزمن الكلي (دقيقة).",
@@ -362,7 +362,7 @@ window.TOPIC_CONTENT["dsvv104"] = {
      {
       "t": "formula",
       "lines": [
-       "LSI = pH − pH_s , pH_s = (9.3 + A + B) − (C + D)"
+       "LSI = pH − pH_(s) , pH_(s) = (9.3 + A + B) − (C + D)"
       ],
       "cap": {
        "ar": "مؤشرات التشبع: LSI وSDSI — حيث A = (log₁₀[TDS] − 1)/10، وB = −13.12·log₁₀(T + 273) + 34.55، وC = log₁₀[Ca²⁺ كـ CaCO₃] − 0.4، وD = log₁₀[القلوية كـ CaCO₃]، وT بالدرجة المئوية والتراكيز بملغم/لتر.",
@@ -583,7 +583,7 @@ window.TOPIC_CONTENT["dsvv104"] = {
       },
       "options": [
        {
-        "ar": "SDI_T = 100 · (1 − t_1 / t_2)T",
+        "ar": "SDI_(T) = 100 · (1 − t_(1) / t_(2))T",
         "en": ""
        },
        {
@@ -687,7 +687,7 @@ window.TOPIC_CONTENT["dsvv104"] = {
       },
       "options": [
        {
-        "ar": "LSI = pH − pH_s , pH_s = (9.3 + A + B) − (C + D)",
+        "ar": "LSI = pH − pH_(s) , pH_(s) = (9.3 + A + B) − (C + D)",
         "en": ""
        },
        {
@@ -1301,8 +1301,8 @@ window.TOPIC_CONTENT["dsvv104"] = {
  "related": [],
  "volume": 1,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

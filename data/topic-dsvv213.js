@@ -1,4 +1,4 @@
-/* التحلية - الطاقة والاقتصاد, volume 2, chapter 13. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - الطاقة والاقتصاد, volume 2, chapter 13. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv213"] = {
@@ -57,7 +57,7 @@ window.TOPIC_CONTENT["dsvv213"] = {
      {
       "t": "formula",
       "lines": [
-       "LCOW = (CRF × CAPEX + OPEX_annual) / (Q_p × 365 × AF)"
+       "LCOW = (CRF × CAPEX + OPEX_(annual)) / (Q_(p) × 365 × AF)"
       ],
       "cap": {
        "ar": "التكلفة — حيث CRF معامل استرداد رأس المال:",
@@ -68,7 +68,7 @@ window.TOPIC_CONTENT["dsvv213"] = {
      {
       "t": "formula",
       "lines": [
-       "CRF = i(1+i)^n / ((1+i)^n − 1)"
+       "CRF = i(1+i)^(n) / ((1+i)^(n) − 1)"
       ],
       "cap": {
        "ar": "التكلفة — ",
@@ -282,7 +282,7 @@ window.TOPIC_CONTENT["dsvv213"] = {
      {
       "t": "formula",
       "lines": [
-       "LCOW = (CRF × CAPEX + OPEX_annual) / (Q_p × 365 × AF)"
+       "LCOW = (CRF × CAPEX + OPEX_(annual)) / (Q_(p) × 365 × AF)"
       ],
       "cap": {
        "ar": "التكلفة — حيث CRF معامل استرداد رأس المال:",
@@ -293,7 +293,7 @@ window.TOPIC_CONTENT["dsvv213"] = {
      {
       "t": "formula",
       "lines": [
-       "CRF = i(1+i)^n / ((1+i)^n − 1)"
+       "CRF = i(1+i)^(n) / ((1+i)^(n) − 1)"
       ],
       "cap": {
        "ar": "التكلفة — ",
@@ -501,7 +501,7 @@ window.TOPIC_CONTENT["dsvv213"] = {
       },
       "options": [
        {
-        "ar": "LCOW = (CRF × CAPEX + OPEX_annual) / (Q_p × 365 × AF)",
+        "ar": "LCOW = (CRF × CAPEX + OPEX_(annual)) / (Q_(p) × 365 × AF)",
         "en": ""
        },
        {
@@ -553,7 +553,7 @@ window.TOPIC_CONTENT["dsvv213"] = {
       },
       "options": [
        {
-        "ar": "CRF = i(1+i)^n / ((1+i)^n − 1)",
+        "ar": "CRF = i(1+i)^(n) / ((1+i)^(n) − 1)",
         "en": ""
        },
        {
@@ -1102,8 +1102,8 @@ window.TOPIC_CONTENT["dsvv213"] = {
  "related": [],
  "volume": 2,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

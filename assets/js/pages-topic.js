@@ -458,8 +458,8 @@
         "<h1>" + App.esc(App.L(t.title)) + "</h1>" +
         '<p class="lede">' + App.esc(App.L(t.summary)) + "</p>" +
         (C && C.source ? '<p class="src-stamp">' + App.esc(
-          (App.lang === "ar" ? "المحتوى من الحزمة " : "Content from bundle ") + C.source.file +
-          (App.lang === "ar" ? " · نسخة " : " · version ") + C.source.hash) + "</p>" : "") +
+          (App.lang === "ar" ? "المحتوى من الحزمة " : "Content from bundle ") + App.ltr(C.source.file) +
+          (App.lang === "ar" ? " · نسخة " : " · version ") + App.ltr(C.source.hash)) + "</p>" : "") +
         '<div class="head-meta">' +
           (t.status === "built"
             ? '<span class="chip built dot">' + App.esc(App.t("status_built")) + "</span>"

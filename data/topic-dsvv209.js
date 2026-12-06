@@ -1,4 +1,4 @@
-/* التحلية - هندسة المعالجة اللاحقة, volume 2, chapter 9. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - هندسة المعالجة اللاحقة, volume 2, chapter 9. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv209"] = {
@@ -57,7 +57,7 @@ window.TOPIC_CONTENT["dsvv209"] = {
      {
       "t": "formula",
       "lines": [
-       "CaCO_3 + CO_2 + H_2O → Ca^2+ + 2 HCO_3^−"
+       "CaCO_(3) + CO_(2) + H_(2)O → Ca^(2+) + 2 HCO_(3)^(−)"
       ],
       "cap": {
        "ar": "الطرق الأساسية — 2.",
@@ -68,7 +68,7 @@ window.TOPIC_CONTENT["dsvv209"] = {
      {
       "t": "formula",
       "lines": [
-       "Ca(OH)_2 + 2 CO_2 → Ca^2+ + 2 HCO_3^−"
+       "Ca(OH)_(2) + 2 CO_(2) → Ca^(2+) + 2 HCO_(3)^(−)"
       ],
       "cap": {
        "ar": "الطرق الأساسية — 3.",
@@ -282,7 +282,7 @@ window.TOPIC_CONTENT["dsvv209"] = {
      {
       "t": "formula",
       "lines": [
-       "CaCO_3 + CO_2 + H_2O → Ca^2+ + 2 HCO_3^−"
+       "CaCO_(3) + CO_(2) + H_(2)O → Ca^(2+) + 2 HCO_(3)^(−)"
       ],
       "cap": {
        "ar": "الطرق الأساسية — 2.",
@@ -293,7 +293,7 @@ window.TOPIC_CONTENT["dsvv209"] = {
      {
       "t": "formula",
       "lines": [
-       "Ca(OH)_2 + 2 CO_2 → Ca^2+ + 2 HCO_3^−"
+       "Ca(OH)_(2) + 2 CO_(2) → Ca^(2+) + 2 HCO_(3)^(−)"
       ],
       "cap": {
        "ar": "الطرق الأساسية — 3.",
@@ -401,7 +401,7 @@ window.TOPIC_CONTENT["dsvv209"] = {
       },
       "options": [
        {
-        "ar": "CaCO_3 + CO_2 + H_2O → Ca^2+ + 2 HCO_3^−",
+        "ar": "CaCO_(3) + CO_(2) + H_(2)O → Ca^(2+) + 2 HCO_(3)^(−)",
         "en": ""
        },
        {
@@ -453,7 +453,7 @@ window.TOPIC_CONTENT["dsvv209"] = {
       },
       "options": [
        {
-        "ar": "Ca(OH)_2 + 2 CO_2 → Ca^2+ + 2 HCO_3^−",
+        "ar": "Ca(OH)_(2) + 2 CO_(2) → Ca^(2+) + 2 HCO_(3)^(−)",
         "en": ""
        },
        {
@@ -1002,8 +1002,8 @@ window.TOPIC_CONTENT["dsvv209"] = {
  "related": [],
  "volume": 2,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

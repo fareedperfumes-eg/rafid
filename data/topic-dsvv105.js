@@ -1,4 +1,4 @@
-/* التحلية - أساسيات معالجة المياه, volume 1, chapter 5. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - أساسيات معالجة المياه, volume 1, chapter 5. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv105"] = {
@@ -57,7 +57,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "FeCl_3 + 3 HCO_3^− → Fe(OH)_3↓ + 3 CO_2 + 3 Cl^−"
+       "FeCl_(3) + 3 HCO_(3)^(−) → Fe(OH)_(3)↓ + 3 CO_(2) + 3 Cl^(−)"
       ],
       "cap": {
        "ar": "التخثير والتلبيد — ",
@@ -68,7 +68,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "Al_2(SO_4)_3 + 6 HCO_3^− → 2 Al(OH)_3↓ + 6 CO_2 + 3 SO_4^2−"
+       "Al_(2)(SO_(4))_(3) + 6 HCO_(3)^(−) → 2 Al(OH)_(3)↓ + 6 CO_(2) + 3 SO_(4)^(2−)"
       ],
       "cap": {
        "ar": "التخثير والتلبيد — كل مليغرام من FeCl₃ يستهلك نحو 0.925 ملغم كـ CaCO₃ من القلوية، وكل ملغم من الشبّة نحو 0.505 (حسابًا من الكيمياء المتكافئة، ويتغير حسب شكل الملح المائي).",
@@ -79,7 +79,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "NaHSO_3 + HOCl → NaHSO_4 + HCl"
+       "NaHSO_(3) + HOCl → NaHSO_(4) + HCl"
       ],
       "cap": {
        "ar": "المعالجة الأولية في محطة SWRO — ",
@@ -90,7 +90,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "CaCO_3 + CO_2 + H_2O → Ca^2+ + 2 HCO_3^−"
+       "CaCO_(3) + CO_(2) + H_(2)O → Ca^(2+) + 2 HCO_(3)^(−)"
       ],
       "cap": {
        "ar": "المعالجة اللاحقة (Post-treatment): نظرة تمهيدية — ",
@@ -101,7 +101,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "Ca(OH)_2 + 2 CO_2 → Ca^2+ + 2 HCO_3^−"
+       "Ca(OH)_(2) + 2 CO_(2) → Ca^(2+) + 2 HCO_(3)^(−)"
       ],
       "cap": {
        "ar": "المعالجة اللاحقة (Post-treatment): نظرة تمهيدية — ثم يُطهَّر الماء بالكلور ويُضبط pH وفق مواصفة الشرب المحلية (يرجع المهندس إلى المواصفة السارية للدولة، ولا نكرر حدودها هنا).",
@@ -350,7 +350,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "FeCl_3 + 3 HCO_3^− → Fe(OH)_3↓ + 3 CO_2 + 3 Cl^−"
+       "FeCl_(3) + 3 HCO_(3)^(−) → Fe(OH)_(3)↓ + 3 CO_(2) + 3 Cl^(−)"
       ],
       "cap": {
        "ar": "التخثير والتلبيد — ",
@@ -361,7 +361,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "Al_2(SO_4)_3 + 6 HCO_3^− → 2 Al(OH)_3↓ + 6 CO_2 + 3 SO_4^2−"
+       "Al_(2)(SO_(4))_(3) + 6 HCO_(3)^(−) → 2 Al(OH)_(3)↓ + 6 CO_(2) + 3 SO_(4)^(2−)"
       ],
       "cap": {
        "ar": "التخثير والتلبيد — كل مليغرام من FeCl₃ يستهلك نحو 0.925 ملغم كـ CaCO₃ من القلوية، وكل ملغم من الشبّة نحو 0.505 (حسابًا من الكيمياء المتكافئة، ويتغير حسب شكل الملح المائي).",
@@ -372,7 +372,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "NaHSO_3 + HOCl → NaHSO_4 + HCl"
+       "NaHSO_(3) + HOCl → NaHSO_(4) + HCl"
       ],
       "cap": {
        "ar": "المعالجة الأولية في محطة SWRO — ",
@@ -383,7 +383,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "CaCO_3 + CO_2 + H_2O → Ca^2+ + 2 HCO_3^−"
+       "CaCO_(3) + CO_(2) + H_(2)O → Ca^(2+) + 2 HCO_(3)^(−)"
       ],
       "cap": {
        "ar": "المعالجة اللاحقة (Post-treatment): نظرة تمهيدية — ",
@@ -394,7 +394,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
      {
       "t": "formula",
       "lines": [
-       "Ca(OH)_2 + 2 CO_2 → Ca^2+ + 2 HCO_3^−"
+       "Ca(OH)_(2) + 2 CO_(2) → Ca^(2+) + 2 HCO_(3)^(−)"
       ],
       "cap": {
        "ar": "المعالجة اللاحقة (Post-treatment): نظرة تمهيدية — ثم يُطهَّر الماء بالكلور ويُضبط pH وفق مواصفة الشرب المحلية (يرجع المهندس إلى المواصفة السارية للدولة، ولا نكرر حدودها هنا).",
@@ -482,7 +482,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
       },
       "options": [
        {
-        "ar": "FeCl_3 + 3 HCO_3^− → Fe(OH)_3↓ + 3 CO_2 + 3 Cl^−",
+        "ar": "FeCl_(3) + 3 HCO_(3)^(−) → Fe(OH)_(3)↓ + 3 CO_(2) + 3 Cl^(−)",
         "en": ""
        },
        {
@@ -508,7 +508,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
       },
       "options": [
        {
-        "ar": "Al_2(SO_4)_3 + 6 HCO_3^− → 2 Al(OH)_3↓ + 6 CO_2 + 3 SO_4^2−",
+        "ar": "Al_(2)(SO_(4))_(3) + 6 HCO_(3)^(−) → 2 Al(OH)_(3)↓ + 6 CO_(2) + 3 SO_(4)^(2−)",
         "en": ""
        },
        {
@@ -560,7 +560,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
       },
       "options": [
        {
-        "ar": "NaHSO_3 + HOCl → NaHSO_4 + HCl",
+        "ar": "NaHSO_(3) + HOCl → NaHSO_(4) + HCl",
         "en": ""
        },
        {
@@ -586,7 +586,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
       },
       "options": [
        {
-        "ar": "CaCO_3 + CO_2 + H_2O → Ca^2+ + 2 HCO_3^−",
+        "ar": "CaCO_(3) + CO_(2) + H_(2)O → Ca^(2+) + 2 HCO_(3)^(−)",
         "en": ""
        },
        {
@@ -612,7 +612,7 @@ window.TOPIC_CONTENT["dsvv105"] = {
       },
       "options": [
        {
-        "ar": "Ca(OH)_2 + 2 CO_2 → Ca^2+ + 2 HCO_3^−",
+        "ar": "Ca(OH)_(2) + 2 CO_(2) → Ca^(2+) + 2 HCO_(3)^(−)",
         "en": ""
        },
        {
@@ -1273,8 +1273,8 @@ window.TOPIC_CONTENT["dsvv105"] = {
  "related": [],
  "volume": 1,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

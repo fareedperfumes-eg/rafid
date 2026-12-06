@@ -1,4 +1,4 @@
-/* التحلية - القياس والتحكم, volume 3, chapter 7. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - القياس والتحكم, volume 3, chapter 7. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv307"] = {
@@ -61,7 +61,7 @@ window.TOPIC_CONTENT["dsvv307"] = {
      {
       "t": "formula",
       "lines": [
-       "u(t) = K_p·e(t) + K_i∫e(t)dt + K_d·de/dt"
+       "u(t) = K_(p)·e(t) + K_(i)∫e(t)dt + K_(d)·de/dt"
       ],
       "cap": {
        "ar": "حلقة التحكم PID — - P: استجابة سريعة، لكن تبقى انحرافًا ثابتًا.",
@@ -282,7 +282,7 @@ window.TOPIC_CONTENT["dsvv307"] = {
      {
       "t": "formula",
       "lines": [
-       "u(t) = K_p·e(t) + K_i∫e(t)dt + K_d·de/dt"
+       "u(t) = K_(p)·e(t) + K_(i)∫e(t)dt + K_(d)·de/dt"
       ],
       "cap": {
        "ar": "حلقة التحكم PID — - P: استجابة سريعة، لكن تبقى انحرافًا ثابتًا.",
@@ -462,7 +462,7 @@ window.TOPIC_CONTENT["dsvv307"] = {
       },
       "options": [
        {
-        "ar": "u(t) = K_p·e(t) + K_i∫e(t)dt + K_d·de/dt",
+        "ar": "u(t) = K_(p)·e(t) + K_(i)∫e(t)dt + K_(d)·de/dt",
         "en": ""
        },
        {
@@ -1000,8 +1000,8 @@ window.TOPIC_CONTENT["dsvv307"] = {
  "related": [],
  "volume": 3,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };

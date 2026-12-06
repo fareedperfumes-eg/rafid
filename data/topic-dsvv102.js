@@ -1,4 +1,4 @@
-/* التحلية - أساسيات علوم المياه, volume 1, chapter 2. Generated from syllabus-desalination-c38b766d.json */
+/* التحلية - أساسيات علوم المياه, volume 1, chapter 2. Generated from syllabus-desalination-379c77ff.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv102"] = {
@@ -83,7 +83,7 @@ window.TOPIC_CONTENT["dsvv102"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_f = Q_p + Q_c"
+       "Q_(f) = Q_(p) + Q_(c)"
       ],
       "cap": {
        "ar": "حفظ المادة والطاقة: ميزان محطة تحلية — ",
@@ -94,7 +94,7 @@ window.TOPIC_CONTENT["dsvv102"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_f · C_f = Q_p · C_p + Q_c · C_c"
+       "Q_(f) · C_(f) = Q_(p) · C_(p) + Q_(c) · C_(c)"
       ],
       "cap": {
        "ar": "حفظ المادة والطاقة: ميزان محطة تحلية — حيث Qc تدفق المركّز (m³/h)، وC التركيز (mg/L) مع الرموز السفلية f للتغذية وp للنفاذ وc للمركّز.",
@@ -105,7 +105,7 @@ window.TOPIC_CONTENT["dsvv102"] = {
      {
       "t": "formula",
       "lines": [
-       "P_hyd = Q · ΔP , P_shaft = P_hyd / η"
+       "P_(hyd) = Q · ΔP , P_(shaft) = P_(hyd) / η"
       ],
       "cap": {
        "ar": "حفظ المادة والطاقة: ميزان محطة تحلية — حيث Q بـ m³/s وΔP بـ Pa فتخرج القدرة بالواط، وη كفاءة المضخة (بلا بُعد).",
@@ -383,7 +383,7 @@ window.TOPIC_CONTENT["dsvv102"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_f = Q_p + Q_c"
+       "Q_(f) = Q_(p) + Q_(c)"
       ],
       "cap": {
        "ar": "حفظ المادة والطاقة: ميزان محطة تحلية — ",
@@ -394,7 +394,7 @@ window.TOPIC_CONTENT["dsvv102"] = {
      {
       "t": "formula",
       "lines": [
-       "Q_f · C_f = Q_p · C_p + Q_c · C_c"
+       "Q_(f) · C_(f) = Q_(p) · C_(p) + Q_(c) · C_(c)"
       ],
       "cap": {
        "ar": "حفظ المادة والطاقة: ميزان محطة تحلية — حيث Qc تدفق المركّز (m³/h)، وC التركيز (mg/L) مع الرموز السفلية f للتغذية وp للنفاذ وc للمركّز.",
@@ -405,7 +405,7 @@ window.TOPIC_CONTENT["dsvv102"] = {
      {
       "t": "formula",
       "lines": [
-       "P_hyd = Q · ΔP , P_shaft = P_hyd / η"
+       "P_(hyd) = Q · ΔP , P_(shaft) = P_(hyd) / η"
       ],
       "cap": {
        "ar": "حفظ المادة والطاقة: ميزان محطة تحلية — حيث Q بـ m³/s وΔP بـ Pa فتخرج القدرة بالواط، وη كفاءة المضخة (بلا بُعد).",
@@ -689,11 +689,11 @@ window.TOPIC_CONTENT["dsvv102"] = {
         "en": ""
        },
        {
-        "ar": "I = ½ Σ m_i z_i^2",
+        "ar": "I = ½ Σ m_(i) z_(i)^(2)",
         "en": ""
        },
        {
-        "ar": "SDI_T = 100 · (1 − t_1 / t_2)T",
+        "ar": "SDI_(T) = 100 · (1 − t_(1) / t_(2))T",
         "en": ""
        }
       ],
@@ -741,11 +741,11 @@ window.TOPIC_CONTENT["dsvv102"] = {
         "en": ""
        },
        {
-        "ar": "I = ½ Σ m_i z_i^2",
+        "ar": "I = ½ Σ m_(i) z_(i)^(2)",
         "en": ""
        },
        {
-        "ar": "SDI_T = 100 · (1 − t_1 / t_2)T",
+        "ar": "SDI_(T) = 100 · (1 − t_(1) / t_(2))T",
         "en": ""
        }
       ],
@@ -789,15 +789,15 @@ window.TOPIC_CONTENT["dsvv102"] = {
       },
       "options": [
        {
-        "ar": "Q_f = Q_p + Q_c",
+        "ar": "Q_(f) = Q_(p) + Q_(c)",
         "en": ""
        },
        {
-        "ar": "I = ½ Σ m_i z_i^2",
+        "ar": "I = ½ Σ m_(i) z_(i)^(2)",
         "en": ""
        },
        {
-        "ar": "SDI_T = 100 · (1 − t_1 / t_2)T",
+        "ar": "SDI_(T) = 100 · (1 − t_(1) / t_(2))T",
         "en": ""
        }
       ],
@@ -815,15 +815,15 @@ window.TOPIC_CONTENT["dsvv102"] = {
       },
       "options": [
        {
-        "ar": "Q_f · C_f = Q_p · C_p + Q_c · C_c",
+        "ar": "Q_(f) · C_(f) = Q_(p) · C_(p) + Q_(c) · C_(c)",
         "en": ""
        },
        {
-        "ar": "I = ½ Σ m_i z_i^2",
+        "ar": "I = ½ Σ m_(i) z_(i)^(2)",
         "en": ""
        },
        {
-        "ar": "SDI_T = 100 · (1 − t_1 / t_2)T",
+        "ar": "SDI_(T) = 100 · (1 − t_(1) / t_(2))T",
         "en": ""
        }
       ],
@@ -867,15 +867,15 @@ window.TOPIC_CONTENT["dsvv102"] = {
       },
       "options": [
        {
-        "ar": "P_hyd = Q · ΔP , P_shaft = P_hyd / η",
+        "ar": "P_(hyd) = Q · ΔP , P_(shaft) = P_(hyd) / η",
         "en": ""
        },
        {
-        "ar": "I = ½ Σ m_i z_i^2",
+        "ar": "I = ½ Σ m_(i) z_(i)^(2)",
         "en": ""
        },
        {
-        "ar": "SDI_T = 100 · (1 − t_1 / t_2)T",
+        "ar": "SDI_(T) = 100 · (1 − t_(1) / t_(2))T",
         "en": ""
        }
       ],
@@ -1468,8 +1468,8 @@ window.TOPIC_CONTENT["dsvv102"] = {
  "related": [],
  "volume": 1,
  "source": {
-  "file": "syllabus-desalination-c38b766d.json",
-  "hash": "5de4d57957e5",
+  "file": "syllabus-desalination-379c77ff.json",
+  "hash": "57770eea11a5",
   "kind": "syllabus bundle"
  }
 };
