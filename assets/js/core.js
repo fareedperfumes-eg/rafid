@@ -327,7 +327,7 @@
       ["cards", "flashcards.html", ar ? "البطاقات" : "Flashcards"],
       ["library", "library/", ar ? "المكتبة الهندسية" : "Library"],
       ["projects", "projects.html", ar ? "المشروعات" : "Projects"],
-      ["ask", "ask.html", ar ? "اسأل المهندس" : "Ask the engineer"]
+      ["ask", "tutor.html", ar ? "اسأل المهندس" : "Ask the engineer"]
     ];
     var links = nav.map(function (n) {
       return '<a href="' + n[1] + '"' + (active === n[0] ? ' aria-current="page"' : "") + ">" + App.esc(n[2]) + "</a>";
