@@ -76,7 +76,11 @@ function copyDir(from, to) {
 }
 
 console.log(`\n▸ 1/4 بناء الموقع (basePath ${BASE_PATH})`);
-run(`npx next build`, { env: { ...process.env, NEXT_PUBLIC_BASE_PATH: BASE_PATH } });
+if (process.env.SKIP_BUILD === "1") {
+  console.log("  تخطي البناء — استخدام out/ الموجودة (SKIP_BUILD=1)");
+} else {
+  run(`npx next build`, { env: { ...process.env, NEXT_PUBLIC_BASE_PATH: BASE_PATH } });
+}
 if (!fs.existsSync(path.join(OUT, "index.html"))) throw new Error("البناء لم ينتج out/index.html");
 
 console.log("▸ 2/4 تجهيز مجلد النشر (البناء + الأرشيف + التحويلات)");
