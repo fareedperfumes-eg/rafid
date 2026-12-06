@@ -6,37 +6,44 @@
 <title>منصة الري والهيدروليكا | Irrigation & Hydraulics</title>
 <meta name="description" content="منصة تعليمية متدرجة لهندسة المياه والري: مسارات في المساحة والتصميم وتبطين القنوات والفيضانات والمياه الجوفية، بدروس وأمثلة محلولة وامتحانات وخرائط ذهنية.">
 <meta name="color-scheme" content="light">
-<link rel="stylesheet" href="assets/css/style.css">
+<style>
+/* paint before any script runs: the bar and the page box are CSS only */
+html,body{margin:0;background:#fbfaf7}
+.sk-head{height:64px;border-bottom:1px solid #e6e2d8;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff}
+.sk-mark{width:30px;height:30px;border-radius:8px;background:#0a5c63;opacity:.9}
+.sk-line{height:10px;border-radius:6px;background:#eceadf}
+.sk-line.w1{width:38%}.sk-line.w2{width:64%}.sk-line.w3{width:52%}
+.sk-main{padding:26px 16px;max-width:1120px;margin:0 auto;display:grid;gap:14px}
+.sk-hero{display:grid;gap:12px;padding:18px 0 6px}
+.sk-box{height:140px;border-radius:14px;background:#f1efe7}
+@media(prefers-color-scheme:dark){html,body{background:#101413}.sk-head{background:#151b1a;border-color:#243030}.sk-line{background:#222c2b}.sk-box{background:#182020}}
+</style>
+<link rel="stylesheet" href="assets/css/style.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="assets/css/style.css"></noscript>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/plex-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/plex-latin-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/plex-latin-700.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body data-page="home" data-nav="home">
-<main id="main"></main>
-<script src="data/brand.js"></script>
-<script src="data/topic-status.js"></script>
-<script src="data/levels.js"></script>
-<script src="data/spine.js"></script>
-<script src="data/curriculum-a.js"></script>
-<script src="data/curriculum-b.js"></script>
-<script src="data/curriculum-gen.js"></script>
-<script src="data/references.js"></script>
-<script src="data/bundles.js"></script>
-<script src="data/library.js"></script>
-<script src="design/hero3d.js"></script>
-<script src="assets/js/core.js"></script>
-<script src="assets/js/mindmap.js"></script>
-<script src="assets/js/deck.js"></script>
-<script src="assets/js/opt-shuffle.js"></script>
-<script src="assets/js/pages.js"></script>
-<script src="assets/js/pages-topic.js"></script>
-<script src="assets/js/pages-refs.js"></script>
-<script src="assets/js/pages-learn.js"></script>
-<script src="assets/js/pages-site.js"></script>
-<script src="assets/js/spine.js"></script>
-<script src="assets/js/player.js"></script>
-<script>App.boot();</script>
+<main id="main"><div id="sk" aria-hidden="true"><div class="sk-head"><span class="sk-mark"></span><span class="sk-line w1"></span></div><div class="sk-main"><div class="sk-hero"><span class="sk-line w2" style="height:26px"></span><span class="sk-line w3"></span></div><div class="sk-box"></div></div></div></main>
+<script defer src="data/brand.js"></script>
+<script defer src="data/topic-status.js"></script>
+<script defer src="data/levels.js"></script>
+<script defer src="data/spine.js"></script>
+<script defer src="data/curriculum-a.js"></script>
+<script defer src="data/curriculum-b.js"></script>
+<script defer src="data/references.js"></script>
+<script defer src="data/bundles.js"></script>
+<script defer src="data/library.js"></script>
+<script defer src="design/hero3d.js"></script>
+<script defer src="assets/js/core.js"></script>
+<script defer src="assets/js/mindmap.js"></script>
+<script defer src="assets/js/deck.js"></script>
+<script defer src="assets/js/opt-shuffle.js"></script>
+<script defer src="assets/js/pages.js"></script>
+<script defer src="assets/js/pages-site.js"></script>
+<script defer src="assets/js/spine.js"></script>
+<script defer src="assets/js/player.js"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){window.App&&App.boot();});</script>
 </body>
 </html>
