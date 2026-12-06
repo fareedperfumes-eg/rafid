@@ -570,3 +570,11 @@ html[dir="ltr"] .slide-formula .cap{direction:ltr}
 /* numbers that must not be reordered by bidi (5 / 6, 7/10) */
 .dash-stat b,.topic-score .cell,.exam-top .score,.lvl .st,.deck-count,.sh-n{unicode-bidi:isolate}
 .dash-stat b,.topic-score .cell,.exam-top .score{direction:ltr}
+
+.slide-formula .fx sup,.slide-formula .fx sub{font-size:.68em;line-height:0}
+.slide-formula .fx sup{vertical-align:super}
+.slide-formula .fx sub{vertical-align:sub}
+.slide-formula .cap-src{display:inline-block;direction:rtl;font-family:var(--sans);font-size:11px;color:var(--ink-3);margin-inline-start:6px;opacity:.85}
+.slide-formula .cap-src.vol{opacity:.75}
+html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
+@media(max-width:560px){.slide-formula .fx{font-size:15px;line-height:2.1}.slide-formula .fx sup,.slide-formula .fx sub{font-size:.6em}}

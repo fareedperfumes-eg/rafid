@@ -108,6 +108,16 @@
       add("topic", App.L(t.title), App.L(t.summary) + " " + (t.outline || []).map(App.L).join(" "),
         "topic.html?topic=" + t.id, App.L(App.track(t.track).title));
     });
+    var IDX = window.SEARCH_INDEX;
+    if (IDX && IDX.length) {
+      IDX.forEach(function (row) {
+        var topic = App.topic(row.id);
+        if (!topic) return;
+        var trk = App.track(row.track);
+        add("lesson", row.t, row.txt, "topic.html?topic=" + row.id, trk ? App.L(trk.title) : "");
+      });
+      return;
+    }
     var CONTENT = window.TOPIC_CONTENT || {};
     Object.keys(CONTENT).forEach(function (tid) {
       var topic = App.topic(tid);

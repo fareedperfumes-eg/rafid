@@ -1,0 +1,181 @@
+{
+ "topics": [
+  {
+   "id": "wsgv101",
+   "volume": 1,
+   "n": 1,
+   "title": "الماء في الطبيعة والدورة الهيدرولوجية",
+   "path": "data/topic-wsgv101.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 28
+  },
+  {
+   "id": "wsgv102",
+   "volume": 1,
+   "n": 2,
+   "title": "خصائص الماء والوحدات الهندسية",
+   "path": "data/topic-wsgv102.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 20
+  },
+  {
+   "id": "wsgv103",
+   "volume": 1,
+   "n": 3,
+   "title": "الهيدروستاتيكا",
+   "path": "data/topic-wsgv103.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 24
+  },
+  {
+   "id": "wsgv104",
+   "volume": 1,
+   "n": 4,
+   "title": "معادلة الطاقة والاستمرارية",
+   "path": "data/topic-wsgv104.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 16
+  },
+  {
+   "id": "wsgv105",
+   "volume": 1,
+   "n": 5,
+   "title": "التدفق في الأنابيب",
+   "path": "data/topic-wsgv105.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 26
+  },
+  {
+   "id": "wsgv106",
+   "volume": 1,
+   "n": 6,
+   "title": "التدفق في القنوات المفتوحة",
+   "path": "data/topic-wsgv106.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 47
+  },
+  {
+   "id": "wsgv107",
+   "volume": 1,
+   "n": 7,
+   "title": "التدفق عبر المنشآت",
+   "path": "data/topic-wsgv107.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 19
+  },
+  {
+   "id": "wsgv108",
+   "volume": 1,
+   "n": 8,
+   "title": "التدفق في الوسط المسامي",
+   "path": "data/topic-wsgv108.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 34
+  },
+  {
+   "id": "wsgv109",
+   "volume": 1,
+   "n": 9,
+   "title": "الهيدرولوجيا الإحصائية",
+   "path": "data/topic-wsgv109.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 33
+  },
+  {
+   "id": "wsgv110",
+   "volume": 1,
+   "n": 10,
+   "title": "المطر والجريان",
+   "path": "data/topic-wsgv110.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 34
+  },
+  {
+   "id": "wsgv111",
+   "volume": 1,
+   "n": 11,
+   "title": "نقل الرواسب",
+   "path": "data/topic-wsgv111.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 31
+  },
+  {
+   "id": "wsgv112",
+   "volume": 1,
+   "n": 12,
+   "title": "ميكانيكا التربة",
+   "path": "data/topic-wsgv112.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 32
+  },
+  {
+   "id": "wsgv113",
+   "volume": 1,
+   "n": 13,
+   "title": "الجيوتكنيك والجيوسينثيتيك",
+   "path": "data/topic-wsgv113.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 20
+  },
+  {
+   "id": "wsgv114",
+   "volume": 1,
+   "n": 14,
+   "title": "كيمياء المياه",
+   "path": "data/topic-wsgv114.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 21
+  },
+  {
+   "id": "wsgv115",
+   "volume": 1,
+   "n": 15,
+   "title": "القياس وعدم اليقين",
+   "path": "data/topic-wsgv115.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 15
+  },
+  {
+   "id": "wsgv116",
+   "volume": 1,
+   "n": 16,
+   "title": "الاقتصاد والكميات والبرمجيات",
+   "path": "data/topic-wsgv116.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 15
+  }
+ ],
+ "skipped": []
+}

@@ -1,0 +1,459 @@
+{
+ "topics": [
+  {
+   "id": "dsvv101",
+   "volume": 1,
+   "n": 1,
+   "title": "مدخل إلى تحلية المياه",
+   "path": "data/topic-dsvv101.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 17
+  },
+  {
+   "id": "dsvv102",
+   "volume": 1,
+   "n": 2,
+   "title": "أساسيات علوم المياه",
+   "path": "data/topic-dsvv102.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 34
+  },
+  {
+   "id": "dsvv103",
+   "volume": 1,
+   "n": 3,
+   "title": "كيمياء مياه البحر",
+   "path": "data/topic-dsvv103.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 20
+  },
+  {
+   "id": "dsvv104",
+   "volume": 1,
+   "n": 4,
+   "title": "معايير جودة المياه وتحليلها",
+   "path": "data/topic-dsvv104.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 29
+  },
+  {
+   "id": "dsvv105",
+   "volume": 1,
+   "n": 5,
+   "title": "أساسيات معالجة المياه",
+   "path": "data/topic-dsvv105.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 30
+  },
+  {
+   "id": "dsvv106",
+   "volume": 1,
+   "n": 6,
+   "title": "نظرة عامة على تكنولوجيات التحلية",
+   "path": "data/topic-dsvv106.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 27
+  },
+  {
+   "id": "dsvv107",
+   "volume": 1,
+   "n": 7,
+   "title": "الأسس العلمية للتناضح العكسي",
+   "path": "data/topic-dsvv107.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 28
+  },
+  {
+   "id": "dsvv201",
+   "volume": 2,
+   "n": 1,
+   "title": "نظرة شاملة على عملية التناضح العكسي لمياه البحر",
+   "path": "data/topic-dsvv201.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 18
+  },
+  {
+   "id": "dsvv202",
+   "volume": 2,
+   "n": 2,
+   "title": "هندسة مآخذ مياه البحر",
+   "path": "data/topic-dsvv202.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 16
+  },
+  {
+   "id": "dsvv203",
+   "volume": 2,
+   "n": 3,
+   "title": "هندسة المعالجة الأولية",
+   "path": "data/topic-dsvv203.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv204",
+   "volume": 2,
+   "n": 4,
+   "title": "منظومات الجرعات الكيميائية",
+   "path": "data/topic-dsvv204.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 19
+  },
+  {
+   "id": "dsvv205",
+   "volume": 2,
+   "n": 5,
+   "title": "هندسة الأغشية",
+   "path": "data/topic-dsvv205.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 16
+  },
+  {
+   "id": "dsvv206",
+   "volume": 2,
+   "n": 6,
+   "title": "تشكيلات أنظمة SWRO",
+   "path": "data/topic-dsvv206.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 16
+  },
+  {
+   "id": "dsvv207",
+   "volume": 2,
+   "n": 7,
+   "title": "المضخات عالية الضغط والهيدروليكا",
+   "path": "data/topic-dsvv207.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 20
+  },
+  {
+   "id": "dsvv208",
+   "volume": 2,
+   "n": 8,
+   "title": "أجهزة استرجاع الطاقة",
+   "path": "data/topic-dsvv208.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv209",
+   "volume": 2,
+   "n": 9,
+   "title": "هندسة المعالجة اللاحقة",
+   "path": "data/topic-dsvv209.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 16
+  },
+  {
+   "id": "dsvv210",
+   "volume": 2,
+   "n": 10,
+   "title": "المعدات الميكانيكية والكهربائية",
+   "path": "data/topic-dsvv210.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv211",
+   "volume": 2,
+   "n": 11,
+   "title": "منهجية التصميم الكاملة",
+   "path": "data/topic-dsvv211.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv212",
+   "volume": 2,
+   "n": 12,
+   "title": "برامج الهندسة وأدوات التصميم",
+   "path": "data/topic-dsvv212.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv213",
+   "volume": 2,
+   "n": 13,
+   "title": "الطاقة والاقتصاد",
+   "path": "data/topic-dsvv213.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 16
+  },
+  {
+   "id": "dsvv301",
+   "volume": 3,
+   "n": 1,
+   "title": "تشغيل المحطة",
+   "path": "data/topic-dsvv301.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv302",
+   "volume": 3,
+   "n": 2,
+   "title": "مراقبة أداء التناضح العكسي",
+   "path": "data/topic-dsvv302.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 16
+  },
+  {
+   "id": "dsvv303",
+   "volume": 3,
+   "n": 3,
+   "title": "تلوث الأغشية والترسبات",
+   "path": "data/topic-dsvv303.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 15
+  },
+  {
+   "id": "dsvv304",
+   "volume": 3,
+   "n": 4,
+   "title": "التنظيف الكيميائي في الموقع",
+   "path": "data/topic-dsvv304.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv305",
+   "volume": 3,
+   "n": 5,
+   "title": "حفظ الأغشية وفحصها بعد الاستخدام",
+   "path": "data/topic-dsvv305.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv306",
+   "volume": 3,
+   "n": 6,
+   "title": "استكشاف الأعطال",
+   "path": "data/topic-dsvv306.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv307",
+   "volume": 3,
+   "n": 7,
+   "title": "القياس والتحكم",
+   "path": "data/topic-dsvv307.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 15
+  },
+  {
+   "id": "dsvv308",
+   "volume": 3,
+   "n": 8,
+   "title": "مخططات PFD وP&ID",
+   "path": "data/topic-dsvv308.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 16
+  },
+  {
+   "id": "dsvv309",
+   "volume": 3,
+   "n": 9,
+   "title": "هندسة الصيانة",
+   "path": "data/topic-dsvv309.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 27
+  },
+  {
+   "id": "dsvv310",
+   "volume": 3,
+   "n": 10,
+   "title": "إدارة البيئة والصحة والسلامة",
+   "path": "data/topic-dsvv310.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 25
+  },
+  {
+   "id": "dsvv401",
+   "volume": 4,
+   "n": 1,
+   "title": "التحلية الحرارية بالتفصيل",
+   "path": "data/topic-dsvv401.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 34
+  },
+  {
+   "id": "dsvv402",
+   "volume": 4,
+   "n": 2,
+   "title": "إدارة المحلول المركّز والهندسة البيئية",
+   "path": "data/topic-dsvv402.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 20
+  },
+  {
+   "id": "dsvv403",
+   "volume": 4,
+   "n": 3,
+   "title": "دراسات حالة صناعية حقيقية",
+   "path": "data/topic-dsvv403.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv404",
+   "volume": 4,
+   "n": 4,
+   "title": "مشروع تصميم SWRO تعليمي كامل",
+   "path": "data/topic-dsvv404.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 30
+  },
+  {
+   "id": "dsvv405",
+   "volume": 4,
+   "n": 5,
+   "title": "أحدث الابتكارات والتقنيات المستقبلية",
+   "path": "data/topic-dsvv405.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv406",
+   "volume": 4,
+   "n": 6,
+   "title": "التطوير المهني للمهندس",
+   "path": "data/topic-dsvv406.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv407",
+   "volume": 4,
+   "n": 7,
+   "title": "الإعداد للمقابلات الفنية",
+   "path": "data/topic-dsvv407.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv408",
+   "volume": 4,
+   "n": 8,
+   "title": "المعجم العربي الإنجليزي الشامل",
+   "path": "data/topic-dsvv408.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  },
+  {
+   "id": "dsvv409",
+   "volume": 4,
+   "n": 9,
+   "title": "مكتبة المراجع الموحدة",
+   "path": "data/topic-dsvv409.js",
+   "quiz": 6,
+   "exam": 10,
+   "interview": 5,
+   "bank": 14
+  }
+ ],
+ "skipped": [
+  {
+   "volume": 1,
+   "n": 8,
+   "title": "حالة الفن والفجوات البحثية",
+   "reason": "no concepts, formulas or figures in the bundle"
+  },
+  {
+   "volume": 2,
+   "n": 14,
+   "title": "حالة الفن والفجوات البحثية",
+   "reason": "no concepts, formulas or figures in the bundle"
+  },
+  {
+   "volume": 3,
+   "n": 11,
+   "title": "حالة الفن والفجوات البحثية",
+   "reason": "no concepts, formulas or figures in the bundle"
+  },
+  {
+   "volume": 4,
+   "n": 10,
+   "title": "حالة الفن والفجوات البحثية",
+   "reason": "no concepts, formulas or figures in the bundle"
+  }
+ ]
+}

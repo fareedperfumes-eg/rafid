@@ -271,6 +271,19 @@
     var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(window.location.search);
     return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
   };
+
+  /* Equations: turn the volume's own notation into real superscript and subscript.
+     Handles x^{2}, x_{f}, x^(2/3) and x_(f) plus the bare x^2 / x_2 forms. */
+  App.math = function (s) {
+    var out = App.esc(s);
+    out = out.replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>")
+             .replace(/_\{([^}]*)\}/g, "<sub>$1</sub>")
+             .replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>")
+             .replace(/_\(([^)]*)\)/g, "<sub>$1</sub>")
+             .replace(/\^([0-9A-Za-z]+)/g, "<sup>$1</sup>")
+             .replace(/_([0-9A-Za-z]+)/g, "<sub>$1</sub>");
+    return out;
+  };
   App.fmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
   App.bar = function (pct, cls) {
     return '<div class="bar ' + (cls || "") + '" role="progressbar" aria-valuenow="' + pct +
@@ -413,8 +426,23 @@
   };
 
   App.boot = function () {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { App.render(); });
-    } else { App.render(); }
+    function go() {
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { App.render(); });
+      } else { App.render(); }
+    }
+    /* Topic pages load only their own chapter file, so the index stays light. */
+    if ((document.body.getAttribute("data-page") || "") === "topic") {
+      var id = App.qs("topic") || "cl-seepage";
+      if (!(window.TOPIC_CONTENT && window.TOPIC_CONTENT[id])) {
+        var sc = document.createElement("script");
+        sc.src = "data/topic-" + id + ".js";
+        sc.onload = go;
+        sc.onerror = go;
+        document.head.appendChild(sc);
+        return;
+      }
+    }
+    go();
   };
 })();

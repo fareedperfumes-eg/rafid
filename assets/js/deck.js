@@ -72,7 +72,7 @@
       if (b.t === "formula") {
         push({
           title: cur.title, kicker: cur.kicker, body: [], kind: "formula",
-          visual: { type: "formula", lines: b.lines, cap: b.cap ? App.L(b.cap) : "" }
+          visual: { type: "formula", lines: b.lines, cap: b.cap ? App.L(b.cap) : "", noteKind: b.noteKind || "" }
         });
         return;
       }
@@ -112,9 +112,13 @@
       }).join("") + "</" + tag + ">";
     }
     if (v.type === "formula") {
+      var srcLabel = "";
+      if (v.cap && v.noteKind === "ours") {
+        srcLabel = '<span class="cap-src rv">' + esc(App.lang === "ar" ? "· شرح من صياغتنا" : "· our gloss") + "</span>";
+      }
       return '<div class="slide-formula">' + v.lines.map(function (l, i) {
-        return '<div class="fx rv" style="--i:' + i + '">' + esc(l) + "</div>";
-      }).join("") + (v.cap ? '<span class="cap rv" style="--i:' + v.lines.length + '">' + esc(v.cap) + "</span>" : "") + "</div>";
+        return '<div class="fx rv" style="--i:' + i + '">' + App.math(l) + "</div>";
+      }).join("") + srcLabel + (v.cap ? '<span class="cap rv" style="--i:' + v.lines.length + '">' + esc(v.cap) + "</span>" : "") + "</div>";
     }
     if (v.type === "table") {
       var t = v.table;
