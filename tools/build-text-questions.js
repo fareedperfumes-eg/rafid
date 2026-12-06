@@ -87,23 +87,42 @@ function build(t, id) {
   });
 
   const pick = (cands, answer) => {
+    /* distractors of the same kind and the same size, with one longer and one
+       shorter than the answer, so its length never gives it away */
     const a = clean(answer).length;
-    return cands.map(clean)
-      .filter((c, i) => c && c.length <= 90 && c !== clean(answer) &&
-        c.indexOf(clean(answer)) === -1 && clean(answer).indexOf(c) === -1)
-      .sort((x, y) => Math.abs(x.length - a) - Math.abs(y.length - a))
-      .slice(0, 3);
+    const list = cands.map(clean)
+      .filter(c => c && c.length <= 90 && Math.abs(c.length - a) <= Math.max(15, a * 0.9) &&
+        c !== clean(answer) && c.indexOf(clean(answer)) === -1 && clean(answer).indexOf(c) === -1)
+      .sort((x, y) => Math.abs(x.length - a) - Math.abs(y.length - a));
+    const longer = list.filter(x => x.length > a), shorter = list.filter(x => x.length < a);
+    if (!longer.length || !shorter.length) return [];
+    const out = [longer[0], shorter[0]];
+    list.forEach(x => { if (out.length < 3 && out.indexOf(x) === -1) out.push(x); });
+    return out;
   };
+  const accepted = [];                              /* wrong-option sets already used in this chapter */
   const push = (q, correct, wrongs, src) => {
     const answer = clean(correct);
     if (!answer || answer.length < 3) return;
     const stem = clean(q);
     if (count(stem, answer) > 0) return;            /* the answer is in the stem */
     if (count(text, answer) < 1) return;            /* the answer is not in the chapter */
-    const opts = [answer].concat(pick(wrongs, answer));
+    const wrongOpts = pick(wrongs, answer);
+    if (wrongOpts.length < 2) return;
+    /* a three-word answer against long options is a giveaway, not a question */
+    const shortestWrong = Math.min.apply(null, wrongOpts.map(w => w.length));
+    if (answer.length < shortestWrong / 3) return;
+    /* two questions in one chapter sharing more than one wrong option teach
+       nothing: answer one, strike out the others */
+    for (let k = 0; k < accepted.length; k++) {
+      const shared = wrongOpts.filter(w => accepted[k].indexOf(w) !== -1).length;
+      if (shared > 1) return;
+    }
+    const opts = [answer].concat(wrongOpts);
     const uniq = [];
     opts.forEach(o => { if (uniq.indexOf(o) === -1) uniq.push(o); });
     if (uniq.length < 3) return;
+    accepted.push(wrongOpts);
     items.push({ q: stem, o: uniq.slice(0, 3), a: 0, src });
   };
 
