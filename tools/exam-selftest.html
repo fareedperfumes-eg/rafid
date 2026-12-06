@@ -164,11 +164,18 @@
 
     var pItems = E.session().items;
     choose(0, pItems[0].a);
-    var check0 = $("#exq0 [data-check]");
-    line(check0 !== null, "practice offers a check button after a choice");
-    if (check0) click(check0);
     var fb = $("#exq0 .q-fb");
-    line(fb && fb.classList.contains("show") && fb.classList.contains("ok"), "practice marks the answer when checked");
+    if (pItems[0].k === "q" || pItems[0].k === "tf") {
+      /* practice marks a chosen option at once; the check button is for written answers */
+      line($("#exq0 [data-check]") === null, "practice marks a chosen option without a check button");
+      line(fb && fb.classList.contains("show") && fb.classList.contains("ok"), "practice marks the answer on selection");
+    } else {
+      var check0 = $("#exq0 [data-check]");
+      line(check0 !== null, "practice keeps the check button for a written answer");
+      if (check0) click(check0);
+      fb = $("#exq0 .q-fb");
+      line(fb && fb.classList.contains("show"), "practice marks the written answer when checked");
+    }
     line($$("#exq0 input:checked").length === 1 && $$("#exq0 input")[0].disabled, "practice locks the question after checking");
     var openCards = $$(".ex-q").filter(function (c) { return c.querySelector(".ex-answer"); });
     if (openCards.length) {

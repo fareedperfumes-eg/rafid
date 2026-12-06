@@ -100,17 +100,20 @@
     line(ids.every(function (id) { return all.some(function (a) { return a.i === id; }); }), "every drilled question came from the search results");
     line($(".ex-practice-chip") !== null, "the runner shows practice mode");
 
-    var first = S.items[0];
-    if (first.k === "q") {
-      var card = document.getElementById("exq0");
+    var jq = -1;
+    S.items.forEach(function (it, k) { if (jq < 0 && it.k === "q") jq = k; });
+    var first = S.items[jq < 0 ? 0 : jq];
+    if (jq >= 0) {
+      var card = document.getElementById("exq" + jq);
       var input = card.querySelector('input[value="' + first.a + '"]');
       input.checked = true;
       input.dispatchEvent(new Event("change", { bubbles: true }));
       /* practice marks on the check button, not on the selection: selecting only
          records the answer and marks the row (see answerRadio in exam.js) */
-      var chk = card.querySelector("[data-check]");
-      if (chk) chk.click();
-      line($("#exq0 .q-fb.show") !== null, "drill marks a multiple-choice answer when checked");
+      line(card.querySelector("[data-check]") === null, "drill needs no check button on a multiple-choice item");
+      /* the card is rebuilt with its feedback, so the old node reference is stale */
+      var fresh = document.getElementById("exq" + jq);
+      line(fresh && fresh.querySelector(".q-fb.show") !== null, "drill marks the answer the moment it is chosen");
     }
 
     line(errors.length === 0, "no script errors", errors.join(" | "));

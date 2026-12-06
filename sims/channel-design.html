@@ -132,6 +132,11 @@ var SIM = window.SIM = {
     return {y:y, b:b, A:A, P:Pm, R:R, V:V, Pr:Pr, save:100*(Pr-Pm)/Pr,
             chk: Math.abs(Qchk-P.Q)/P.Q<1e-6 ? 'متحقّق (تطابق تام)' : 'فرق '+((Qchk-P.Q)/P.Q*100).toFixed(3)+'%'};
   },
+  limitCheck: function(P,R){
+    var Fr=R.V/Math.sqrt(9.81*R.y);
+    if(Fr>0.86) return 'رقم فرود عند المقطع الأمثل Fr = '+G.fmt(Fr,3)+' أكبر من 0.86، والتصميم بيقرب من الحرج والعمق مش مستقر، وده بره نطاق استخدام المقطع الهيدروليكي الأمثل.';
+    return null;
+  },
   draw: function(ctx,W,Hh,P,R,ts){
     ctx.clearRect(0,0,W,Hh);
     ctx.fillStyle='#fbfdfe'; ctx.fillRect(0,0,W,Hh);
@@ -333,12 +338,14 @@ var SIM = window.SIM = {
       sync(); return;
     }
     v = Math.min(spec.max, Math.max(spec.min, v));
-    inp[k].range.value = v; inp[k].number.value = (+v).toFixed(spec.step < 0.1 ? 3 : 2).replace(/0+$/, '').replace(/\.$/, '') || v;
+    inp[k].range.value = v; inp[k].number.value = (+v).toFixed(DEC(spec.step)).replace(/0+$/, '').replace(/\.$/, '') || v;
     inp[k].number.value = v; sync();
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
   var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
+  function DEC(st){ var d=Math.ceil(-Math.log10(st||0.01))+1; return Math.max(0,Math.min(7,d)); }
 
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
@@ -376,7 +383,8 @@ var SIM = window.SIM = {
     S.readouts.forEach(function (o) {
       var val = R[o.key];
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
-        : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
+        : (!isFinite(val) ? '—  (خارج المدى)'
+           : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : ''));
     });
     var lc = document.getElementById('limitCard');
     if (lc) {

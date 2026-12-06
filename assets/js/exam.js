@@ -606,7 +606,11 @@
     var picked = S.answers[it.i];
     var practice = S.mode === "practice";
     var selfMark = it.k !== "q" && it.k !== "tf" && it.k !== "num" && it.k !== "fill" && it.k !== "match" && it.k !== "label" && it.k !== "case" && it.k !== "rub";
-    var checkable = practice && !selfMark && !(S.checked && S.checked[it.i]);
+    /* practice marks a chosen option the moment it is chosen: a drill that needs a
+       second click per question is an exam with another name. Typed, matched and
+       multi-part answers keep the check button. */
+    var autoCheck = it.k === "q" || it.k === "tf";
+    var checkable = practice && !selfMark && !autoCheck && !(S.checked && S.checked[it.i]);
 
     return '<article class="ex-q" id="exq' + i + '" data-i="' + i + '">' +
       '<div class="ex-q-head"><span class="q-num">' + (i + 1) + "</span>" +
@@ -1058,9 +1062,13 @@
     Array.prototype.forEach.call(card.querySelectorAll(".ex-opts label"), function (l) { l.classList.remove("sel"); });
     input.closest("label").classList.add("sel");
     paintCount(); paintNav(); saveDraft();
-    /* Nothing is redrawn here on purpose. The radio already shows the choice and
-       the class above marks the row, so a selection costs three cheap writes.
-       The card is rebuilt only when it is checked or when the paper moves on. */
+    /* Practice: a chosen option is marked at once, so the card is rebuilt with its
+       feedback in the same gesture. An exam is left alone: the radio already shows
+       the choice and the class marks the row, so a selection costs three cheap writes. */
+    if (S.mode === "practice" && (it.k === "q" || it.k === "tf") && !(S.checked && S.checked[it.i])) {
+      S.checked[it.i] = 1;
+      card.outerHTML = questionHtml(it, i);
+    }
   }
 
   /* One place where a typed answer or a chosen pair lands in the session, so a

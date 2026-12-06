@@ -417,7 +417,8 @@ var SIM = window.SIM = {
     S.readouts.forEach(function (o) {
       var val = R[o.key];
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
-        : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
+        : (!isFinite(val) ? '—  (خارج المدى)'
+           : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : ''));
     });
     var lc = document.getElementById('limitCard');
     if (lc) {

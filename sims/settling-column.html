@@ -51,6 +51,8 @@ button:hover{filter:brightness(1.07)}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 .limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
 .limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -66,7 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="عمود الترسيب النوع الثاني: سرعة الترسيب ونسبة الإزالة - رسم تفاعلي"></canvas></div>
-    <p class="limit"><span>حدود النموذج:</span> قانون ستوكس للترسيب الحر؛ إذا كان رقم رينولدز للحبيبة أكبر من 0.5 تصبح المقاومة أكبر والسرعة الحقيقية أقل من المحسوبة.</p>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> قانون ستوكس للترسيب الحر؛ إذا كان رقم رينولدز للحبيبة أكبر من 0.5 تصبح المقاومة أكبر والسرعة الحقيقية أقل من المحسوبة.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -146,6 +148,10 @@ var SIM = window.SIM = {
     var Re = vs0*(P.d/1e6)/1.004e-6;
     return {vs0:vs0*1000, ts:tsMed/60, td:td/60, R:R*100, vsa:vsAvg*1000, Re:Re,
             classes:classes, tdH:td/3600, H:H};
+  },
+  limitCheck: function(P,R){
+    if(R.Re>0.5) return 'رقم رينولدز للحبيبة Re = '+G.fmt(R.Re,3)+' أكبر من 0.5، وقانون ستوكس اللي بيحسب السرعة بيفترض Re < 0.5، فالسرعة والإزالة أقل من الحقيقة.';
+    return null;
   },
   draw: function(ctx,W,Hh,P,R,ts){
     ctx.clearRect(0,0,W,Hh);
@@ -384,6 +390,8 @@ var SIM = window.SIM = {
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
   var cells = {};
@@ -420,8 +428,16 @@ var SIM = window.SIM = {
     S.readouts.forEach(function (o) {
       var val = R[o.key];
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
-        : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
+        : (!isFinite(val) ? '—  (خارج المدى)'
+           : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : ''));
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 
