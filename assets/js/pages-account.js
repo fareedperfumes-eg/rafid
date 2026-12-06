@@ -1,7 +1,8 @@
-/* The account page: registration, sign-in, profile and the student dashboard
-   shell. The account logic lives in code/app/auth/auth.js; this file is only
-   the screen. Accounts are local to this device until a server adapter exists,
-   and the page says so above every form. */
+/* The account page: registration, sign-in, profile, the student dashboard and
+   the achievement paper. The account logic lives in code/app/auth/auth.js and
+   the paper in code/app/achievement/certificate.js; this file is only the
+   screen. Accounts are local to this device until a server adapter exists, and
+   the page says so above every form. */
 (function () {
   var Pages = (window.Pages = window.Pages || {});
   function esc(s) { return window.App && App.esc ? App.esc(s) : String(s == null ? "" : s); }
@@ -9,7 +10,7 @@
   function T(a, b) { return ar() ? a : b; }
   function ltr(s) { return window.App && App.ltr ? App.ltr(String(s)) : String(s); }
 
-  var auth = null, me = null, tab = "login", notice = null;
+  var auth = null, me = null, tab = "login", notice = null, certLevelId = null;
 
   function engine() {
     if (!auth) auth = window.RafidAuth.create({ store: window.RafidAuth.localStore("rafid.auth.v1") });
@@ -22,17 +23,39 @@
       "Accounts live on this device only. There is no server yet, so nothing outside this browser can allow or refuse anything. The password is stretched (PBKDF2), never stored in clear, but anyone with this device can read the file.")) + "</p>";
   }
 
-  function field(id, label, type, extra) {
+  function field(id, label, type, extra, value) {
     return '<label class="ac-f"><span>' + esc(label) + "</span><input id=\"" + id + "\" type=\"" + (type || "text") +
-      "\" class=\"field\" " + (extra || "") + "></label>";
+      "\" class=\"field\" " + (extra || "") + (value === undefined ? "" : ' value="' + esc(value) + '"') + "></label>";
+  }
+  function selectYear(id, value) {
+    var opts = ['<option value="">' + esc(T("اختر", "Choose")) + "</option>"];
+    for (var i = 1; i <= 7; i++) {
+      opts.push('<option value="' + i + '"' + (Number(value) === i ? " selected" : "") + ">" + i + "</option>");
+    }
+    return '<label class="ac-f"><span>' + esc(T("الفرقة الدراسية", "Study year")) + '</span><select id="' + id +
+      '" class="field">' + opts.join("") + "</select></label>";
+  }
+  function notStated(v) { return v === null || v === undefined || v === "" ? T("غير مذكور", "not stated") : v; }
+  function verifiedChip() {
+    return '<span class="ac-unv" title="' + esc(T("مفيش سيرفر يبعت رسالة تحقق بعد", "there is no server to send a verification message yet")) +
+      '">' + esc(T("غير متحقق", "unverified")) + "</span>";
   }
 
   function formRegister() {
     return '<div class="panel ac-card"><h2>' + esc(T("إنشاء حساب طالب", "Create a student account")) + "</h2>" +
       localBanner() +
       field("rName", T("الاسم", "Name"), "text", 'autocomplete="name"') +
-      field("rAge", T("السن", "Age"), "number", 'inputmode="numeric" min="10" max="100"') +
+      field("rBirth", T("سنة الميلاد", "Birth year"), "number", 'inputmode="numeric" min="1940" max="2015" placeholder="1993" dir="ltr"') +
+      '<p class="ac-hint">' + esc(T("السن بيتحسب منها، ومش بيتخزن لوحده.", "The age is computed from it and never stored on its own.")) + "</p>" +
+      field("rPhone", T("رقم الموبايل", "Mobile number"), "tel", 'inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx"') +
       field("rEmail", T("الإيميل", "Email"), "email", 'autocomplete="email" dir="ltr"') +
+      '<p class="ac-hint ac-hint-unv">' + esc(T("الإيميل بيتسجل زي ما كتبته، وحالته «غير متحقق» لحد ما يبقى فيه سيرفر يبعت رسالة تحقق. مفيش زرار تحقق وهمي هنا.",
+        "The email is recorded as typed and stays unverified until a server can send a verification message. There is no fake verify button here.")) + "</p>" +
+      field("rUni", T("الجامعة", "University"), "text", 'autocomplete="organization"') +
+      field("rFac", T("الكلية", "Faculty"), "text") +
+      selectYear("rYear", "") +
+      field("rSpec", T("التخصص (اختياري)", "Specialty (optional)"), "text") +
+      '<p class="ac-hint">' + esc(T("لو فرقتك لسه مخصصتش، سيبه فاضي، وهيظهر «غير مذكور».", "If your year has not declared one yet, leave it empty and it will read \"not stated\".")) + "</p>" +
       field("rPass", T("الباسورد", "Password"), "password", 'autocomplete="new-password" dir="ltr"') +
       '<p class="ac-hint">' + esc(T("٨ حروف على الأقل، وفيه حرف ورقم.", "At least 8 characters, with a letter and a digit.")) + "</p>" +
       '<button class="btn" id="doRegister">' + esc(T("أنشئ الحساب", "Create the account")) + "</button>" +
@@ -52,6 +75,28 @@
       ' <button class="link" data-go="register">' + esc(T("أنشئ حساب", "Create one")) + "</button></p></div>";
   }
 
+  /* ------------------------------------------------------------- progress */
+  function passedLevels() {
+    var S = window.SPINE || { levels: {} };
+    if (!window.App || !App.spine) return [];
+    var out = [];
+    Object.keys(S.levels).forEach(function (id) {
+      var r = App.spine.rec(id);
+      if (r && r.passed) out.push({ id: id, level: S.levels[id], rec: r });
+    });
+    out.sort(function (a, b) { return Date.parse(b.rec.at || 0) - Date.parse(a.rec.at || 0); });
+    return out;
+  }
+
+  function identityRows() {
+    return '<div class="ac-id"><b>' + esc(me.name) + "</b><span>" + ltr(me.email) + verifiedChip() + "</span>" +
+      '<span>' + esc(T("السن", "Age")) + " " + ltr(me.age === null ? "—" : me.age) + "</span></div>" +
+      '<div class="dash-row"><span>' + esc(T("الجامعة", "University")) + "</span><b>" + esc(notStated(me.university)) + "</b></div>" +
+      '<div class="dash-row"><span>' + esc(T("الكلية", "Faculty")) + "</span><b>" + esc(notStated(me.faculty)) + "</b></div>" +
+      '<div class="dash-row"><span>' + esc(T("الفرقة", "Study year")) + "</span><b>" + esc(notStated(me.studyYear)) + "</b></div>" +
+      '<div class="dash-row"><span>' + esc(T("التخصص", "Specialty")) + "</span><b>" + esc(notStated(me.specialty)) + "</b></div>";
+  }
+
   function progressBlock() {
     var S = window.SPINE || { levels: {}, core: [], specialties: [] };
     if (!window.App || !App.spine) return "";
@@ -61,8 +106,7 @@
     var nextId = open.length ? open[0] : null;
     var L = nextId ? S.levels[nextId] : null;
     return '<div class="panel ac-card"><h2>' + esc(T("لوحتي", "My dashboard")) + "</h2>" +
-      '<div class="ac-id"><b>' + esc(me.name) + "</b><span>" + ltr(me.email) + "</span><span>" +
-      esc(T("السن", "Age")) + " " + ltr(me.age) + "</span></div>" +
+      identityRows() +
       '<div class="dash-row"><span>' + esc(T("مستويات مجتازة", "Levels passed")) + "</span><b>" +
       ltr(passed.length + " / " + all.length) + "</b></div>" +
       '<div class="dash-row"><span>' + esc(T("المستوى المفتوح", "Open level")) + "</span><b>" +
@@ -75,13 +119,62 @@
       '<button class="btn ghost sm" id="doLogout">' + esc(T("خروج", "Sign out")) + "</button></div></div>";
   }
 
+  /* ---------------------------------------------------- the achievement paper */
+  function certBlock() {
+    var ps = passedLevels();
+    if (!window.RafidCertificate) return "";
+    if (!ps.length) {
+      return '<div class="panel ac-card"><h2>' + esc(T("شهادة الإنجاز", "Achievement paper")) + "</h2>" +
+        '<p class="ac-hint">' + esc(T("مفيش شهادة قبل نتيجة حقيقية. اجتز امتحان مستوى واحد على الأقل، والشهادة تتولد من نتيجته ومن بيانات حسابك.",
+          "No paper before a real result. Pass one level check, and the paper is built from that result and your account.")) + "</p>" +
+        '<div class="ac-actions"><a class="btn ghost sm" href="tracks.html">' + esc(T("المسارات والمستويات", "Paths and levels")) + "</a></div></div>";
+    }
+    var pick = ps.filter(function (x) { return x.id === certLevelId; })[0] || ps[0];
+    var built = window.RafidCertificate.build({ user: me, level: pick.level, rec: pick.rec, lang: ar() ? "ar" : "en" });
+    var head = '<div class="panel ac-card"><h2>' + esc(T("شهادة الإنجاز", "Achievement paper")) + "</h2>";
+
+    if (!built.ok) {
+      return head + '<p class="ac-msg bad" style="margin:0 0 12px">' + esc(built.message) + "</p>" +
+        '<p class="ac-hint">' + esc(T("الشهادة اللي بتتولد من غير بيانات ورق ملهوش قيمة، فالتصدير واقف لحد ما تكملها.",
+          "A paper built from missing data is worth nothing, so the export stays closed until it is complete.")) + "</p>" +
+        '<div class="ac-actions"><button class="btn sm" data-go="profile">' + esc(T("كمّل بياناتي", "Complete my details")) + "</button></div></div>";
+    }
+
+    var rows = window.RafidCertificate.lines(built.cert, ar() ? "ar" : "en").map(function (l) {
+      var v = /^[0-9]/.test(l.value) || /^MRD-/.test(l.value) ? ltr(l.value) : esc(l.value);
+      return '<div class="dash-row"><span>' + esc(l.label) + "</span><b>" + v + "</b></div>";
+    }).join("");
+
+    var chooser = ps.length > 1
+      ? '<label class="ac-f"><span>' + esc(T("المستوى", "Level")) + '</span><select id="certPick" class="field">' +
+        ps.map(function (x) {
+          return '<option value="' + x.id + '"' + (x.id === pick.id ? " selected" : "") + ">" +
+            esc(ar() ? x.level.ar : x.level.en) + "</option>";
+        }).join("") + "</select></label>"
+      : "";
+
+    return head + chooser + rows +
+      '<p class="ac-hint">' + esc(T("الصورة بتتولد هنا على جهازك من بيانات حسابك وسجل اجتيازك، وبتنزل على جهازك. مفيش سيرفر بيصدرها، ومفيش جهة تقدر تتحقق منها برّه، والشهادة نفسها بتقول كده.",
+        "The image is drawn here on your device from your account and your pass record, and saved to your device. No server issues it, nothing outside can verify it, and the paper says so on its face.")) + "</p>" +
+      '<div class="ac-actions"><button class="btn sm" id="doCert">' + esc(T("نزّل الشهادة (صورة PNG)", "Download the paper (PNG)")) + "</button>" +
+      '<span class="chip outline">' + esc(T("محلي", "local")) + "</span></div>" +
+      '<p class="ac-msg" id="certMsg" role="status"></p></div>';
+  }
+
   function formProfile() {
     return '<div class="panel ac-card"><h2>' + esc(T("ملفي", "My profile")) + "</h2>" +
-      '<div class="ac-id"><b>' + esc(me.name) + "</b><span>" + ltr(me.email) + "</span><span>" +
+      '<div class="ac-id"><b>' + esc(me.name) + "</b><span>" + ltr(me.email) + verifiedChip() + "</span><span>" +
       esc(T("الدور", "Role")) + " " + esc(me.role === "admin" ? T("مشرف", "admin") : T("طالب", "student")) + "</span></div>" +
-      '<label class="ac-f"><span>' + esc(T("الاسم", "Name")) + '</span><input id="pName" type="text" class="field" value="' + esc(me.name) + '"></label>' +
-      '<label class="ac-f"><span>' + esc(T("السن", "Age")) + '</span><input id="pAge" type="number" class="field" value="' + me.age + '"></label>' +
-      '<label class="ac-f"><span>' + esc(T("الإيميل", "Email")) + '</span><input id="pEmail" type="email" class="field" dir="ltr" value="' + esc(me.email) + '"></label>' +
+      field("pName", T("الاسم", "Name"), "text", "", me.name) +
+      field("pBirth", T("سنة الميلاد", "Birth year"), "number", 'inputmode="numeric" min="1940" max="2015" dir="ltr"', me.birthYear) +
+      field("pPhone", T("رقم الموبايل", "Mobile number"), "tel", 'inputmode="tel" dir="ltr"', me.phone) +
+      field("pEmail", T("الإيميل", "Email"), "email", 'dir="ltr"', me.email) +
+      '<p class="ac-hint ac-hint-unv">' + esc(T("تغيير الإيميل بيرجّعه «غير متحقق» كمان، لأن مفيش سيرفر يبعت عليه رسالة.",
+        "Changing the email leaves it unverified too, because there is no server to send a message from.")) + "</p>" +
+      field("pUni", T("الجامعة", "University"), "text", "", me.university || "") +
+      field("pFac", T("الكلية", "Faculty"), "text", "", me.faculty || "") +
+      selectYear("pYear", me.studyYear) +
+      field("pSpec", T("التخصص (اختياري)", "Specialty (optional)"), "text", "", me.specialty || "") +
       '<button class="btn" id="doSave">' + esc(T("احفظ", "Save")) + "</button>" +
       '<p class="ac-msg" id="pMsg" role="status"></p>' +
       '<hr><h3>' + esc(T("تغيير الباسورد", "Change the password")) + "</h3>" +
@@ -98,12 +191,55 @@
     el.textContent = text || "";
     el.className = "ac-msg" + (ok ? " ok" : text ? " bad" : "");
   }
+  function val(id) { var el = document.getElementById(id); return el ? el.value : ""; }
+
+  /* The canvas draws with the page's own font, so the font has to be loaded
+     before the first line is drawn or the file falls back to Tahoma. */
+  async function fontsReady() {
+    if (!document.fonts) return;
+    try {
+      await Promise.all([
+        document.fonts.load('400 24px "Plex Arabic"'),
+        document.fonts.load('600 34px "Plex Arabic"'),
+        document.fonts.load('700 64px "Plex Arabic"')
+      ]);
+      await document.fonts.ready;
+    } catch (e) { /* the drawing still happens, in the fallback face */ }
+  }
+
+  async function exportPaper(pick) {
+    var built = window.RafidCertificate.build({ user: me, level: pick.level, rec: pick.rec, lang: ar() ? "ar" : "en" });
+    if (!built.ok) { say("certMsg", built.message, false); return; }
+    await fontsReady();
+    var cv = document.createElement("canvas");
+    window.RafidCertificate.draw(cv, built.cert, { lang: ar() ? "ar" : "en" });
+    var url = cv.toDataURL("image/png");
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = window.RafidCertificate.fileName(built.cert);
+    document.body.appendChild(a);
+    a.click();
+    a.parentNode.removeChild(a);
+    var kb = Math.round((url.length - "data:image/png;base64,".length) * 0.75 / 1024);
+    say("certMsg", T("اتنزلت على جهازك · " + kb + " كيلوبايت", "Saved to your device · " + kb + " KB"), true);
+    var el = document.getElementById("certMsg");
+    if (el) {
+      var code = document.createElement("code");
+      code.className = "ac-file";
+      code.dir = "ltr";
+      code.textContent = a.download;
+      el.appendChild(document.createElement("br"));
+      el.appendChild(code);
+    }
+    return { file: a.download, bytes: kb * 1024 };
+  }
 
   Pages.account = {
     render: function () {
       var body;
       if (!me) body = tab === "register" ? formRegister() : formLogin();
-      else body = tab === "profile" ? formProfile() : progressBlock();
+      else if (tab === "profile") body = formProfile();
+      else body = progressBlock() + certBlock();
       return '<div class="wrap ac"><p class="kicker">' + esc(T("الحساب", "Account")) + "</p>" +
         "<h1>" + esc(me ? T("أهلًا، " + me.name, "Hello, " + me.name) : T("حسابك على مورد", "Your Mawrid account")) + "</h1>" +
         (notice ? '<p class="ac-note">' + esc(notice) + "</p>" : "") +
@@ -123,10 +259,15 @@
         say("rMsg", T("جارٍ الإنشاء…", "Creating…"), true);
         try {
           me = await engine().register({
-            name: document.getElementById("rName").value,
-            age: document.getElementById("rAge").value,
-            email: document.getElementById("rEmail").value,
-            password: document.getElementById("rPass").value
+            name: val("rName"),
+            birthYear: val("rBirth"),
+            phone: val("rPhone"),
+            email: val("rEmail"),
+            university: val("rUni"),
+            faculty: val("rFac"),
+            studyYear: val("rYear"),
+            specialty: val("rSpec"),
+            password: val("rPass")
           });
           tab = "dash"; rerender();
         } catch (e) { say("rMsg", e.message, false); }
@@ -135,10 +276,7 @@
       wire("#doLogin", async function () {
         say("lMsg", T("جارٍ الدخول…", "Signing in…"), true);
         try {
-          me = await engine().login(
-            document.getElementById("lEmail").value,
-            document.getElementById("lPass").value
-          );
+          me = await engine().login(val("lEmail"), val("lPass"));
           tab = "dash"; rerender();
         } catch (e) { say("lMsg", e.message, false); }
       });
@@ -148,9 +286,14 @@
       wire("#doSave", async function () {
         try {
           me = await engine().updateProfile({
-            name: document.getElementById("pName").value,
-            age: document.getElementById("pAge").value,
-            email: document.getElementById("pEmail").value
+            name: val("pName"),
+            birthYear: val("pBirth"),
+            phone: val("pPhone"),
+            email: val("pEmail"),
+            university: val("pUni"),
+            faculty: val("pFac"),
+            studyYear: val("pYear"),
+            specialty: val("pSpec")
           });
           notice = T("اتحفظ.", "Saved."); rerender();
         } catch (e) { say("pMsg", e.message, false); }
@@ -158,12 +301,21 @@
 
       wire("#doPass", async function () {
         try {
-          await engine().changePassword(
-            document.getElementById("cOld").value,
-            document.getElementById("cNew").value
-          );
+          await engine().changePassword(val("cOld"), val("cNew"));
           say("cMsg", T("اتغيّر. استخدم الجديد في الدخول الجاي.", "Changed. Use the new one next time."), true);
         } catch (e) { say("cMsg", e.message, false); }
+      });
+
+      var pickEl = document.getElementById("certPick");
+      if (pickEl) pickEl.addEventListener("change", function () { certLevelId = pickEl.value; rerender(); });
+
+      wire("#doCert", async function () {
+        var ps = passedLevels();
+        var pick = ps.filter(function (x) { return x.id === certLevelId; })[0] || ps[0];
+        if (!pick) return;
+        say("certMsg", T("جارٍ التوليد…", "Drawing…"), true);
+        try { await exportPaper(pick); }
+        catch (e) { say("certMsg", e.message, false); }
       });
 
       engine().current().then(function (u) {

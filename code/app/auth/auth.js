@@ -29,8 +29,8 @@
   var SESSION_DAYS = 7;
   var MAX_ATTEMPTS = 8;         /* per email, before a cool-down */
   var COOL_DOWN_MS = 15 * 60 * 1000;
-  var MIN_AGE = 10;
-  var MAX_AGE = 100;
+  var MIN_BIRTH_YEAR = 1940;
+  var MAX_BIRTH_YEAR = 2015;
   var MIN_PASSWORD = 8;
 
   /* ------------------------------------------------------------- encoding */
@@ -84,7 +84,11 @@
   /* ------------------------------------------------------------ validation */
   var ERRORS = {
     NAME: "الاسم لازم حرفين على الأقل.",
-    AGE: "السن لازم رقم صحيح بين " + MIN_AGE + " و" + MAX_AGE + ".",
+    BIRTH_YEAR: "سنة الميلاد لازم تكون بين " + MIN_BIRTH_YEAR + " و" + MAX_BIRTH_YEAR + ".",
+    PHONE: "رقم التليفون لازم يكون رقم مصري: 010 أو 011 أو 012 أو 015 وبعده 8 أرقام.",
+    STUDY_YEAR: "الفرقة من 1 لـ7.",
+    UNIVERSITY: "الجامعة مطلوبة.",
+    FACULTY: "الكلية مطلوبة.",
     EMAIL: "الإيميل مش صحيح.",
     PASSWORD: "الباسورد لازم " + MIN_PASSWORD + " حروف على الأقل، وفيه حرف ورقم.",
     EMAIL_TAKEN: "فيه حساب بالإيميل ده.",
@@ -102,10 +106,47 @@
     if (n.length < 2 || n.length > 80) throw err("NAME", ERRORS.NAME);
     return n;
   }
-  function checkAge(age) {
-    var n = Number(age);
-    if (!Number.isInteger(n) || n < MIN_AGE || n > MAX_AGE) throw err("AGE", ERRORS.AGE);
+  function checkBirthYear(year) {
+    var n = Number(year);
+    if (!Number.isInteger(n) || n < MIN_BIRTH_YEAR || n > MAX_BIRTH_YEAR) throw err("BIRTH_YEAR", ERRORS.BIRTH_YEAR);
     return n;
+  }
+  /* Egyptian mobile numbers, written either way round. Stored as 01XXXXXXXXX. */
+  function checkPhone(phone) {
+    var raw = clean(phone).replace(/[\s\-()]/g, "");
+    var m = /^(?:\+20|0020|0)?(1[0125]\d{8})$/.exec(raw);
+    if (!m) throw err("PHONE", ERRORS.PHONE);
+    return "0" + m[1];
+  }
+  function checkStudyYear(v, required) {
+    if (v === undefined || v === null || v === "") {
+      if (required) throw err("STUDY_YEAR", ERRORS.STUDY_YEAR);
+      return null;
+    }
+    var n = Number(v);
+    if (!Number.isInteger(n) || n < 1 || n > 7) throw err("STUDY_YEAR", ERRORS.STUDY_YEAR);
+    return n;
+  }
+  function optText(v, max) {
+    var t = clean(v);
+    if (!t) return "";
+    return t.slice(0, max || 80);
+  }
+  /* university and faculty are part of the identity the achievement paper
+     prints, so the account cannot be made without them */
+  function checkRequired(v, code, message) {
+    var t = optText(v, 80);
+    if (t.length < 2) throw err(code, message);
+    return t;
+  }
+  /* The age is never stored: it is computed from the birth year on every read,
+     so the two can never disagree. */
+  function ageFrom(birthYear, at) {
+    if (!birthYear) return null;
+    var d = new Date(at || Date.now());
+    var a = d.getFullYear() - birthYear;
+    var m = d.getMonth() + 1;
+    return m < 8 ? a - 1 : a;   /* the birthday is not known: the year rolls over in August */
   }
   function checkEmail(email) {
     var e = clean(email);
@@ -147,7 +188,13 @@
 
     function publicUser(u) {
       if (!u) return null;
-      return { id: u.id, name: u.name, age: u.age, email: u.email, role: u.role, createdAt: u.createdAt };
+      return {
+        id: u.id, name: u.name, email: u.email, role: u.role, createdAt: u.createdAt,
+        birthYear: u.birthYear, age: ageFrom(u.birthYear, Date.now()),
+        phone: u.phone, university: u.university, faculty: u.faculty,
+        studyYear: u.studyYear, specialty: u.specialty,
+        emailVerified: false          /* there is no server to verify with yet */
+      };
     }
     function findByEmail(db, email) {
       var e = lower(email), i;
@@ -168,7 +215,11 @@
     async function register(input) {
       input = input || {};
       var name = checkName(input.name);
-      var age = checkAge(input.age);
+      var birthYear = checkBirthYear(input.birthYear);
+      var phone = checkPhone(input.phone);
+      var university = checkRequired(input.university, "UNIVERSITY", ERRORS.UNIVERSITY);
+      var faculty = checkRequired(input.faculty, "FACULTY", ERRORS.FACULTY);
+      var studyYear = checkStudyYear(input.studyYear, true);
       var email = checkEmail(input.email);
       var password = checkPassword(input.password);
       var db = await load();
@@ -179,7 +230,12 @@
       var user = {
         id: "u_" + b64(randomBytes(9)).replace(/[^A-Za-z0-9]/g, "").slice(0, 12),
         name: name,
-        age: age,
+        birthYear: birthYear,
+        phone: phone,
+        university: university,
+        faculty: faculty,
+        studyYear: studyYear,
+        specialty: optText(input.specialty),
         email: email,
         emailLower: lower(email),
         salt: b64(salt),
@@ -246,7 +302,12 @@
       var db = await load();
       var me = signedIn(db);
       if (patch.name !== undefined) me.name = checkName(patch.name);
-      if (patch.age !== undefined) me.age = checkAge(patch.age);
+      if (patch.birthYear !== undefined) me.birthYear = checkBirthYear(patch.birthYear);
+      if (patch.phone !== undefined) me.phone = checkPhone(patch.phone);
+      if (patch.university !== undefined) me.university = checkRequired(patch.university, "UNIVERSITY", ERRORS.UNIVERSITY);
+      if (patch.faculty !== undefined) me.faculty = checkRequired(patch.faculty, "FACULTY", ERRORS.FACULTY);
+      if (patch.studyYear !== undefined) me.studyYear = checkStudyYear(patch.studyYear, true);
+      if (patch.specialty !== undefined) me.specialty = optText(patch.specialty);
       if (patch.email !== undefined) {
         var e = checkEmail(patch.email);
         var other = findByEmail(db, e);
@@ -296,7 +357,11 @@
       changePassword: changePassword,
       listUsers: listUsers,
       errors: ERRORS,
-      constants: { ITERATIONS: ITERATIONS, SESSION_DAYS: SESSION_DAYS, MAX_ATTEMPTS: MAX_ATTEMPTS, MIN_AGE: MIN_AGE, MAX_AGE: MAX_AGE, MIN_PASSWORD: MIN_PASSWORD }
+      constants: {
+        ITERATIONS: ITERATIONS, SESSION_DAYS: SESSION_DAYS, MAX_ATTEMPTS: MAX_ATTEMPTS,
+        MIN_BIRTH_YEAR: MIN_BIRTH_YEAR, MAX_BIRTH_YEAR: MAX_BIRTH_YEAR,
+        MIN_PASSWORD: MIN_PASSWORD
+      }
     };
   }
 
@@ -317,5 +382,5 @@
     };
   }
 
-  return { create: create, memoryStore: memoryStore, localStore: localStore, VERSION: VERSION };
+  return { create: create, memoryStore: memoryStore, localStore: localStore, ageFrom: ageFrom, VERSION: VERSION };
 });

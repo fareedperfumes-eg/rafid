@@ -14,13 +14,16 @@ function fresh(opts) {
   });
   return { auth: auth, store: store, clock: clock };
 }
-var good = { name: "فريد صالح", age: 33, email: "fareed@example.com", password: "Water2026x" };
+var ID = { university: "جامعة القاهرة", faculty: "كلية الهندسة", studyYear: 4 };
+var good = Object.assign({ name: "فريد صالح", birthYear: 1993, email: "fareed@example.com", phone: "01123456789", password: "Water2026x" }, ID);
 
 test("registers a student and returns the public record", async function () {
   var f = fresh();
   var u = await f.auth.register(good);
   assert.equal(u.name, "فريد صالح");
-  assert.equal(u.age, 33);
+  assert.equal(u.birthYear, 1993);
+  assert.equal(u.phone, "01123456789");
+  assert.equal(typeof u.age, "number", "the age is computed, never stored");
   assert.equal(u.email, "fareed@example.com");
   assert.equal(u.role, "admin", "the first account on a device owns it");
   assert.ok(u.id.startsWith("u_"));
@@ -42,7 +45,7 @@ test("the stored record carries no plain password", async function () {
 test("two accounts with the same password get different hashes", async function () {
   var f = fresh();
   await f.auth.register(good);
-  await f.auth.register({ name: "سارة", age: 28, email: "sara@example.com", password: good.password });
+  await f.auth.register(Object.assign({ name: "سارة", birthYear: 1998, email: "sara@example.com", phone: "01098765432", password: good.password }, ID));
   var db = JSON.parse(f.store.raw().db);
   assert.notEqual(db.users[0].hash, db.users[1].hash, "a shared salt would leak that two people chose the same password");
   assert.notEqual(db.users[0].salt, db.users[1].salt);
@@ -51,7 +54,7 @@ test("two accounts with the same password get different hashes", async function 
 test("a second account is a student, not an admin", async function () {
   var f = fresh();
   await f.auth.register(good);
-  var u = await f.auth.register({ name: "سارة", age: 28, email: "sara@example.com", password: "Water2026x" });
+  var u = await f.auth.register(Object.assign({ name: "سارة", birthYear: 1998, email: "sara@example.com", phone: "01098765432", password: "Water2026x" }, ID));
   assert.equal(u.role, "student");
 });
 
@@ -59,21 +62,29 @@ test("refuses a duplicate email, in any letter case", async function () {
   var f = fresh();
   await f.auth.register(good);
   await assert.rejects(
-    f.auth.register({ name: "آخر", age: 30, email: "FAREED@Example.com", password: "Water2026x" }),
+    f.auth.register(Object.assign({ name: "آخر", birthYear: 1995, email: "FAREED@Example.com", phone: "01234567890", password: "Water2026x" }, ID)),
     function (e) { return e.code === "EMAIL_TAKEN"; }
   );
 });
 
 test("rejects a bad name, age, email and password", async function () {
   var f = fresh();
+  function c(o) { return Object.assign({ name: "اسم", birthYear: 1993, email: "a@b.co", phone: "01123456789", password: "Water2026x" }, ID, o); }
   var cases = [
-    [{ name: "ف", age: 30, email: "a@b.co", password: "Water2026x" }, "NAME"],
-    [{ name: "اسم", age: 9, email: "a@b.co", password: "Water2026x" }, "AGE"],
-    [{ name: "اسم", age: 101, email: "a@b.co", password: "Water2026x" }, "AGE"],
-    [{ name: "اسم", age: 30.5, email: "a@b.co", password: "Water2026x" }, "AGE"],
-    [{ name: "اسم", age: 30, email: "a@b", password: "Water2026x" }, "EMAIL"],
-    [{ name: "اسم", age: 30, email: "a@b.co", password: "short1" }, "PASSWORD"],
-    [{ name: "اسم", age: 30, email: "a@b.co", password: "allletters" }, "PASSWORD"]
+    [c({ name: "ف" }), "NAME"],
+    [c({ birthYear: 1939 }), "BIRTH_YEAR"],
+    [c({ birthYear: 2016 }), "BIRTH_YEAR"],
+    [c({ birthYear: 1990.5 }), "BIRTH_YEAR"],
+    [c({ email: "a@b" }), "EMAIL"],
+    [c({ phone: "01312345678" }), "PHONE"],
+    [c({ phone: "0112345678" }), "PHONE"],
+    [c({ password: "short1" }), "PASSWORD"],
+    [c({ password: "allletters" }), "PASSWORD"],
+    [c({ studyYear: 9 }), "STUDY_YEAR"],
+    [c({ studyYear: null }), "STUDY_YEAR"],
+    [c({ university: "" }), "UNIVERSITY"],
+    [c({ university: " " }), "UNIVERSITY"],
+    [c({ faculty: "" }), "FACULTY"]
   ];
   for (var i = 0; i < cases.length; i++) {
     await assert.rejects(f.auth.register(cases[i][0]), function (e) { return e.code === cases[i][1]; }, "case " + i);
@@ -147,12 +158,14 @@ test("logout ends the session", async function () {
 test("the profile can be edited, and a taken email is refused", async function () {
   var f = fresh();
   await f.auth.register(good);
-  await f.auth.register({ name: "سارة", age: 28, email: "sara@example.com", password: "Water2026x" });
+  await f.auth.register(Object.assign({ name: "سارة", birthYear: 1998, email: "sara@example.com", phone: "01098765432", password: "Water2026x" }, ID));
   await f.auth.logout();
   await f.auth.login(good.email, good.password);
-  var u = await f.auth.updateProfile({ name: "فريد صلاح", age: 34 });
+  var u = await f.auth.updateProfile({ name: "فريد صلاح", birthYear: 1992, university: "جامعة القاهرة", faculty: "الهندسة", studyYear: 4, specialty: "ري وهيدروليكا" });
   assert.equal(u.name, "فريد صلاح");
-  assert.equal(u.age, 34);
+  assert.equal(u.birthYear, 1992);
+  assert.equal(u.university, "جامعة القاهرة");
+  assert.equal(u.studyYear, 4);
   await assert.rejects(f.auth.updateProfile({ email: "sara@example.com" }), function (e) { return e.code === "EMAIL_TAKEN"; });
   var v = await f.auth.updateProfile({ email: "new@example.com" });
   assert.equal(v.email, "new@example.com");
@@ -172,12 +185,12 @@ test("changing the password needs the old one, and the new one works", async fun
 test("only an admin lists the users, and the list carries no secrets", async function () {
   var f = fresh();
   await f.auth.register(good);                                   /* first: admin */
-  await f.auth.register({ name: "سارة", age: 28, email: "sara@example.com", password: "Water2026x" });
+  await f.auth.register(Object.assign({ name: "سارة", birthYear: 1998, email: "sara@example.com", phone: "01098765432", password: "Water2026x" }, ID));
   await f.auth.logout();
   await f.auth.login(good.email, good.password);   /* back as the admin */
   var list = await f.auth.listUsers();
   assert.equal(list.length, 2);
-  assert.deepEqual(Object.keys(list[0]).sort(), ["age", "createdAt", "email", "id", "name", "role"]);
+  assert.deepEqual(Object.keys(list[0]).sort(), ["age", "birthYear", "createdAt", "email", "emailVerified", "faculty", "id", "name", "phone", "role", "specialty", "studyYear", "university"]);
   await f.auth.logout();
   await f.auth.login("sara@example.com", "Water2026x");
   await assert.rejects(f.auth.listUsers(), function (e) { return e.code === "NOT_ADMIN"; });
@@ -190,4 +203,20 @@ test("the iteration count is the one the constant promises", async function () {
   assert.equal(db.users[0].iterations, RafidAuth.create({ store: f.store }).constants.ITERATIONS);
   assert.ok(db.users[0].iterations >= 200000);
   assert.ok(u);
+});
+
+test("the age is computed from the birth year, and rolls over in August", function () {
+  assert.equal(RafidAuth.ageFrom(1993, Date.parse("2026-12-06T09:00:00Z")), 33);
+  assert.equal(RafidAuth.ageFrom(1993, Date.parse("2026-03-01T09:00:00Z")), 32);
+  assert.equal(RafidAuth.ageFrom(null), null);
+});
+
+test("specialty is optional, the identity fields are carried, and the email starts unverified", async function () {
+  var f = fresh();
+  var u = await f.auth.register(good);
+  assert.equal(u.specialty, "", "an undeclared specialty stays empty, it is not filled in");
+  assert.equal(u.university, "جامعة القاهرة");
+  assert.equal(u.faculty, "كلية الهندسة");
+  assert.equal(u.studyYear, 4);
+  assert.equal(u.emailVerified, false, "there is no server to verify the email with");
 });

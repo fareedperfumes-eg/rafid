@@ -1091,6 +1091,21 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 .ac-note{background:var(--ok-t);color:var(--ok);border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 14px}
 .ac-id{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 14px;font-size:13.5px;color:var(--ink-3)}
 .ac-id b{font-size:16px;color:var(--ink)}
-.ac-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ac-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .ac .dash-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--paper-3);padding:8px 0;font-size:14px}
 .ac .dash-row b{font-weight:600}
+.ac-file{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--ink-3);word-break:break-all;max-width:100%;text-align:left}
+
+/* ---------- Access admin ---------- */
+.arq-main{display:flex;flex-direction:column;gap:3px;flex:1 1 240px;min-width:0;font-size:14px}
+.arq-track{font-size:12.5px;color:var(--brand);font-weight:600}
+.arq-note{font-size:13px;color:var(--ink-2)}
+.arq-meta{font-size:11.5px;color:var(--ink-3)}
+.arq-actions{display:flex;gap:8px;align-items:center}
+.ac h2{font-size:17px;margin:22px 0 8px}
+
+/* ---------- account: the unverified email, the study-year select ---------- */
+.ac-unv{display:inline-block;font-size:11.5px;line-height:1.5;padding:1px 7px;border-radius:99px;border:1px solid var(--line-2);color:var(--ink-3);background:var(--paper-2);margin-inline-start:6px;vertical-align:middle}
+.ac-hint-unv{background:var(--paper-2);border-inline-start:2px solid var(--line-2);padding:7px 10px;border-radius:6px;margin:2px 0 14px}
+.ac-f select.field{width:100%;appearance:none;background:#fff;padding:10px 12px;padding-inline-start:34px;border:1px solid var(--line-2);border-radius:var(--radius-s);font-size:15px;color:var(--ink);background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);background-position:16px calc(50% - 2px),21px calc(50% - 2px);background-size:5px 5px;background-repeat:no-repeat}
+.ac-card .dash-row b{max-width:62%;text-align:end}
