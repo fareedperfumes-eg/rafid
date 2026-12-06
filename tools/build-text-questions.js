@@ -115,15 +115,45 @@ function build(t, id) {
   forms.forEach((f, i) => {
     const line = f.lines[0];
     if (count(text, line) !== 1) return;
-    const name = String(f.heading || "").replace(/^[٠-٩0-9]+[.)]\s*/, "").replace(/^[أبج]\)\s*/, "")
-      .replace(/^طريقة\s+/, "").replace(/:.*$/, "").trim();
-    if (name.length < 6) return;
-    if (/[؟?]$/.test(name) || /^(هل|كيف|من|إلى|أين|متى|لماذا)\b/.test(name)) return;
-    const wrongs = forms.filter((_, j) => j !== i).map(x => x.lines[0]);
-    push("ما المعادلة المستخدمة في " + name + "؟", line, wrongs.slice(0, 4), { ch: id, level: f.level, block: f.block, kind: "formula" });
+    /* ask about the expression, not its heading: the left-hand symbol is the
+       question, the right-hand side is the answer, both read off the line */
+    const m = /^\s*([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.+)$/.exec(line);
+    if (!m) return;
+    const rhs = m[2].trim();
+    if (rhs.length < 3) return;
+    const wrongs = forms.map(x => (/=\s*(.+)$/.exec(x.lines[0]) || [])[1] || "")
+      .map(x => x.trim())
+      .filter((x, j) => x && x !== rhs && forms[j] !== f);
+    push("الكمية " + m[1] + " بتتساوي إيه؟", rhs, wrongs.slice(0, 4), { ch: id, level: f.level, block: f.block, kind: "formula" });
   });
 
-  /* 4) decision rules written as "condition: decision" in the chapter's lists */
+  /* 4) what the prose actually does: names the common mistake, the order, and
+     where the method stops working */
+  blocks.forEach(b => {
+    if (b.kind !== "sentence") return;
+    let m = /الخطأ الشائع[^.]{0,40}?هو\s+(.+)$/.exec(b.text);
+    if (m) {
+      const ans = m[1].replace(/[.؟]$/, "").trim();
+      const wrongs = blocks.filter(x => x.kind === "sentence" && /الصحيح|الشرط/.test(x.text))
+        .map(x => x.text.replace(/[.؟]$/, "")).slice(0, 3);
+      push("ما الخطأ الشائع في هذا الموضوع؟", ans, wrongs, { ch: id, level: b.level, block: b.block, sentence: b.sentence, kind: "mistake" });
+      return;
+    }
+    m = /الترتيب الصحيح[^:]{0,20}:\s*(.+)$/.exec(b.text);
+    if (m) {
+      const ans = m[1].replace(/[.؟]$/, "").trim();
+      const wrongs = blocks.filter(x => x.kind === "sentence" && /نبدأ|يبدأ/.test(x.text))
+        .map(x => x.text.replace(/[.؟]$/, "")).slice(0, 3);
+      push("ما الترتيب الصحيح للعمل؟", ans, wrongs, { ch: id, level: b.level, block: b.block, sentence: b.sentence, kind: "order" });
+    }
+  });
+  rules.forEach((r, i) => {
+    if (!/لا تصلح|لا تحسب|لا تعطي|حدود/.test(r.tail)) return;
+    const wrongs = rules.filter((_, j) => j !== i).map(x => x.tail);
+    push(r.head + "، إمتى الطريقة مش بتنفع؟", r.tail, wrongs.slice(0, 4), { ch: id, level: r.level, block: r.block, kind: "limit" });
+  });
+
+  /* 5) decision rules written as "condition: decision" in the chapter's lists */
   rules.forEach((r, i) => {
     if (count(text, r.tail) !== 1) return;
     const wrongs = rules.filter((_, j) => j !== i).map(x => x.tail);
