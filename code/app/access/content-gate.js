@@ -89,9 +89,8 @@
     }
     return '<div class="page-head"><div class="wrap"><h1>' + esc(trackName) + "</h1>" +
       '<p class="lede">الفصل المطلوب جوه تخصص مقفول.</p></div></div>' +
-      '<section class="section tight"><div class="wrap"><div class="panel ac-card" data-gate="locked">' +
+      '<section class="section tight"><div class="wrap"><div class="panel ac-card" data-gate="locked" data-gate-file="not-requested">' +
       "<h2>التخصص مقفول</h2><p class=\"ac-hint\">" + esc(why) + "</p>" + inner +
-      '<p class="ac-hint">الفصل نفسه مش موجود في الصفحة دي: ملفه مطلبش أصلًا من السيرفر، مش مخفي بـCSS.</p>' +
       '<p class="ac-alt"><a href="tracks.html">المسارات والمستويات</a></p>' +
       "</div></div></section>";
   }

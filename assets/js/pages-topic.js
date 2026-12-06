@@ -575,6 +575,24 @@
         App.esc(ar ? "كل كتب هذا التخصص في الفهرس" : "Every book in this specialty") + " →</a>";
   }
 
+  /* A locked level is not a wall: it says what it holds, so the student knows
+     what they are asking for. The numbers come from the chapter file, and the
+     minutes are the topic's own figure, labelled as such rather than split. */
+  function insideLine(topicId, n) {
+    var ar = App.lang === "ar";
+    var C = content(topicId);
+    var lv = C && C.levels ? C.levels.filter(function (x) { return x.n === n; })[0] : null;
+    var blocks = (lv && lv.lesson && lv.lesson.blocks) || [];
+    var heads = blocks.filter(function (b) { return b && b.t === "h"; });
+    var first = heads.length ? App.L(heads[0]) : "";
+    var parts = [];
+    if (blocks.length) parts.push(App.fmt(blocks.length) + " " + (ar ? "قسمًا" : "sections"));
+    if (C && C.minutes) parts.push(App.fmt(C.minutes) + " " + (ar ? "دقيقة للموضوع كله" : "minutes for the whole chapter"));
+    var line = parts.join(" · ");
+    if (first) line += (line ? " · " : "") + "«" + first + "»";
+    return line ? '<span class="lockinfo">' + App.esc(line) + "</span>" : "";
+  }
+
   function levelCards(topicId, active) {
     var ar = App.lang === "ar";
     return '<div class="levels" id="levelCards">' + LEVELS.map(function (L) {
@@ -582,7 +600,7 @@
       var rec = App.levelRec(topicId, L.n);
       var passed = rec.passed;
       var cls = "lvl" + (L.n === active ? " on" : "") + (!open ? " locked" : "");
-      var freeChip = (L.n === 1) ? '<span class="st free">' + App.esc(ar ? "مفتوح للجميع" : "Open to all") + "</span>" : "";
+      var freeChip = "";
       var state = passed ? '<span class="st pass">✓ ' + App.esc(App.t("lvl_done")) + "</span>"
         : open ? '<span class="st open">' + App.esc(App.t("lvl_open")) + "</span>"
           : '<span class="st lock">🔒 ' + App.esc(App.t("lvl_locked")) + "</span>";
@@ -599,7 +617,7 @@
         "<p>" + App.esc(App.t(L.key + "_s")) + "</p>" +
         (rec.best !== null && rec.best !== undefined && L.n !== 3
           ? '<p style="color:var(--ink-2);font-weight:600">' + App.esc(App.t("lvl_best")) + ": " + App.ltr(rec.best + " / " + (rec.total || "?")) + "</p>" : "") +
-        scoreLine + state + freeChip + "</button>";
+        scoreLine + state + freeChip + insideLine(topicId, L.n) + "</button>";
     }).join("") + "</div>";
   }
 

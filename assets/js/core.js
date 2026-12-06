@@ -359,7 +359,7 @@
           "</span>" +
         "</a>" +
         '<nav class="nav" id="nav" aria-label="' + (App.lang === "ar" ? "التنقل" : "Navigation") + '">' + links + "</nav>" +
-        '<button class="lang-btn" id="langBtn" title="' + App.esc(App.t("lang_title")) + '"><span class="dot"></span>' + App.esc(App.t("lang_btn")) + "</button>" +
+        '<button class="lang-btn" id="langBtn" title="' + App.esc(App.t("lang_title")) + '">' + App.esc(App.t("lang_btn")) + "</button>" +
         '<button class="nav-toggle" id="navBtn" aria-label="menu" aria-expanded="false">☰</button>' +
       "</div></header>";
   };

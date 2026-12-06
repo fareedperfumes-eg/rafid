@@ -79,7 +79,11 @@ var TOPIC_FILE = "topic-" + TOPIC + ".js";
   ok(!s1.asked, "and the chapter file is not requested at all", TOPIC_FILE);
   ok(!s1.hasContent, "so the lesson object does not exist in the page");
   ok(s1.text.indexOf("القانون في سطر") === -1, "and its text is not in the page");
-  ok(s1.text.indexOf("مطلبش أصلًا") !== -1, "the page says the file was never requested, not that it is hidden");
+  ok(await p.$eval("[data-gate=locked]", function (e) { return e.getAttribute("data-gate-file"); }) === "not-requested",
+    "the lock panel marks the chapter file as never requested");
+  var panelText = await p.$eval("[data-gate=locked]", function (e) { return e.innerText; });
+  ok(panelText.indexOf("CSS") === -1 && panelText.indexOf("ملف") === -1 && panelText.indexOf("السيرفر") === -1,
+    "and no developer sentence about files, servers or CSS reaches the student", panelText.slice(0, 160));
   await p.screenshot({ path: "/downloads/reports/content-gate-locked-390.png" });
 
   /* 3. the student asks, and the request is what the admin sees */
