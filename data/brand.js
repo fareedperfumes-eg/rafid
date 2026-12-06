@@ -6,10 +6,10 @@
 window.BRAND = {
   ar: "رافد",
   en: "Rafid",
-  tagAr: "منصة الري والهيدروليكا",
-  tagEn: "Irrigation & Hydraulics",
-  siteAr: "رافد · منصة الري والهيدروليكا",
-  siteEn: "Rafid · Irrigation & Hydraulics",
+  tagAr: "شعبة الري والهيدروليكا",
+  tagEn: "Irrigation & Hydraulics Section",
+  siteAr: "رافد · شعبة الري والهيدروليكا",
+  siteEn: "Rafid · Irrigation & Hydraulics Section",
   established: "٢٠٢٦"
 };
 
@@ -24,7 +24,7 @@ window.UI = {
     nav_about: "المنهج",
     lang_btn: "English",
     lang_title: "التبديل إلى الإنجليزية",
-    hero_eyebrow: "منهج متدرّج للمهندس المدني",
+    hero_eyebrow: "منهج متدرّج لمهندس الري والهيدروليكا",
     hero_title: "تعلّم هندسة المياه",
     hero_title_2: "بالترتيب الصحيح",
     hero_lede: "مسارات في المساحة، والتصميم، وتبطين القنوات، والفيضانات، والمياه الجوفية. درس واضح، مثال محلول، ثم امتحان وأسئلة مقابلة وخريطة ذهنية لكل موضوع. المحتوى مكتوب لهذه المنصة، والكتب تُذكر كمراجع لا تُنسخ.",

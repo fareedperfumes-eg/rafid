@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار الأس الأعلى والأسفل</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="synthetic">
+<main id="main" class="wrap" style="padding:24px">
+  <h1>اختبار عرض المعادلات</h1>
+  <p class="lede">صفحة اختبار داخلية: أس أعلى وأسفل في معادلة واحدة، للتحقق من العرض عند 1280 وعند 390 بكسل.</p>
+  <div class="slide-formula">
+    <div class="fx" id="fx"></div>
+    <span class="cap-src vol">رموز المعادلة كما وردت في المجلد</span>
+    <span class="cap">معادلة اختبار: h_f = f · (L/D) · v^(2/3) · Re_{x} + C_p · S^(1/2)</span>
+  </div>
+</main>
+<script src="data/brand.js"></script>
+<script src="data/levels.js"></script>
+<script src="data/spine.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+  document.getElementById("fx").innerHTML = App.math("h_f = f · (L/D) · v^(2/3) · Re_{x} + C_p · S^(1/2)");
+</script>
+</body>
+</html>

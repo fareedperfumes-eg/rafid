@@ -314,13 +314,19 @@
 
   /* ---------- chrome ---------- */
   App.header = function (active) {
+    var ar = App.lang === "ar";
     var nav = [
-      ["home", "index.html", App.t("nav_home")],
-      ["tracks", "tracks.html", App.t("nav_tracks")],
-      ["board", "board.html", App.t("nav_board")],
-      ["refs", "library.html", App.t("nav_refs")],
-      ["search", "search.html", App.t("nav_search")],
-      ["about", "approach.html", App.t("nav_about")]
+      ["home", "index.html", ar ? "الرئيسية" : "Home"],
+      ["start", "start.html", ar ? "ابدأ رحلتك" : "Start"],
+      ["tracks", "tracks.html", ar ? "المسارات التعليمية" : "Learning paths"],
+      ["courses", "courses.html", ar ? "الكورسات" : "Courses"],
+      ["lectures", "lectures.html", ar ? "المحاضرات" : "Lectures"],
+      ["lab", "lab.html", ar ? "المختبر التفاعلي" : "Lab"],
+      ["bank", "bank.html", ar ? "بنك الأسئلة" : "Question bank"],
+      ["exams", "exams.html", ar ? "الامتحانات" : "Exams"],
+      ["library", "library.html", ar ? "المكتبة الهندسية" : "Library"],
+      ["projects", "projects.html", ar ? "المشروعات" : "Projects"],
+      ["ask", "ask.html", ar ? "اسأل المهندس" : "Ask the engineer"]
     ];
     var links = nav.map(function (n) {
       return '<a href="' + n[1] + '"' + (active === n[0] ? ' aria-current="page"' : "") + ">" + App.esc(n[2]) + "</a>";

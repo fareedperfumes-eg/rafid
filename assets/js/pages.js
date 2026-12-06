@@ -204,7 +204,8 @@
         "</div></div>" +
         '<section class="section"><div class="wrap">' +
         '<div class="grid-tracks">' + window.TRACKS.map(trackCard).join("") + "</div>" +
-        "</div></section>";
+        "</div></section>" +
+        (Pages.levels ? Pages.levels.body() : "");
     }
   };
 
