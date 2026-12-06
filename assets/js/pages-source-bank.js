@@ -20,6 +20,7 @@
   function ansTag(t) {
     if (t === "calc") return ar() ? "محسوبة من معطيات السؤال" : "computed from the question data";
     if (t === "hint") return ar() ? "من توضيح الملف" : "from the file's own note";
+    if (t === "key") return ar() ? "من مفتاح أوراق المراجعة" : "from the exam-prep key";
     return "";
   }
 
@@ -98,6 +99,7 @@
       return '<div class="wrap sb"><p class="kicker"><a href="bank.html">' + esc(ar() ? "بنك الأسئلة" : "Question bank") + "</a></p>" +
         "<h1>" + esc(ar() ? "أسئلة من ملفات المصدر" : "Questions from the source files") + "</h1>" +
         '<p class="lead">' + esc(B.source || "") + "</p>" +
+        (B.keySource ? '<p class="sb-keysrc">' + esc(B.keySource) + "</p>" : "") +
         '<p class="sb-counts">' + esc(ar() ? "الدفعة الحالية: " : "This batch: ") +
           App.ltr(String(items.length)) + esc(ar() ? " سؤالًا · " : " questions · ") +
           App.ltr(String(withAns)) + esc(ar() ? " معها إجابة نموذجية · " : " with a model answer · ") +
@@ -114,7 +116,9 @@
           esc(ar() ? "عدد الأسئلة" : "Questions") + "</th></tr></thead><tbody>" + docRows + "</tbody></table>" +
         (notes ? '<ul class="sb-notes">' + notes + "</ul>" : "") +
         '<ol class="sb-list">' + rows + "</ol>" +
-        (rev ? '<h2 class="c-sub">' + esc(ar() ? "قائمة المراجعة" : "Review list") + "</h2><ul class=\"sb-review\">" + rev + "</ul>" : "") +
+        '<h2 class="c-sub">' + esc(ar() ? "قائمة المراجعة" : "Review list") + "</h2>" +
+        (rev ? '<ul class="sb-review">' + rev + "</ul>"
+             : '<p class="sb-empty">' + esc(ar() ? "لا شيء: كل سؤال في الدفعة له إجابة نموذجية بمصدرها." : "Nothing pending: every question in this batch has a sourced model answer.") + "</p>") +
         "</div>";
     },
     after: function () {
