@@ -1,5 +1,5 @@
 /* ==========================================================================
-   مورد · المكتبة الهندسية — وحدة مستقلة بلا أي طلب خارجي.
+   مَجْرَى · المكتبة الهندسية — وحدة مستقلة بلا أي طلب خارجي.
    نفس رموز التصميم المستخدمة في بقية الموقع، فلا تتعارض مع style.css إن حُمِّلت
    الاثنتان: القيم متطابقة.
    ========================================================================== */
@@ -10,24 +10,25 @@
 @font-face{font-family:"Plex Arabic";src:url("../assets/fonts/plex-latin-600.woff2") format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 :root{
-  /* MAWRID identity tokens, identical to assets/css/style.css so the two
+  /* MAJRA identity tokens, identical to assets/css/style.css so the two
      sheets can never disagree about a colour */
-  --deep:#050f1a;--paper:#081827;--paper-2:#0B2132;--paper-3:#123B55;
-  --surface:#0B2132;--surface-2:#0E2A3E;--surface-3:#123B55;
-  --ink:#F2F7F8;--ink-2:#A9C2CE;--ink-3:#7895A6;
-  --line:#1E3B4E;--line-2:#2A5470;
-  --brand:#55D6D2;--brand-d:#0D9488;--brand-t:rgba(85,214,210,.12);--brand-ink:#9BE7E4;
-  --accent:#e2a04a;--accent-t:rgba(226,160,74,.14);
-  --ok:#4ADE9B;--ok-t:rgba(74,222,155,.14);
-  --warn:#FF7A6B;--warn-t:rgba(255,122,107,.14);
-  --on-brand:#04161A;--warm-surface:rgba(226,160,74,.07);--warm-ink:#e8c99a;--line-warm:rgba(226,160,74,.30);
-  --ok-line:rgba(74,222,155,.34);--warn-line:rgba(255,122,107,.34);--ok-surface:rgba(74,222,155,.07);--warn-surface:rgba(255,122,107,.07);
-  --radius:12px;--radius-s:7px;
-  --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 22px 50px -34px #000;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --deep:#071624;--paper:#0B1F33;--paper-2:#0E2941;--paper-3:#12314F;
+  --surface:#0F2740;--surface-2:#0E2941;--surface-3:#12314F;
+  --ink:#E7EFF4;--ink-2:#A9BFCE;--ink-3:#7A93A6;
+  --line:rgba(167,231,225,.14);--line-2:rgba(167,231,225,.28);
+  --brand:#17B8B3;--brand-d:#12A19D;--brand-t:rgba(23,184,179,.13);--brand-ink:#A7E7E1;
+  --accent:#D6A84F;--accent-t:rgba(214,168,79,.13);
+  --ok:#17B8B3;--ok-t:rgba(23,184,179,.13);
+  --warn:#EF6C00;--warn-t:rgba(239,108,0,.14);
+  --on-brand:#04231F;--warm-surface:rgba(214,168,79,.07);--warm-ink:#E7C98C;--line-warm:rgba(214,168,79,.32);
+  --ok-line:rgba(23,184,179,.36);--warn-line:rgba(239,108,0,.38);--ok-surface:rgba(23,184,179,.07);--warn-surface:rgba(239,108,0,.07);
+  --radius:14px;--radius-s:10px;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 24px 60px -32px rgba(0,0,0,.75);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --sans:"Plex Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
-  --wrap:1180px;
+  --wrap:1240px;
   --ease:cubic-bezier(.22,.61,.36,1);
+}
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -37,7 +38,7 @@ body{
   font-family:var(--sans);font-size:16px;line-height:1.7;
   font-feature-settings:"kern" 1;
 }
-a{color:var(--brand);text-decoration:none;border-bottom:1px solid rgba(85,214,210,.25)}
+a{color:var(--brand);text-decoration:none;border-bottom:1px solid rgba(23,184,179,.25)}
 a:hover{border-bottom-color:var(--brand);color:var(--brand-d)}
 button{font-family:inherit}
 h1,h2,h3{line-height:1.35;margin:0;font-weight:600}
@@ -48,7 +49,7 @@ p{margin:0 0 1em}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
 
 /* ---------- Header ---------- */
-.site-head{position:sticky;top:0;z-index:40;background:rgba(252,251,248,.94);backdrop-filter:saturate(140%) blur(6px);border-bottom:1px solid var(--line)}
+.site-head{position:sticky;top:0;z-index:40;background:rgba(7,22,36,.88);backdrop-filter:saturate(140%) blur(6px);border-bottom:1px solid var(--line)}
 .head-in{display:flex;align-items:center;gap:22px;min-height:64px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:11px;border:0;color:var(--ink)}
 .brand-mark{width:34px;height:34px;flex:0 0 auto;color:var(--brand)}
@@ -77,7 +78,7 @@ p{margin:0 0 1em}
 
 /* ---------- Notice ---------- */
 .notice{border:1px solid #e0d3bd;background:var(--surface)af0;border-radius:var(--radius);padding:15px 18px;font-size:14px;color:var(--warm-ink);line-height:1.8;margin:20px 0 0}
-.notice b{color:#f3d7ab}
+.notice b{color:#E7C98C}
 
 /* ---------- Tools ---------- */
 .lib-tools{margin:24px 0 0}
@@ -104,7 +105,7 @@ p{margin:0 0 1em}
 .res-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:18px 0 12px;flex-wrap:wrap}
 .res-count{font-size:13.5px;color:var(--ink-3);font-weight:500;font-variant-numeric:tabular-nums}
 .res-count b{color:var(--ink);font-weight:700}
-.reset{border:0;background:transparent;color:var(--brand);font-size:13px;font-weight:600;cursor:pointer;padding:2px 4px;border-bottom:1px solid rgba(85,214,210,.3)}
+.reset{border:0;background:transparent;color:var(--brand);font-size:13px;font-weight:600;cursor:pointer;padding:2px 4px;border-bottom:1px solid rgba(23,184,179,.3)}
 .reset:hover{border-bottom-color:var(--brand)}
 
 /* ---------- Results ---------- */
@@ -177,29 +178,36 @@ p{margin:0 0 1em}
 
 /* ---- identity layer: the same canvas and panel language as the main site ---- */
 body{background-color:var(--paper);background-image:
-  radial-gradient(1100px 620px at 82% -12%, rgba(85,214,210,.10), transparent 62%),
-  radial-gradient(900px 520px at -10% 0%, rgba(18,59,85,.14), transparent 58%),
-  linear-gradient(to right, rgba(120,190,215,.05) 1px, transparent 1px),
-  linear-gradient(to bottom, rgba(120,190,215,.05) 1px, transparent 1px);
+  radial-gradient(1100px 620px at 82% -12%, rgba(23,184,179,.10), transparent 62%),
+  radial-gradient(900px 520px at -10% 0%, rgba(18,49,79,.14), transparent 58%),
+  linear-gradient(to right, rgba(167,231,225,.05) 1px, transparent 1px),
+  linear-gradient(to bottom, rgba(167,231,225,.05) 1px, transparent 1px);
   background-size:auto,auto,64px 64px,64px 64px;background-attachment:fixed;
   -webkit-font-smoothing:antialiased}
-::selection{background:rgba(85,214,210,.28);color:#fff}
+::selection{background:rgba(23,184,179,.28);color:#fff}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 h1,h2{letter-spacing:0}
 label,.lbl,.meta,.tag{font-family:var(--mono);letter-spacing:.08em}
-input,select{background:rgba(5,15,26,.65);border:1px solid var(--line-2);color:var(--ink);border-radius:8px}
-input:focus,select:focus{outline:2px solid rgba(85,214,210,.55);outline-offset:1px;border-color:var(--brand)}
+input,select{background:rgba(7,22,36,.65);border:1px solid var(--line-2);color:var(--ink);border-radius:8px}
+input:focus,select:focus{outline:2px solid rgba(23,184,179,.55);outline-offset:1px;border-color:var(--brand)}
 input::placeholder{color:var(--ink-3)}
 
 /* the header is the same dark instrument strip as every other page: the
    library ships its own stylesheet, so it has to say this itself */
-.site-head{background:rgba(4,10,17,.95);backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(85,214,210,.10),0 18px 40px -34px #000}
+.site-head{background:rgba(7,22,36,.95);backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(23,184,179,.10),0 18px 40px -34px #000}
 .brand-name{color:var(--ink);letter-spacing:0;font-size:17px}
 .brand-sub{color:var(--ink-3);font-family:var(--mono);letter-spacing:.06em;font-size:11px}
-.brand-mark{color:var(--brand);filter:drop-shadow(0 0 10px rgba(85,214,210,.55))}
+.brand-mark{color:var(--brand);filter:drop-shadow(0 0 10px rgba(23,184,179,.55))}
 .nav a{color:var(--ink-2);font-size:14px;padding:8px 12px;border-radius:7px;border:0;border-bottom:1px solid transparent}
-.nav a:hover{background:rgba(85,214,210,.07);color:var(--ink)}
-.nav a[aria-current="page"]{color:var(--brand);background:rgba(85,214,210,.09);box-shadow:inset 0 -1px 0 var(--brand)}
+.nav a:hover{background:rgba(23,184,179,.07);color:var(--ink)}
+.nav a[aria-current="page"]{color:var(--brand);background:rgba(23,184,179,.09);box-shadow:inset 0 -1px 0 var(--brand)}
 .lang-btn{background:transparent;border:1px solid var(--line-2);color:var(--ink-2);border-radius:7px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:7px 12px}
-.lang-btn:hover{border-color:var(--brand);color:var(--brand);background:rgba(85,214,210,.07)}
+.lang-btn:hover{border-color:var(--brand);color:var(--brand);background:rgba(23,184,179,.07)}
 .lang-btn .dot{display:none}
+
+/* MAJRA identity layer: the rail reads as pills, the mark is the new logo */
+.brand-mark{width:40px;height:40px;object-fit:contain;border-radius:0}
+.brand-name{font-size:19px}
+.brand-sub{font-size:8.5px;letter-spacing:.26em;text-transform:uppercase;direction:ltr;margin-top:4px}
+.nav a{border-radius:999px;padding:8px 14px}
+.nav a[aria-current="page"]{background:var(--brand);color:var(--on-brand);font-weight:600}

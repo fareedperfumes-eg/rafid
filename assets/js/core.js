@@ -323,44 +323,54 @@
   /* ---------- chrome ---------- */
   App.header = function (active) {
     var ar = App.lang === "ar";
+    /* The eleven sections, in the order the brief fixes them. Everything else
+       the platform holds stays reachable from the footer, the search box and
+       the account chip, so the rail stays on one line at every width. */
     var nav = [
       ["home", "index.html", ar ? "الرئيسية" : "Home"],
-      ["start", "start.html", ar ? "ابدأ رحلتك" : "Start"],
+      ["start", "start.html", ar ? "ابدأ رحلتك" : "Start your journey"],
       ["tracks", "tracks.html", ar ? "المسارات التعليمية" : "Learning paths"],
       ["courses", "courses.html", ar ? "الكورسات" : "Courses"],
       ["lectures", "lectures.html", ar ? "المحاضرات" : "Lectures"],
-      ["series", "series.html", ar ? "السلسلة" : "Series"],
-      ["curriculum", "curriculum.html", ar ? "المنهج" : "Curriculum"],
-      ["cstate", "curriculum-state.html", ar ? "حالة المنهج" : "Curriculum state"],
-      ["account", "account.html", ar ? "حسابي" : "Account"],
-      ["lab", "lab.html", ar ? "المختبر التفاعلي" : "Lab"],
+      ["lab", "lab.html", ar ? "المختبر التفاعلي" : "Interactive lab"],
       ["bank", "bank.html", ar ? "بنك الأسئلة" : "Question bank"],
       ["exams", "exams.html", ar ? "الامتحانات" : "Exams"],
-      ["cards", "flashcards.html", ar ? "البطاقات" : "Flashcards"],
-      ["library", "library/", ar ? "المكتبة الهندسية" : "Library"],
+      ["library", "library/", ar ? "المكتبة الهندسية" : "Engineering library"],
       ["projects", "projects.html", ar ? "المشروعات" : "Projects"],
       ["ask", "tutor.html", ar ? "اسأل المهندس" : "Ask the engineer"]
     ];
     var links = nav.map(function (n) {
       return '<a href="' + n[1] + '"' + (active === n[0] ? ' aria-current="page"' : "") + ">" + App.esc(n[2]) + "</a>";
     }).join("");
+    var name = ar ? window.BRAND.ar : window.BRAND.en;
+    var sub = ar ? window.BRAND.en : window.BRAND.tagEn;
     return '' +
       '<a class="skip" href="#main">' + App.esc(App.t("skip")) + "</a>" +
-      '<header class="site-head"><div class="wrap head-in">' +
-        '<a class="brand" href="index.html">' +
-          '<svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' +
-            '<path d="M3 23c3-2 5-2 8 0s5 2 8 0 5-2 8 0"/>' +
-            '<path d="M3 17c3-2 5-2 8 0s5 2 8 0 5-2 8 0"/>' +
-            '<path d="M16 4v9M12 8l4-4 4 4"/>' +
-          "</svg>" +
-          '<span class="brand-txt">' +
-            '<span class="brand-name">' + App.esc(App.lang === "ar" ? window.BRAND.ar : window.BRAND.en) + "</span>" +
-            '<span class="brand-sub">' + App.esc(App.lang === "ar" ? window.BRAND.tagAr : window.BRAND.tagEn) + "</span>" +
-          "</span>" +
-        "</a>" +
-        '<nav class="nav" id="nav" aria-label="' + (App.lang === "ar" ? "التنقل" : "Navigation") + '">' + links + "</nav>" +
-        '<button class="lang-btn" id="langBtn" title="' + App.esc(App.t("lang_title")) + '">' + App.esc(App.t("lang_btn")) + "</button>" +
-        '<button class="nav-toggle" id="navBtn" aria-label="menu" aria-expanded="false">☰</button>' +
+      '<header class="site-head"><div class="wrap">' +
+        '<div class="utilbar">' +
+          '<a class="brand" href="index.html">' +
+            '<img class="brand-mark" src="assets/img/majra-mark.png" alt="" width="40" height="40">' +
+            '<span class="brand-txt">' +
+              '<span class="brand-name">' + App.esc(name) + "</span>" +
+              '<span class="brand-sub">' + App.esc(sub) + "</span>" +
+            "</span>" +
+          "</a>" +
+          '<div class="util-tools">' +
+            '<form class="searchbox" action="search.html" method="get" role="search">' +
+              '<svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+                '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+              '<input type="search" name="q" placeholder="' + App.esc(ar ? "ابحث في المسارات والمحاضرات" : "Search tracks and lectures") + '" ' +
+                'aria-label="' + App.esc(App.t("nav_search")) + '">' +
+            "</form>" +
+            '<a class="btn lab-cta" href="lab.html">' + App.esc(ar ? "افتح المختبر" : "Open the lab") + "</a>" +
+            '<a class="avatar" href="account.html">' +
+              "<i>" + (ar ? "م" : "M") + "</i><b>" + App.esc(ar ? "حسابي" : "My account") + "</b>" +
+            "</a>" +
+            '<button class="lang-btn" id="langBtn" title="' + App.esc(App.t("lang_title")) + '">' + App.esc(App.t("lang_btn")) + "</button>" +
+            '<button class="nav-toggle" id="navBtn" aria-label="menu" aria-expanded="false">☰</button>' +
+          "</div>" +
+        "</div>" +
+        '<nav class="nav" id="nav" aria-label="' + (ar ? "أقسام المنصة" : "Platform sections") + '">' + links + "</nav>" +
       "</div></header>";
   };
 

@@ -48,7 +48,7 @@
 .ex-run-sub{margin:4px 0 0;font-size:13px;color:var(--ink-3)}
 .ex-timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brand-d);background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:4px 12px;flex:0 0 auto}
 .ex-timer.low{color:var(--warn);border-color:var(--warn-line);background:var(--warn-t)}
-.ex-practice-chip{font-size:12.5px;font-weight:600;color:var(--brand);background:var(--brand-t);border:1px solid rgba(53,208,228,.25);border-radius:999px;padding:5px 12px;flex:0 0 auto}
+.ex-practice-chip{font-size:12.5px;font-weight:600;color:var(--brand);background:var(--brand-t);border:1px solid rgba(23,184,179,.25);border-radius:999px;padding:5px 12px;flex:0 0 auto}
 .ex-run-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--ink-2)}
 .ex-count{font-weight:600;color:var(--ink)}
 .ex-restored{font-size:12px;color:var(--brand);background:var(--brand-t);border-radius:6px;padding:3px 9px}
@@ -56,7 +56,7 @@
 .ex-nav{display:flex;flex-wrap:wrap;gap:5px;padding:12px 0 0}
 .ex-n{width:30px;height:30px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-3);font-size:12.5px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
 .ex-n:hover{border-color:var(--brand);color:var(--brand)}
-.ex-n.done{background:var(--brand-t);border-color:rgba(53,208,228,.4);color:var(--brand-d)}
+.ex-n.done{background:var(--brand-t);border-color:rgba(23,184,179,.4);color:var(--brand-d)}
 .ex-n.flag{box-shadow:inset 0 -3px 0 var(--accent)}
 
 .ex-list{display:flex;flex-direction:column;gap:14px;padding:22px 0 8px}

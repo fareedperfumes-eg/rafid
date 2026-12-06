@@ -1,15 +1,15 @@
 /* ==========================================================================
-   مورد · MAWRID
+   مَجْرَى · MAJRA ACADEMY
    Brand name lives here and nowhere else. Change these four values to rename
    the whole site (header, footer, page titles, search results).
    ========================================================================== */
 window.BRAND = {
-  ar: "مورد",
-  en: "MAWRID",
-  tagAr: "حيث تصبح المياه هندسة",
-  tagEn: "Where water becomes engineering",
-  siteAr: "مورد · للتميز في هندسة الري والهيدروليكا",
-  siteEn: "MAWRID · Excellence in irrigation and hydraulics engineering",
+  ar: "مَجْرَى",
+  en: "MAJRA ACADEMY",
+  tagAr: "من الفكرة إلى التطبيق",
+  tagEn: "From idea to application",
+  siteAr: "مَجْرَى · من الفكرة إلى التطبيق",
+  siteEn: "MAJRA ACADEMY · From idea to application",
   established: "٢٠٢٦"
 };
 
@@ -24,7 +24,7 @@ window.UI = {
     nav_about: "المنهج",
     lang_btn: "English",
     lang_title: "التبديل إلى الإنجليزية",
-    hero_eyebrow: "منهج متدرّج لمهندس الري والهيدروليكا",
+    hero_eyebrow: "من الفكرة إلى التطبيق",
     hero_title: "من أول معادلة...",
     hero_title_2: "إلى احتراف هندسة المياه",
     hero_lede: "رحلتك الهندسية لفهم المياه وتصميم منشآتها وإدارة مواردها تبدأ من هنا.",

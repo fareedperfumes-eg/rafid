@@ -11,47 +11,47 @@
    -------------------------------------------------------------------------- */
 :root {
   /* Deep navy — the structural colour: page ground, headers, data surfaces */
-  --navy-950: #04101f;
-  --navy-900: #071b2e;
+  --navy-950: #071624;
+  --navy-900: #0B1F33;
   --navy-850: #0a2237;
-  --navy-800: #0d2a42;
+  --navy-800: #0E2941;
   --navy-700: #14384f;
   --navy-600: #1d4a63;
 
   /* Water blue — the action colour */
-  --water-700: #085c90;
-  --water-600: #0b6ba8;
-  --water-500: #1687c9;
-  --water-400: #3fa8e0;
-  --water-300: #7cc7f2;
-  --viz-line: #7cc7f2;            /* chart strokes on a dark plate */
+  --water-700: #145B8C;
+  --water-600: #1B6FA6;
+  --water-500: #2A82BB;
+  --water-400: #4E9BC9;
+  --water-300: #7FC0E0;
+  --viz-line: #7FC0E0;            /* chart strokes on a dark plate */
   --scene-bg: var(--navy-950);    /* the surface a 3D scene is drawn on */
 
   /* Sky — highlights, illustration fills, quiet emphasis */
-  --sky-200: #a8dcf8;
+  --sky-200: #A7E7E1;
   --sky-100: #cfebfb;
   --sky-50: #eaf6fd;
 
   /* Turquoise — the accent. Reserved for measurement, progress, "live" data */
-  --teal-700: #0b7a6e;
-  --teal-600: #0e9384;
-  --teal-500: #14b8a6;
-  --teal-400: #2fd3c0;
-  --teal-300: #6ee7da;
+  --teal-700: #0E8F8B;
+  --teal-600: #12A19D;
+  --teal-500: #17B8B3;
+  --teal-400: #2FD0CB;
+  --teal-300: #6FE3DE;
   --teal-100: #d3f7f1;
 
   /* Cool neutrals — text and surfaces */
   --white: #ffffff;
   --neutral-50: #f5fafd;
-  --neutral-100: #e8f2f8;
+  --neutral-100: #E7EFF4;
   --neutral-200: #d3e4ee;
   --neutral-300: #b4cbda;
   --neutral-400: #8fa9bc;
-  --neutral-500: #6b8598;
-  --neutral-600: #4e6a80;
+  --neutral-500: #7A93A6;
+  --neutral-600: #6B8296;
   --neutral-700: #29445a;
   --neutral-800: #16303f;
-  --neutral-900: #0a1b2a;
+  --neutral-900: #071624;
 
   /* Signal colours — states only, never decoration */
   --signal-success: #1e9e6a;
@@ -60,8 +60,8 @@
   --signal-warning-dark: #f5b544;
   --signal-danger: #b42318;
   --signal-danger-dark: #ff8a80;
-  --signal-info: #085c90;
-  --signal-info-dark: #7cc7f2;
+  --signal-info: #145B8C;
+  --signal-info-dark: #7FC0E0;
 
   /* --------------------------------------------------------------------------
      2. Typography
@@ -188,9 +188,9 @@
      8. Water-engineering imagery — gradient stops used by illustrations.
      All are plain CSS/SVG; no raster assets.
      -------------------------------------------------------------------------- */
-  --water-surface-1: linear-gradient(180deg, #7cc7f2 0%, #1687c9 55%, #085c90 100%);
-  --water-surface-2: linear-gradient(180deg, #a8dcf8 0%, #3fa8e0 60%, #0b6ba8 100%);
-  --water-deep: linear-gradient(180deg, #0d2a42 0%, #071b2e 70%, #04101f 100%);
+  --water-surface-1: linear-gradient(180deg, #7FC0E0 0%, #2A82BB 55%, #145B8C 100%);
+  --water-surface-2: linear-gradient(180deg, #A7E7E1 0%, #4E9BC9 60%, #1B6FA6 100%);
+  --water-deep: linear-gradient(180deg, #0E2941 0%, #0B1F33 70%, #071624 100%);
   --water-shimmer: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.28) 45%, transparent 70%);
   --section-fill: linear-gradient(180deg, rgb(124 199 242 / 0.10), transparent 60%);
 }
@@ -213,25 +213,25 @@
   --border-strong: rgb(124 199 242 / 0.5);   /* 3.4:1 on navy — control outlines must clear 3:1 */
   --border-quiet: rgb(124 199 242 / 0.09);
 
-  --fg: #e8f2f8;             /* 14.8:1 on --bg */
+  --fg: #E7EFF4;             /* 14.8:1 on --bg */
   --fg-muted: #a8bfd1;       /* 8.4:1  on --bg */
   --fg-subtle: #8299ac;      /* 5.6:1  on --bg — 13px and up only */
   --fg-inverse: var(--navy-950);
 
   --brand: var(--water-500);
   --brand-hover: var(--water-400);
-  --brand-fg: #04101f;       /* text on a filled brand surface */
+  --brand-fg: #071624;       /* text on a filled brand surface */
   --brand-quiet: rgb(22 135 201 / 0.14);
   --brand-quiet-fg: #9ed7f6;
 
   --accent: var(--teal-400);
-  --accent-fg: #04101f;
+  --accent-fg: #071624;
   --accent-quiet: rgb(47 211 192 / 0.14);
-  --accent-quiet-fg: #6ee7da;
+  --accent-quiet-fg: #6FE3DE;
 
-  --link: #7cc7f2;
-  --link-hover: #a8dcf8;
-  --focus: #6ee7da;
+  --link: #7FC0E0;
+  --link-hover: #A7E7E1;
+  --focus: #6FE3DE;
 
   --success: var(--signal-success-dark);
   --success-quiet: rgb(87 217 163 / 0.14);
@@ -253,11 +253,11 @@
   --chart-grid: rgb(124 199 242 / 0.14);
 
   /* Data visualisation ramp, dark ground */
-  --dv-1: #7cc7f2;
-  --dv-2: #2fd3c0;
-  --dv-3: #a8dcf8;
-  --dv-4: #14b8a6;
-  --dv-5: #3fa8e0;
+  --dv-1: #7FC0E0;
+  --dv-2: #2FD0CB;
+  --dv-3: #A7E7E1;
+  --dv-4: #17B8B3;
+  --dv-5: #4E9BC9;
 }
 
 /* --------------------------------------------------------------------------
@@ -271,39 +271,39 @@
   --bg: var(--neutral-50);
   --bg-2: var(--white);
   --surface: var(--white);
-  --surface-2: #f0f7fb;
+  --surface-2: #E7EFF4;
   --surface-3: var(--neutral-100);
-  --surface-inset: #eaf2f8;
+  --surface-inset: #E7EFF4;
 
   --border: rgb(13 42 66 / 0.12);
-  --border-strong: #6b8598;                   /* 3.7:1 on --bg — solid so it clears 3:1 */
+  --border-strong: #7A93A6;                   /* 3.7:1 on --bg — solid so it clears 3:1 */
   --border-quiet: rgb(13 42 66 / 0.07);
 
-  --fg: #0a1b2a;             /* 15.4:1 on --bg */
-  --fg-muted: #33505f;       /* 8.1:1  on --bg */
-  --fg-subtle: #4e6a80;      /* 5.6:1  on --bg — 13px and up only */
+  --fg: #071624;             /* 15.4:1 on --bg */
+  --fg-muted: #3A5065;       /* 8.1:1  on --bg */
+  --fg-subtle: #6B8296;      /* 5.6:1  on --bg — 13px and up only */
   --fg-inverse: var(--white);
 
   --brand: var(--water-700);
-  --brand-hover: #06699f;
+  --brand-hover: #145B8C;
   --brand-fg: var(--white);   /* 7.1:1 on --brand */
   --brand-quiet: rgb(8 92 144 / 0.08);
-  --brand-quiet-fg: #085c90;
+  --brand-quiet-fg: #145B8C;
 
   --accent: var(--teal-700);
   --accent-fg: var(--white);  /* 5.2:1 on --accent */
   --accent-quiet: rgb(14 147 132 / 0.10);
-  --accent-quiet-fg: #0b7a6e;
+  --accent-quiet-fg: #0E8F8B;
 
   --link: var(--water-700);
-  --link-hover: #064b75;
-  --focus: #085c90;
+  --link-hover: #12496F;
+  --focus: #145B8C;
 
-  --success: #127a51;
+  --success: #0E8F8B;
   --success-quiet: rgb(30 158 106 / 0.12);
-  --warning: #8a4308;
+  --warning: #A34A00;
   --warning-quiet: rgb(180 83 9 / 0.10);
-  --danger: #a11d13;
+  --danger: #B33A00;
   --danger-quiet: rgb(180 35 24 / 0.09);
   --info: var(--water-700);
   --info-quiet: rgb(8 92 144 / 0.08);
@@ -318,11 +318,11 @@
   --overlay: rgb(10 27 42 / 0.42);
   --chart-grid: rgb(13 42 66 / 0.12);
 
-  --dv-1: #085c90;
-  --dv-2: #0b7a6e;
-  --dv-3: #1687c9;
-  --dv-4: #0e9384;
-  --dv-5: #3fa8e0;
+  --dv-1: #145B8C;
+  --dv-2: #0E8F8B;
+  --dv-3: #2A82BB;
+  --dv-4: #12A19D;
+  --dv-5: #4E9BC9;
 }
 
 /* Follow the system when no theme was chosen explicitly */
@@ -332,31 +332,31 @@
     --bg: var(--neutral-50);
     --bg-2: var(--white);
     --surface: var(--white);
-    --surface-2: #f0f7fb;
+    --surface-2: #E7EFF4;
     --surface-3: var(--neutral-100);
-    --surface-inset: #eaf2f8;
+    --surface-inset: #E7EFF4;
     --border: rgb(13 42 66 / 0.12);
-    --border-strong: #6b8598;                   /* 3.7:1 on --bg — solid so it clears 3:1 */
+    --border-strong: #7A93A6;                   /* 3.7:1 on --bg — solid so it clears 3:1 */
     --border-quiet: rgb(13 42 66 / 0.07);
-    --fg: #0a1b2a;
-    --fg-muted: #33505f;
-    --fg-subtle: #4e6a80;
+    --fg: #071624;
+    --fg-muted: #3A5065;
+    --fg-subtle: #6B8296;
     --fg-inverse: var(--white);
     --brand: var(--water-700);
-    --brand-hover: #06699f;
+    --brand-hover: #145B8C;
     --brand-fg: var(--white);
     --brand-quiet: rgb(8 92 144 / 0.08);
-    --brand-quiet-fg: #085c90;
+    --brand-quiet-fg: #145B8C;
     --accent: var(--teal-700);
     --accent-fg: var(--white);
     --accent-quiet: rgb(14 147 132 / 0.10);
-    --accent-quiet-fg: #0b7a6e;
+    --accent-quiet-fg: #0E8F8B;
     --link: var(--water-700);
-    --link-hover: #064b75;
-    --focus: #085c90;
-    --success: #127a51;
-    --warning: #8a4308;
-    --danger: #a11d13;
+    --link-hover: #12496F;
+    --focus: #145B8C;
+    --success: #0E8F8B;
+    --warning: #A34A00;
+    --danger: #B33A00;
     --info: var(--water-700);
     --shadow-sm: var(--elev-1);
     --shadow-md: var(--elev-2);
@@ -365,11 +365,11 @@
     --card-bg-solid: var(--white);
     --overlay: rgb(10 27 42 / 0.42);
     --chart-grid: rgb(13 42 66 / 0.12);
-    --dv-1: #085c90;
-    --dv-2: #0b7a6e;
-    --dv-3: #1687c9;
-    --dv-4: #0e9384;
-    --dv-5: #3fa8e0;
+    --dv-1: #145B8C;
+    --dv-2: #0E8F8B;
+    --dv-3: #2A82BB;
+    --dv-4: #12A19D;
+    --dv-5: #4E9BC9;
   }
 }
 
