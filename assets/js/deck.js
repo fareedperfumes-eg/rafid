@@ -24,6 +24,46 @@
     return out;
   }
 
+
+  /* ---------- does the chapter explain a term? ---------- */
+  var STOP = { "من":1,"في":1,"على":1,"إلى":1,"الى":1,"لا":1,"ما":1,"ثم":1,"أو":1,"او":1,"هذا":1,"هذه":1,"ذلك":1,"التي":1,"الذي":1,"بين":1,"بعد":1,"قبل":1,"عند":1,"حيث":1,"كل":1,"هو":1,"هي":1,"مع":1,"عن":1,"كما":1,"لكن":1,"ولا":1,"وما":1,"إذا":1,"اذا":1,"أن":1,"ان":1,"قد":1,"كان":1,"يتم":1,"حتى":1,"أي":1,"اي":1,"هما":1,"نحو":1,"غير":1,"بها":1,"به":1,"لها":1,"له":1,"وفي":1,"وعلى":1 };
+  function words(s) {
+    return String(s || "").replace(/<[^>]+>/g, " ")
+      .replace(/[^\u0600-\u06FF\s]/g, " ").split(/\s+/)
+      .filter(function (w) { return w.length >= 4 && !STOP[w]; });
+  }
+  function explainedTerms(lesson, level, items) {
+    var corpus = [];
+    if (lesson && lesson.intro) corpus.push(App.L(lesson.intro));
+    ((lesson && lesson.blocks) || []).forEach(function (b) {
+      if (!b || b.t === "h" || b.t === "h3" || b.t === "ul" || b.t === "ol") return;
+      if (b.ar) corpus.push(App.L(b));
+      if (b.lines) corpus = corpus.concat(b.lines);
+      if (b.cap) corpus.push(App.L(b.cap));
+      if (b.title) corpus.push(App.L(b.title));
+    });
+    var ex = level && level.example;
+    if (ex) {
+      if (ex.title) corpus.push(App.L(ex.title));
+      if (ex.lead) corpus.push(App.L(ex.lead));
+      if (ex.verdict) corpus.push(App.L(ex.verdict));
+      (ex.steps || []).forEach(function (st) {
+        (st.calc || []).forEach(function (c) { corpus.push(c); });
+        if (st.note) corpus.push(App.L(st.note));
+      });
+    }
+    var set = {};
+    words(corpus.join(" ")).forEach(function (w) { set[w] = 1; });
+    var empty = 0;
+    items.forEach(function (it) {
+      var tk = words(App.L(it)).filter(function (w, i, a) { return a.indexOf(w) === i; });
+      if (!tk.length) return;
+      var hits = tk.filter(function (w) { return set[w]; }).length;
+      if (hits < Math.ceil(tk.length / 2)) empty++;
+    });
+    return empty;
+  }
+
   function buildSlides(lesson, level, opts) {
     opts = opts || {};
     var slides = [];
@@ -63,9 +103,19 @@
         return;
       }
       if (b.t === "ul" || b.t === "ol") {
+        var items = b.items.map(App.L);
+        var note = "";
+        if (b.t === "ul" && items.length > 2 && cur && /^(مصطلحات الفصل|The chapter.s terms)$/.test(cur.title)) {
+          var empty = explainedTerms(lesson, level, b.items);
+          if (empty > 0) {
+            note = App.lang === "ar"
+              ? empty + " من " + items.length + " مصطلحات بلا شرح مكتوب على الموقع بعد"
+              : empty + " of " + items.length + " terms have no written explanation on the site yet";
+          }
+        }
         push({
           title: cur.title, kicker: cur.kicker, body: [], kind: "list",
-          visual: { type: b.t, items: b.items.map(App.L) }
+          visual: { type: b.t, items: items, note: note }
         });
         return;
       }
@@ -109,7 +159,8 @@
       var tag = v.type === "ul" ? "ul" : "ol";
       return "<" + tag + ' class="slide-list">' + v.items.map(function (it, i) {
         return '<li class="rv" style="--i:' + i + '">' + it + "</li>";
-      }).join("") + "</" + tag + ">";
+      }).join("") + "</" + tag + ">" +
+        (v.note ? '<p class="slide-note rv"><span class="chip outline">' + esc(v.note) + "</span></p>" : "");
     }
     if (v.type === "formula") {
       var srcLabel = "";

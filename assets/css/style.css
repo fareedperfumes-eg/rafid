@@ -431,6 +431,7 @@ html[dir="ltr"] .formula .cap{direction:ltr}
 .slide-lead .slide-p{font-size:21px;line-height:1.85}
 .slide-list{font-family:var(--serif);font-size:18px;line-height:1.75;padding-inline-start:1.25em;margin:6px 0 0;max-width:62ch;color:#1d2b33}
 .slide-list li{margin-bottom:.7em}
+.slide-note{margin:.9em 0 0;font-family:var(--sans,inherit)}
 .slide-formula{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:10px 0 0;direction:ltr;text-align:center;font-size:18px;line-height:2;font-variant-numeric:tabular-nums;max-width:640px}
 .slide-formula .fx{font-family:"Plex Arabic",ui-monospace,monospace}
 .slide-formula .cap{display:block;direction:rtl;text-align:center;font-family:var(--sans);font-size:12.5px;color:var(--ink-3);margin-top:10px;line-height:1.7}
