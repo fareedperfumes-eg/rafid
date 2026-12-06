@@ -175,6 +175,74 @@ var nd = Tutor.compute("manning-y", { Q: 5, b: 4, z: 1, n: 0.02, S: 0.001 });
 lines.push("  normal depth: y = " + Tutor.fnum(nd.out.value, 4) + " m · check Q = " + Tutor.fnum(nd.rows[nd.rows.length - 1].val, 4) + " m³/s (asked 5)");
 if (Math.abs(nd.rows[nd.rows.length - 1].val - 5) > 1e-3) fail++; else pass++;
 
+/* ---- the same question in the shapes a learner actually types ----
+   Ten ways of asking the continuity question (symbols, plain words, Arabic-Indic
+   digits, English, a student's own phrasing) and three for each of the other
+   seven calculators. Each must reach its calculator and give the same number. */
+lines.push("");
+lines.push("the same questions in the shapes a learner types (10 phrasings of continuity, 3 of each other calculator)");
+
+var PHRASES = [
+  ["continuity", 4, "A1 = 0.5 م² و V1 = 2 م/ث و A2 = 0.25 م²، ما السرعة V2؟"],
+  ["continuity", 4, "مقطع مساحته 0.5 م² بسرعة 2 م/ث يضيق إلى مقطع 0.25 م²، ما السرعة؟"],
+  ["continuity", 4, "مقطع مساحته ٠٫٥ م² وسرعته ٢ م/ث يضيق إلى ٠٫٢٥ م²، ما السرعة الجديدة؟"],
+  ["continuity", 4, "Water flows from a 0.5 m2 section at 2 m/s into a 0.25 m2 section. What is the velocity?"],
+  ["continuity", 4, "عندي ماسورة بتضيق من 0.5 لـ 0.25 متر مربع والمياه جواها بسرعة 2 متر في الثانية، السرعة بعد التضييق كام؟"],
+  ["continuity", 4, "الاستمرارية: مقطع 0.5 متر مربع سرعة 2 متر/ثانية ثم 0.25 متر مربع"],
+  ["continuity", 4, "قناة تضيق من مقطع 0.5 م² إلى 0.25 م² والسرعة في الأول 2 م/ث. احسب السرعة في الثاني."],
+  ["continuity", 4, "مساحة المقطع الأول 0.5 م²، السرعة الأولى 2 م/ث، مساحة المقطع الثاني 0.25 م². المطلوب السرعة الثانية."],
+  ["continuity", 4, "A1=0.5, V1=2, A2=0.25 — find V2"],
+  ["continuity", 4, "الماء يمر من مقطع مساحته 0.5 متر مربع بسرعة 2 متر في الثانية ثم يضيق إلى مقطع مساحته 0.25 متر مربع. ما سرعة الماء بعد التضييق؟"],
+
+  ["manning-q", 7.0131, "قناة شبه منحرفة عرض قاعها 6 م وعمق الماء 1.2 م وميل الجوانب 1.5 ومعامل الخشونة 0.025 والميل 0.0004. ما التصرف؟"],
+  ["manning-q", 7.0131, "b = 6 م، y = 1.2 م، z = 1.5، n = 0.025، S = 0.0004 — التصرف؟"],
+  ["manning-q", 7.0131, "A trapezoidal channel: bed width 6 m, water depth 1.2 m, side slope 1.5, roughness 0.025, slope 0.0004. What is the discharge?"],
+
+  ["manning-y", 0.8643, "ما العمق الطبيعي لقناة عرض قاعها 4 م وميل جوانبها 1 ومعامل خشونة 0.02 وميل 0.001 وهي تحمل تصرفًا 5 م³/ث؟"],
+  ["manning-y", 0.8643, "normal depth: b = 4, z = 1, n = 0.02, S = 0.001, Q = 5 m3/s"],
+  ["manning-y", 0.8643, "قناة عرضها 4 متر وميل جوانبها 1 وخشونتها 0.02 وميلها 0.001 تتصرف 5 متر مكعب في الثانية. ما العمق الطبيعي؟"],
+
+  ["darcy-hf", 2.5777, "فقد الاحتكاك في أنبوب: التصرف 0.03 متر مكعب في الثانية، والقطر 200 مم، والطول 500 متر، والخشونة 0.25 مم. ما الفقد؟"],
+  ["darcy-hf", 2.5777, "Q = 0.03, D = 200 mm, L = 500 m, ε = 0.25 mm — head loss?"],
+  ["darcy-hf", 2.5777, "أنبوب قطره 200 مم وطوله 500 متر يمر به 0.03 متر مكعب في الثانية وخشونته المطلقة 0.25 مم. احسب فقد الاحتكاك."],
+
+  ["hw-hf", 5.0227, "احسب الفقد في أنبوب بهازن-ويليامز: Q = 0.05 م³/ث و D = 250 مم و L = 1000 م ومعامل C = 120."],
+  ["hw-hf", 5.0227, "فقد الضغط بطريقة هازن وليامز: التصرف 0.05 متر مكعب في الثانية، القطر 250 مم، الطول 1000 متر، معامل هازن 120."],
+  ["hw-hf", 5.0227, "Hazen-Williams head loss: Q = 0.05 m3/s, D = 250 mm, L = 1000 m, C = 120"],
+
+  ["jump", 1.0892, "قناة عرضها b = 5 م وعمقها قبل القفزة y1 = 0.4 م وسرعتها V1 = 4.46 م/ث. ما العمق المترافق؟"],
+  ["jump", 1.0892, "قفزة مائية في قناة عرضها 5 م: العمق قبلها 0.4 م والسرعة قبلها 4.46 م/ث. ما العمق المترافق بعدها؟"],
+  ["jump", 1.0892, "hydraulic jump: channel width 5 m, depth before the jump 0.4 m, velocity before 4.46 m/s. What is the sequent depth?"],
+
+  ["seepage-pond", 0.001, "بركة مساحتها A_water = 200 م² ونقص منسوبها dh = 0.05 م في زمن dt = 2 يوم ومساحة الحوض A_w = 5000 م². ما معدل التسرب؟"],
+  ["seepage-pond", 0.001, "تجربة حوض: مساحة سطح الماء 200 م²، الهبوط 0.05 م، الزمن 2 يوم، المساحة المبللة 5000 م². احسب معدل التسرب."],
+  ["seepage-pond", 0.001, "pond seepage test: water surface 200 m2, drop 0.05 m, time 2 days, wetted area 5000 m2. What is the seepage rate?"],
+
+  ["gw-darcy", 10, "بئر في وسط مسامي: الموصلية K = 10 م/يوم وفرق المنسوب Δh = 4 م وطول المسار L = 200 م ومساحة المقطع A = 50 م². ما التصرف بدارسي؟"],
+  ["gw-darcy", 10, "طبقة مسامية موصليتها 10 متر في اليوم وفرق المنسوب 4 متر وطول المسار 200 متر ومساحة المقطع 50 متر مربع. ما التصرف بدارسي؟"],
+  ["gw-darcy", 10, "Darcy flow: K = 10 m/day, Δh = 4 m, L = 200 m, A = 50 m2. What is the discharge?"]
+];
+
+var phrased = 0, phrasedBad = [];
+PHRASES.forEach(function (c) {
+  var r = Tutor.ask(c[2], { lang: "ar" });
+  var got = null;
+  if (r.calc && r.calc.ready) {
+    var v = {};
+    r.calc.fields.forEach(function (f) { if (r.calc.values[f.k] !== undefined) v[f.k] = r.calc.values[f.k]; });
+    var o = Tutor.compute(r.calc.id, v);
+    if (o && o.out) got = { id: r.calc.id, v: o.out.value };
+  }
+  var ok = got && got.id === c[0] && Math.abs(got.v - c[1]) / Math.abs(c[1]) < 0.02;
+  if (ok) { phrased++; pass++; }
+  else {
+    fail++;
+    phrasedBad.push("  FAIL " + c[0] + " " + c[1] + " → " + (got ? got.id + " " + Tutor.fnum(got.v, 4) : r.mode) + " · " + c[2]);
+  }
+});
+lines.push("  " + phrased + " / " + PHRASES.length + " phrasings reached their calculator with the same result");
+phrasedBad.forEach(function (l) { lines.push(l); });
+
 lines.push("");
 lines.push("result: " + pass + " pass, " + fail + " fail");
 console.log(lines.join("\n"));

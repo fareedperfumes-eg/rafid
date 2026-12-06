@@ -252,16 +252,111 @@
           teaches_en: "How wetted area, wetted perimeter and hydraulic radius come out of a trapezoidal section.",
           change_ar: "التصرف، وعرض القاع، وعمق الماء، وميل الجوانب.",
           change_en: "Discharge, bed width, depth, side slope.",
-          eq_ar: "A وP وR وT ثم V = Q/A", eq_en: "A, P, R, T, then V = Q/A" }
+          eq_ar: "A وP وR وT ثم V = Q/A", eq_en: "A, P, R, T, then V = Q/A" },
+        { file: "manning-normal-depth.html", ar: "مانينغ: العمق الطبيعي من الميل والخشونة", en: "Manning: normal depth from slope and roughness",
+          teaches_ar: "العمق الذي يستقر عليه الماء حين يتساوى الاحتكاك مع مركّبة الوزن، ولماذا يزيد العمق مع الخشونة ويقل مع الميل.",
+          teaches_en: "The depth where friction balances the weight component, and why depth rises with roughness and falls with slope.",
+          change_ar: "التصرف، والعرض، وميل الجوانب، والميل، ومعامل مانينغ.",
+          change_en: "Discharge, bed width, side slope, bed slope, Manning n.",
+          eq_ar: "مانينغ، وخصائص المقطع شبه المنحرف، والعمق الحرج", eq_en: "Manning, trapezoidal section properties, critical depth" },
+        { file: "specific-energy-jump.html", ar: "الطاقة النوعية والقفزة: العمقان المترافقان", en: "Specific energy and jump: conjugate depths",
+          teaches_ar: "منحنى الطاقة النوعية وعمقان يعطيان الطاقة نفسها، والقفزة التي تنقل السريان من فوق الحرج إلى تحته.",
+          teaches_en: "The specific energy curve, two depths at one energy, and the jump that moves flow from supercritical to subcritical.",
+          change_ar: "التصرف النوعي، والعمق السريع، والماء الخلفي.",
+          change_en: "Unit discharge, supercritical depth, tailwater.",
+          eq_ar: "E في مقابل y، ورقم فرود، وتوازن الزخم للعمق المترافق", eq_en: "E against y, Froude number, momentum balance for conjugate depth" },
+        { file: "channel-design.html", ar: "تصميم القنوات: المقطع الأمثل مقابل تصرف مطلوب", en: "Channel design: best section against a required discharge",
+          teaches_ar: "المقطع الذي يمرّر التصرف بأقل محيط مبلول، ومقدار المحيط الذي يوفّره مقابل مقطع عريض عادي.",
+          teaches_en: "The section that carries the discharge on the least wetted perimeter, and the perimeter it saves against a plain wide section.",
+          change_ar: "التصرف، والميل، والخشونة، وميل الجوانب.",
+          change_en: "Discharge, slope, roughness, side slope.",
+          eq_ar: "شرط المقطع الأمثل (R = y/2) وخصائصه", eq_en: "Best-section condition (R = y/2) and its properties" },
+        { file: "gates-weirs.html", ar: "البوابات والهدارات: العمق في مقابل التصرف", en: "Gates and weirs: depth against discharge",
+          teaches_ar: "التصرف من عمق فوق هدار رقيق القمة، ومن فتحة بوابة سفلية، وشكل الستارة المائية في الحالتين.",
+          teaches_en: "Discharge from head over a sharp-crested weir and from an undershot gate opening, with the nappe shape in both cases.",
+          change_ar: "نوع المنشأ، وعمق الماء أو فتحة البوابة، وعرض القمة.",
+          change_en: "Structure type, water depth or gate opening, crest width.",
+          eq_ar: "هدار رقيق القمة، وبوابة سفلية", eq_en: "Sharp-crested weir, undershot gate" },
+        { file: "pump-curve.html", ar: "منحنى المضخة ومنحنى الشبكة: نقطة التشغيل", en: "Pump and system curves: the operating point",
+          teaches_ar: "نقطة التشغيل هي تقاطع منحنيين، وكيف يزيحها الضغط الساكن أو الخشونة أو قطر الأنبوب.",
+          teaches_en: "The operating point is where two curves cross, and how static head, roughness or pipe diameter move it.",
+          change_ar: "الضغط الساكن، وخشونة الأنبوب، والقطر، وسرعة المضخة.",
+          change_en: "Static head, pipe roughness, diameter, pump speed.",
+          eq_ar: "منحنى المضخة، ومنحنى الشبكة بالفواقد الكبيرة والصغرى", eq_en: "Pump curve, system curve with major and minor losses" },
+        { file: "irrigation-network.html", ar: "شبكات الري: توزيع التصرف عند نقطة تفرّع", en: "Irrigation networks: how discharge splits at a branch",
+          teaches_ar: "الفرعان المتوازيان يتقاسمان التصرف حتى يتساوى الفقد فيهما، وكيف يغيّر القطر أو الطول هذه القسمة.",
+          teaches_en: "Two parallel branches split the discharge until their losses match, and how diameter or length shifts that split.",
+          change_ar: "تصرف الشبكة، وأقطار الفرعين وأطوالهما.",
+          change_en: "Network discharge, both branch diameters and lengths.",
+          eq_ar: "تساوي الفقد بين فرعين، وثابت هازن-ويليامز لكل فرع", eq_en: "Equal loss across two branches, Hazen-Williams constant per branch" },
+        { file: "drawdown-cone.html", ar: "مخروط الهبوط حول بئر مضخة: حل ثايس غير المستقر", en: "Drawdown cone around a pumped well: Theis",
+          teaches_ar: "غيّر معدل الضخ ومعامل الخزن والزمن، وشاهد عمق الهبوط عند البئر وامتداد مخروط الهبوط ونصف تأثير البئر.",
+          teaches_en: "The drawdown cone a well pulls down over time, and how far its radius of influence reaches.",
+          change_ar: "معدل الضخ ومعامل الخزن والزمن",
+          change_en: "Pumping rate, storage coefficient, time.",
+          eq_ar: "حل ثايس للهبوط حول بئر في خزان محصور، مع دالة البئر W(u)", eq_en: "Theis solution, well function W(u)" },
+        { file: "settling-column.html", ar: "عمود الترسيب النوع الثاني: سرعة الترسيب ونسبة الإزالة", en: "Settling column: settling velocity and removal",
+          teaches_ar: "غيّر قطر الحبيبة وكثافتها والحمل السطحي ومعامل التلبّد، وشاهد الحبيبات تهبط في العمود وتغيّر نسبة الإزالة عند زمن المكوث.",
+          teaches_en: "Particles falling in a column and the share removed at a given detention time.",
+          change_ar: "قطر الحبيبة وكثافتها والحمل السطحي ومعامل التلبّد",
+          change_en: "Particle diameter, density, surface loading, flocculation factor.",
+          eq_ar: "سرعة الترسيب بالحبيبة المفردة (قانون ستوكس) في الماء عند 20 °C", eq_en: "Stokes law for a single particle" },
+        { file: "rapid-sand-filter.html", ar: "مرشح الرمل السريع: نمو فقد الضغط خلال دورة التشغيل", en: "Rapid sand filter: head loss over a run",
+          teaches_ar: "غيّر معدل الترشيح وعمق الوسيط والعكارة الداخلة، وشاهد كعكة الترسيب تنمو وفقد الضغط يرتفع حتى حدّ الغسيل العكسي.",
+          teaches_en: "The cake building on the bed and head loss climbing to the backwash limit.",
+          change_ar: "معدل الترشيح وعمق الوسيط والعكارة الداخلة",
+          change_en: "Filtration rate, media depth, incoming turbidity.",
+          eq_ar: "فقد الضغط في الوسيط النظيف بمعادلة كوزيني-كارمان للوسط الحبيبي", eq_en: "Kozeny-Carman for a clean granular bed" },
+        { file: "canal-seepage.html", ar: "تسرّب القنوات: الفقد بين القناة والمصرف بحل دوبوي", en: "Canal seepage: Dupuit loss to a drain",
+          teaches_ar: "غيّر نفاذية التربة وعمق الماء والمسافة إلى المصرف، وشاهد سطح الماء الأرضي بين القناة والمصرف ومقدار ما تفقده القناة من تصرفها.",
+          teaches_en: "The water table between a canal and a drain, and the discharge the canal loses per metre.",
+          change_ar: "نفاذية التربة وعمق الماء والمسافة إلى المصرف",
+          change_en: "Soil permeability, water depth, distance to the drain.",
+          eq_ar: "حل دوبوي للتدفق المستقر بين خزانين فوق طبقة صمّاء: القناة من جهة والمصرف من جهة أخرى، ولكل متر طول من القناة", eq_en: "Dupuit steady flow between two bodies of water" },
+        { file: "flood-routing.html", ar: "توجيه الفيضان بطريقة ماسكينجُم: كم تضعف القمة وكم تتأخر", en: "Flood routing by Muskingum: peak and lag",
+          teaches_ar: "غيّر زمن الترحيل ومعامل الترجيح وخطوة الزمن، وشاهد موجة الفيضان تدخل حادة وتخرج أبطأ وأقل ارتفاعاً.",
+          teaches_en: "A sharp flood wave entering and leaving lower and later.",
+          change_ar: "زمن الترحيل ومعامل الترجيح وخطوة الزمن",
+          change_en: "Travel time, weighting factor, time step.",
+          eq_ar: "معادلة التخزين في ماسكينجُم: التخزين في المقطع دالة خطية في التصرف الداخل والخارج", eq_en: "Muskingum storage equation" },
+        { file: "darcy-permeameter.html", ar: "نفاذية التربة: من التصرف المقاس إلى معامل التوصيل الهيدروليكي", en: "Soil permeability from a constant-head test",
+          teaches_ar: "جهاز حمل ثابت على عينة تربة: قِس التصرف وفرق الحمل، واحسب k ثم سرعة دارسي وسرعة التسرّب الحقيقية.",
+          teaches_en: "Measured discharge and head difference turned into k, Darcy velocity and seepage velocity.",
+          change_ar: "",
+          change_en: "Discharge, head difference, sample length and area.",
+          eq_ar: "قانون دارسي: التصرف يتناسب طردياً مع التدرّد الهيدروليكي ومساحة المقطع", eq_en: "Darcy law" },
+        { file: "ro-membrane.html", ar: "تحلية المياه بالتناضح العكسي: الغشاء والضغط والملوحة", en: "Reverse osmosis: membrane, pressure and salinity",
+          teaches_ar: "غيّر الضغط ونسبة الاسترجاع، وشاهد كيف يقاوم الضغط الأسموزي الغشاءَ ويرفع تركيز الراجع.",
+          teaches_en: "Osmotic pressure pushing back against the applied pressure, and the concentrate getting saltier.",
+          change_ar: "الضغط ونسبة الاسترجاع",
+          change_en: "Applied pressure, recovery.",
+          eq_ar: "تدفق الماء عبر الغشاء يتناسب مع صافي ضغط الدفع، وهو الضغط المسلّط ناقص الضغط الأسموزي", eq_en: "Water flux against net driving pressure" },
+        { file: "gas-transfer.html", ar: "انتقال الغازات في الماء: كيف يقترب التركيز من التشبّع", en: "Gas transfer into water: approaching saturation",
+          teaches_ar: "حوض تهوية: غيّر معامل الانتقال k_L a وزمن التشغيل، وشاهد منحنى الاقتراب من التشبّع والكتلة المذابة في الساعة.",
+          teaches_en: "An aerated basin whose concentration climbs toward saturation.",
+          change_ar: "معامل الانتقال k_L a وزمن التشغيل",
+          change_en: "Transfer coefficient k_L a, operating time.",
+          eq_ar: "قانون انتقال الكتلة بين الهواء والماء (نموذج الفيلم): معدل الذوبان يتناسب مع النقص عن التشبّع", eq_en: "Film model mass transfer" },
+        { file: "soil-compaction.html", ar: "دمك التربة: منحنى الرص ودرجة الدمك والفراغات", en: "Soil compaction: compaction curve and voids",
+          teaches_ar: "حرّك المحتوى المائي وشاهد الكثافة الجافة على منحنى الرص، وهل النقطة فوق خط الفراغات الصفرية أم تحته.",
+          teaches_en: "Dry density against water content, and whether the point sits above the zero-air-void line.",
+          change_ar: "المحتوى المائي",
+          change_en: "Water content.",
+          eq_ar: "الكثافة الجافة من الوزن النوعي ونسبة الفراغات", eq_en: "Dry density from specific gravity and void ratio" },
+        { file: "gvf-backwater.html", ar: "منحنى السطح المائي خلف بوابة: من السريان الهادئ إلى السريع", en: "Backwater profile behind a gate",
+          teaches_ar: "حرّك عمق الماء عند البوابة السفلية وشاهد نوع المنحنى (M1 أو M2 أو M3) وقفزة هيدروليكية تتكوّن عندما يصبح العمق عند البوابة أقل من العمق الحرج.",
+          teaches_en: "Which profile forms (M1, M2, M3) and where a hydraulic jump appears.",
+          change_ar: "عمق الماء عند البوابة السفلية",
+          change_en: "Depth at the gate.",
+          eq_ar: "معادلة السطح المائي المتدرّج (GVF) لقناة مستطيلة، وهي المعادلة التي يُحلّها النموذج عددياً", eq_en: "Gradually varied flow equation, solved numerically" },
+        { file: "msf-stages.html", ar: "التبخير الوميضي متعدد المراحل: عدد المراحل والنتاج والبخار", en: "Multi-stage flash: stages, product and brine",
+          teaches_ar: "غيّر عدد المراحل وأعلى حرارة للمحلول الملحي، وشاهد كم ينزل التبريد في كل مرحلة وكم نتاج التقطير يقابله.",
+          teaches_en: "How much the brine cools per stage and how much distillate that yields.",
+          change_ar: "عدد المراحل وأعلى حرارة للمحلول الملحي",
+          change_en: "Number of stages, top brine temperature.",
+          eq_ar: "مدى التبخير الكلي موزّع بالتساوي على المراحل", eq_en: "Total flash range split evenly across stages" }
       ];
-      var pending = [
-        ["Manning", "مانينغ", "التصرف من المقطع والخشونة والميل"],
-        ["Specific energy and jump", "الطاقة النوعية والقفزة", "العمق الحرج والقفزة المائية"],
-        ["Channel design", "تصميم القنوات", "المقطع الأفضل والأبعاد"],
-        ["Gates and weirs", "البوابات والهدارات", "التصرف عبر فتحة أو هدار"],
-        ["Pumps and curves", "الطلمبات ومنحنياتها", "نقطة التشغيل والكفاءة"],
-        ["Irrigation networks", "شبكات الري", "التصرفات والفواقد في الشبكة"]
-      ];
+      var pending = [];
       var scene3d =
         '<section class="section tight"><div class="wrap" data-lab3d>' +
           '<div class="lab3d-tabs" role="group" aria-label="' + App.esc(ar() ? "المشاهد ثلاثية الأبعاد" : "3D scenes") + '">' +
@@ -278,6 +373,8 @@
         T("محاكاة تُغيّر مدخلاتها وترى الأثر فورًا، بوحدات صريحة وافتراضات مكتوبة. كل واحدة ملف مستقل يعمل بلا خادم.", "Simulations you can change and watch. Explicit units, stated assumptions, each a standalone file with no server.")) +
         scene3d +
         '<section class="section tight"><div class="wrap">' +
+        '<p class="muted lv6-p" style="margin:0 0 10px"><a class="btn sm" href="sims/index.html">' +
+          T("كل المحاكيات الاثنتين والعشرين في صفحة واحدة", "All 22 simulations on one page") + "</a></p>" +
         '<div class="sim-grid">' + built.map(function (s) {
           return '<article class="sim-card built"><span class="mini-chip go">' + T("يعمل الآن", "live") + "</span>" +
             "<h3>" + App.esc(ar() ? s.ar : s.en) + "</h3>" +
@@ -287,12 +384,13 @@
             '<div class="sim-act"><a class="btn sm" href="sims/' + s.file + '">' + T("افتح المحاكاة", "Open the simulation") + "</a></div>" +
             "</article>";
         }).join("") + "</div>" +
-        '<h2 class="lv6-h" style="margin-top:28px">' + T("قيد البناء", "Being built") + "</h2>" +
-        '<p class="muted lv6-p">' + T("بقية المحاكاات تصل على دفعات. تُعرض هنا بأسمائها وما ستغطيه، ولا تُفتح قبل أن تعمل.", "The rest arrive in batches. Listed by name and coverage; they do not open before they run.") + "</p>" +
-        '<div class="sim-grid">' + pending.map(function (s) {
-          return '<div class="sim-card"><span class="mini-chip">' + T("قيد البناء", "being built") + "</span>" +
-            "<h3>" + App.esc(ar() ? s[1] : s[0]) + "</h3><p>" + App.esc(s[2]) + "</p></div>";
-        }).join("") + "</div>" +
+        (pending.length ?
+          '<h2 class="lv6-h" style="margin-top:28px">' + T("قيد البناء", "Being built") + "</h2>" +
+          '<p class="muted lv6-p">' + T("بقية المحاكاات تصل على دفعات. تُعرض هنا بأسمائها وما ستغطيه، ولا تُفتح قبل أن تعمل.", "The rest arrive in batches. Listed by name and coverage; they do not open before they run.") + "</p>" +
+          '<div class="sim-grid">' + pending.map(function (s) {
+            return '<div class="sim-card"><span class="mini-chip">' + T("قيد البناء", "being built") + "</span>" +
+              "<h3>" + App.esc(ar() ? s[1] : s[0]) + "</h3><p>" + App.esc(s[2]) + "</p></div>";
+          }).join("") + "</div>" : "") +
         "</div></section>";
     }
   };

@@ -221,7 +221,7 @@
     try {
       var d = JSON.parse(raw);
       if (!d || !d.answers || typeof d.answers !== "object") return null;
-      if (d.n !== n) return null;
+      if (n != null && d.n !== n) return null;
       if (Date.now() - (d.at || 0) > 24 * 3600 * 1000) { sdel(draftKey(id)); return null; }
       return d;
     } catch (e) { return null; }
@@ -231,13 +231,19 @@
     if (!S || S.finished) return;
     var left = S.deadline ? Math.max(0, Math.round((S.deadline - Date.now()) / 1000)) : 0;
     sset(draftKey(S.spec.id), JSON.stringify({
-      at: Date.now(), n: S.items.length, answers: S.answers, flags: S.flags, left: left
+      at: Date.now(), n: S.items.length, seed: S.seed,
+      ids: S.items.map(function (it) { return it.i; }),
+      answers: S.answers, flags: S.flags, left: left
     }));
   }
 
   function startExam(spec, opts) {
     opts = opts || {};
-    var seed = opts.seed || (Date.now() % 100000);
+    /* A draft carries the draw it belongs to. Rebuilding from that seed keeps the
+       same paper under the same answers; without it a refresh redrew the paper and
+       laid the old answers onto different questions. */
+    var draft = opts.mode === "practice" ? null : loadDraft(spec.id, null);
+    var seed = opts.seed || (draft && draft.seed) || (Date.now() % 100000);
     var items;
     if (opts.items && opts.items.length) items = opts.items;
     else if (opts.wrongIds && opts.wrongIds.length) {
@@ -257,8 +263,13 @@
     if (S.mode !== "practice") {
       var d = loadDraft(spec.id, items.length);
       if (d) {
-        S.answers = d.answers || {};
-        S.flags = d.flags || {};
+        /* keep only answers whose question is on this paper */
+        var live = {}, keep = {}, keepFlags = {};
+        S.items.forEach(function (it) { live[it.i] = 1; });
+        Object.keys(d.answers || {}).forEach(function (k) { if (live[k]) keep[k] = d.answers[k]; });
+        Object.keys(d.flags || {}).forEach(function (k) { if (live[k]) keepFlags[k] = d.flags[k]; });
+        S.answers = keep;
+        S.flags = keepFlags;
         if (S.deadline && d.left > 0) S.deadline = Date.now() + d.left * 1000;
         S.restored = true;
       }
@@ -644,13 +655,41 @@
     });
   }
 
+  /* A window.confirm blocks the whole page until someone clicks it, and a
+     client that drives the page without handling dialogs simply hangs on it.
+     The two questions below are drawn in the page instead. */
+  function askInline(text, yesLabel, onYes) {
+    var main = document.getElementById("main");
+    if (!main) return;
+    var host = document.getElementById("exAsk");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "exAsk";
+      host.className = "ex-ask";
+      host.setAttribute("role", "alertdialog");
+      main.insertBefore(host, main.firstChild);
+    }
+    host.innerHTML = "<p>" + esc(text) + "</p>" +
+      '<div class="ex-ask-act"><button class="btn sm" data-ask="yes">' + esc(yesLabel) + "</button>" +
+      '<button class="btn sm ghost" data-ask="no">' + T("رجوع", "Back") + "</button></div>";
+    host.hidden = false;
+    host.__onYes = onYes;
+    var y = host.querySelector('[data-ask="yes"]');
+    if (y && y.focus) y.focus();
+  }
+
+  function closeAsk() {
+    var h = document.getElementById("exAsk");
+    if (h) { h.hidden = true; h.__onYes = null; }
+  }
+
   function askSubmit() {
     var left = S.items.length - answeredCount();
-    if (left > 0 && !window.confirm(T(
-      "باقي " + left + " سؤالًا بلا إجابة. تسلّم الآن؟",
-      left + " questions are still unanswered. Submit anyway?"
-    ))) return;
-    finish(false);
+    if (!left) { finish(false); return; }
+    var msg = App.lang === "ar"
+      ? "باقي " + left + " " + plur(left, "سؤال واحد", "سؤالان", "أسئلة", "سؤالًا") + " بلا إجابة. تسلّم الآن؟"
+      : "Still " + left + (left === 1 ? " question is" : " questions are") + " unanswered. Submit anyway?";
+    askInline(msg, T("سلّم على أي حال", "Submit anyway"), function () { finish(false); });
   }
 
   /* -------------------------------------------------------------- marking */
@@ -854,7 +893,7 @@
     var actions = '<section class="section tight"><div class="wrap"><div class="ex-actions">' +
       '<button class="btn" data-act="again">' + T("أعد الامتحان", "Retake the exam") + "</button>" +
       (res.wrongIds.length ? '<button class="btn ghost" data-act="wrong">' +
-        T("تدرّب على أخطائي", "Practise my mistakes") + " (" + ltr(res.wrongIds.length) + ")" + "</button>" : "") +
+        T("تدرّب على أخطائي", "Practise my mistakes") + "</button>" : "") +
       (res.state === "pending" && res.recId
         ? '<button class="btn" data-review="' + esc(res.recId) + '">' + T("صحّح الأجزاء المكتوبة", "Mark the written parts") + "</button>"
         : "") +
@@ -1019,8 +1058,9 @@
     Array.prototype.forEach.call(card.querySelectorAll(".ex-opts label"), function (l) { l.classList.remove("sel"); });
     input.closest("label").classList.add("sel");
     paintCount(); paintNav(); saveDraft();
-    /* practice marks as you go: repaint this card only, so the page does not jump */
-    if (S.mode === "practice") card.outerHTML = questionHtml(it, i);
+    /* Nothing is redrawn here on purpose. The radio already shows the choice and
+       the class above marks the row, so a selection costs three cheap writes.
+       The card is rebuilt only when it is checked or when the paper moves on. */
   }
 
   /* One place where a typed answer or a chosen pair lands in the session, so a
@@ -1106,10 +1146,12 @@
 
     /* catalogue */
     if (b.id === "exClear") {
-      if (!window.confirm(T("امسح كل سجل المحاولات على هذا الجهاز؟", "Clear every attempt recorded on this device?"))) return;
-      store.attempts = [];
-      saveStore();
-      document.getElementById("main").innerHTML = catalogueHtml();
+      askInline(T("امسح كل سجل المحاولات على هذا الجهاز؟", "Clear every attempt recorded on this device?"),
+        T("امسح السجل", "Clear the history"), function () {
+          store.attempts = [];
+          saveStore();
+          document.getElementById("main").innerHTML = catalogueHtml();
+        });
       return;
     }
     if (b.hasAttribute("data-start") || b.hasAttribute("data-retry")) {
@@ -1134,6 +1176,14 @@
         var ccard = document.getElementById("exq" + ci);
         if (ccard) ccard.outerHTML = questionHtml(cit, ci);
       }
+      return;
+    }
+    if (b.hasAttribute("data-ask")) {
+      var host = document.getElementById("exAsk");
+      var yes = b.getAttribute("data-ask") === "yes";
+      var run = host && host.__onYes;
+      closeAsk();
+      if (yes && typeof run === "function") run();
       return;
     }
     if (b.hasAttribute("data-review")) {
@@ -1513,6 +1563,51 @@
   }
 
 
+  /* ---- generated calculator exercises (data/drills.js: window.DRILLS_CALC)
+     Twenty per calculator, computed from the chapters' own equations by the
+     same function the tutor page runs. They are kept out of every chapter's
+     bank on purpose: the chip and the note say where they come from, and each
+     one opens its calculator loaded with the numbers it states. */
+  function calcDrillsIntro() {
+    var D = window.DRILLS_CALC;
+    if (!D || !D.items || !D.items.length) return "";
+    return "<h2>" + T("تمارين محسوبة من معادلات الفصول", "Exercises computed from the chapters' equations") + "</h2>" +
+      '<p class="local-note">' + esc(App.L(D.note)) + "</p>" +
+      '<p class="muted">' + T(App.fmt(D.count) + " تمرينًا، " + D.perCalc + " لكل آلة. افتح التمرين لترى الحل بالخطوات، ثم افتح آلته بالأرقام نفسها.",
+        App.fmt(D.count) + " exercises, " + D.perCalc + " per calculator. Open one for the worked steps, then open its calculator with the same numbers.") + "</p>";
+  }
+
+  /* the items themselves: 160 rows, built only when the learner asks for them
+     or scrolls this far, so the bank page carries none of that weight */
+  function calcDrillsBody() {
+    var D = window.DRILLS_CALC;
+    if (!D || !D.items || !D.items.length) return "";
+    var groups = {};
+    D.items.forEach(function (it) { (groups[it.calc] = groups[it.calc] || []).push(it); });
+    var blocks = Object.keys(groups).map(function (id) {
+      var list = groups[id];
+      return '<h3 style="margin:22px 0 8px">' + esc(App.L(list[0].title)) + "</h3>" +
+        list.map(function (it) {
+          var steps = (it.steps || []).map(function (st) {
+            return "<tr><td>" + esc(st.eq) + '</td><td><span dir="ltr">' + esc(st.sub) + "</span></td>" +
+              '<td><span dir="ltr">' + esc(st.val + " " + st.unit) + "</span></td></tr>";
+          }).join("");
+          return '<details class="panel" style="margin:8px 0">' +
+            '<summary style="cursor:pointer"><span class="mini-chip">' + esc(it.label) + "</span> " + esc(it.q) + "</summary>" +
+            '<div style="margin-top:10px">' +
+              "<p><b>" + esc(it.a) + "</b></p>" +
+              '<table style="width:100%;border-collapse:collapse;font-size:13.5px">' + steps + "</table>" +
+              '<p style="margin-top:10px">' +
+                '<a class="btn sm" href="tutor.html?q=' + encodeURIComponent(it.q) + '">' +
+                  T("افتح الآلة الحاسبة", "Open the calculator") + "</a> " +
+                '<a class="btn ghost sm" href="' + esc(it.chapterHref) + '">' +
+                  T("الفصل " + it.chapter, "chapter " + it.chapter) + "</a>" +
+              "</p></div></details>";
+        }).join("");
+    }).join("");
+    return blocks;
+  }
+
   Pages.bank = {
     render: function () {
       var f = filtersFromUrl();
@@ -1579,10 +1674,41 @@
         ? '<div class="ex-bank-list">' + slice.map(bankCard).join("") + "</div>" + pager
         : '<p class="ex-hint">' + T("لا سؤال يطابق هذا البحث.", "No question matches this search.") + "</p>";
 
+      /* the computed exercises sit on the unfiltered view of the bank, so they
+         never mix into a filtered result set or a chapter's own questions */
+      var drills = "";
+      if (!f.q && !f.kind && !f.track && !f.tag && !f.topic && f.page === 1 && window.DRILLS_CALC && window.DRILLS_CALC.items) {
+        drills = '<div id="calc-drills" style="margin-top:40px">' + calcDrillsIntro() +
+          '<p><button class="btn" id="calcDrillsShow" type="button">' +
+            T("شوف التمارين المولّدة (" + App.fmt(window.DRILLS_CALC.count) + ")",
+              "Show the computed exercises (" + App.fmt(window.DRILLS_CALC.count) + ")") +
+          "</button></p>" +
+          '<div id="calcDrillsBody"></div></div>';
+      }
+
       return head + stats + '<section class="section tight"><div class="wrap">' + form + countLine +
-        '<div id="exDrillBox"></div>' + listHtml + "</div></section>";
+        '<div id="exDrillBox"></div>' + listHtml + drills + "</div></section>";
     },
-    after: function () {}
+    after: function () {
+      /* the computed exercises are built on demand: on the button, or when the
+         learner scrolls near them. The bank page never carries them unseen. */
+      var btn = document.getElementById("calcDrillsShow");
+      var box = document.getElementById("calcDrillsBody");
+      if (!btn || !box) return;
+      var load = function () {
+        if (box.getAttribute("data-loaded")) return;
+        box.setAttribute("data-loaded", "1");
+        box.innerHTML = calcDrillsBody();
+        if (btn.parentNode) btn.parentNode.removeChild(btn);
+      };
+      btn.addEventListener("click", load);
+      if (window.IntersectionObserver) {
+        var io = new window.IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { load(); io.disconnect(); } });
+        }, { rootMargin: "500px" });
+        io.observe(box);
+      }
+    }
   };
 
   /* --------------------------------------------------------------- boot */

@@ -55,6 +55,11 @@
     input.checked = true;
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  function submitNow(btn) {
+    click(btn || $("#exSubmit"));
+    var y = $('[data-ask="yes"]');
+    if (y) click(y);
+  }
   function attempts() {
     try { return JSON.parse(localStorage.getItem("rafid.exams.v1") || "{}").attempts || []; } catch (e) { return []; }
   }
@@ -117,13 +122,25 @@
     /* answers survive a reload */
     window.dispatchEvent(new Event("beforeunload"));
     E.startExam(E.specById("ch:dsvv101"), {});
+    items = E.session().items;   /* the restore starts a fresh draw: answer identities must come from it */
     line($(".ex-restored") !== null, "answers restored from the device");
     line($$("#exNav .ex-n.done").length === 2, "restored answers show on the map", $$("#exNav .ex-n.done").length);
 
-    /* grade and read the result */
+    /* a selection redraws nothing: the card node itself survives the click */
+    var card0 = document.getElementById("exq0");
+    card0.dataset.probe = "kept";
+    choose(0, (items[0].a + 1) % items[0].o.length);
+    line(document.getElementById("exq0") === card0 && card0.dataset.probe === "kept",
+      "choosing an answer redraws no card");
+    choose(0, items[0].a);                       /* back to the right answer */
+
+    /* grade and read the result. A modal would throw here, so any window.confirm
+       left in the submit path fails the run. */
     var before = attempts().length;
-    window.confirm = function () { return true; };
+    window.confirm = function () { throw new Error("a modal dialog was opened"); };
     click($("#exSubmit"));
+    line($("#exAsk") !== null && !$("#exAsk").hidden, "unanswered submit asks in the page, not in a dialog");
+    click($('[data-ask="yes"]'));
     var pct = parseInt($(".ex-pct").textContent.replace(/\D/g, ""), 10);
     var expected = Math.round((1 / chSpec.n) * 100);
     line(pct === expected, "score matches the answers given", pct + "% vs " + expected + "%");
@@ -147,9 +164,12 @@
 
     var pItems = E.session().items;
     choose(0, pItems[0].a);
+    var check0 = $("#exq0 [data-check]");
+    line(check0 !== null, "practice offers a check button after a choice");
+    if (check0) click(check0);
     var fb = $("#exq0 .q-fb");
-    line(fb && fb.classList.contains("show") && fb.classList.contains("ok"), "practice marks the answer immediately");
-    line($$("#exq0 input:checked").length === 1 && $$("#exq0 input")[0].disabled, "practice locks the question after answering");
+    line(fb && fb.classList.contains("show") && fb.classList.contains("ok"), "practice marks the answer when checked");
+    line($$("#exq0 input:checked").length === 1 && $$("#exq0 input")[0].disabled, "practice locks the question after checking");
     var openCards = $$(".ex-q").filter(function (c) { return c.querySelector(".ex-answer"); });
     if (openCards.length) {
       var reveal = openCards[0].querySelector('[data-act="reveal"]');
@@ -158,7 +178,7 @@
     }
 
     var beforePractice = attempts().length;
-    click($("#exSubmit2"));
+    submitNow($("#exSubmit2"));
     line(attempts().length === beforePractice, "practice does not pollute the exam history", attempts().length);
     line($(".ex-pct") !== null, "practice ends on a result page");
 
@@ -219,10 +239,9 @@
     pick(3, (items[3].a + 2) % items[3].o.length);
     document.querySelector('[data-flag="4"]').dispatchEvent(new MouseEvent("click", { bubbles: true }));
     if (which === "result") {
-      window.confirm = function () { return true; };
-      document.getElementById("exSubmit").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      submitNow();
     } else if (which === "practice") {
-      document.getElementById("exSubmit").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      submitNow();
       var w = document.querySelector('[data-act="wrong"]');
       if (w) w.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     }

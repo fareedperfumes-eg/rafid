@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>منحنى السطح المائي خلف بوابة: من السريان الهادئ إلى السريع</title>
+<meta name="description" content="حرّك عمق الماء عند البوابة السفلية وشاهد نوع المنحنى (M1 أو M2 أو M3) وقفزة هيدروليكية تتكوّن عندما يصبح العمق عند البوابة أقل من العمق الحرج.">
+<style>
+:root{--navy:#0a2540;--blue:#14618f;--sky:#5eb3e4;--turq:#12b5b0;--bg:#eef4f8;--card:#fff;--ink:#0a2540;--mut:#4a6478;--line:#d3e2ea}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",Tahoma,"DejaVu Sans",sans-serif;line-height:1.7;font-size:15px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:12px 12px 36px}
+.hd{background:linear-gradient(135deg,#081d33 0%,#0a2540 45%,#14618f 100%);color:#fff;border-radius:16px;padding:14px 16px 13px;margin-bottom:10px;box-shadow:0 2px 10px rgba(10,37,64,.16)}
+.hd h1{font-size:clamp(18px,4.4vw,26px);margin:4px 0 4px;line-height:1.35;color:#fff}
+.badge{display:inline-block;background:rgba(18,181,176,.18);color:#7fe0dc;border:1px solid rgba(18,181,176,.55);border-radius:999px;padding:1px 10px;font-size:12px}
+.sub{margin:0;color:#bfd8e8;font-size:13.5px}
+.note{margin:10px 0 12px;background:#e8f3f9;border:1px solid #b9d9ea;color:#123c56;border-radius:10px;padding:8px 12px;font-size:13px}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:12px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:1fr}}
+.cvwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;overflow:hidden;box-shadow:0 1px 6px rgba(10,37,64,.06)}
+canvas{display:block;width:100%;border-radius:10px;touch-action:manipulation}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 11px;box-shadow:0 1px 6px rgba(10,37,64,.06)}
+.ctrls{display:grid;gap:9px}
+.ctl{display:grid;gap:1px}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.ctl .lb{font-size:13px;color:#17364d}
+.ctl .un{font-size:11.5px;color:var(--mut);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.ctl .row{display:flex;gap:7px;align-items:center}
+input[type=range]{flex:1;min-width:0;accent-color:var(--blue);height:26px;margin:0}
+input[type=number]{width:84px;padding:3px 5px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px;direction:ltr;text-align:center;background:#f8fbfd}
+input:focus-visible,button:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.seg label{display:flex;align-items:center;gap:4px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;background:#f8fbfd;cursor:pointer}
+.seg input{accent-color:var(--turq);margin:0}
+.seg label.on{background:#e2f1f8;border-color:var(--sky);color:#0d4a72;font-weight:600}
+.out{display:grid;gap:4px}
+.orr{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #e2ecf2;padding:2px 0;font-size:13px}
+.orr .v{font-weight:600;color:var(--blue);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+h2{font-size:15px;margin:16px 0 6px;color:var(--blue)}
+.eqs{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:14px;box-shadow:0 1px 6px rgba(10,37,64,.05)}
+.eq{margin:7px 0 10px}
+.eq .d{font-size:13px;color:#17364d}
+.fx{direction:ltr;unicode-bidi:isolate;text-align:left;font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:12.5px;background:#f0f6fa;border:1px solid #dbe8f0;border-radius:8px;padding:5px 9px;margin:3px 0 0;white-space:pre;overflow-x:auto}
+ul.asm{margin:4px 16px 0 0;padding:0;font-size:13px;color:#2a4a60}
+ul.asm li{margin:2px 0}
+button{font:inherit;font-size:12.5px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:4px 11px;cursor:pointer;white-space:nowrap}
+button.ghost{background:#fff;color:var(--blue)}
+button:hover{filter:brightness(1.07)}
+.playrow{display:flex;gap:7px;align-items:center;margin-top:2px;flex-wrap:wrap}
+footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
+.limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
+.limit span{font-weight:700;color:#8a4b07}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <span class="badge">نموذج تعليمي تفاعلي</span>
+    <h1>منحنى السطح المائي خلف بوابة: من السريان الهادئ إلى السريع</h1>
+    <p class="sub">حرّك عمق الماء عند البوابة السفلية وشاهد نوع المنحنى (M1 أو M2 أو M3) وقفزة هيدروليكية تتكوّن عندما يصبح العمق عند البوابة أقل من العمق الحرج.</p>
+  </header>
+
+  <p class="note" role="note">هذا نموذج تعليمي يوضّح الميكانيزم اعتماداً على المعادلات والافتراضات المذكورة أدناه، وليس أداة تصميم ولا يُعتمد عليه في قرارات تنفيذية. النتائج تقريبية داخل حدود الافتراضات.</p>
+
+  <main class="stage">
+    <div class="cvwrap"><canvas id="cv" role="img" aria-label="منحنى السطح المائي خلف بوابة: من السريان الهادئ إلى السريع - رسم تفاعلي"></canvas></div>
+    <p class="limit"><span>حدود النموذج:</span> الحساب يفترض مقطعاً مستطيلاً وقاعاً أفقياً وخشونة ثابتة؛ قرب العمق الحرج يصبح المنحنى حساساً جداً لأي تغيير صغير.</p>
+    <div class="card">
+      <div class="ctrls" id="ctrls"></div>
+      <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
+      <div class="out" id="out"></div>
+    </div>
+  </main>
+
+  <section class="eqs">
+    <h2 style="margin-top:4px">المعادلات الحاكمة</h2>
+    <div class="eq"><div class="d">معادلة السطح المائي المتدرّج (GVF) لقناة مستطيلة، وهي المعادلة التي يُحلّها النموذج عددياً:</div><div class="fx">dy/dx = (S₀ − S_f) / (1 − Fr²)
+Fr² = V² / (g·y)
+V = q / y</div></div>
+<div class="eq"><div class="d">ميل الطاقة بمعادلة مانينج، والمحيط المبلول ونصف القطر الهيدروليكي:</div><div class="fx">S_f = (n·V)² / R_h^(4/3)
+R_h = A / P = (b·y) / (b + 2y)</div></div>
+<div class="eq"><div class="d">العمق الطبيعي من معادلة مانينج، والعمق الحرج للقناة المستطيلة:</div><div class="fx">Q = (1/n)·A·R_h^(2/3)·√S₀
+y_c = (q² / g)^(1/3)</div></div>
+<div class="eq"><div class="d">عمق ما بعد القفزة (العمق المترافق) من زخم المقطع، ويُستخدم لتحديد موضع القفزة:</div><div class="fx">y₂/y₁ = ½·( √(1 + 8·Fr₁²) − 1 )</div></div>
+<div class="eq"><div class="d">الطاقة النوعية في أي مقطع:</div><div class="fx">E = y + q² / (2·g·y²)</div></div>
+  </section>
+
+  <section class="eqs">
+    <h2 style="margin-top:4px">الافتراضات وحدود النموذج</h2>
+    <ul class="asm">
+            <li>قناة مستطيلة المقطع، منتظمة الميل والخشونة، وتصرف ثابت (steady) موزّع بانتظام.</li>
+      <li>معامل مانينج n ثابت على طول القناة، والسريان أحادي البعد (توزيع سرعة منتظم).</li>
+      <li>البوابة عند نهاية القناة تعمل كتحكّم: العمق عندها يُعطى من المستخدم، والمنحنى يُحسب صعوداً في اتجاه المنبع.</li>
+      <li>المنحنى يُحسب بطريقة الفروق المحدودة (رونج-كوتا) على طول 200 m، والمسافة المذكورة هي طول تأثر المنحنى حتى العمق الطبيعي.</li>
+      <li>مقاومة الهواء والانحناءات والقفزة نفسها (طولها) خارج النموذج؛ القفزة تُعامَل كتحوّل لحظي في المقطع.</li>
+    </ul>
+  </section>
+
+  <footer>رافد · منحنى السطح المائي خلف بوابة: من السريان الهادئ إلى السريع · يعمل محلياً في المتصفح: ملف واحد، بدون سيرفر وبدون أي طلب شبكة</footer>
+</div>
+<script>
+
+(function(){
+var SIM = window.SIM = {
+  aspect: 0.60,
+  controls: [
+    {key:'Q',  label:'التصرف Q', unit:'m³/s', min:0.5, max:20, step:0.1, value:6.0},
+    {key:'b',  label:'عرض القناة b', unit:'m', min:1, max:10, step:0.1, value:4.0},
+    {key:'S0', label:'ميل القاع S₀', unit:'-', min:0.0002, max:0.0100, step:0.0001, value:0.0010},
+    {key:'n',  label:'خشونة مانينج n', unit:'-', min:0.010, max:0.035, step:0.001, value:0.015},
+    {key:'yg', label:'العمق عند البوابة y_g', unit:'m', min:0.10, max:2.50, step:0.01, value:1.20}
+  ],
+  readouts: [
+    {key:'type', label:'نوع المنحنى', text:true},
+    {key:'yn', label:'العمق الطبيعي y_n', suffix:'m', digits:3},
+    {key:'yc', label:'العمق الحرج y_c', suffix:'m', digits:3},
+    {key:'Fr', label:'رقم فرود عند البوابة', digits:2},
+    {key:'yup', label:'العمق عند نهاية الطول المحسوب', suffix:'m', digits:3},
+    {key:'dyn', label:'فرق العمق عن y_n عند النهاية', suffix:'m', digits:3},
+    {key:'xj', label:'موضع القفزة من البوابة', suffix:'m', digits:1},
+    {key:'E', label:'الطاقة النوعية عند البوابة', suffix:'m', digits:3}
+  ],
+  compute: function(P){
+    var g=9.81, q=P.Q/P.b;
+    // normal depth by bisection on Manning
+    function Qm(y){var A=P.b*y,Pm=P.b+2*y,Rh=A/Pm;return (1/P.n)*A*Math.pow(Rh,2/3)*Math.sqrt(P.S0);}
+    var lo=1e-4, hi=20;
+    for(var i=0;i<80;i++){var mid=(lo+hi)/2; if(Qm(mid)<P.Q) lo=mid; else hi=mid;}
+    var yn=(lo+hi)/2;
+    var yc=Math.pow(q*q/g,1/3);
+    // GVF march upstream (x measured upstream from the gate)
+    var L=200, N=400, dx=L/N, y=P.yg, x=0, pts=[{x:0,y:y}];
+    var jump=null, blocked=false;
+    function f(yy){
+      var A=P.b*yy, Pm=P.b+2*yy, Rh=A/Pm, V=q/yy;
+      var Sf=Math.pow(P.n*V,2)/Math.pow(Rh,4/3);
+      var Fr2=V*V/(g*yy);
+      return (P.S0-Sf)/(1-Fr2);
+    }
+    var sup = y < yc;
+    for(var i=0;i<N;i++){
+      var Fr2=q*q/(g*y*y*y);
+      if(Math.abs(1-Fr2)<0.02){ blocked=true; break; }
+      var k1=f(y), k2=f(y+0.5*dx*k1), k3=f(y+0.5*dx*k2), k4=f(y+dx*k3);
+      var ynx=y+dx*(k1+2*k2+2*k3+k4)/6;
+      if(!isFinite(ynx)||ynx<=0.02||ynx>12){ blocked=true; break; }
+      y=ynx; x+=dx; pts.push({x:x,y:y});
+      if(sup){
+        var Fr=q/(y*Math.sqrt(g*y));
+        var y2=0.5*y*(Math.sqrt(1+8*Fr*Fr)-1);
+        if(y2>=yn){ jump={x:x,y1:y,y2:y2}; y=y2; sup=false; pts.push({x:x,y:y}); }
+      }
+      if(!sup && Math.abs(y-yn)<0.005 && x>4) break;
+    }
+    var yup=pts[pts.length-1].y;
+    var Lb=0;
+    for(var i=0;i<pts.length;i++){ if(Math.abs(pts[i].y-yn)<0.01){ Lb=pts[i].x; break; } }
+    if(!Lb) Lb=pts[pts.length-1].x;
+    var Frg=q/(P.yg*Math.sqrt(g*P.yg));
+    var E=P.yg+q*q/(2*g*P.yg*P.yg);
+    var type;
+    if(jump) type='M3 مع قفزة هيدروليكية';
+    else if(P.yg<yc) type='سريع عند البوابة (تحت الحرج)';
+    else if(P.yg>yn) type='M1 (انحسار خلف البوابة)';
+    else type='M2 (سريان هادئ فوق الحرج)';
+    return {type:type, yn:yn, yc:yc, Fr:Frg, yup:yup, dyn:yup-yn, xj:jump?jump.x:NaN, E:E,
+            pts:pts, jump:jump, blocked:blocked};
+  },
+  draw: function(ctx,W,Hh,P,R,ts){
+    ctx.clearRect(0,0,W,Hh);
+    ctx.fillStyle='#fbfdfe'; ctx.fillRect(0,0,W,Hh);
+    var g=9.81, T=10, B=34, Lp=8, Rp=8;
+    var x0=Lp, x1=W-Rp, plotW=x1-x0;
+    var pts=R.pts, maxX=pts[pts.length-1].x||1;
+    // elevations: bed drops S0*x downstream; x measured upstream, so bed elev at station x = S0*x (above gate bed)
+    var maxEl=0;
+    for(var i=0;i<pts.length;i++){ var el=pts[i].y+P.S0*pts[i].x; if(el>maxEl) maxEl=el; }
+    maxEl=Math.max(maxEl, R.yn*1.6, R.yc*1.6);
+    var bedBot=Hh-B, top=T+16;
+    var sy=(bedBot-top)/(maxEl*1.07);
+    var sx=plotW/Math.max(maxX,20);
+    function X(xx){ return x0+(maxX-xx)*sx; }   // gate at right
+    function bedY(xx){ return bedBot-P.S0*xx*sy; }
+    // bed + subgrade
+    ctx.beginPath(); ctx.moveTo(X(maxX), bedY(maxX));
+    for(var xx=maxX;xx>=0;xx-=maxX/40) ctx.lineTo(X(xx), bedY(xx));
+    ctx.lineTo(X(0), Hh); ctx.lineTo(X(maxX), Hh); ctx.closePath();
+    ctx.fillStyle='#e8dcc8'; ctx.fill();
+    ctx.strokeStyle='#b9a686'; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.moveTo(X(maxX),bedY(maxX));
+    for(var xx=maxX;xx>=0;xx-=maxX/40) ctx.lineTo(X(xx),bedY(xx));
+    ctx.stroke();
+    // water body
+    ctx.beginPath();
+    ctx.moveTo(X(pts[0].x), bedY(pts[0].x)-pts[0].y*sy);
+    for(var i=1;i<pts.length;i++) ctx.lineTo(X(pts[i].x), bedY(pts[i].x)-pts[i].y*sy);
+    for(var i=pts.length-1;i>=0;i--) ctx.lineTo(X(pts[i].x), bedY(pts[i].x));
+    ctx.closePath(); ctx.fillStyle='rgba(64,152,176,0.38)'; ctx.fill();
+    // water surface
+    ctx.beginPath();
+    ctx.moveTo(X(pts[0].x), bedY(pts[0].x)-pts[0].y*sy);
+    for(var i=1;i<pts.length;i++) ctx.lineTo(X(pts[i].x), bedY(pts[i].x)-pts[i].y*sy);
+    ctx.strokeStyle='#1f7f96'; ctx.lineWidth=2; ctx.stroke();
+    // normal depth + critical depth reference lines
+    ctx.setLineDash([5,4]); ctx.lineWidth=1.1;
+    ctx.strokeStyle='#0e7c66';
+    ctx.beginPath(); ctx.moveTo(X(0), bedY(0)-R.yn*sy); ctx.lineTo(X(maxX), bedY(maxX)-R.yn*sy); ctx.stroke();
+    ctx.strokeStyle='#b03a2e';
+    ctx.beginPath(); ctx.moveTo(X(0), bedY(0)-R.yc*sy); ctx.lineTo(X(maxX), bedY(maxX)-R.yc*sy); ctx.stroke();
+    ctx.setLineDash([]);
+    // gate
+    var gx=X(0);
+    ctx.fillStyle='#5c6b73';
+    ctx.fillRect(gx-3, bedY(0)-P.yg*sy, 8, P.yg*sy);
+    ctx.fillStyle='#3d4b52'; ctx.fillRect(gx-5, bedY(0)-P.yg*sy-6, 14, 7);
+    // jump marker
+    if(R.jump){
+      var jx=X(R.jump.x);
+      ctx.strokeStyle='rgba(180,83,9,0.85)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(jx, bedY(R.jump.x)); ctx.lineTo(jx, bedY(R.jump.x)-R.jump.y2*sy); ctx.stroke();
+      for(var k=0;k<3;k++){
+        ctx.beginPath();
+        ctx.arc(jx-7+k*7, bedY(R.jump.x)-R.jump.y2*sy*0.55, 4.5, 0.4, 5.2);
+        ctx.strokeStyle='rgba(180,83,9,0.75)'; ctx.lineWidth=1.4; ctx.stroke();
+      }
+      G.chip('قفزة', jx+4, bedY(R.jump.x)-R.jump.y2*sy-16, {align:'left', color:'#b45309', size:11.5});
+    }
+    // labels
+    G.chip('البوابة', gx-10, Hh-14, {align:'right'});
+    G.chip('y_n', X(maxX*0.18), bedY(maxX*0.18)-R.yn*sy-11, {align:'left', color:'#0e7c66', size:11.5});
+    G.chip('y_c', X(maxX*0.36), bedY(maxX*0.36)-R.yc*sy-11, {align:'left', color:'#b03a2e', size:11.5});
+    G.chip('منحنى السطح المائي', X(maxX*0.62), bedY(maxX*0.62)-pts[Math.round(pts.length*0.38)].y*sy-14, {align:'left', size:11.5});
+    G.arrow(x0+6, Hh-14, x0+58, Hh-14, '#475569', 1.4);
+    G.chip('اتجاه السريان', x0+64, Hh-14, {align:'left', size:11.5});
+    G.tn('L = 200 m', W/2, Hh-14, {align:'left', color:'#64748b', size:11});
+    G.tx('مقياس رأسي مكبّر', x1, T+2, {align:'right', color:'#94a3b8', size:10});
+  }
+};
+})();
+
+</script>
+<script>
+/* core: controls, readouts, canvas fitting, reduced-motion aware drawing */
+(function () {
+  var S = window.SIM;
+  var FONT = '"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif';
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var wrap = cv.parentElement;
+  var W = 720, H = 380, dpr = Math.min(2, window.devicePixelRatio || 1);
+  var P = {}, inp = {}, lastR = null, playing = false, raf = 0, lastTs = 0;
+  var num = {};
+
+  function fmt(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    var s = Math.abs(v) >= 1e5 || (Math.abs(v) > 0 && Math.abs(v) < 1e-3) ? v.toExponential(Math.max(1, d - 1)) : v.toFixed(d);
+    return s.replace('-', '−');
+  }
+  num.fmt = fmt;
+  /* ---------- drawing helpers shared with sims ---------- */
+  var g = window.G = {};
+  g.fmt = fmt;
+  g.font = FONT;
+  function mk(dir) {
+    return function (s, x, y, o) {
+      o = o || {};
+      ctx.save();
+      ctx.font = (o.weight ? o.weight + ' ' : '') + (o.size || 12.5) + 'px ' + FONT;
+      ctx.fillStyle = o.color || '#12242e';
+      ctx.direction = dir;
+      ctx.textAlign = o.align || (dir === 'rtl' ? 'right' : 'left');
+      ctx.textBaseline = o.base || 'middle';
+      if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+      ctx.fillText(s, x, y);
+      ctx.restore();
+    };
+  }
+  g.tx = mk('rtl');   /* Arabic text: right-aligned by default */
+  g.tn = mk('ltr');   /* numbers/units: LTR run, never reordered */
+  /* Arabic label + Latin value pair: label right-aligned at x, value just left of it */
+  g.pair = function (ar, val, x, y, o) {
+    o = o || {};
+    ctx.save(); ctx.font = (o.size || 12.5) + 'px ' + FONT;
+    var w = ctx.measureText(ar).width; ctx.restore();
+    var o1 = { color: o.color, size: o.size, weight: o.weight, base: o.base, align: 'right' };
+    var o2 = { color: o.color, size: o.size, weight: o.weight, base: o.base, align: 'right' };
+    g.tx(ar, x, y, o1);
+    g.tn(val, x - w - (o.gap === undefined ? 6 : o.gap), y, o2);
+  };
+  /* label on a light chip so it stays readable over busy drawing */
+  g.chip = function (ar, x, y, o) {
+    o = o || {};
+    ctx.save(); ctx.font = (o.size || 12) + 'px ' + FONT;
+    var w = ctx.measureText(ar).width, h = (o.size || 12) + 8;
+    var lx = o.align === 'left' ? x : x - w - 10;
+    ctx.fillStyle = 'rgba(255,255,255,0.86)';
+    g.roundRect(lx, y - h / 2, w + 10, h, 5); ctx.fill();
+    ctx.restore();
+    g.tx(ar, o.align === 'left' ? x + 5 : x - 5, y, { color: o.color || '#22404c', size: o.size || 12, align: o.align || 'right' });
+    return w + 10;
+  };
+  g.roundRect = function (x, y, w, h, r) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  };
+  g.arrow = function (x1, y1, x2, y2, color, w) {
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 1.6;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    var a = Math.atan2(y2 - y1, x2 - x1), s = 5 + (w || 1.6) * 1.6;
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - s * Math.cos(a - 0.4), y2 - s * Math.sin(a - 0.4));
+    ctx.lineTo(x2 - s * Math.cos(a + 0.4), y2 - s * Math.sin(a + 0.4));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  g.RM = RM;
+
+  /* ---------- controls ---------- */
+  var host = document.getElementById('ctrls');
+  S.controls.forEach(function (c) {
+    var d = document.createElement('div'); d.className = 'ctl';
+    if (c.options) {
+      var lb0 = document.createElement('label'); lb0.className = 'lb'; lb0.textContent = c.label;
+      var seg = document.createElement('div'); seg.className = 'seg';
+      var st = { value: c.value, spec: c, box: seg };
+      c.options.forEach(function (o) {
+        var l = document.createElement('label');
+        var r = document.createElement('input'); r.type = 'radio'; r.name = 'seg_' + c.key; r.value = o.v;
+        r.checked = (o.v === c.value); r.setAttribute('aria-label', o.t);
+        if (r.checked) l.className = 'on';
+        r.addEventListener('change', function () {
+          st.value = o.v;
+          Array.prototype.forEach.call(seg.children, function (x) { x.className = ''; });
+          l.className = 'on'; sync();
+        });
+        var sp = document.createElement('span'); sp.textContent = o.t;
+        l.appendChild(r); l.appendChild(sp); seg.appendChild(l);
+      });
+      d.appendChild(lb0); d.appendChild(seg);
+      host.appendChild(d);
+      inp[c.key] = { seg: st, spec: c };
+      return;
+    }
+    var top = document.createElement('div'); top.className = 'top';
+    var lb = document.createElement('label'); lb.className = 'lb'; lb.textContent = c.label;
+    var un = document.createElement('span'); un.className = 'un'; un.textContent = c.unit || '';
+    var row = document.createElement('div'); row.className = 'row';
+    var r = document.createElement('input'); r.type = 'range';
+    r.min = c.min; r.max = c.max; r.step = c.step; r.value = c.value; r.setAttribute('aria-label', c.label);
+    var n = document.createElement('input'); n.type = 'number';
+    n.min = c.min; n.max = c.max; n.step = c.step; n.value = c.value;
+    n.setAttribute('aria-label', c.label + ' قيمة رقمية'); n.inputMode = 'decimal';
+    r.addEventListener('input', function () { n.value = r.value; sync(); });
+    n.addEventListener('input', function () { if (n.value === '') return; r.value = n.value; sync(); });
+    n.addEventListener('blur', function () { var v = Math.min(c.max, Math.max(c.min, +n.value || c.min)); n.value = v; r.value = v; sync(); });
+    lb.htmlFor = r.id = 'c_' + c.key;
+    row.appendChild(r); row.appendChild(n);
+    top.appendChild(lb); top.appendChild(un);
+    d.appendChild(top); d.appendChild(row);
+    host.appendChild(d);
+    inp[c.key] = { range: r, number: n, spec: c, el: d };
+  });
+
+  /* ---------- time / play ---------- */
+  var tKey = S.time ? S.time.key : null;
+  var playBtn = null;
+  if (tKey) {
+    var pr = document.createElement('div'); pr.className = 'playrow';
+    playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    var PL = S.time.playLabel || 'تشغيل';
+    playBtn.textContent = RM.matches ? 'خطوة واحدة' : PL;
+    playBtn.addEventListener('click', function () {
+      var spec = inp[tKey].spec;
+      if (RM.matches) { step(+spec.step * 4); return; }
+      playing = !playing;
+      playBtn.textContent = playing ? 'إيقاف' : PL;
+      if (playing) { lastTs = 0; raf = requestAnimationFrame(tick); }
+    });
+    var rst = document.createElement('button'); rst.type = 'button'; rst.className = 'ghost'; rst.textContent = S.time.resetLabel || 'إعادة';
+    rst.addEventListener('click', function () { setVal(tKey, inp[tKey].spec.min); });
+    pr.appendChild(playBtn); pr.appendChild(rst);
+    var note = document.createElement('span'); note.className = 'un';
+    note.textContent = RM.matches ? 'الحركة التلقائية معطّلة' : '';
+    pr.appendChild(note);
+    host.appendChild(pr);
+  }
+  function setVal(k, v) {
+    var spec = inp[k].spec;
+    if (inp[k].seg) {
+      inp[k].seg.value = v;
+      var segEl = inp[k].seg.box.querySelectorAll('label');
+      for (var i = 0; i < segEl.length; i++) {
+        var r = segEl[i].querySelector('input');
+        var on = (r && r.value === v);
+        if (r) r.checked = on;
+        segEl[i].className = on ? 'on' : '';
+      }
+      sync(); return;
+    }
+    v = Math.min(spec.max, Math.max(spec.min, v));
+    inp[k].range.value = v; inp[k].number.value = (+v).toFixed(spec.step < 0.1 ? 3 : 2).replace(/0+$/, '').replace(/\.$/, '') || v;
+    inp[k].number.value = v; sync();
+  }
+  function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
+
+  /* ---------- readouts ---------- */
+  var outHost = document.getElementById('out');
+  var cells = {};
+  S.readouts.forEach(function (o) {
+    var row = document.createElement('div'); row.className = 'orr';
+    var l = document.createElement('span'); l.className = 'k'; l.textContent = o.label;
+    var v = document.createElement('span'); v.className = 'v'; if (!o.text) v.dir = 'ltr';
+    row.appendChild(l); row.appendChild(v); outHost.appendChild(row);
+    cells[o.key] = { el: v, spec: o };
+  });
+
+  /* ---------- fit + draw ---------- */
+  function fit() {
+    var w = Math.max(300, Math.round(wrap.clientWidth - 10));
+    var h = Math.round(Math.min(560, Math.max(200, w * S.aspect)));
+    W = w; H = h;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function sync() {
+    S.controls.forEach(function (c) {
+      P[c.key] = inp[c.key].seg ? inp[c.key].seg.value : +inp[c.key].range.value;
+    });
+    S.controls.forEach(function (c) {
+      if (c.showIf && inp[c.key].el) {
+        inp[c.key].el.style.display = (P[c.showIf.key] === c.showIf.eq) ? '' : 'none';
+      }
+    });
+    var R;
+    try { R = S.compute(P); } catch (e) { R = {}; }
+    lastR = R;
+    S.readouts.forEach(function (o) {
+      var val = R[o.key];
+      cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
+        : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
+    });
+    S.draw(ctx, W, H, P, R, perfNow());
+  }
+
+  function perfNow() { return (window.performance && performance.now()) || Date.now(); }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.06, (ts - lastTs) / 1000); lastTs = ts;
+    var spec = inp[tKey].spec;
+    var v = (+inp[tKey].range.value) + dt * S.time.rate;
+    if (v >= spec.max) { v = spec.max; playing = false; playBtn.textContent = (S.time.playLabel || 'تشغيل'); }
+    inp[tKey].range.value = v; inp[tKey].number.value = (+v).toFixed(3); sync();
+    if (playing) raf = requestAnimationFrame(tick);
+  }
+
+  var ro = new ResizeObserver(function () { fit(); sync(); });
+  ro.observe(wrap);
+  RM.addEventListener && RM.addEventListener('change', function () {
+    if (playBtn) playBtn.textContent = RM.matches ? 'خطوة واحدة' : 'تشغيل';
+    if (RM.matches) { playing = false; if (playBtn) playBtn.textContent = 'خطوة واحدة'; }
+  });
+
+  /* URL overrides: ?Q=2.5&n=0.013 */
+  try {
+    var q = new URLSearchParams(location.search);
+    S.controls.forEach(function (c) {
+      if (c.options) return;
+      if (q.has(c.key)) {
+        var v = Math.min(c.max, Math.max(c.min, parseFloat(q.get(c.key))));
+        if (isFinite(v)) { inp[c.key].range.value = v; inp[c.key].number.value = v; }
+      }
+    });
+  } catch (e) {}
+
+  fit(); sync();
+  if (S.animated && !RM.matches) {
+    var loop = function (ts) { S.draw(ctx, W, H, P, lastR, ts); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+  }
+
+  window.__state = function () { return { P: JSON.parse(JSON.stringify(P)), R: lastR, w: W, h: H }; };
+  window.__setP = function (k, v) { setVal(k, v); };
+})();
+
+</script>
+</body>
+</html>

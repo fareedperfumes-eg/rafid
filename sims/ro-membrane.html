@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تحلية المياه بالتناضح العكسي: الغشاء والضغط والملوحة</title>
+<meta name="description" content="غيّر الضغط ونسبة الاسترجاع، وشاهد كيف يقاوم الضغط الأسموزي الغشاءَ ويرفع تركيز الراجع.">
+<style>
+:root{--navy:#0a2540;--blue:#14618f;--sky:#5eb3e4;--turq:#12b5b0;--bg:#eef4f8;--card:#fff;--ink:#0a2540;--mut:#4a6478;--line:#d3e2ea}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",Tahoma,"DejaVu Sans",sans-serif;line-height:1.7;font-size:15px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:12px 12px 36px}
+.hd{background:linear-gradient(135deg,#081d33 0%,#0a2540 45%,#14618f 100%);color:#fff;border-radius:16px;padding:14px 16px 13px;margin-bottom:10px;box-shadow:0 2px 10px rgba(10,37,64,.16)}
+.hd h1{font-size:clamp(18px,4.4vw,26px);margin:4px 0 4px;line-height:1.35;color:#fff}
+.badge{display:inline-block;background:rgba(18,181,176,.18);color:#7fe0dc;border:1px solid rgba(18,181,176,.55);border-radius:999px;padding:1px 10px;font-size:12px}
+.sub{margin:0;color:#bfd8e8;font-size:13.5px}
+.note{margin:10px 0 12px;background:#e8f3f9;border:1px solid #b9d9ea;color:#123c56;border-radius:10px;padding:8px 12px;font-size:13px}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:12px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:1fr}}
+.cvwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;overflow:hidden;box-shadow:0 1px 6px rgba(10,37,64,.06)}
+canvas{display:block;width:100%;border-radius:10px;touch-action:manipulation}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 11px;box-shadow:0 1px 6px rgba(10,37,64,.06)}
+.ctrls{display:grid;gap:9px}
+.ctl{display:grid;gap:1px}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.ctl .lb{font-size:13px;color:#17364d}
+.ctl .un{font-size:11.5px;color:var(--mut);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.ctl .row{display:flex;gap:7px;align-items:center}
+input[type=range]{flex:1;min-width:0;accent-color:var(--blue);height:26px;margin:0}
+input[type=number]{width:84px;padding:3px 5px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px;direction:ltr;text-align:center;background:#f8fbfd}
+input:focus-visible,button:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.seg label{display:flex;align-items:center;gap:4px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;background:#f8fbfd;cursor:pointer}
+.seg input{accent-color:var(--turq);margin:0}
+.seg label.on{background:#e2f1f8;border-color:var(--sky);color:#0d4a72;font-weight:600}
+.out{display:grid;gap:4px}
+.orr{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #e2ecf2;padding:2px 0;font-size:13px}
+.orr .v{font-weight:600;color:var(--blue);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+h2{font-size:15px;margin:16px 0 6px;color:var(--blue)}
+.eqs{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:14px;box-shadow:0 1px 6px rgba(10,37,64,.05)}
+.eq{margin:7px 0 10px}
+.eq .d{font-size:13px;color:#17364d}
+.fx{direction:ltr;unicode-bidi:isolate;text-align:left;font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:12.5px;background:#f0f6fa;border:1px solid #dbe8f0;border-radius:8px;padding:5px 9px;margin:3px 0 0;white-space:pre;overflow-x:auto}
+ul.asm{margin:4px 16px 0 0;padding:0;font-size:13px;color:#2a4a60}
+ul.asm li{margin:2px 0}
+button{font:inherit;font-size:12.5px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:4px 11px;cursor:pointer;white-space:nowrap}
+button.ghost{background:#fff;color:var(--blue)}
+button:hover{filter:brightness(1.07)}
+.playrow{display:flex;gap:7px;align-items:center;margin-top:2px;flex-wrap:wrap}
+footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
+.limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
+.limit span{font-weight:700;color:#8a4b07}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <span class="badge">نموذج تعليمي تفاعلي</span>
+    <h1>تحلية المياه بالتناضح العكسي: الغشاء والضغط والملوحة</h1>
+    <p class="sub">غيّر الضغط ونسبة الاسترجاع، وشاهد كيف يقاوم الضغط الأسموزي الغشاءَ ويرفع تركيز الراجع.</p>
+  </header>
+
+  <p class="note" role="note">هذا نموذج تعليمي يوضّح الميكانيزم اعتماداً على المعادلات والافتراضات المذكورة أدناه، وليس أداة تصميم ولا يُعتمد عليه في قرارات تنفيذية. النتائج تقريبية داخل حدود الافتراضات.</p>
+
+  <main class="stage">
+    <div class="cvwrap"><canvas id="cv" role="img" aria-label="تحلية المياه بالتناضح العكسي: الغشاء والضغط والملوحة - رسم تفاعلي"></canvas></div>
+    <p class="limit"><span>حدود النموذج:</span> الحساب يفترض غشاءً نظيفاً وتركيزاً متجانساً على السطح. لو تكون ترسيب (scaling) أو انسداد، أو زاد تركيز الراجع قرب حد التشبّع، فالغشاء يحتاج ضغطاً أعلى والتدفق المحسوب هنا يبقى تقديراً متفائلاً.</p>
+    <div class="card">
+      <div class="ctrls" id="ctrls"></div>
+      <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
+      <div class="out" id="out"></div>
+    </div>
+  </main>
+
+  <section class="eqs">
+    <h2 style="margin-top:4px">المعادلات الحاكمة</h2>
+    <div class="eq"><div class="d">تدفق الماء عبر الغشاء يتناسب مع صافي ضغط الدفع، وهو الضغط المسلّط ناقص الضغط الأسموزي:</div><div class="fx">J = A · ( ΔP − Δπ )
+Q_p = J · A_m</div></div>
+<div class="eq"><div class="d">الضغط الأسموزي يزيد مع الملوحة (تقدير محلول كلوريد الصوديوم عند 25 °م):</div><div class="fx">π ≈ 0.8 · C / 1000  [bar]
+C بالـ mg/L</div></div>
+<div class="eq"><div class="d">موازنة الأملاح والاسترجاع: الراجع يحمل الأملاح التي لم تعبر الغشاء، فيتركز:</div><div class="fx">Q_c = Q_f − Q_p
+C_c = ( Q_f·C_f − Q_p·C_p ) / Q_c
+R = 1 − C_p / C_f</div></div>
+<div class="eq"><div class="d">الطاقة النوعية للضخ (بدون كفاءة المضخة):</div><div class="fx">SEC = P / ( 36 · r )  [kWh/m³]
+r = Q_p / Q_f</div></div>
+  </section>
+
+  <section class="eqs">
+    <h2 style="margin-top:4px">الافتراضات وحدود النموذج</h2>
+    <ul class="asm">
+            <li>الضغط الأسموزي محسوب كتقدير خطي لكلوريد الصوديوم، والمحلول الحقيقي خليط أملاح فمعامل التحويل يختلف.</li>
+      <li>الغشاء نظيف وثابت الخواص، ولا يوجد استقطاب تركيز على السطح (concentration polarization) يُحسب هنا.</li>
+      <li>نسبة الطرد R ثابتة لكل الأملاح، وهي في الواقع تختلف بحسب نوع الأيون وشحنة الغشاء.</li>
+      <li>الطاقة النوعية تحسب ضخ الماء فقط، ولا تشمل مضخات الجرعات ولا كفاءة المحرك ولا استهلاك وحدات ما قبل المعالجة.</li>
+    </ul>
+  </section>
+
+  <footer>رافد · تحلية المياه بالتناضح العكسي: الغشاء والضغط والملوحة · يعمل محلياً في المتصفح: ملف واحد، بدون سيرفر وبدون أي طلب شبكة</footer>
+</div>
+<script>
+
+var SIM = window.SIM = {
+  aspect: 0.60,
+  controls: [
+    {key:'Qf', label:'تصرف التغذية Q_f', unit:'m³/h', min:1, max:50, step:0.5, value:20},
+    {key:'Cf', label:'ملوحة التغذية C_f', unit:'mg/L', min:200, max:5000, step:50, value:1500},
+    {key:'P', label:'الضغط المسلّط P', unit:'bar', min:5, max:70, step:0.5, value:25},
+    {key:'rec', label:'نسبة الاسترجاع r', unit:'%', min:20, max:85, step:1, value:50},
+    {key:'R', label:'نسبة الطرد R', unit:'%', min:90, max:99.8, step:0.1, value:98.5},
+    {key:'Aw', label:'نفاذية الغشاء A', unit:'L/m²·h·bar', min:0.5, max:3, step:0.05, value:1.2}
+  ],
+  readouts: [
+    {key:'Qp', label:'تصرف الناتج Q_p', suffix:'m³/h', digits:2},
+    {key:'Qc', label:'تصرف الراجع Q_c', suffix:'m³/h', digits:2},
+    {key:'Cp', label:'ملوحة الناتج C_p', suffix:'mg/L', digits:1},
+    {key:'Cc', label:'ملوحة الراجع C_c', suffix:'mg/L', digits:1},
+    {key:'pi', label:'الضغط الأسموزي π', suffix:'bar', digits:2},
+    {key:'ndp', label:'صافي ضغط الدفع', suffix:'bar', digits:2},
+    {key:'J', label:'تدفق الغشاء J', suffix:'L/m²·h', digits:2},
+    {key:'Am', label:'مساحة الغشاء المطلوبة', suffix:'m²', digits:1},
+    {key:'sec', label:'الطاقة النوعية', suffix:'kWh/m³', digits:2},
+    {key:'state', label:'حالة التشغيل', text:true}
+  ],
+  compute: function(P){
+    var r=P.rec/100;
+    var Qp=P.Qf*r, Qc=P.Qf-Qp;
+    var Cp=P.Cf*(1-P.R/100);
+    var Cc=(P.Qf*P.Cf - Qp*Cp)/Math.max(Qc,1e-6);
+    var Cfavg=(P.Cf+Cc)/2;
+    var pi=Cfavg*0.8/1000;
+    var ndp=P.P- pi;
+    var J=P.Aw*Math.max(ndp,0);
+    var Am=J>1e-9? Qp*1000/J : Infinity;
+    var sec=P.P/(36*r);
+    var st;
+    if(ndp<=0) st='الضغط أقل من الأسموزي: الغشاء لا ينتج ماء';
+    else if(Cc>3000) st='الراجع مالح جداً: خطر ترسيب على الغشاء';
+    else st='التشغيل ممكن';
+    return {Qp:Qp, Qc:Qc, Cp:Cp, Cc:Cc, pi:pi, ndp:ndp, J:J, Am:Am, sec:sec, state:st};
+  },
+  draw: function(ctx,W,Hh,P,R,ts){
+    ctx.clearRect(0,0,W,Hh);
+    ctx.fillStyle='#fbfdfe'; ctx.fillRect(0,0,W,Hh);
+    var mx0=W*0.30, mx1=W*0.68, my0=Hh*0.30, my1=Hh*0.58;
+    // feed pipe
+    ctx.strokeStyle='#14618f'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(6, (my0+my1)/2); ctx.lineTo(mx0,(my0+my1)/2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx0-9,(my0+my1)/2-5); ctx.lineTo(mx0,(my0+my1)/2); ctx.lineTo(mx0-9,(my0+my1)/2+5); ctx.fillStyle='#14618f'; ctx.fill();
+    // module body
+    ctx.fillStyle='#e8f2f7'; ctx.strokeStyle='#3f5561'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.rect(mx0,my0,mx1-mx0,my1-my0); ctx.fill(); ctx.stroke();
+    // membrane sheets
+    for(var k=0;k<4;k++){
+      var yy=my0+8+k*((my1-my0-16)/3);
+      ctx.strokeStyle='#12b5b0'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(mx0+6,yy); ctx.lineTo(mx1-6,yy); ctx.stroke();
+    }
+    // permeate drops down
+    ctx.strokeStyle='#12b5b0'; ctx.lineWidth=2;
+    for(var d=0;d<4;d++){
+      var dx=mx0+18+d*((mx1-mx0-36)/3);
+      ctx.beginPath(); ctx.moveTo(dx,my1); ctx.lineTo(dx,my1+16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(dx-4,my1+10); ctx.lineTo(dx,my1+17); ctx.lineTo(dx+4,my1+10); ctx.fillStyle='#12b5b0'; ctx.fill();
+    }
+    G.tn('Q_p = '+G.fmt(R.Qp,1)+' m³/h', (mx0+mx1)/2, my1+30, {align:'center', color:'#0d6f7a', size:10});
+    G.tn('C_p = '+G.fmt(R.Cp,0)+' mg/L', (mx0+mx1)/2, my1+44, {align:'center', color:'#0d6f7a', size:10});
+    // concentrate out right
+    ctx.strokeStyle='#b45309'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(mx1,(my0+my1)/2); ctx.lineTo(W-6,(my0+my1)/2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W-15,(my0+my1)/2-5); ctx.lineTo(W-6,(my0+my1)/2); ctx.lineTo(W-15,(my0+my1)/2+5); ctx.fillStyle='#b45309'; ctx.fill();
+    G.tn('Q_c = '+G.fmt(R.Qc,1)+' m³/h', W-6, (my0+my1)/2-12, {align:'right', color:'#b45309', size:10});
+    G.tn('C_c = '+G.fmt(R.Cc,0)+' mg/L', W-6, (my0+my1)/2+20, {align:'right', color:'#b45309', size:10});
+    // feed labels
+    G.tn('Q_f = '+G.fmt(P.Qf,1)+' m³/h', 8, (my0+my1)/2-12, {align:'left', color:'#14618f', size:10});
+    G.tn('C_f = '+G.fmt(P.Cf,0), 8, (my0+my1)/2+20, {align:'left', color:'#14618f', size:10});
+    // pressure chip above module
+    G.chip('P = '+G.fmt(P.P,1)+' bar', (mx0+mx1)/2, my0-10, {align:'center', color:'#0a2540', size:11});
+    G.chip('A_m = '+(isFinite(R.Am)? G.fmt(R.Am,0):'—')+' m²', W-6, my0-10, {align:'right', color:'#3f5561', size:10});
+    // osmotic bar at bottom
+    var by=Hh-16, bw=W-30;
+    ctx.fillStyle='#e6edf0'; ctx.fillRect(15,by-6,bw,10);
+    var f1=Math.max(0,Math.min(1, R.pi/Math.max(P.P,1e-6)));
+    ctx.fillStyle='#5eb3e4'; ctx.fillRect(15,by-6,bw*f1,10);
+    ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1; ctx.strokeRect(15,by-6,bw,10);
+    G.tx('الضغط الأسموزي', 15, by-12, {align:'left', color:'#5b7280', size:9.5});
+    G.tn('π '+G.fmt(R.pi,1)+' / P '+G.fmt(P.P,1)+' bar', W-15, by-12, {align:'right', color:'#0a2540', size:9.5});
+  }
+};
+
+</script>
+<script>
+/* core: controls, readouts, canvas fitting, reduced-motion aware drawing */
+(function () {
+  var S = window.SIM;
+  var FONT = '"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif';
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var wrap = cv.parentElement;
+  var W = 720, H = 380, dpr = Math.min(2, window.devicePixelRatio || 1);
+  var P = {}, inp = {}, lastR = null, playing = false, raf = 0, lastTs = 0;
+  var num = {};
+
+  function fmt(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    var s = Math.abs(v) >= 1e5 || (Math.abs(v) > 0 && Math.abs(v) < 1e-3) ? v.toExponential(Math.max(1, d - 1)) : v.toFixed(d);
+    return s.replace('-', '−');
+  }
+  num.fmt = fmt;
+  /* ---------- drawing helpers shared with sims ---------- */
+  var g = window.G = {};
+  g.fmt = fmt;
+  g.font = FONT;
+  function mk(dir) {
+    return function (s, x, y, o) {
+      o = o || {};
+      ctx.save();
+      ctx.font = (o.weight ? o.weight + ' ' : '') + (o.size || 12.5) + 'px ' + FONT;
+      ctx.fillStyle = o.color || '#12242e';
+      ctx.direction = dir;
+      ctx.textAlign = o.align || (dir === 'rtl' ? 'right' : 'left');
+      ctx.textBaseline = o.base || 'middle';
+      if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+      ctx.fillText(s, x, y);
+      ctx.restore();
+    };
+  }
+  g.tx = mk('rtl');   /* Arabic text: right-aligned by default */
+  g.tn = mk('ltr');   /* numbers/units: LTR run, never reordered */
+  /* Arabic label + Latin value pair: label right-aligned at x, value just left of it */
+  g.pair = function (ar, val, x, y, o) {
+    o = o || {};
+    ctx.save(); ctx.font = (o.size || 12.5) + 'px ' + FONT;
+    var w = ctx.measureText(ar).width; ctx.restore();
+    var o1 = { color: o.color, size: o.size, weight: o.weight, base: o.base, align: 'right' };
+    var o2 = { color: o.color, size: o.size, weight: o.weight, base: o.base, align: 'right' };
+    g.tx(ar, x, y, o1);
+    g.tn(val, x - w - (o.gap === undefined ? 6 : o.gap), y, o2);
+  };
+  /* label on a light chip so it stays readable over busy drawing */
+  g.chip = function (ar, x, y, o) {
+    o = o || {};
+    ctx.save(); ctx.font = (o.size || 12) + 'px ' + FONT;
+    var w = ctx.measureText(ar).width, h = (o.size || 12) + 8;
+    var lx = o.align === 'left' ? x : x - w - 10;
+    ctx.fillStyle = 'rgba(255,255,255,0.86)';
+    g.roundRect(lx, y - h / 2, w + 10, h, 5); ctx.fill();
+    ctx.restore();
+    g.tx(ar, o.align === 'left' ? x + 5 : x - 5, y, { color: o.color || '#22404c', size: o.size || 12, align: o.align || 'right' });
+    return w + 10;
+  };
+  g.roundRect = function (x, y, w, h, r) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  };
+  g.arrow = function (x1, y1, x2, y2, color, w) {
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 1.6;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    var a = Math.atan2(y2 - y1, x2 - x1), s = 5 + (w || 1.6) * 1.6;
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - s * Math.cos(a - 0.4), y2 - s * Math.sin(a - 0.4));
+    ctx.lineTo(x2 - s * Math.cos(a + 0.4), y2 - s * Math.sin(a + 0.4));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  };
+  g.RM = RM;
+
+  /* ---------- controls ---------- */
+  var host = document.getElementById('ctrls');
+  S.controls.forEach(function (c) {
+    var d = document.createElement('div'); d.className = 'ctl';
+    if (c.options) {
+      var lb0 = document.createElement('label'); lb0.className = 'lb'; lb0.textContent = c.label;
+      var seg = document.createElement('div'); seg.className = 'seg';
+      var st = { value: c.value, spec: c, box: seg };
+      c.options.forEach(function (o) {
+        var l = document.createElement('label');
+        var r = document.createElement('input'); r.type = 'radio'; r.name = 'seg_' + c.key; r.value = o.v;
+        r.checked = (o.v === c.value); r.setAttribute('aria-label', o.t);
+        if (r.checked) l.className = 'on';
+        r.addEventListener('change', function () {
+          st.value = o.v;
+          Array.prototype.forEach.call(seg.children, function (x) { x.className = ''; });
+          l.className = 'on'; sync();
+        });
+        var sp = document.createElement('span'); sp.textContent = o.t;
+        l.appendChild(r); l.appendChild(sp); seg.appendChild(l);
+      });
+      d.appendChild(lb0); d.appendChild(seg);
+      host.appendChild(d);
+      inp[c.key] = { seg: st, spec: c };
+      return;
+    }
+    var top = document.createElement('div'); top.className = 'top';
+    var lb = document.createElement('label'); lb.className = 'lb'; lb.textContent = c.label;
+    var un = document.createElement('span'); un.className = 'un'; un.textContent = c.unit || '';
+    var row = document.createElement('div'); row.className = 'row';
+    var r = document.createElement('input'); r.type = 'range';
+    r.min = c.min; r.max = c.max; r.step = c.step; r.value = c.value; r.setAttribute('aria-label', c.label);
+    var n = document.createElement('input'); n.type = 'number';
+    n.min = c.min; n.max = c.max; n.step = c.step; n.value = c.value;
+    n.setAttribute('aria-label', c.label + ' قيمة رقمية'); n.inputMode = 'decimal';
+    r.addEventListener('input', function () { n.value = r.value; sync(); });
+    n.addEventListener('input', function () { if (n.value === '') return; r.value = n.value; sync(); });
+    n.addEventListener('blur', function () { var v = Math.min(c.max, Math.max(c.min, +n.value || c.min)); n.value = v; r.value = v; sync(); });
+    lb.htmlFor = r.id = 'c_' + c.key;
+    row.appendChild(r); row.appendChild(n);
+    top.appendChild(lb); top.appendChild(un);
+    d.appendChild(top); d.appendChild(row);
+    host.appendChild(d);
+    inp[c.key] = { range: r, number: n, spec: c, el: d };
+  });
+
+  /* ---------- time / play ---------- */
+  var tKey = S.time ? S.time.key : null;
+  var playBtn = null;
+  if (tKey) {
+    var pr = document.createElement('div'); pr.className = 'playrow';
+    playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    var PL = S.time.playLabel || 'تشغيل';
+    playBtn.textContent = RM.matches ? 'خطوة واحدة' : PL;
+    playBtn.addEventListener('click', function () {
+      var spec = inp[tKey].spec;
+      if (RM.matches) { step(+spec.step * 4); return; }
+      playing = !playing;
+      playBtn.textContent = playing ? 'إيقاف' : PL;
+      if (playing) { lastTs = 0; raf = requestAnimationFrame(tick); }
+    });
+    var rst = document.createElement('button'); rst.type = 'button'; rst.className = 'ghost'; rst.textContent = S.time.resetLabel || 'إعادة';
+    rst.addEventListener('click', function () { setVal(tKey, inp[tKey].spec.min); });
+    pr.appendChild(playBtn); pr.appendChild(rst);
+    var note = document.createElement('span'); note.className = 'un';
+    note.textContent = RM.matches ? 'الحركة التلقائية معطّلة' : '';
+    pr.appendChild(note);
+    host.appendChild(pr);
+  }
+  function setVal(k, v) {
+    var spec = inp[k].spec;
+    if (inp[k].seg) {
+      inp[k].seg.value = v;
+      var segEl = inp[k].seg.box.querySelectorAll('label');
+      for (var i = 0; i < segEl.length; i++) {
+        var r = segEl[i].querySelector('input');
+        var on = (r && r.value === v);
+        if (r) r.checked = on;
+        segEl[i].className = on ? 'on' : '';
+      }
+      sync(); return;
+    }
+    v = Math.min(spec.max, Math.max(spec.min, v));
+    inp[k].range.value = v; inp[k].number.value = (+v).toFixed(spec.step < 0.1 ? 3 : 2).replace(/0+$/, '').replace(/\.$/, '') || v;
+    inp[k].number.value = v; sync();
+  }
+  function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
+
+  /* ---------- readouts ---------- */
+  var outHost = document.getElementById('out');
+  var cells = {};
+  S.readouts.forEach(function (o) {
+    var row = document.createElement('div'); row.className = 'orr';
+    var l = document.createElement('span'); l.className = 'k'; l.textContent = o.label;
+    var v = document.createElement('span'); v.className = 'v'; if (!o.text) v.dir = 'ltr';
+    row.appendChild(l); row.appendChild(v); outHost.appendChild(row);
+    cells[o.key] = { el: v, spec: o };
+  });
+
+  /* ---------- fit + draw ---------- */
+  function fit() {
+    var w = Math.max(300, Math.round(wrap.clientWidth - 10));
+    var h = Math.round(Math.min(560, Math.max(200, w * S.aspect)));
+    W = w; H = h;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function sync() {
+    S.controls.forEach(function (c) {
+      P[c.key] = inp[c.key].seg ? inp[c.key].seg.value : +inp[c.key].range.value;
+    });
+    S.controls.forEach(function (c) {
+      if (c.showIf && inp[c.key].el) {
+        inp[c.key].el.style.display = (P[c.showIf.key] === c.showIf.eq) ? '' : 'none';
+      }
+    });
+    var R;
+    try { R = S.compute(P); } catch (e) { R = {}; }
+    lastR = R;
+    S.readouts.forEach(function (o) {
+      var val = R[o.key];
+      cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
+        : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
+    });
+    S.draw(ctx, W, H, P, R, perfNow());
+  }
+
+  function perfNow() { return (window.performance && performance.now()) || Date.now(); }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.06, (ts - lastTs) / 1000); lastTs = ts;
+    var spec = inp[tKey].spec;
+    var v = (+inp[tKey].range.value) + dt * S.time.rate;
+    if (v >= spec.max) { v = spec.max; playing = false; playBtn.textContent = (S.time.playLabel || 'تشغيل'); }
+    inp[tKey].range.value = v; inp[tKey].number.value = (+v).toFixed(3); sync();
+    if (playing) raf = requestAnimationFrame(tick);
+  }
+
+  var ro = new ResizeObserver(function () { fit(); sync(); });
+  ro.observe(wrap);
+  RM.addEventListener && RM.addEventListener('change', function () {
+    if (playBtn) playBtn.textContent = RM.matches ? 'خطوة واحدة' : 'تشغيل';
+    if (RM.matches) { playing = false; if (playBtn) playBtn.textContent = 'خطوة واحدة'; }
+  });
+
+  /* URL overrides: ?Q=2.5&n=0.013 */
+  try {
+    var q = new URLSearchParams(location.search);
+    S.controls.forEach(function (c) {
+      if (c.options) return;
+      if (q.has(c.key)) {
+        var v = Math.min(c.max, Math.max(c.min, parseFloat(q.get(c.key))));
+        if (isFinite(v)) { inp[c.key].range.value = v; inp[c.key].number.value = v; }
+      }
+    });
+  } catch (e) {}
+
+  fit(); sync();
+  if (S.animated && !RM.matches) {
+    var loop = function (ts) { S.draw(ctx, W, H, P, lastR, ts); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+  }
+
+  window.__state = function () { return { P: JSON.parse(JSON.stringify(P)), R: lastR, w: W, h: H }; };
+  window.__setP = function (k, v) { setVal(k, v); };
+})();
+
+</script>
+</body>
+</html>

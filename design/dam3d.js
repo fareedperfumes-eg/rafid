@@ -317,6 +317,14 @@
     "font-size:var(--fs-2xs,12px);color:var(--fg-subtle,#8299ac)}",
     "@media (max-width:40rem){.rh3d-hud{font-size:11px;padding:.45rem .6rem;line-height:1.5}",
     ".rh3d-chart{inline-size:52%;inset-block-end:.5rem;inset-inline-end:.5rem}}",
+    ".rh3d--narrow .rh3d-hud{display:none}",
+    ".rh3d--narrow .rh3d-chart{inline-size:46%;inset-block-end:.4rem;inset-inline-end:.4rem;padding:.25rem .3rem .2rem}",
+    ".rh3d--narrow .rh3d-lab{font-size:10px;padding:0 4px}",
+    ".rh3d--short .rh3d-hud{display:none}",
+    ".rh3d--short .rh3d-chart{inline-size:40%}",
+    ".rh3d--tiny .rh3d-chart{display:none}",
+    ".rh3d--nochart .rh3d-chart{display:none}",
+    ".rh3d--tiny .rh3d-lab{font-size:9.5px;padding:0 3px}",
     ".rp3d-fb{display:block;width:100%;height:100%;max-block-size:100%}",
     ".rh3d[data-rh3d=fallback]{display:grid;place-items:stretch;padding:var(--sp-3,.75rem)}",
     ".rp3d-t{font-family:var(--font-ar,inherit);font-size:14px;fill:var(--fg-subtle,#8299ac)}",
@@ -490,7 +498,7 @@
       g.push('<path d="M' + L + " " + Y(q).toFixed(1) + "L" + R + " " + Y(q).toFixed(1) + '" stroke="rgba(124,199,242,.12)" stroke-width="1"/>');
       g.push('<text class="rp3d-m" x="' + (L - 4) + '" y="' + (Y(q) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10">' + q + "</text>");
     }
-    g.push('<text class="rp3d-m" x="' + (R + 1) + '" y="' + (B + 12) + '" font-size="9">H m</text>');
+    g.push('<text class="rp3d-m" x="' + R + '" y="' + (T - 6) + '" text-anchor="end" font-size="9">H m</text>');
     g.push('<text class="rp3d-m" x="' + L + '" y="' + (T - 6) + '" font-size="9">Q m³/s</text>');
     var pts = [];
     for (i = 0; i <= 40; i++) {
@@ -582,12 +590,50 @@
     el.classList.add("rh3d");
     if (!el.style.height && !el.clientHeight) el.style.height = small ? "320px" : "480px";
 
+    /* a page can hold several scenes; only create a GL context when the scene
+       comes near the viewport, so a long page never keeps three contexts alive */
+    if (global.IntersectionObserver && !options.eager) {
+      var r0 = el.getBoundingClientRect(), vh = global.innerHeight || 800;
+      if (r0.width > 0 && (r0.top > vh * 1.15 || r0.bottom < -vh * 0.15)) {
+        var stub = {
+          deferred: true, hydraulics: h, model: model,
+          stats: { drawCalls: 0, triangles: 0, frames: 0, avgFrameMs: 0 },
+          still: function () { return null; }, retint: function () {},
+          pause: function () {}, resume: function () {},
+          destroy: function () { if (dObs) dObs.disconnect(); el.innerHTML = ""; }
+        };
+        var dObs = new IntersectionObserver(function (en) {
+          if (!en[0].isIntersecting) return;
+          dObs.disconnect();
+          var o2 = {}, kk;
+          for (kk in options) o2[kk] = options[kk];
+          o2.eager = true;
+          var real = mount(el, o2);
+          if (el._rd3d === stub) el._rd3d = real;
+        }, { rootMargin: "240px" });
+        dObs.observe(el);
+        return stub;
+      }
+    }
+
     var canvas = document.createElement("canvas");
     canvas.className = "rh3d-canvas";
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", "مقطع ثلاثي الأبعاد لسد: منسوب الخزان " + model.fsl.toFixed(2) +
       " م، تصريف المفيض " + h.Qs.toFixed(0) + " م3/ث");
     el.appendChild(canvas);
+
+    var lost = false;
+    canvas.addEventListener("webglcontextlost", function (ev) {
+      ev.preventDefault();
+      lost = true;
+      try { canvas.remove(); } catch (e) {}
+      if (!el.querySelector(".rp3d-fb")) {
+        el.insertAdjacentHTML("afterbegin", fallbackSVG(model, h, small));
+        el.insertAdjacentHTML("beforeend", '<span class="rh3d-note">نسخة ثابتة · سياق WebGL انقطع</span>');
+      }
+      el.setAttribute("data-rh3d", "fallback");
+    }, false);
 
     var gl = null;
     try {
@@ -678,14 +724,39 @@
       el.appendChild(dv);
       labs[lk] = dv;
     }
+    var labOrder = ["fsl", "crest", "ogee", "outlet", "tw"];
     function placeLabels() {
-      for (var kk in lv) {
-        var q = lv[kk], p2 = project(vp, [q[2], q[1] - model.foundation, 0], W, H), dd = labs[kk];
-        if (!p2 || !dd) continue;
-        var vis = p2.x > -40 && p2.x < W + 40 && p2.y > -20 && p2.y < H + 20;
-        dd.style.opacity = vis ? "1" : "0";
-        var lx = Math.max(4, Math.min(W - dd.offsetWidth - 4, p2.x - dd.offsetWidth));
-        dd.style.transform = "translate(" + lx + "px," + (p2.y - dd.offsetHeight / 2) + "px)";
+      var used = [], i, kk, q, dd, p2, w, h, lx, base, placed, c, ty;
+      var bandTop = narrow ? H - ((chart && chart.offsetHeight ? chart.offsetHeight : 90) + 16) : H;
+      if (chart && chart.offsetHeight) used.push({ x: chart.offsetLeft - 4, y: chart.offsetTop - 4, w: chart.offsetWidth + 8, h: chart.offsetHeight + 8 });
+      if (hud && hud.offsetHeight && hud.offsetParent) used.push({ x: hud.offsetLeft - 4, y: hud.offsetTop - 4, w: hud.offsetWidth + 8, h: hud.offsetHeight + 8 });
+      function hits(r) {
+        for (var j = 0; j < used.length; j++) {
+          var u = used[j];
+          if (r.x < u.x + u.w && r.x + r.w > u.x && r.y < u.y + u.h && r.y + r.h > u.y) return true;
+        }
+        return false;
+      }
+      var order = tiny ? ["fsl", "crest", "outlet"] : (short ? ["fsl", "crest", "outlet", "tw"] : labOrder);
+      for (i = 0; i < order.length; i++) {
+        kk = order[i]; q = lv[kk]; dd = labs[kk];
+        if (!q || !dd) continue;
+        p2 = project(vp, [q[2], q[1] - model.foundation, 0], W, H);
+        if (!p2) { dd.style.opacity = "0"; continue; }
+        if (!(p2.x > -60 && p2.x < W + 60 && p2.y > -30 && p2.y < H + 30)) { dd.style.opacity = "0"; continue; }
+        w = dd.offsetWidth; h = dd.offsetHeight;
+        lx = Math.max(4, Math.min(W - w - 4, p2.x - w));
+        base = p2.y - h / 2;
+        placed = null;
+        for (c = 0; c < 7; c++) {
+          ty = base + [0, -(h + 4), h + 4, -2 * (h + 4), 2 * (h + 4), -3 * (h + 4), 3 * (h + 4)][c];
+          ty = Math.max(4, Math.min(bandTop - h - 2, ty));
+          if (!hits({ x: lx, y: ty, w: w, h: h })) { placed = ty; break; }
+        }
+        if (placed === null) { dd.style.opacity = "0"; continue; }
+        used.push({ x: lx, y: placed, w: w, h: h });
+        dd.style.opacity = "1";
+        dd.style.transform = "translate(" + lx + "px," + placed + "px)";
       }
     }
 
@@ -693,12 +764,82 @@
       var r = el.getBoundingClientRect();
       W = Math.max(1, Math.round(r.width));
       H = Math.max(1, Math.round(r.height));
-      var dpr = Math.min(global.devicePixelRatio || 1, small ? 1.5 : 2) * scale;
+      narrow = W < 560;
+      short = H < 300;
+      tiny = H < 240;
+      el.classList.toggle("rh3d--narrow", narrow);
+      el.classList.toggle("rh3d--short", short);
+      el.classList.toggle("rh3d--tiny", tiny);
+      /* a chart that cannot show its axes whole is worse than no chart */
+      var chEst = Math.round(W * (narrow ? 0.46 : 0.38) * 0.565 + 14);
+      el.classList.toggle("rh3d--nochart", chEst > H * 0.42 || H - chEst < 120);
+      var dpr = Math.min(global.devicePixelRatio || 1, (small || W * H > 420000) ? 1.5 : 2) * scale;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
+    var narrow = false, short = false, tiny = false;
+    var fitPts = [];
+    function buildFitPts() {
+      fitPts = [
+        [-6, model.crest - model.foundation, 0], [-6, model.foundation, 0],
+        [model.crestWidth, model.crest - model.foundation, 0],
+        [model.baseWidth + 2, model.tailwater - model.foundation, 0],
+        [model.baseWidth + 4, model.foundation, 0],
+        [1.5, model.spillCrest - model.foundation, 0],
+        [-6, model.fsl - model.foundation, 0]
+      ];
+    }
+    buildFitPts();
+    function camAt(target, R) {
+      var yaw = st.yaw + st.tYaw;
+      var pitch = Math.min(0.70, Math.max(0.06, st.pitch + st.tPitch));
+      var eye = [target[0] + Math.sin(yaw) * Math.cos(pitch) * R, target[1] + Math.sin(pitch) * R, target[2] + Math.cos(yaw) * Math.cos(pitch) * R];
+      lookAt(view, eye, target, [0, 1, 0]);
+      perspective(proj, 30 * Math.PI / 180, W / H, 1.0, 600);
+      mul(vp, proj, view);
+      return eye;
+    }
+    /* narrow frames: project the body, then pull back and recentre until every
+       corner sits inside the frame with the chart band kept clear */
+    function camFit() {
+      /* keep the approved wide framing, and pull back only as far as needed so
+         the body and its level lines clear the frame edges and the chart band */
+      var aspect = W / H;
+      var fit = aspect < 1.3 ? Math.pow(1.3 / aspect, 0.9) : 1;
+      var R = 108 * fit, target = [7, 19, -13];
+      var padX = 12, padTop = 22;
+      var padBottom = (chart && chart.offsetHeight ? chart.offsetHeight : 0) + 14;
+      var availW = Math.max(1, W - padX * 2), availH = Math.max(1, H - padTop - padBottom);
+      var midY = padTop + availH / 2;
+      var it, i, p, bb, over, wpp;
+      for (it = 0; it < 3; it++) {
+        camAt(target, R);
+        bb = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+        for (i = 0; i < fitPts.length; i++) {
+          p = project(vp, fitPts[i], W, H);
+          if (!p) continue;
+          bb.x0 = Math.min(bb.x0, p.x); bb.x1 = Math.max(bb.x1, p.x);
+          bb.y0 = Math.min(bb.y0, p.y); bb.y1 = Math.max(bb.y1, p.y);
+        }
+        if (!(bb.x1 > bb.x0)) break;
+        over = Math.max(
+          (padX - bb.x0) / availW,
+          (bb.x1 - (W - padX)) / availW,
+          (padTop - bb.y0) / availH,
+          (bb.y1 - (H - padBottom)) / availH,
+          0
+        );
+        if (over <= 0.002) break;
+        R *= 1 + over * 1.2;
+        wpp = 2 * R * Math.tan(15 * Math.PI / 180) / H;
+        target[0] += ((bb.x0 + bb.x1) / 2 - W / 2) * wpp / Math.cos(st.yaw);
+        target[1] -= ((bb.y0 + bb.y1) / 2 - midY) * wpp;
+      }
+      return camAt(target, R);
+    }
     function cam() {
+      if (narrow) return camFit();
       var aspect = W / H;
       var fit = aspect < 1.3 ? Math.pow(1.3 / aspect, 0.9) : 1;
       var R = 108 * fit;

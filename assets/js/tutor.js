@@ -290,12 +290,19 @@
     }).sort(function (a, b) { return b.score - a.score; });
 
     /* when the question is a calculation, the chapter that teaches the
-       equation leads whenever it is close to the top of the ranking */
-    if (res.calc && chapters.length > 1) {
+       equation leads: always when the question fills the calculator, and
+       when it is close to the top of the ranking otherwise */
+    if (res.calc && chapters.length) {
       var ci = -1;
       for (var k = 0; k < chapters.length; k++) if (chapters[k].ch.id === res.calc.chapter) { ci = k; break; }
-      if (ci > 0 && chapters[ci].score >= 0.8 * chapters[0].score) {
+      if (ci > 0 && (res.calc.ready || chapters[ci].score >= 0.8 * chapters[0].score)) {
         chapters.unshift(chapters.splice(ci, 1)[0]);
+      } else if (ci === -1 && res.calc.ready) {
+        var mine = scored.filter(function (x) { return x.doc.ch.id === res.calc.chapter; });
+        if (mine.length) {
+          mine.sort(function (a, b) { return b.score - a.score; });
+          chapters.unshift({ ch: mine[0].doc.ch, best: mine[0], score: mine[0].score, cover: mine[0].cover, titleBonus: 0 });
+        }
       }
     }
 
@@ -316,18 +323,15 @@
        the question's filler words */
     var coverFloor = (res.calc && chapters[0] && res.calc.chapter === chapters[0].ch.id) ? 0.3 : MIN_COVER;
 
-    /* a problem statement (two or more "label = number" givens) that matched no
-       calculator cannot be worked out here, and a chapter that merely shares a
-       word would answer with someone else's numbers: say so instead */
-    var given = (String(query).match(/[^\s=]{1,14}\s*=\s*[0-9]/g) || []).length;
-    var noEquation = !res.calc && given >= 2 && chapters[0] && chapters[0].best.cover < 0.6;
+    /* a calculator the question fills completely answers on its own: the
+       chapter that teaches the equation is the source, whatever the wording */
+    var calcReady = !!(res.calc && res.calc.ready && chapters.length);
 
-    if (!chapters.length || !res.best || res.best.score < MIN_SCORE ||
-        res.best.cover < coverFloor || res.unknown >= MAX_UNKNOWN || noEquation) {
+    if (!calcReady && (!chapters.length || !res.best || res.best.score < MIN_SCORE ||
+        res.best.cover < coverFloor || res.unknown >= MAX_UNKNOWN)) {
       res.mode = "none";
-      res.reason = noEquation ? "no-calc"
-        : (res.unknown >= MAX_UNKNOWN ? "unknown"
-        : (res.best && res.best.cover < coverFloor ? "cover" : "score"));
+      res.reason = res.unknown >= MAX_UNKNOWN ? "unknown"
+        : (res.best && res.best.cover < coverFloor ? "cover" : "score");
       res.nearest = chapters.slice(0, 3).filter(function (c) { return c.best.score > 0; }).map(function (c) {
         return {
           chapter: c.ch, passage: c.best.doc.p, score: c.best.score, cover: c.best.cover,
@@ -408,40 +412,183 @@
     "l/s": { dim: "Q", f: 0.001 }, "ل/ث": { dim: "Q", f: 0.001 }, "لتر/ث": { dim: "Q", f: 0.001 },
     "m/s": { dim: "V", f: 1 }, "م/ث": { dim: "V", f: 1 },
     "m/day": { dim: "K", f: 1 }, "م/يوم": { dim: "K", f: 1 },
-    "day": { dim: "T", f: 1 }, "يوم": { dim: "T", f: 1 }, "أيام": { dim: "T", f: 1 }, "ايام": { dim: "T", f: 1 }
+    "day": { dim: "T", f: 1 }, "يوم": { dim: "T", f: 1 }, "أيام": { dim: "T", f: 1 }, "ايام": { dim: "T", f: 1 },
+    "hour": { dim: "T", f: 1 / 24 }, "ساعه": { dim: "T", f: 1 / 24 }, "ساعة": { dim: "T", f: 1 / 24 }
   };
   var DIM_OF_UNIT = { "m": "L", "m/m": "S", "-": "-", "m²": "A", "m³/s": "Q", "m/s": "V", "m/s²": "G", "m/day": "K", "day": "T", "m²/s": "NU" };
 
-  var NUM = "([0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)";
-
   function num(s) { return parseFloat(String(s).replace(",", ".")); }
 
-  /* Numbers the question itself states, with their unit when one follows. */
-  function parseInputs(query, calc) {
-    var out = {}, notes = [];
-    var q = normalise(query);
-    calc.fields.forEach(function (f) {
-      var aliases = f.aliases || [f.k];
-      for (var i = 0; i < aliases.length; i++) {
-        var a = normalise(aliases[i]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        /* Arabic words carry their own prefixes and possessives, so the label
-           is matched with an optional و/ب/ل before it and ها/ه after it:
-           "وعمق الماء 1.2" and "عرض قاعها 6" both name a field */
-        var re = new RegExp("(?:^|[^\\u0621-\\u064A])?(?:و|ف|ب|ل)?" + a +
-          "(?:ها|هما|هم|هن|ه|ات|ين|ي)?" +
-          "\\s*(?:=|:|هو|يساوي|\\s)\\s*" + NUM + "\\s*([\\u0621-\\u064AA-Za-z/²³0-9]*)");
-        var m = re.exec(q);
-        if (!m) continue;
-        var val = num(m[1]);
-        if (!isFinite(val)) continue;
-        var unitRaw = (m[2] || "").trim();
-        var conv = convert(val, unitRaw, f.unit);
-        out[f.k] = conv.value;
-        if (conv.note) notes.push(conv.note);
-        break;
+  /* ---------------------------------------------------------------------
+     Reading a question the way a person writes it.
+
+     Every number is read with the words around it: the symbol in front of it
+     (b, y1, Q, Δh, A_w), else the nearest name for it in Arabic or English
+     (عرض، سرعة، مساحة المقطع، discharge), else the unit that follows it
+     (m², m³/s, m/s). That is how "ماسورة بتضيق من 0.5 لـ 0.25 متر مربع
+     والمياه بسرعة 2 متر في الثانية" yields two areas and one velocity,
+     and why a calculator is chosen by the quantities a question states
+     rather than by the words it happens to use.
+     --------------------------------------------------------------------- */
+
+  /* normalisation for reading numbers: keeps Δ, ₁, ₂ and the Arabic decimal
+     mark meaningful, all of which normalise() leaves alone or folds away */
+  function qnorm(s) {
+    return normalise(String(s == null ? "" : s))
+      .replace(/[\u0394\u2206]/g, "\u03b4")
+      .replace(/\u2081/g, "1").replace(/\u2082/g, "2")
+      .replace(/\u066b/g, ".");
+  }
+
+  /* a symbol in front of a number says what the number is */
+  var SYMKIND = {
+    b: "WIDTH", y: "DEPTH", y1: "DEPTH", y2: "DEPTH", z: "SIDE",
+    n: "ROUGH", s: "SLOPE", q: "DIS", q1: "DIS", q2: "DIS",
+    v: "VEL", v1: "VEL", v2: "VEL",
+    a: "AREA", a1: "AREA", a2: "AREA", aw: "AREA", a_w: "AREA",
+    a_water: "AREA", aw_water: "AREA",
+    d: "DIAM", l: "LEN", c: "CCOEF", k: "PERM",
+    dh: "HEAD", "\u03b4h": "HEAD", dt: "TIME", "\u03b4t": "TIME",
+    "\u03b5": "ABS", eps: "ABS", "\u03bd": "NU", nu: "NU", g: "GRAV"
+  };
+
+  /* the names a question uses for each kind of quantity (already normalised:
+     ة is ه and ى is ي) */
+  var KINDS = {
+    WIDTH: ["عرض", "اتساع", "width"],
+    DEPTH: ["عمق", "منسوب الماء", "ارتفاع الماء", "depth"],
+    AREA: ["مساحه", "مقطع", "area", "section"],
+    VEL: ["سرعه", "velocity", "speed"],
+    DIS: ["تصرف", "تدفق", "discharge", "flow"],
+    DIAM: ["قطر", "diameter"],
+    LEN: ["طول", "مسافه", "length", "distance"],
+    SLOPE: ["ميل", "slope", "gradient"],
+    ROUGH: ["خشونه", "roughness"],
+    SIDE: ["ميل جوانب", "ميل الجوانب", "ميل الجانب", "ميل الجانبين", "side slope"],
+    CCOEF: ["معامل هازن", "hazen"],
+    PERM: ["موصليه", "توصيليه", "permeability", "conductivity"],
+    HEAD: ["فرق المنسوب", "هبوط", "انخفاض", "head", "drop"],
+    TIME: ["زمن", "مده", "time"],
+    ABS: ["خشونه مطلقه", "absolute roughness"],
+    NU: ["لزوجه", "viscosity"],
+    GRAV: ["جاذبيه", "gravity"]
+  };
+
+  /* the unit right after a number, longest form first */
+  var UNIT_RES = [
+    [/^[\s]*(?:م\s*(?:تر)?\s*(?:في|\/)\s*(?:اليوم|يوم)|m\s*\/\s*day)/, "m/day", "K"],
+    [/^[\s]*(?:م\s*(?:تر)?\s*(?:مكعب|³|3)\s*(?:في|\/)\s*(?:الثانيه|ثانيه|ث|s|sec|second)|m\s*(?:³|3)\s*\/\s*s)/, "m³/s", "Q"],
+    [/^[\s]*(?:لتر|ل)\s*(?:في|\/)\s*(?:الثانيه|ث)|^[\s]*(?:l\/s|lt\/s)/, "l/s", "Q"],
+    [/^[\s]*(?:م\s*(?:تر)?\s*(?:في|\/)\s*(?:الثانيه|ثانيه|ث)|m\s*\/\s*s|mps)/, "m/s", "V"],
+    [/^[\s]*(?:م\s*(?:تر)?\s*(?:مربع|²|2)|m\s*(?:²|2)|sq\.?\s*m)/, "m²", "A"],
+    [/^[\s]*(?:مليمتر|مم|mm)(?![a-z])/, "mm", "L"],
+    [/^[\s]*(?:سنتيمتر|سم|cm)(?![a-z])/, "cm", "L"],
+    [/^[\s]*(?:كيلومتر|كم|km)(?![a-z])/, "km", "L"],
+    [/^[\s]*(?:م\s*تر|م|m)(?![a-z\u0621-\u064a²³2-9])/, "m", "L"],
+    [/^[\s]*(?:ساعه|ساعات|hour|hours|hr)(?![a-z])/, "hour", "T"],
+    [/^[\s]*(?:يوم|ايام|day|days)(?![a-z])/, "day", "T"]
+  ];
+
+  /* a unit that can only mean one kind of quantity; a bare metre cannot */
+  var DIMKIND = { Q: "DIS", V: "VEL", A: "AREA", T: "TIME", K: "PERM" };
+
+  function readUnit(after) {
+    for (var i = 0; i < UNIT_RES.length; i++) {
+      var m = UNIT_RES[i][0].exec(after);
+      if (m) return { unit: UNIT_RES[i][1], dim: UNIT_RES[i][2] };
+    }
+    return null;
+  }
+
+  var NUMBER_RE = /[0-9]+(?:[.,][0-9]+)?/g;
+  var SYM_RE = /([\u03b5\u03b4\u03bd][a-z]?|[a-z][a-z0-9_]{0,10})\s*(?:=|:|هو|هي|يساوي|يساوى|تبلغ|يبلغ|قدره|قدرها)?\s*$/;
+  var SLOT1_RE = /(?:الاول|الاولي|الاولى|قبل|first|upstream)/;
+  var SLOT2_RE = /(?:الثاني|الثانيه|الثانى|بعد|second|downstream)/;
+
+  /* every number in the question, with what it is about */
+  function readQuantities(query) {
+    var s = " " + qnorm(query) + " ";
+    var out = [], m;
+    NUMBER_RE.lastIndex = 0;
+    while ((m = NUMBER_RE.exec(s))) {
+      var prev = s.charAt(m.index - 1);
+      /* a digit inside a name (A1, m3, V2) is part of the name, not a value */
+      if (/[a-z0-9_\u0621-\u064a]/.test(prev)) continue;
+      var val = num(m[0]);
+      if (!isFinite(val)) continue;
+      var before = s.slice(Math.max(0, m.index - 70), m.index);
+      var after = s.slice(m.index + m[0].length, m.index + m[0].length + 26);
+      var u = readUnit(after);
+      var unit = u ? u.unit : "", dim = u ? u.dim : null;
+      var sym = null, kind = null, slot = 0;
+
+      var sm = SYM_RE.exec(before);
+      /* an English article in front of a number is not a symbol */
+      if (sm && SYMKIND[sm[1]] && !/^(?:a|an|the|at|in|of|to|by|is|as|on|or|per|and|from|into|with)$/.test(sm[1])) {
+        sym = sm[1]; kind = SYMKIND[sym];
+      }
+
+      /* the name nearest the number, carrying its own article and possessive:
+         موصليتها، خشونته، ميل جوانبها are the same names as موصلية، خشونة، ميل جوانب */
+      var at = -1, wlen = 0;
+      Object.keys(KINDS).forEach(function (k) {
+        KINDS[k].forEach(function (w) {
+          var body = w.split(" ").join("\\s*(?:ال)?\\s*").replace(/ه$/, "(?:ه|ت)");
+          var re = new RegExp("(?:^|[^\\u0621-\\u064a])(?:وال|بال|كال|فال|ال|لل|و|ف|ب|ك|ل)?" + body + "(?:ه|ها|هم|هما|هن|ات|ين|ي|ك)?", "g");
+          var mm, last = -1;
+          while ((mm = re.exec(before))) {
+            last = mm.index + mm[0].length;
+            if (mm.index === re.lastIndex) re.lastIndex++;
+          }
+          /* at the same place the longer name wins, so "ميل جوانب" is a side
+             slope and not a slope */
+          if (!sym && last >= 0 && (last > at || (last === at && w.length > wlen))) { at = last; kind = k; wlen = w.length; }
+        });
+      });
+      /* a name found only far back belongs to an earlier number */
+      if (at >= 0 && before.length - at > 45) { at = -1; if (!dim) kind = null; }
+      /* a decisive unit (m², m³/s, m/s, day) names the quantity better than a
+         word left over from an earlier number */
+      /* a decisive unit (m², m³/s, m/s, day) says what the number is, even
+         when a word nearby belongs to another quantity */
+      if (!sym && dim && DIMKIND[dim]) kind = DIMKIND[dim];
+
+      if (sym && /1$/.test(sym)) slot = 1;
+      else if (sym && /2$/.test(sym)) slot = 2;
+      if (!slot) {
+        var tail = before.slice(-28);
+        if (SLOT1_RE.test(tail)) slot = 1;
+        else if (SLOT2_RE.test(tail)) slot = 2;
+      }
+      out.push({ sym: sym, kind: kind, value: val, unit: unit, dim: dim, slot: slot, pos: m.index });
+    }
+    /* "من 0.5 إلى 0.25 متر مربع": a unit written once covers the numbers
+       listed before it */
+    out.forEach(function (x, i) {
+      if (x.unit || x.kind) return;
+      var next = out[i + 1];
+      if (next && next.unit && next.dim && DIMKIND[next.dim] && next.pos - x.pos < 26) {
+        x.unit = next.unit;
+        x.dim = next.dim;
+        x.kind = DIMKIND[next.dim];
       }
     });
-    return { values: out, notes: notes };
+    return out;
+  }
+
+  /* which kind of quantity each calculator field holds, and the unit it must
+     carry when a name alone would be ambiguous (a roughness in millimetres is
+     the pipe's absolute roughness, not Manning's n) */
+  var FIELDKIND = {
+    b: [["WIDTH"]], y: [["DEPTH"]], y1: [["DEPTH"]], y2: [["DEPTH"]], z: [["SIDE"]],
+    n: [["ROUGH"]], s: [["SLOPE"]], q: [["DIS"]], d: [["DIAM"]], l: [["LEN"]],
+    eps: [["ABS"], ["ROUGH", "L"]], nu: [["NU"]], g: [["GRAV"]], c: [["CCOEF"]],
+    a1: [["AREA"]], a2: [["AREA"]], v1: [["VEL"]], v2: [["VEL"]],
+    k: [["PERM"]], dh: [["HEAD"]], a: [["AREA"]], aw_water: [["AREA"]], aw: [["AREA"]], dt: [["TIME"]]
+  };
+
+  function fieldWants(f) {
+    return FIELDKIND[String(f.k).toLowerCase()] || null;
   }
 
   function convert(value, fromUnit, toUnit) {
@@ -453,27 +600,72 @@
     return { value: v, note: fromUnit + " → " + toUnit };
   }
 
+  /* the quantities a question states, handed to the fields that want them:
+     first by the name the question used, then by what the quantity is */
+  function calcValues(calc, qs) {
+    var pick = {}, used = {}, values = {}, notes = [];
+    calc.fields.forEach(function (f) {
+      var want = [f.k].concat(f.aliases || []).map(function (x) { return qnorm(x); });
+      for (var i = 0; i < qs.length; i++) {
+        if (used[i] || !qs[i].sym) continue;
+        if (want.indexOf(qs[i].sym) !== -1) { used[i] = 1; pick[f.k] = qs[i]; return; }
+      }
+    });
+    calc.fields.forEach(function (f) {
+      if (pick[f.k]) return;
+      var wants = fieldWants(f);
+      if (!wants) return;
+      var slot = /1$/.test(f.k) ? 1 : (/2$/.test(f.k) ? 2 : 0);
+      for (var w = 0; w < wants.length; w++) {
+        for (var i = 0; i < qs.length; i++) {
+          if (used[i] || qs[i].kind !== wants[w][0]) continue;
+          if (wants[w][1] && qs[i].dim && qs[i].dim !== wants[w][1]) continue;
+          if (wants[w][1] && !qs[i].dim) continue;
+          if (slot && qs[i].slot && qs[i].slot !== slot) continue;
+          used[i] = 1; pick[f.k] = qs[i]; return;
+        }
+      }
+    });
+    calc.fields.forEach(function (f) {
+      var x = pick[f.k];
+      if (!x) return;
+      var conv = convert(x.value, x.unit, f.unit);
+      values[f.k] = conv.value;
+      if (conv.note) notes.push(conv.note);
+    });
+    return { values: values, notes: notes };
+  }
+
+  /* the calculator a question needs: the one whose every field the question
+     fills. A calculator that is only partly filled is still offered, so the
+     equation and its fields are on screen for the learner to complete. */
   function matchCalc(query) {
     if (!Tutor.data || !Tutor.data.calcs) return null;
-    var qn = normalise(query);
-    var best = null, bestScore = 0;
+    var qn = qnorm(query);
+    var qs = readQuantities(query);
+    var best = null, bestScore = -1, partial = null, partialScore = -1;
     Tutor.data.calcs.forEach(function (c) {
-      var hits = 0, need = 0, asks = 0;
-      (c.needs || []).forEach(function (n) { if (qn.indexOf(normalise(n)) !== -1) need++; });
-      (c.keys || []).forEach(function (k) { if (qn.indexOf(normalise(k)) !== -1) hits++; });
-      (c.asks || []).forEach(function (k) { if (qn.indexOf(normalise(k)) !== -1) asks++; });
-      var score = hits + need * 2 + asks * 8;
-      if (need && hits >= 2 && score > bestScore) { best = c; bestScore = score; }
+      var parsed = calcValues(c, qs);
+      var filled = Object.keys(parsed.values).length;
+      var ready = c.fields.every(function (f) {
+        return parsed.values[f.k] !== undefined || f.def !== undefined;
+      });
+      var hits = 0, asks = 0;
+      (c.keys || []).forEach(function (k) { if (qn.indexOf(qnorm(k)) !== -1) hits++; });
+      (c.asks || []).forEach(function (k) { if (qn.indexOf(qnorm(k)) !== -1) asks++; });
+      var rec = {
+        id: c.id, ar: c.ar, en: c.en, chapter: c.chapter, ch: c.ch, titleAr: c.titleAr,
+        href: c.href, formula: c.formula, captions: c.captions, fields: c.fields,
+        values: parsed.values, notes: parsed.notes, filled: filled, ready: ready
+      };
+      var score = filled * 6 + hits * 2 + asks * 4;
+      if (ready) {
+        if (score > bestScore) { best = rec; bestScore = score; }
+      } else if (filled >= 2 && (hits || asks) && score > partialScore) {
+        partial = rec; partialScore = score;
+      }
     });
-    if (!best) return null;
-    var parsed = parseInputs(query, best);
-    var filled = Object.keys(parsed.values).length;
-    return {
-      id: best.id, ar: best.ar, en: best.en, chapter: best.chapter, ch: best.ch,
-      titleAr: best.titleAr, href: best.href, formula: best.formula, captions: best.captions,
-      fields: best.fields, values: parsed.values, filled: filled,
-      ready: best.fields.every(function (f) { return parsed.values[f.k] !== undefined || f.def !== undefined; })
-    };
+    return best || partial;
   }
 
   function fnum(x, d) {
@@ -575,7 +767,7 @@
           { eq: "Q = A₁ V₁", sub: fnum(v.A1) + " × " + fnum(v.V1), val: Q, unit: "m³/s" },
           { eq: "Q = A₁ V₁ = A₂ V₂  ⇒  V₂ = Q / A₂", sub: fnum(Q, 4) + " ÷ " + fnum(v.A2), val: V2, unit: "m/s" }
         ],
-        out: { label: "التصرف Q", value: Q, unit: "m³/s" }
+        out: { label: "السرعة V₂", value: V2, unit: "m/s" }
       };
     },
 
@@ -798,10 +990,6 @@
         "I searched " + m.chapters + " chapters, " + App.fmt(m.lessons) + " lessons, " + m.examples +
         " worked examples and " + m.library + " library titles and found no passage that answers this question. " +
         "I do not guess: there is no language model on this device to write one.") + "</p>" +
-      (res.reason === "no-calc"
-        ? "<p>" + T("سؤالك يعطي معطيات رقمية، ولم أجد في المنصة معادلة تحسبها. الحساب هنا لا يعمل إلا بمعادلة من فصل، ولن أستعير معادلة من فصل آخر.",
-          "Your question states numeric data, and I found no equation on the platform that computes it. A calculation here only runs on an equation from a chapter, and I will not borrow one from a different chapter.") + "</p>"
-        : "") +
       (nearest ? "<h3>" + T("أقرب ما وُجد، للمراجعة فقط", "The nearest passages, for reference only") + "</h3>" + nearest : "") +
       '<p class="ta-src">' + T("أقرب الفصول قد تكون بداية الطريق، لكنها لا تجيب السؤال كما كُتب.", "The nearest chapters may be a starting point, but they do not answer the question as asked.") + "</p>" +
       '<div class="ta-why">' + T("بحثتُ بالكلمات: ", "Searched for: ") +

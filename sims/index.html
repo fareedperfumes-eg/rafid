@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فهرس المحاكيات التدريسية</title>
+<style>
+:root{--navy:#0a2540;--blue:#14618f;--sky:#5eb3e4;--teal:#12b5b0;--bg:#eef4f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#0a2540,#123f63 60%,#14618f);color:#fff;padding:22px 18px 18px}
+header h1{margin:0 0 6px;font-size:21px;font-weight:700}
+header p{margin:0;font-size:13px;color:#cfe3f0}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d7e3ec;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.num{flex:0 0 42px;height:42px;border-radius:10px;background:#e8f2f8;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.body{flex:1 1 auto;min-width:0}
+.body h2{margin:0;font-size:15px;font-weight:700}
+.body p{margin:2px 0 0;font-size:12.5px;color:#4a6473}
+.open{flex:0 0 auto;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:9px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.open:hover{background:#eaf4fa}
+.open[aria-pressed="true"]{background:var(--blue);color:#fff}
+.open:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#stage{margin:14px 0 0}
+#frameWrap{display:none;background:#fff;border:1px solid #d7e3ec;border-radius:12px;overflow:hidden}
+#frameWrap.on{display:block}
+#frameBar{display:flex;align-items:center;justify-content:space-between;background:#f4f9fc;padding:8px 12px;border-bottom:1px solid #d7e3ec}
+#frameBar span{font-size:13px;font-weight:700}
+#frameBar button{border:1px solid #b9cddb;background:#fff;border-radius:8px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+iframe{display:block;width:100%;height:min(78vh,900px);border:0;background:#fff}
+.note{margin:16px 0 28px;font-size:12px;color:#5b7280}
+@media (max-width:520px){.card{flex-wrap:wrap}.body{flex-basis:calc(100% - 54px)}.open{width:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>فهرس المحاكيات التدريسية</h1>
+  <p>22 محاكاة تفاعلية، كل واحدة صفحة مستقلة تعمل محلياً بدون سيرفر. اختر المحاكاة لتحميلها.</p>
+</header>
+<main>
+  <section id="stage">
+    <div id="frameWrap">
+      <div id="frameBar"><span id="frameTitle">—</span><button id="closeBtn" type="button">إغلاق</button></div>
+      <iframe id="frame" title="المحاكاة" src="about:blank"></iframe>
+    </div>
+  </section>
+  <div id="list">
+    <article class="card">
+      <div class="num">01</div>
+      <div class="body">
+        <h2>معادلة برنولي: تبادل الضغط والسرعة في أنبوب متغيّر المقطع</h2>
+        <p>غيّر التصرف وأقطار الأنبوب، وشاهد عمود الضغط في أنبوب بيزومتر يهبط حيث ترتفع السرعة، مع خط الطاقة وخط الضغط على الرسم.</p>
+      </div>
+      <button class="open" data-src="bernoulli.html" aria-label="افتح محاكاة معادلة برنولي: تبادل الضغط والسرعة في أنبوب متغيّر المقطع">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">02</div>
+      <div class="body">
+        <h2>معادلة الاستمرارية: المساحة في مقابل السرعة</h2>
+        <p>ضيّق مقطع القناة أو وسّعه وشاهد السرعة تتغيّر عكسياً مع المساحة، والتصرف يبقى ثابتاً، وخطوط السريان تتقارب عند التضييق.</p>
+      </div>
+      <button class="open" data-src="continuity.html" aria-label="افتح محاكاة معادلة الاستمرارية: المساحة في مقابل السرعة">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">03</div>
+      <div class="body">
+        <h2>دارسي-فايسباخ: فقد الضغط بالاحتكاك في أنبوب</h2>
+        <p>غيّر التصرف والقطر والخشونة والطول، وشاهد فقد الضغط ومعامل الاحتكاك وخط الطاقة الهابط على طول الأنبوب.</p>
+      </div>
+      <button class="open" data-src="darcy-weisbach.html" aria-label="افتح محاكاة دارسي-فايسباخ: فقد الضغط بالاحتكاك في أنبوب">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">04</div>
+      <div class="body">
+        <h2>هازن-ويليامز في مقابل دارسي-فايسباخ: أين تختلف الطريقتان</h2>
+        <p>احسب الفقد بالطريقتين لنفس التصرف والقطر، وشاهد خطي الطاقة يفترقان ومقدار الفرق بينهما عند نقاط التشغيل المختلفة.</p>
+      </div>
+      <button class="open" data-src="hazen-williams.html" aria-label="افتح محاكاة هازن-ويليامز في مقابل دارسي-فايسباخ: أين تختلف الطريقتان">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">05</div>
+      <div class="body">
+        <h2>الجريان في القنوات المفتوحة: المساحة والسرعة في مقطع شبه منحرف</h2>
+        <p>غيّر العرض والعمق وميل الجوانب، وشاهد مساحة المقطع والمحيط المبلول والسرعة ومقياس فرود في القناة.</p>
+      </div>
+      <button class="open" data-src="open-channel-section.html" aria-label="افتح محاكاة الجريان في القنوات المفتوحة: المساحة والسرعة في مقطع شبه منحرف">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">06</div>
+      <div class="body">
+        <h2>معادلة مانينغ: العمق الطبيعي من الميل والخشونة</h2>
+        <p>غيّر الميل والخشونة والعرض، وشاهد العمق الطبيعي الذي يستقر عليه الماء عندما يتساوى الاحتكاك مع مركّبة الوزن.</p>
+      </div>
+      <button class="open" data-src="manning-normal-depth.html" aria-label="افتح محاكاة معادلة مانينغ: العمق الطبيعي من الميل والخشونة">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">07</div>
+      <div class="body">
+        <h2>الطاقة النوعية والقفزة الهيدروليكية: العمقان المترافقان</h2>
+        <p>غيّر التصرف النوعي والعمق السريع والماء الخلفي، وشاهد منحنى الطاقة النوعية والقفزة تتحرك داخل الحوض والعمق المترافق يتغيّر.</p>
+      </div>
+      <button class="open" data-src="specific-energy-jump.html" aria-label="افتح محاكاة الطاقة النوعية والقفزة الهيدروليكية: العمقان المترافقان">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">08</div>
+      <div class="body">
+        <h2>تصميم القنوات: المقطع الهيدروليكي الأمثل مقابل تصرف مطلوب</h2>
+        <p>غيّر التصرف والميل والخشونة وميل الجوانب، وشاهد أبعاد المقطع الأمثل الذي يمرّر التصرف بأقل محيط مبلول، ومقدار التوفير في المحيط.</p>
+      </div>
+      <button class="open" data-src="channel-design.html" aria-label="افتح محاكاة تصميم القنوات: المقطع الهيدروليكي الأمثل مقابل تصرف مطلوب">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">09</div>
+      <div class="body">
+        <h2>التدفق خلال البوابات والهدارات: العمق في مقابل التصرف</h2>
+        <p>بدّل بين هدار رقيق القمة وبوابة سفلية، وغيّر العمق أو فتحة البوابة، وشاهد التصرف المحسوب وشكل الستارة المائية.</p>
+      </div>
+      <button class="open" data-src="gates-weirs.html" aria-label="افتح محاكاة التدفق خلال البوابات والهدارات: العمق في مقابل التصرف">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">10</div>
+      <div class="body">
+        <h2>منحنى المضخة ومنحنى الشبكة: نقطة التشغيل</h2>
+        <p>غيّر الضغط الساكن وخشونة الأنبوب وقطره وسرعة المضخة، وشاهد نقطة التشغيل تنتقل على منحنى المضخة.</p>
+      </div>
+      <button class="open" data-src="pump-curve.html" aria-label="افتح محاكاة منحنى المضخة ومنحنى الشبكة: نقطة التشغيل">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">11</div>
+      <div class="body">
+        <h2>شبكات الري: توزيع التصرف عند نقطة تفرّع</h2>
+        <p>غيّر تصرف الشبكة وأقطار وأطوال الفرعين، وشاهد كيف يتوزّع التصرف بينهما ليتساوى الفقد في كل فرع.</p>
+      </div>
+      <button class="open" data-src="irrigation-network.html" aria-label="افتح محاكاة شبكات الري: توزيع التصرف عند نقطة تفرّع">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">12</div>
+      <div class="body">
+        <h2>مخروط الهبوط حول بئر مضخة: حل ثايس غير المستقر</h2>
+        <p>غيّر معدل الضخ ومعامل الخزن والزمن، وشاهد عمق الهبوط عند البئر وامتداد مخروط الهبوط ونصف تأثير البئر.</p>
+      </div>
+      <button class="open" data-src="drawdown-cone.html" aria-label="افتح محاكاة مخروط الهبوط حول بئر مضخة: حل ثايس غير المستقر">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">13</div>
+      <div class="body">
+        <h2>عمود الترسيب النوع الثاني: سرعة الترسيب ونسبة الإزالة</h2>
+        <p>غيّر قطر الحبيبة وكثافتها والحمل السطحي ومعامل التلبّد، وشاهد الحبيبات تهبط في العمود وتغيّر نسبة الإزالة عند زمن المكوث.</p>
+      </div>
+      <button class="open" data-src="settling-column.html" aria-label="افتح محاكاة عمود الترسيب النوع الثاني: سرعة الترسيب ونسبة الإزالة">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">14</div>
+      <div class="body">
+        <h2>مرشح الرمل السريع: نمو فقد الضغط خلال دورة التشغيل</h2>
+        <p>غيّر معدل الترشيح وعمق الوسيط والعكارة الداخلة، وشاهد كعكة الترسيب تنمو وفقد الضغط يرتفع حتى حدّ الغسيل العكسي.</p>
+      </div>
+      <button class="open" data-src="rapid-sand-filter.html" aria-label="افتح محاكاة مرشح الرمل السريع: نمو فقد الضغط خلال دورة التشغيل">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">15</div>
+      <div class="body">
+        <h2>تسرّب القنوات: الفقد بين القناة والمصرف بحل دوبوي</h2>
+        <p>غيّر نفاذية التربة وعمق الماء والمسافة إلى المصرف، وشاهد سطح الماء الأرضي بين القناة والمصرف ومقدار ما تفقده القناة من تصرفها.</p>
+      </div>
+      <button class="open" data-src="canal-seepage.html" aria-label="افتح محاكاة تسرّب القنوات: الفقد بين القناة والمصرف بحل دوبوي">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">16</div>
+      <div class="body">
+        <h2>توجيه الفيضان بطريقة ماسكينجُم: كم تضعف القمة وكم تتأخر</h2>
+        <p>غيّر زمن الترحيل ومعامل الترجيح وخطوة الزمن، وشاهد موجة الفيضان تدخل حادة وتخرج أبطأ وأقل ارتفاعاً.</p>
+      </div>
+      <button class="open" data-src="flood-routing.html" aria-label="افتح محاكاة توجيه الفيضان بطريقة ماسكينجُم: كم تضعف القمة وكم تتأخر">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">17</div>
+      <div class="body">
+        <h2>نفاذية التربة: من التصرف المقاس إلى معامل التوصيل الهيدروليكي</h2>
+        <p>جهاز حمل ثابت على عينة تربة: قِس التصرف وفرق الحمل، واحسب k ثم سرعة دارسي وسرعة التسرّب الحقيقية.</p>
+      </div>
+      <button class="open" data-src="darcy-permeameter.html" aria-label="افتح محاكاة نفاذية التربة: من التصرف المقاس إلى معامل التوصيل الهيدروليكي">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">18</div>
+      <div class="body">
+        <h2>تحلية المياه بالتناضح العكسي: الغشاء والضغط والملوحة</h2>
+        <p>غيّر الضغط ونسبة الاسترجاع، وشاهد كيف يقاوم الضغط الأسموزي الغشاءَ ويرفع تركيز الراجع.</p>
+      </div>
+      <button class="open" data-src="ro-membrane.html" aria-label="افتح محاكاة تحلية المياه بالتناضح العكسي: الغشاء والضغط والملوحة">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">19</div>
+      <div class="body">
+        <h2>انتقال الغازات في الماء: كيف يقترب التركيز من التشبّع</h2>
+        <p>حوض تهوية: غيّر معامل الانتقال k_L a وزمن التشغيل، وشاهد منحنى الاقتراب من التشبّع والكتلة المذابة في الساعة.</p>
+      </div>
+      <button class="open" data-src="gas-transfer.html" aria-label="افتح محاكاة انتقال الغازات في الماء: كيف يقترب التركيز من التشبّع">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">20</div>
+      <div class="body">
+        <h2>دمك التربة: منحنى الرص ودرجة الدمك والفراغات</h2>
+        <p>حرّك المحتوى المائي وشاهد الكثافة الجافة على منحنى الرص، وهل النقطة فوق خط الفراغات الصفرية أم تحته.</p>
+      </div>
+      <button class="open" data-src="soil-compaction.html" aria-label="افتح محاكاة دمك التربة: منحنى الرص ودرجة الدمك والفراغات">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">21</div>
+      <div class="body">
+        <h2>منحنى السطح المائي خلف بوابة: من السريان الهادئ إلى السريع</h2>
+        <p>حرّك عمق الماء عند البوابة السفلية وشاهد نوع المنحنى (M1 أو M2 أو M3) وقفزة هيدروليكية تتكوّن عندما يصبح العمق عند البوابة أقل من العمق الحرج.</p>
+      </div>
+      <button class="open" data-src="gvf-backwater.html" aria-label="افتح محاكاة منحنى السطح المائي خلف بوابة: من السريان الهادئ إلى السريع">افتح</button>
+    </article>
+    <article class="card">
+      <div class="num">22</div>
+      <div class="body">
+        <h2>التبخير الوميضي متعدد المراحل: عدد المراحل والنتاج والبخار</h2>
+        <p>غيّر عدد المراحل وأعلى حرارة للمحلول الملحي، وشاهد كم ينزل التبريد في كل مرحلة وكم نتاج التقطير يقابله.</p>
+      </div>
+      <button class="open" data-src="msf-stages.html" aria-label="افتح محاكاة التبخير الوميضي متعدد المراحل: عدد المراحل والنتاج والبخار">افتح</button>
+    </article>
+  </div>
+  <p class="note">الصفحة تحمّل ملف المحاكاة عند الضغط على «افتح» فقط، فلا تُحمَّل 22 صفحة مرة واحدة.</p>
+</main>
+<script>
+(function(){
+  var wrap=document.getElementById('frameWrap'), fr=document.getElementById('frame'),
+      ttl=document.getElementById('frameTitle'), closeBtn=document.getElementById('closeBtn');
+  function close(){
+    wrap.classList.remove('on'); fr.src='about:blank'; ttl.textContent='—';
+    document.querySelectorAll('.open').forEach(function(b){b.setAttribute('aria-pressed','false');});
+  }
+  document.querySelectorAll('.open').forEach(function(btn){
+    btn.setAttribute('aria-pressed','false');
+    btn.addEventListener('click', function(){
+      var card=btn.closest('.card');
+      document.querySelectorAll('.open').forEach(function(b){b.setAttribute('aria-pressed', b===btn?'true':'false');});
+      ttl.textContent=card.querySelector('h2').textContent;
+      fr.src=btn.getAttribute('data-src'); wrap.classList.add('on');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) wrap.scrollIntoView();
+      else wrap.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+  closeBtn.addEventListener('click', close);
+})();
+</script>
+</body>
+</html>

@@ -75,7 +75,9 @@
     /* filters travel in the URL */
     var all = E.filtered({ q: "", kind: "", track: "", tag: "", topic: "", page: 1 });
     var onlyMcq = E.filtered({ q: "", kind: "q", track: "", tag: "", topic: "", page: 1 });
-    line(onlyMcq.length === window.EXAM_INDEX.items.length, "kind filter returns exactly the multiple-choice pool", onlyMcq.length);
+    var mcqTotal = window.EXAM_INDEX.items.filter(function (i) { return i.k === "q"; }).length;
+    line(onlyMcq.length === mcqTotal, "kind filter returns exactly the multiple-choice pool",
+      onlyMcq.length + " vs " + mcqTotal + " of " + window.EXAM_INDEX.items.length);
     var oneChapter = E.filtered({ q: "", kind: "", track: "", tag: "", topic: "dsvv101", page: 1 });
     line(oneChapter.length > 0 && oneChapter.every(function (i) { return i.t === "dsvv101"; }), "chapter filter is exact", oneChapter.length);
 
