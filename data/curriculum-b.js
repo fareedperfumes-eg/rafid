@@ -120,12 +120,12 @@ window.TOPICS.push(
       { ar: "القياس المعملي والحقلي", en: "Laboratory and field measurement" }
     ] },
   { id: "gw-well", track: "groundwater", level: 2, status: "outline", min: 28,
-    title: { ar: "تصميم الآبار وحساب السحب", en: "Well design and yield" },
-    summary: { ar: "المصافي والقطر والغلاف، والهبوط المسموح قبل أن يجف البئر أو ينهار.", en: "Screens, diameter and casing, and the drawdown limit before a well dries or fails." },
+    title: { ar: "عمق البئر والفلتر: التباعد والاختراق وتصميم الشبكة", en: "Well depth and screen: spacing, penetration and screen design" },
+    summary: { ar: "البئر نفسه بيتعمل إزاي: العمق والتباعد والاختراق وطول الشبكة المبللة ومعيار الفلتر.", en: "How the well itself is made: depth, spacing, penetration, wetted screen length and the filter criterion." },
     outline: [
-      { ar: "اختيار المصافي من تحليل الحبيبات", en: "Screen selection from grain-size analysis" },
-      { ar: "الهبوط المسموح وكفاءة البئر", en: "Allowable drawdown and well efficiency" },
-      { ar: "تطوير البئر واختبار القبول", en: "Well development and acceptance test" }
+      { ar: "عمق البئر والتباعد بين الآبار", en: "Well depth and spacing" },
+      { ar: "الاختراق لا يقل عن ضعف الهبوط", en: "Penetration at least twice the drawdown" },
+      { ar: "طول الشبكة المبللة ومعيار الفلتر (Cu)", en: "Wetted screen length and the filter uniformity coefficient" }
     ] },
   { id: "gw-pumping", track: "groundwater", level: 2, status: "outline", min: 26,
     title: { ar: "اختبارات الضخ وتحليل البيانات", en: "Pumping tests and analysis" },
