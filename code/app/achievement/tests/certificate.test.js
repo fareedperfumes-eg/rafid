@@ -24,12 +24,20 @@ var level = {
   sub: { ar: "حساب الفقد من مقطع القناة", en: "Computing the loss from the section" }
 };
 var pass = { passed: true, best: 83, correct: 10, total: 12, tries: 1, at: AT };
+/* every chapter of the level, all finished: the state the level check passing
+   is supposed to imply. A paper stands for a finished level. */
+var done = [
+  { id: "seepage", title: "فواقد التسرب", complete: true },
+  { id: "lining", title: "جدوى التبطين", complete: true },
+  { id: "sections", title: "القطاعات", complete: true }
+];
 
-function build(patch, lvl, rec) {
+function build(patch, lvl, rec, chapters) {
   return C.build({
     user: Object.assign({}, student, patch || {}),
     level: lvl === undefined ? level : lvl,
     rec: rec === undefined ? pass : rec,
+    chapters: chapters === undefined ? done : chapters,
     now: NOW,
     lang: "ar"
   });
@@ -139,11 +147,46 @@ test("every line on the paper has a value, so nothing prints blank", function ()
 });
 
 test("the English paper uses the English level name and says not stated", function () {
-  var r = C.build({ user: Object.assign({}, student, { specialty: "" }), level: level, rec: pass, now: NOW, lang: "en" });
+  var r = C.build({ user: Object.assign({}, student, { specialty: "" }), level: level, rec: pass, chapters: done, now: NOW, lang: "en" });
   assert.equal(r.ok, true);
   assert.equal(r.cert.levelName, level.en);
   var row = C.lines(r.cert, "en").filter(function (l) { return l.k === "specialty"; })[0];
   assert.equal(row.value, "not stated");
+});
+
+test("a passed level with one chapter unfinished builds no paper", function () {
+  var r = build({}, level, pass, [
+    { id: "seepage", title: "فواقد التسرب", complete: true },
+    { id: "lining", title: "جدوى التبطين", complete: false },
+    { id: "sections", title: "القطاعات", complete: true }
+  ]);
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, "INCOMPLETE");
+  assert.deepEqual(r.incomplete, ["lining"]);
+  assert.match(r.message, /1 من 3/);
+  assert.match(r.message, /جدوى التبطين/);
+});
+
+test("a chapter with no completion flag counts as unfinished", function () {
+  var r = build({}, level, pass, [{ id: "seepage", title: "فواقد التسرب" }]);
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, "INCOMPLETE");
+});
+
+test("a level with no chapters at all builds no paper", function () {
+  var r = build({}, level, pass, []);
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, "NO_CHAPTERS");
+});
+
+test("chapters missing from the input are a refusal, not a pass", function () {
+  var r = build({}, level, pass, null);
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, "NO_CHAPTERS");
+});
+
+test("the paper records how many chapters the level holds", function () {
+  assert.equal(build().cert.chapters, 3);
 });
 
 test("a level object with no id is refused", function () {

@@ -67,3 +67,20 @@ and the pass record, and it says on its face that no outside body issued it and
 none can verify it. The form
 carries that sentence above it in both languages. M2 (server) is a decision for
 the owner, not for this module.
+
+## When the paper exists: a finished level, not one lucky attempt
+
+A pass record alone is not enough. `RafidCertificate.build()` also takes
+`chapters`: every chapter the spine level holds, with `complete` read from the
+progress record (`App.topicComplete`, all three of that chapter's levels). The
+paper is refused when any chapter is unfinished, and the refusal names it:
+
+- `NO_CHAPTERS` when the level holds no written chapter, so there is nothing to
+  certify;
+- `INCOMPLETE` when a chapter is not done; the card lists the level's chapters,
+  marks the unfinished ones, and offers the level, not the export button.
+
+The page rebuilds the paper from the same input when the button is pressed, so a
+stale screen cannot produce a paper the data no longer supports. Chapter badges
+on the achievements page read the same record, so a badge and a paper cannot
+disagree about what is finished.

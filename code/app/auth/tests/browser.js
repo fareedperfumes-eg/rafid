@@ -68,7 +68,8 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   ok(body.indexOf("غير متحقق") !== -1, "the email is marked unverified on the dashboard too");
   ok(body.indexOf("مفيش شهادة قبل نتيجة حقيقية") !== -1, "no paper is offered before a real result");
 
-  /* a real pass record, written the way the level check writes it */
+  /* a real pass record, written the way the level check writes it, but with the
+     level's chapter still unfinished: the paper must not exist */
   await p.evaluate(function () {
     localStorage.setItem("rafid.levels.v1", JSON.stringify({
       CL1: { tries: 1, last: 83, best: 83, total: 12, correct: 10, passed: true, at: "2026-12-04T18:20:00.000Z" }
@@ -76,6 +77,33 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   });
   await p.reload({ waitUntil: "networkidle0" });
   await sleep(1200);
+  var incMsg = await p.$eval(".ac-card .ac-msg.bad", function (e) { return e.innerText.replace(/\s+/g, " "); }).catch(function () { return ""; });
+  ok(/ناقص 1 من 1/.test(incMsg), "a passed check with an unfinished chapter builds no paper", incMsg);
+  ok(await p.$("#doCert") === null, "and the export button is not on the page at all");
+  var chs = await p.$$eval(".cert-chs li", function (els) { return els.map(function (e) { return e.innerText.replace(/\s+/g, " "); }); });
+  ok(chs.length === 1 && /لم يكتمل/.test(chs[0]), "the card names the chapter that is not finished", JSON.stringify(chs));
+  var downloads0 = fs.readdirSync(dl).length;
+  ok(downloads0 === 0, "nothing was written to the device", JSON.stringify(fs.readdirSync(dl)));
+
+  /* now the chapter's three levels are done too: the level is finished */
+  await p.evaluate(function () {
+    localStorage.setItem("rafid.progress.v2", JSON.stringify({
+      v: 2,
+      topics: {
+        "cl-seepage": {
+          levels: {
+            "1": { best: 9, total: 10, passed: true, tries: 1, at: "2026-12-02T09:00:00.000Z" },
+            "2": { best: 8, total: 10, passed: true, tries: 1, at: "2026-12-03T09:00:00.000Z" },
+            "3": { passed: true, at: "2026-12-04T09:00:00.000Z" }
+          },
+          wrong: [], bank: [], interview: [], decision: true
+        }
+      }
+    }));
+  });
+  await p.reload({ waitUntil: "networkidle0" });
+  await sleep(1200);
+  ok(await p.$("#doCert") !== null, "a finished level brings the export button back");
   var rows2 = await p.$$eval(".dash-row", function (els) { return els.map(function (e) { return e.innerText.replace(/\s+/g, " "); }); });
   var j2 = rows2.join(" | ");
   ok(j2.indexOf("83%") !== -1, "the paper preview carries the recorded score", j2);

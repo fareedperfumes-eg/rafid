@@ -90,6 +90,60 @@
       '<div class="xp-levels">' + cards + "</div></section>";
   }
 
+  /* ------------------------------------------------------- chapter badges
+     One badge per chapter whose three levels are all passed: 1 تفهم, 2 تحسب,
+     3 تقرر. The state comes from the progress record the level checks write, so
+     a badge cannot be earned by opening a page. Only chapters the student has
+     started are listed: the catalogue is 158 chapters, and a wall of empty cards
+     is not an achievement page. */
+  function chapterBlock() {
+    var D = window.RafidData;
+    var all = D.builtTopics().map(function (t) {
+      var dots = [1, 2, 3].map(function (n) {
+        var r = App.levelRec(t.id, n);
+        return !!(r && r.passed);
+      });
+      var done = dots.filter(Boolean).length;
+      var dates = [1, 2, 3].map(function (n) { return App.levelRec(t.id, n).at; }).filter(Boolean).sort();
+      return { id: t.id, title: D.topicTitle(t.id), track: D.trackTitle(t.track), dots: dots, done: done, full: done === 3, at: dates.length ? dates[dates.length - 1] : null };
+    });
+    var rows = all.filter(function (r) { return r.done > 0; });
+    var rest = all.length - rows.length;
+    rows.sort(function (a, b) {
+      if (a.full !== b.full) return a.full ? -1 : 1;
+      if (a.done !== b.done) return b.done - a.done;
+      return a.title.localeCompare(b.title, "ar");
+    });
+    var earned = rows.filter(function (r) { return r.full; }).length;
+    var LABELS = [T("تفهم", "understand"), T("تحسب", "compute"), T("تقرر", "decide")];
+    var cards = rows.map(function (r) {
+      return '<article class="chb ' + (r.full ? "on" : "") + '">' +
+        '<span class="chb-mark" aria-hidden="true">' + (r.full ? "✓" : "◇") + "</span>" +
+        "<div><h4>" + esc(r.title) + "</h4>" +
+        '<p class="chb-track">' + esc(r.track) + "</p>" +
+        '<span class="chb-dots">' + r.dots.map(function (d, i) {
+          return '<span class="' + (d ? "d on" : "d") + '"><i aria-hidden="true">' + (d ? "✓" : "·") + "</i>" + esc(LABELS[i]) + "</span>";
+        }).join("") + "</span>" +
+        (r.full
+          ? '<span class="chb-got">' + esc(T("شارة الفصل", "chapter badge")) + (r.at ? " · " + ltr(dateShort(Date.parse(r.at))) : "") + "</span>"
+          : '<span class="chb-prog">' + ltr(r.done + " / 3") + " " + esc(T("مستويات", "levels")) + "</span>") +
+        "</div></article>";
+    }).join("");
+    var body = rows.length
+      ? '<div class="chb-grid">' + cards + "</div>"
+      : '<p class="muted">' + esc(T("لسه ما بدأتش فصل. أول مستوى تخلصه بيظهر هنا كشارة، والفصل بيقفل لما تخلص مستوياته التلاتة.",
+          "No chapter started yet. The first level you pass shows up here, and a chapter closes when its three levels are done.")) + "</p>";
+    var tail = rest > 0
+      ? '<p class="chb-rest">' + esc(T("باقي", "Remaining:")) + " " + ltr(rest) + " " + esc(T("فصل مكتوب لسه ما بدأتهوش.", "written chapters not started yet.")) +
+        ' <a href="tracks.html">' + esc(T("اختار مسارك", "Pick your path")) + "</a></p>"
+      : "";
+    return '<section class="block"><div class="block-head"><h2>' + esc(T("شارات الفصول", "Chapter badges")) + "</h2>" +
+      '<span class="count">' + ltr(earned + " / " + rows.length) + "</span></div>" +
+      '<p class="block-intro">' + esc(T("شارة لكل فصل تخلص مستوياته التلاتة: تفهم، وتحسب، وتقرر. الحالة دي مأخوذة من سجل تقدمك، مش من زيارة الصفحة.",
+        "One badge per chapter whose three levels are done: understand, compute, decide. The state comes from your progress record, not from visiting a page.")) + "</p>" +
+      body + tail + "</section>";
+  }
+
   function badgesBlock(badges) {
     var got = badges.filter(function (b) { return b.earned; }).length;
     var cards = badges.map(function (b) {
@@ -207,6 +261,7 @@
           '<div style="margin-top:18px">' + breakBlock(xp) + "</div>" +
           ladderBlock(info) +
           badgesBlock(badges) +
+          chapterBlock() +
           calendarBlock() +
           '<div class="panel sand" style="margin-top:20px"><h3>' + esc(T("لماذا لا توجد لوحة صدارة", "Why there is no leaderboard")) + "</h3>" +
             "<p style=\"font-size:14.5px;color:var(--ink-2);margin:0\">" +

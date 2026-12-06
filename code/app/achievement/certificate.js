@@ -48,18 +48,22 @@
     return ((h >>> 0).toString(16) + (g >>> 0).toString(16)).toUpperCase().slice(0, 6);
   }
 
-  /* the names of the things a paper needs, so the page can say what to fix */
+  /* the names of the things a paper needs, so the page can say what to fix.
+     A level is certified when its check is passed AND every chapter it holds is
+     finished (all three of that chapter's levels), so the paper stands for the
+     level, not for one lucky attempt. */
   var NEED = {
     name: "اسم الطالب في الحساب",
     level: "المستوى",
     result: "نتيجة مجتازة مسجّلة لهذا المستوى",
     score: "نسبة النتيجة",
     passedAt: "تاريخ الاجتياز",
+    chapters: "فصول المستوى المكتملة",
     university: "الجامعة",
     faculty: "الكلية",
     studyYear: "الفرقة"
   };
-  var ORDER = ["name", "level", "result", "score", "passedAt", "university", "faculty", "studyYear"];
+  var ORDER = ["name", "level", "result", "score", "passedAt", "chapters", "university", "faculty", "studyYear"];
 
   function build(input) {
     input = input || {};
@@ -76,6 +80,8 @@
       if (typeof rec.best !== "number" || rec.best < 0 || rec.best > 100) missing.push("score");
       if (!iso(rec.at)) missing.push("passedAt");
     }
+    var chapters = Array.isArray(input.chapters) ? input.chapters : null;
+    var unfinished = chapters ? chapters.filter(function (c) { return !c || c.complete !== true; }) : [];
     if (!has(user.university)) missing.push("university");
     if (!has(user.faculty)) missing.push("faculty");
     if (user.studyYear === null || user.studyYear === undefined || user.studyYear === "") missing.push("studyYear");
@@ -88,6 +94,27 @@
         message: lang === "ar"
           ? "مش هتتولد شهادة ناقصة. الناقص: " + names.join("، ") + "."
           : "No paper is produced with gaps. Missing: " + names.join(", ") + "."
+      };
+    }
+
+    /* the level is not finished until its chapters are */
+    if (!chapters || !chapters.length) {
+      return {
+        ok: false, missing: ["chapters"], reason: "NO_CHAPTERS",
+        message: lang === "ar"
+          ? "المستوى ده مفيهوش فصول مكتوبة، فمفيش إنجاز يتشهد عليه."
+          : "This level holds no written chapters, so there is no achievement to certify."
+      };
+    }
+    if (unfinished.length) {
+      var titles = unfinished.slice(0, 3).map(function (c) { return clean(c && c.title); }).filter(Boolean);
+      return {
+        ok: false, missing: ["chapters"], reason: "INCOMPLETE", incomplete: unfinished.map(function (c) { return c && c.id; }),
+        message: lang === "ar"
+          ? "الشهادة بعد إتمام المستوى: ناقص " + unfinished.length + " من " + chapters.length + " فصل" +
+            (titles.length ? " (" + titles.join("، ") + (unfinished.length > titles.length ? " وغيرها" : "") + ")" : "") + "."
+          : "The paper follows a finished level: " + unfinished.length + " of " + chapters.length + " chapters are not done" +
+            (titles.length ? " (" + titles.join(", ") + (unfinished.length > titles.length ? ", and more" : "") + ")" : "") + "."
       };
     }
 
@@ -107,6 +134,7 @@
       total: typeof rec.total === "number" ? rec.total : null,
       passedAt: passedAt.toISOString(),
       issuedAt: issuedAt.toISOString(),
+      chapters: chapters.length,
       lang: lang
     };
     cert.serial = "MRD-" + passedAt.getFullYear() + "-" + cert.levelId + "-" +

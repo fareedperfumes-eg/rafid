@@ -158,11 +158,34 @@
   }
 
   /* ---------------------------------------------------- the achievement paper */
+  /* Every chapter of the level, and whether its three levels are all passed.
+     The paper stands for a finished level, so this list is part of the input,
+     not a decoration: an unfinished chapter blocks the paper and is named. */
+  function chaptersOf(levelId) {
+    var S = window.SPINE || { levels: {} };
+    var L = S.levels[levelId];
+    var ids = (L && L.topics) || [];
+    return ids.map(function (tid) {
+      var t = window.App && App.topic ? App.topic(tid) : null;
+      return {
+        id: tid,
+        title: t ? App.L(t.title) : tid,
+        complete: !!(window.App && App.topicComplete ? App.topicComplete(tid) : false)
+      };
+    });
+  }
+
   function chosenCert() {
     var ps = passedLevels();
     if (!ps.length || !window.RafidCertificate) return null;
     var pick = ps.filter(function (x) { return x.id === certLevelId; })[0] || ps[0];
-    return { pick: pick, built: window.RafidCertificate.build({ user: me, level: pick.level, rec: pick.rec, lang: ar() ? "ar" : "en" }) };
+    var chapters = chaptersOf(pick.id);
+    return {
+      pick: pick, chapters: chapters,
+      built: window.RafidCertificate.build({
+        user: me, level: pick.level, rec: pick.rec, chapters: chapters, lang: ar() ? "ar" : "en"
+      })
+    };
   }
 
   function certBlock() {
@@ -179,10 +202,22 @@
     var head = '<div class="panel ac-card"><h2>' + esc(T("شهادة الإنجاز", "Achievement paper")) + "</h2>";
 
     if (!built.ok) {
-      return head + '<p class="ac-msg bad" style="margin:0 0 12px">' + esc(built.message) + "</p>" +
-        '<p class="ac-hint">' + esc(T("الشهادة اللي بتتولد من غير بيانات ورق ملهوش قيمة، فالتصدير واقف لحد ما تكملها.",
-          "A paper built from missing data is worth nothing, so the export stays closed until it is complete.")) + "</p>" +
-        '<div class="ac-actions"><button class="btn sm" data-go="profile">' + esc(T("كمّل بياناتي", "Complete my details")) + "</button></div></div>";
+      var list = (built.reason === "INCOMPLETE" && chosen.chapters.length)
+        ? '<ul class="cert-chs">' + chosen.chapters.map(function (c) {
+            return '<li class="' + (c.complete ? "done" : "") + '"><span aria-hidden="true">' + (c.complete ? "✓" : "◇") + "</span>" +
+              esc(c.title) + (c.complete ? "" : ' <span class="muted">' + esc(T("لم يكتمل", "not finished")) + "</span>") + "</li>";
+          }).join("") + "</ul>"
+        : "";
+      var cta = built.reason === "INCOMPLETE"
+        ? '<div class="ac-actions"><a class="btn sm" href="level.html?lvl=' + pick.id + '">' + esc(T("افتح المستوى", "Open the level")) + "</a></div>"
+        : '<div class="ac-actions"><button class="btn sm" data-go="profile">' + esc(T("كمّل بياناتي", "Complete my details")) + "</button></div>";
+      var why = built.reason === "INCOMPLETE"
+        ? T("الشهادة بتطلع على مستوى كامل، والفصل اللي فوق لسه ناقص. كمّله وبعدها الشهادة جاهزة.",
+            "The paper stands for a finished level, and the chapter above is not finished. Complete it and the paper is ready.")
+        : T("الشهادة اللي بتتولد من غير بيانات ورق ملهوش قيمة، فالتصدير واقف لحد ما تكملها.",
+            "A paper built from missing data is worth nothing, so the export stays closed until it is complete.");
+      return head + '<p class="ac-msg bad" style="margin:0 0 12px">' + esc(built.message) + "</p>" + list +
+        '<p class="ac-hint">' + esc(why) + "</p>" + cta + "</div>";
     }
 
     var rows = window.RafidCertificate.lines(built.cert, ar() ? "ar" : "en").map(function (l) {
@@ -255,8 +290,10 @@
     } catch (e) { /* the drawing still happens, in the fallback face */ }
   }
 
-  async function exportPaper(pick) {
-    var built = window.RafidCertificate.build({ user: me, level: pick.level, rec: pick.rec, lang: ar() ? "ar" : "en" });
+  /* the same input the card was rendered from, chapters included: the paper is
+     rebuilt here rather than trusted from the screen */
+  async function exportPaper(pick, chapters) {
+    var built = window.RafidCertificate.build({ user: me, level: pick.level, rec: pick.rec, chapters: chapters, lang: ar() ? "ar" : "en" });
     if (!built.ok) { say("certMsg", built.message, false); return; }
     await fontsReady();
     var cv = document.createElement("canvas");
@@ -370,7 +407,7 @@
         var pick = ps.filter(function (x) { return x.id === certLevelId; })[0] || ps[0];
         if (!pick) return;
         say("certMsg", T("جارٍ التوليد…", "Drawing…"), true);
-        try { await exportPaper(pick); }
+        try { await exportPaper(pick, chaptersOf(pick.id)); }
         catch (e) { say("certMsg", e.message, false); }
       });
 
