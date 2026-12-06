@@ -948,3 +948,10 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 .c-i{color:#0a5c63;font-weight:700;min-width:2.2ch}
 .c-later{list-style:disc;padding-inline-start:1.2em}
 @media(max-width:520px){.c-card a{gap:9px;padding:10px 12px}.c-n{font-size:16px}.c-lv{font-size:11px;padding:2px 6px}}
+
+/* local-only notice: admin.html and studio.html are editors that keep their
+   edits in this browser, and they look like any other page otherwise */
+.local-only-bar{background:#fff6e0;border-bottom:1px solid #e8d9a8;color:#4a3a10;
+  font-size:13.5px;line-height:1.7;padding:10px 16px;text-align:start}
+.local-only-bar b{font-weight:700;color:#6b4f00}
+@media (min-width:720px){.local-only-bar{padding:10px 24px}}
