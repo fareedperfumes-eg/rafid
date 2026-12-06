@@ -238,7 +238,12 @@
         holder.appendChild(host);
         function mount() {
           var api = window[sc.g];
-          if (api && host.parentNode) { try { handle = api.mount(host); } catch (e) {} }
+          if (!api || !host.parentNode) return;
+          /* the design modules auto-mount every [data-rafid-*] they find and
+             keep the handle on _rd3d; mounting again stacks a second scene in
+             the same box, which is what made the board look half empty. */
+          if (host._rd3d) { handle = host._rd3d; return; }
+          try { handle = api.mount(host); host._rd3d = handle; } catch (e) {}
         }
         if (window[sc.g]) mount(); else loadScene(sc.src, mount);
         /* مفتاح البئر: السطر بيظهر مع تاب البئر بس */

@@ -54,12 +54,22 @@
     }
     return (lo + hi) / 2;
   }
+  /* critical depth: Q^2 T / (g A^3) = 1, monotonic in y so bisection is enough */
+  function criticalDepth(m) {
+    var lo = 0.02, hi = 6, mid = 0, s;
+    for (var i = 0; i < 60; i++) {
+      mid = (lo + hi) / 2;
+      s = sectionAt(mid, m);
+      if ((m.Q * m.Q * s.T) / (m.g * s.A * s.A * s.A) > 1) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
   function hydraulics(m) {
     var y = normalDepth(m);
     var s = sectionAt(y, m);
     var V = m.Q / s.A;
     var Fr = V / Math.sqrt(m.g * s.D);
-    return { y: y, A: s.A, T: s.T, P: s.P, R: s.R, D: s.D, V: V, Fr: Fr, Q: m.Q };
+    return { y: y, A: s.A, T: s.T, P: s.P, R: s.R, D: s.D, V: V, Fr: Fr, Q: m.Q, yc: criticalDepth(m) };
   }
 
   /* ------------------------------------------------------------------ math */
@@ -211,6 +221,11 @@
     seg([x - 0.16, 0.0, zz], [x + 0.16, 0.0, zz]);
     // water surface line across, so the level reads at a glance
     seg([-xt, yw, zz], [xt, yw, zz]);
+    // yc: the critical depth, dashed, so y against yc reads without arithmetic
+    var yc = criticalDepth(m), xtc = b / 2 + m.z * yc, xd;
+    for (xd = -xtc; xd < xtc - 0.05; xd += 0.46) {
+      seg([xd, yc, zz], [Math.min(xd + 0.28, xtc), yc, zz]);
+    }
     return new Float32Array(v);
   }
   var lin = mesh(), ear = mesh();
@@ -469,6 +484,11 @@
     P.push('<path d="M' + (dy - 6) + " " + Y(0) + "L" + (dy + 6) + " " + Y(0) + "M" + (dy - 6) + " " + Y(h.y) + "L" + (dy + 6) + " " + Y(h.y) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
     if (compact) P.push(txt(dy + 15, Y(h.y / 2), "y = " + h.y.toFixed(2) + " m", "", "middle", true));
     else P.push(txt(dy - 9, Y(h.y / 2) + 5, "y = " + h.y.toFixed(2) + " m", "", "end"));
+    /* critical depth: dashed across the water, labelled on the left bank */
+    var yc = h.yc, htc = hb + m.z * yc;
+    P.push('<path d="M' + X(-htc).toFixed(1) + " " + Y(yc).toFixed(1) + "L" + X(htc).toFixed(1) + " " + Y(yc).toFixed(1) +
+      '" stroke="var(--accent,#2fd3c0)" stroke-width="1.6" stroke-dasharray="7 5"/>');
+    P.push(txt(X(-htc) - 8, Y(yc) + 4, "yc = " + yc.toFixed(2) + " m", "is-key", "end"));
     /* side slope, off the section so it never sits on the water */
     P.push(txt(X(hb) + 22, bY + 22, "1 : " + m.z.toFixed(1)));
     return [
@@ -580,7 +600,8 @@
       "<div><span>Fr</span><b>" + h.Fr.toFixed(2) + "</b></div>";
     el.appendChild(hud);
     var labs = {};
-    [["b", "b = " + model.b.toFixed(2) + " m"], ["y", "y = " + h.y.toFixed(2) + " m"]].forEach(function (pair) {
+    [["b", "b = " + model.b.toFixed(2) + " m"], ["y", "y = " + h.y.toFixed(2) + " m"],
+      ["yc", "yc = " + h.yc.toFixed(2) + " m"]].forEach(function (pair) {
       var d = document.createElement("div");
       d.className = "rh3d-lab";
       d.textContent = pair[1];
@@ -662,17 +683,35 @@
     }
     function placeLabels() {
       var L = model.length / 2, xt = model.b / 2 + model.z * h.y;
+      var xtc = model.b / 2 + model.z * h.yc;
       var pts = {
         b: [0, -0.62, L + 0.40],
-        y: [xt + 0.62, h.y * 0.5, L + 0.08]
+        y: [xt + 0.62, h.y * 0.5, L + 0.08],
+        yc: [xtc + 0.15, h.yc - 0.30, L + 0.08]
       };
-      for (var kk in pts) {
+      /* y and b sit where they belong; yc yields to them, so the two depth
+         chips never land on top of each other at a low camera angle */
+      var used = [];
+      ["y", "b", "yc"].forEach(function (kk) {
         var p = project(vp, pts[kk], W, H), d = labs[kk];
-        if (!p || !d) continue;
+        if (!p || !d) return;
         var vis = p.x > -60 && p.x < W + 60 && p.y > -30 && p.y < H + 30;
         d.style.opacity = vis ? "1" : "0";
-        d.style.transform = "translate(" + (p.x - d.offsetWidth / 2) + "px," + (p.y - d.offsetHeight / 2) + "px)";
-      }
+        if (!vis) return;
+        var w = d.offsetWidth, hh = d.offsetHeight;
+        var x = Math.max(4, Math.min(W - w - 4, p.x - w / 2)), y0 = p.y - hh / 2, ty = y0, c, j, u, ok;
+        for (c = 1; c < 6; c++) {
+          ok = true;
+          for (j = 0; j < used.length; j++) {
+            u = used[j];
+            if (x < u.x + u.w + 4 && x + w + 4 > u.x && ty < u.y + u.h + 2 && ty + hh + 2 > u.y) { ok = false; break; }
+          }
+          if (ok) break;
+          ty = y0 + c * (hh + 6);
+        }
+        used.push({ x: x, y: ty, w: w, h: hh });
+        d.style.transform = "translate(" + x + "px," + ty + "px)";
+      });
     }
     function frame(t) {
       camPos = cam();

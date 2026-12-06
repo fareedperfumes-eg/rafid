@@ -170,6 +170,11 @@
     seg([-34, yf, 0], [1.5, yf, 0]);                  /* reservoir level */
     seg([-10, yc, 0], [6, yc, 0]);                    /* crest level */
     seg([-10, m.spillCrest - m.foundation, 0], [1.4, m.spillCrest - m.foundation, 0]); /* ogee crest */
+    /* the head over the ogee: the dimension that produces Q, on the reservoir side */
+    var xh = -3.0, yh = m.spillCrest - m.foundation;
+    seg([xh, yh, 0], [xh, yf, 0]);
+    seg([xh - 0.7, yh, 0], [xh + 0.7, yh, 0]);
+    seg([xh - 0.7, yf, 0], [xh + 0.7, yf, 0]);
     seg([m.baseWidth, yt, 0], [44, yt, 0]);           /* tailwater */
     return new Float32Array(v);
   }
@@ -288,6 +293,13 @@
     P.push(level(m.spillCrest, "ogee", m.baseWidth + 6));
     P.push(level(m.tailwater, "TW", m.baseWidth + 6));
     P.push(level(m.foundation, "found.", m.baseWidth + 6));
+    /* head over the ogee, dimensioned where the reservoir meets the crest */
+    var xh = X(-1.6);
+    P.push('<path d="M' + xh.toFixed(1) + " " + Y(m.spillCrest).toFixed(1) + "L" + xh.toFixed(1) + " " + Y(m.fsl).toFixed(1) +
+      "M" + (xh - 6).toFixed(1) + " " + Y(m.spillCrest).toFixed(1) + "L" + (xh + 6).toFixed(1) + " " + Y(m.spillCrest).toFixed(1) +
+      "M" + (xh - 6).toFixed(1) + " " + Y(m.fsl).toFixed(1) + "L" + (xh + 6).toFixed(1) + " " + Y(m.fsl).toFixed(1) +
+      '" stroke="var(--accent,#2fd3c0)" stroke-width="1.4"/>');
+
     P.push('<text class="rp3d-m is-key" x="' + X(2).toFixed(1) + '" y="' + (Y(m.spillCrest) - 10).toFixed(1) + '" font-size="12">Qs = ' +
       h.Qs.toFixed(0) + " m³/s</text>");
     P.push('<text class="rp3d-m is-key" x="' + X(m.baseWidth + 3).toFixed(1) + '" y="' + (Y(m.invert) - 8).toFixed(1) + '" font-size="12">Qo = ' +
@@ -437,17 +449,19 @@
     var lv = {
       fsl: ["FSL", model.fsl, -30], crest: ["crest", model.crest, -10],
       outlet: ["outlet", model.invert + model.bore, model.baseWidth + 3],
-      ogee: ["ogee", model.spillCrest, -10], tw: ["TW", model.tailwater, model.baseWidth]
+      ogee: ["ogee", model.spillCrest, -10], tw: ["TW", model.tailwater, model.baseWidth],
+      head: ["H", (model.spillCrest + model.fsl) / 2, -4.6,
+        "H " + h.H.toFixed(2) + " m \u00b7 Q " + h.Qs.toFixed(0) + " m\u00b3/s"]
     };
     var labs = {};
     for (var lk in lv) {
       var dv = document.createElement("div");
       dv.className = "rh3d-lab";
-      dv.textContent = lv[lk][0] + " " + lv[lk][1].toFixed(2);
+      dv.textContent = lv[lk][3] || (lv[lk][0] + " " + lv[lk][1].toFixed(2));
       el.appendChild(dv);
       labs[lk] = dv;
     }
-    var labOrder = ["fsl", "crest", "ogee", "outlet", "tw"];
+    var labOrder = ["fsl", "crest", "head", "ogee", "outlet", "tw"];
     function placeLabels() {
       var used = [], i, kk, q, dd, p2, w, h, lx, base, placed, c, ty;
       var bandTop = narrow ? H - ((chart && chart.offsetHeight ? chart.offsetHeight : 90) + 16) : H;
@@ -460,7 +474,7 @@
         }
         return false;
       }
-      var order = tiny ? ["fsl", "crest", "outlet"] : (short ? ["fsl", "crest", "outlet", "tw"] : labOrder);
+      var order = tiny ? ["fsl", "crest", "outlet"] : (short ? ["fsl", "crest", "head", "outlet", "tw"] : labOrder);
       for (i = 0; i < order.length; i++) {
         kk = order[i]; q = lv[kk]; dd = labs[kk];
         if (!q || !dd) continue;
