@@ -176,6 +176,14 @@
 
   /* ------------------------------------------------------------------ lab */
   Pages.lab = {
+    after: function () {
+      var pairs = [["[data-rafid-hero3d]", window.RafidHero3D], ["[data-rafid-pump3d]", window.RafidPump3D]];
+      pairs.forEach(function (pair) {
+        var el = document.querySelector(pair[0]);
+        if (!el || !pair[1] || el.getAttribute("data-mounted")) return;
+        try { pair[1].mount(el); el.setAttribute("data-mounted", "1"); } catch (e) {}
+      });
+    },
     render: function () {
       /* built simulations: each says what it teaches and what you can change before you open it */
       var built = [
@@ -218,8 +226,22 @@
         ["Pumps and curves", "الطلمبات ومنحنياتها", "نقطة التشغيل والكفاءة"],
         ["Irrigation networks", "شبكات الري", "التصرفات والفواقد في الشبكة"]
       ];
+      var scene3d =
+        '<section class="section tight"><div class="wrap"><div class="lab3d">' +
+          '<div class="lab3d-item"><div class="lab3d-scene" data-rafid-hero3d role="img" aria-label="' +
+            App.esc(ar() ? "مقطع قناة مفتوحة بمنسوب الماء" : "An open-channel section at its water level") + '"></div>' +
+            '<p class="hero3d-cap">' + App.esc(ar()
+              ? "مقطع القناة بمنسوب الماء المحسوب من مانينغ. الأبعاد والتصرف على الرسم."
+              : "The channel section at the water level computed from Manning. Dimensions and discharge on the drawing.") + "</p></div>" +
+          '<div class="lab3d-item"><div class="lab3d-scene" data-rafid-pump3d role="img" aria-label="' +
+            App.esc(ar() ? "محطة رفع ونقطة تشغيلها" : "A pumping station at its duty point") + '"></div>' +
+            '<p class="hero3d-cap">' + App.esc(ar()
+              ? "نقطة تشغيل الطلمبة من تقاطع منحنى الطلمبة ومنحنى المنظومة، والرسم من الدالتين نفسيهما."
+              : "The duty point where the pump curve meets the system curve, drawn from the same two functions.") + "</p></div>" +
+        "</div></div></section>";
       return head(T("المختبر التفاعلي", "Interactive lab"),
         T("محاكاة تُغيّر مدخلاتها وترى الأثر فورًا، بوحدات صريحة وافتراضات مكتوبة. كل واحدة ملف مستقل يعمل بلا خادم.", "Simulations you can change and watch. Explicit units, stated assumptions, each a standalone file with no server.")) +
+        scene3d +
         '<section class="section tight"><div class="wrap">' +
         '<div class="sim-grid">' + built.map(function (s) {
           return '<article class="sim-card built"><span class="mini-chip go">' + T("يعمل الآن", "live") + "</span>" +

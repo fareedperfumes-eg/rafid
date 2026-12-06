@@ -328,10 +328,31 @@
     return box;
   }
 
+  /* The chapter questions store the right answer first in almost every item, so a
+     fixed order let a learner pass a level check by always picking the first option.
+     Each check gets its own order, derived from a seed taken when the questions are
+     rendered: the same attempt keeps its order, a retry deals a new one. The value
+     on each radio stays the original index, so scoring is unchanged. */
+  function shuffleOrder(q, seed) {
+    var n = q.options.length, out = [], k;
+    for (k = 0; k < n; k++) out.push(k);
+    if (n < 3) return out;
+    var str = seed + "|" + (q.topic || "") + "|" + String(q.q || "").slice(0, 48), h = 2166136261;
+    for (k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); }
+    for (k = n - 1; k > 0; k--) {
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+      var j = Math.abs(h) % (k + 1), t = out[k];
+      out[k] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
   function renderQuestions(id) {
     var body = document.getElementById("checkBody");
     if (!body) return;
     current = sample(id);
+    var seed = Date.now() % 100000;
+    current.forEach(function (q) { q.__order = shuffleOrder(q, seed); });
     if (!current.length) {
       body.innerHTML = '<p class="muted">' + esc(T("ملفات الفصول لم تُحمّل بعد. أعد تحميل الصفحة.", "Chapter files did not load. Reload the page.")) + "</p>";
       return;
@@ -342,8 +363,8 @@
       '<div class="exam-body">' + current.map(function (q, i) {
         return '<div class="q" data-i="' + i + '"><div class="q-head"><span class="q-num">' + (i + 1) + "</span>" +
           '<p class="q-text">' + esc(App.L(q.q)) + "</p></div>" +
-          '<ul class="opts">' + q.options.map(function (o, k) {
-            return '<li><label data-k="' + k + '"><input type="radio" name="q' + i + '" value="' + k + '"><span>' + esc(App.L(o)) + "</span></label></li>";
+          '<ul class="opts">' + (q.__order || q.options.map(function (o, k) { return k; })).map(function (k) {
+            return '<li><label data-k="' + k + '"><input type="radio" name="q' + i + '" value="' + k + '"><span>' + esc(App.L(q.options[k])) + "</span></label></li>";
           }).join("") + "</ul>" +
           '<div class="q-fb"></div></div>';
       }).join("") + "</div>" +

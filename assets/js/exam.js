@@ -467,12 +467,33 @@
     return out;
   }
 
+  /* Option order is shuffled per attempt and per item: the bank stores most
+     answers in the first position, so a fixed order let a learner pass by always
+     picking the first option. Values stay the original indexes, so grading, saved
+     drafts and the wrong-answer list are unaffected; only the display order moves.
+     Deterministic from the attempt seed, so re-rendering inside one attempt keeps
+     the order the learner is looking at. */
+  function optionOrder(it) {
+    var n = it.o ? it.o.length : 0, out = [], k;
+    for (k = 0; k < n; k++) out.push(k);
+    if (it.k !== "q" || n < 3) return out;            /* true/false keeps its order */
+    var str = String(S && S.seed) + "|" + it.i, h = 2166136261;
+    for (k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); }
+    for (k = n - 1; k > 0; k--) {
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+      var j = Math.abs(h) % (k + 1), t = out[k];
+      out[k] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
   function innerHtml(it, i, picked) {
     var locked = S.mode === "practice" && S.checked && S.checked[it.i];
     var dis = locked ? " disabled" : "";
 
     if (it.k === "q" || it.k === "tf") {
-      return '<ul class="opts ex-opts">' + it.o.map(function (o, oi) {
+      return '<ul class="opts ex-opts">' + optionOrder(it).map(function (oi) {
+        var o = it.o[oi];
         var cls = picked === oi ? " sel" : "";
         if (locked) cls = oi === it.a ? " correct" : (picked === oi ? " wrong" : "");
         return '<li><label class="' + cls.trim() + '" data-oi="' + oi + '">' +
