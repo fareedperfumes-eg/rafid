@@ -212,22 +212,28 @@
   ].join("\n");
 
   /* ------------------------------------------------------- rating chart ---- */
-  function chartSVG(m, h) {
-    var W = 240, H = 132, L = 26, R = 228, T = 16, B = 104;
+  function chartSVG(m, h, pw) {
+    /* pw: the pixel width the chart will occupy. With no width it keeps the
+       240x132 card space; with one it draws in CSS pixels, so tick labels stay
+       10px at any panel size and nothing is scaled out of the box. */
+    var W = pw ? Math.max(260, Math.round(pw)) : 240;
+    var H = pw ? Math.round(W * 0.44) : 132;
+    var L = pw ? Math.round(W * 0.115) : 26, R = pw ? W - Math.round(W * 0.05) : 228,
+        T = pw ? 18 : 16, B = pw ? H - 28 : 104;
     var hMax = 6.0, qMax = 360;
     function X(v) { return L + (v / hMax) * (R - L); }
     function Y(q) { return B - (q / qMax) * (B - T); }
     var g = [], i, v, q;
     for (v = 0; v <= 6; v += 2) {
       g.push('<path d="M' + X(v).toFixed(1) + " " + T + "L" + X(v).toFixed(1) + " " + B + '" stroke="var(--border,rgba(124,199,242,.12))" stroke-width="1"/>');
-      g.push('<text class="rp3d-m" x="' + X(v).toFixed(1) + '" y="' + (B + 12) + '" text-anchor="middle" font-size="10">' + v + "</text>");
+      g.push('<text class="rp3d-m" x="' + X(v).toFixed(1) + '" y="' + (B + 12) + '" text-anchor="middle" style="font-size:10px">' + v + "</text>");
     }
     for (q = 0; q <= 300; q += 100) {
       g.push('<path d="M' + L + " " + Y(q).toFixed(1) + "L" + R + " " + Y(q).toFixed(1) + '" stroke="var(--border,rgba(124,199,242,.12))" stroke-width="1"/>');
-      g.push('<text class="rp3d-m" x="' + (L - 4) + '" y="' + (Y(q) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10">' + q + "</text>");
+      g.push('<text class="rp3d-m" x="' + (L - 4) + '" y="' + (Y(q) + 3.5).toFixed(1) + '" text-anchor="end" style="font-size:10px">' + q + "</text>");
     }
-    g.push('<text class="rp3d-m" x="' + R + '" y="' + (T - 6) + '" text-anchor="end" font-size="9">H m</text>');
-    g.push('<text class="rp3d-m" x="' + L + '" y="' + (T - 6) + '" font-size="9">Q m³/s</text>');
+    g.push('<text class="rp3d-m" x="' + R + '" y="' + (T - 6) + '" text-anchor="end" style="font-size:9px">H m</text>');
+    g.push('<text class="rp3d-m" x="' + R + '" y="' + (B + 24) + '" text-anchor="end" style="font-size:9px">Q m³/s</text>');
     var pts = [];
     for (i = 0; i <= 40; i++) {
       v = (i / 40) * hMax;
@@ -238,7 +244,7 @@
     g.push('<path d="M' + X(h.H).toFixed(1) + " " + B + "L" + X(h.H).toFixed(1) + " " + Y(h.Qs).toFixed(1) +
       "L" + L + " " + Y(h.Qs).toFixed(1) + '" fill="none" stroke="var(--accent,#2fd3c0)" stroke-width="1" stroke-dasharray="2 2"/>');
     g.push('<circle cx="' + X(h.H).toFixed(1) + '" cy="' + Y(h.Qs).toFixed(1) + '" r="3.4" fill="var(--accent,#2fd3c0)"/>');
-    g.push('<text class="rp3d-m is-key" x="' + (X(h.H) - 8).toFixed(1) + '" y="' + (Y(h.Qs) - 8).toFixed(1) + '" text-anchor="end" font-size="10">' +
+    g.push('<text class="rp3d-m is-key" x="' + (X(h.H) - 8).toFixed(1) + '" y="' + (Y(h.Qs) - 8).toFixed(1) + '" text-anchor="end" style="font-size:10px">' +
       h.Qs.toFixed(0) + " m³/s</text>");
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="منحنى تصريف المفيض عند منسوب الخزان">' + g.join("") + "</svg>";
   }
@@ -253,61 +259,91 @@
   }
 
   /* ------------------------------------------------------- fallback (SVG) -- */
-  function fallbackSVG(m, h, compact) {
-    var L = compact
-      ? { W: 420, H: 560, sx: 3.1, x0: 96, y0: 336, chart: [10, 386, 400, 168] }
-      : { W: 760, H: 430, sx: 4.6, x0: 236, y0: 352, chart: [520, 268, 226, 140] };
-    function X(x) { return L.x0 + x * L.sx; }
-    function Y(lv) { return L.y0 - (lv - m.foundation) * L.sx; }
+  function fallbackSVG(m, h, box) {
+    /* The block takes the height its own content needs. The section is drawn at
+       the panel's real width in CSS pixels, the block grows to fit it, and the
+       rating chart is a second SVG underneath in normal flow, not inside this
+       viewBox. That is what keeps the chart from being cut off at the panel
+       edge and the labels from being squeezed out of the frame. */
+    var W = Math.max(300, Math.round((box && box.w) || 760));
+    var pad = 12, narrow = W < 520;
+    var labW = narrow ? 100 : 112;
+    var x0 = pad + labW;
+    var drawW = W - pad - x0;
+    var lo = m.foundation, hi = Math.max(m.fsl, m.crest, m.spillCrest);
+    var span = Math.max(1, hi - lo);
+    var sx = drawW / (m.baseWidth + 7);
+    var needH = span * sx;
+    var topPad = 26, botPad = 18;
+    var H = Math.round(Math.max(210, topPad + needH + botPad));
+    var yTop = topPad + Math.max(0, (H - topPad - botPad - needH) / 2);
+    var y0 = yTop + needH;
+    function X(x) { return x0 + x * sx; }
+    function Y(lv) { return y0 - (lv - lo) * sx; }
     var P = [];
-    var heel = [X(0), Y(m.foundation)], crestA = [X(0), Y(m.crest)],
-        toe = [X(m.baseWidth), Y(m.foundation)];
-    P.push('<rect x="' + (X(0) - 170).toFixed(1) + '" y="' + Y(m.fsl).toFixed(1) + '" width="170" height="' +
-      (L.y0 - Y(m.fsl)).toFixed(1) + '" fill="var(--water-700,#085c90)" opacity=".55"/>');
-    P.push('<rect x="' + X(m.baseWidth).toFixed(1) + '" y="' + Y(m.tailwater).toFixed(1) + '" width="150" height="' +
-      (L.y0 - Y(m.tailwater)).toFixed(1) + '" fill="var(--water-700,#085c90)" opacity=".45"/>');
-    var ogee = [], x = 1.2;
-    while (x < 40) {
-      var yy = m.spillCrest - 0.30 * Math.pow(x - 1.2, 1.85);
+    var heel = [X(0).toFixed(1), Y(m.foundation).toFixed(1)], crestA = [X(0).toFixed(1), Y(m.crest).toFixed(1)],
+        toe = [X(m.baseWidth).toFixed(1), Y(m.foundation).toFixed(1)];
+    /* reservoir and tailwater, sized to the room the layout gives them */
+    P.push('<rect x="' + (pad + 2) + '" y="' + Y(m.fsl).toFixed(1) + '" width="' + (X(0) - pad - 2).toFixed(1) +
+      '" height="' + (y0 - Y(m.fsl)).toFixed(1) + '" fill="var(--water-700,#085c90)" opacity=".5"/>');
+    P.push('<rect x="' + X(m.baseWidth).toFixed(1) + '" y="' + Y(m.tailwater).toFixed(1) + '" width="' +
+      Math.max(4, W - pad - X(m.baseWidth)).toFixed(1) + '" height="' + (y0 - Y(m.tailwater)).toFixed(1) +
+      '" fill="var(--water-700,#085c90)" opacity=".42"/>');
+    /* the section: heel, upstream face, ogee crest, downstream face */
+    var ogee = [], x = 1.2, yy;
+    while (x < m.baseWidth + 2) {
+      yy = m.spillCrest - 0.30 * Math.pow(x - 1.2, 1.85);
       if (yy <= m.foundation) break;
-      ogee.push([X(x), Y(yy)]);
+      ogee.push([X(x).toFixed(1), Y(yy).toFixed(1)]);
       x += 0.8;
     }
     var body = "M" + heel[0] + " " + heel[1] + "L" + crestA[0] + " " + crestA[1] +
-      "L" + X(1.2) + " " + Y(m.spillCrest);
-    for (var i = 0; i < ogee.length; i++) body += "L" + ogee[i][0].toFixed(1) + " " + ogee[i][1].toFixed(1);
+      "L" + X(1.2).toFixed(1) + " " + Y(m.spillCrest).toFixed(1);
+    for (var i = 0; i < ogee.length; i++) body += "L" + ogee[i][0] + " " + ogee[i][1];
     body += "L" + toe[0] + " " + toe[1] + "Z";
-    P.push('<path d="' + body + '" fill="var(--surface-3,#0d2a42)" stroke="var(--viz-line,#7cc7f2)" stroke-width="2.4"/>');
-    P.push('<path d="M' + X(-3) + " " + Y(m.foundation) + "L" + X(-3) + " " + Y(m.crest) + "L" + X(m.crestWidth + 2) + " " + Y(m.crest) +
-      "L" + X(m.baseWidth + 4) + " " + Y(m.foundation) + '" fill="none" stroke="var(--border-strong,#6b8598)" stroke-width="1.4" stroke-dasharray="6 4"/>');
-    P.push('<path d="M' + X(-1) + " " + Y(m.invert + m.bore) + "L" + X(m.baseWidth + 2) + " " + Y(m.invert + m.bore) +
-      '" stroke="var(--accent,#2fd3c0)" stroke-width="4" opacity=".8"/>');
-    function level(lv, label, x1) {
-      return '<path d="M' + (X(0) - 170) + " " + Y(lv).toFixed(1) + "L" + X(x1).toFixed(1) + " " + Y(lv).toFixed(1) +
-        '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1" stroke-dasharray="4 3"/>' +
-        '<text class="rp3d-m" x="' + (X(0) - 176).toFixed(1) + '" y="' + (Y(lv) + 4).toFixed(1) + '" text-anchor="end" font-size="12">' +
-        label + " " + lv.toFixed(2) + "</text>";
+    P.push('<path d="' + body + '" fill="var(--surface-3,#0d2a42)" stroke="var(--viz-line,#7cc7f2)" stroke-width="2.2"/>');
+    P.push('<path d="M' + X(m.baseWidth).toFixed(1) + " " + Y(m.foundation).toFixed(1) + "L" + X(m.baseWidth + 4).toFixed(1) + " " +
+      Y(m.foundation).toFixed(1) + '" stroke="var(--border-strong,#6b8598)" stroke-width="1.4"/>');
+    /* outlet pipe through the body */
+    P.push('<path d="M' + X(-1).toFixed(1) + " " + Y(m.invert + m.bore).toFixed(1) + "L" + X(m.baseWidth + 2).toFixed(1) + " " +
+      Y(m.invert + m.bore).toFixed(1) + '" stroke="var(--accent,#2fd3c0)" stroke-width="4" opacity=".8"/>');
+    /* level labels sit in their own column, pushed apart so none collide */
+    var lvRows = [[m.fsl, "FSL"], [m.crest, "crest"], [m.spillCrest, "ogee"], [m.tailwater, "TW"], [m.foundation, "found."]];
+    var rows = [], r, q2;
+    for (r = 0; r < lvRows.length; r++) rows.push({ lv: lvRows[r][0], t: lvRows[r][1], y: Y(lvRows[r][0]) });
+    rows.sort(function (a, b) { return a.y - b.y; });
+    for (r = 1; r < rows.length; r++) if (rows[r].y - rows[r - 1].y < 13) rows[r].y = rows[r - 1].y + 13;
+    for (r = 0; r < rows.length; r++) {
+      P.push('<path d="M' + (x0 - 4) + " " + rows[r].y.toFixed(1) + "L" + X(m.baseWidth + 6).toFixed(1) + " " + Y(rows[r].lv).toFixed(1) +
+        '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1" stroke-dasharray="4 3" opacity=".75"/>');
+      P.push('<text class="rp3d-m" x="' + (x0 - 8) + '" y="' + (rows[r].y + 4).toFixed(1) + '" text-anchor="end" style="font-size:11px">' +
+        rows[r].t + " " + rows[r].lv.toFixed(2) + "</text>");
     }
-    P.push(level(m.fsl, "FSL", m.baseWidth + 6));
-    P.push(level(m.crest, "crest", m.baseWidth + 6));
-    P.push(level(m.spillCrest, "ogee", m.baseWidth + 6));
-    P.push(level(m.tailwater, "TW", m.baseWidth + 6));
-    P.push(level(m.foundation, "found.", m.baseWidth + 6));
-    /* head over the ogee, dimensioned where the reservoir meets the crest */
-    var xh = X(-1.6);
+    /* head over the ogee: the dimension that produces Q */
+    var xh = X(-1.4);
     P.push('<path d="M' + xh.toFixed(1) + " " + Y(m.spillCrest).toFixed(1) + "L" + xh.toFixed(1) + " " + Y(m.fsl).toFixed(1) +
-      "M" + (xh - 6).toFixed(1) + " " + Y(m.spillCrest).toFixed(1) + "L" + (xh + 6).toFixed(1) + " " + Y(m.spillCrest).toFixed(1) +
-      "M" + (xh - 6).toFixed(1) + " " + Y(m.fsl).toFixed(1) + "L" + (xh + 6).toFixed(1) + " " + Y(m.fsl).toFixed(1) +
+      "M" + (xh - 5).toFixed(1) + " " + Y(m.spillCrest).toFixed(1) + "L" + (xh + 5).toFixed(1) + " " + Y(m.spillCrest).toFixed(1) +
+      "M" + (xh - 5).toFixed(1) + " " + Y(m.fsl).toFixed(1) + "L" + (xh + 5).toFixed(1) + " " + Y(m.fsl).toFixed(1) +
       '" stroke="var(--accent,#2fd3c0)" stroke-width="1.4"/>');
+    /* the two discharges go in one caption row under the section, so they never
+       sit on a level leader line */
+    P.push('<text class="rp3d-m is-key" x="' + x0 + '" y="' + (H - 4) + '" style="font-size:11.5px">Qs = ' +
+      h.Qs.toFixed(0) + " m³/s   ·   Qo = " + h.Qo.toFixed(1) + " m³/s</text>");
+    var chartH = Math.round(W * 0.44);
+    return '<svg class="rp3d-fb" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:auto" role="img" aria-label="' +
+      ("مقطع سد: منسوب الخزان " + m.fsl.toFixed(2) + " م، تصريف المفيض " + h.Qs.toFixed(0) + " م3/ث") + '">' + P.join("") + "</svg>" +
+      '<svg class="rp3d-fb-chart" viewBox="0 0 ' + W + " " + chartH + '" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:auto;margin-block-start:8px" role="img" aria-label="منحنى تصريف المفيض عند منسوب الخزان">' +
+      chartSVG(m, h, W).replace(/^<svg[^>]*>|<\/svg>$/g, "") + "</svg>";
+  }
 
-    P.push('<text class="rp3d-m is-key" x="' + X(2).toFixed(1) + '" y="' + (Y(m.spillCrest) - 10).toFixed(1) + '" font-size="12">Qs = ' +
-      h.Qs.toFixed(0) + " m³/s</text>");
-    P.push('<text class="rp3d-m is-key" x="' + X(m.baseWidth + 3).toFixed(1) + '" y="' + (Y(m.invert) - 8).toFixed(1) + '" font-size="12">Qo = ' +
-      h.Qo.toFixed(1) + " m³/s</text>");
-    P.push('<svg x="' + L.chart[0] + '" y="' + L.chart[1] + '" width="' + L.chart[2] + '" height="' + L.chart[3] +
-      '" viewBox="0 0 240 132">' + chartSVG(m, h).replace(/^<svg[^>]*>|<\/svg>$/g, "") + "</svg>");
-    return '<svg class="rp3d-fb" viewBox="0 0 ' + L.W + " " + L.H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
-      ("مقطع سد: منسوب الخزان " + m.fsl.toFixed(2) + " م، تصريف المفيض " + h.Qs.toFixed(0) + " م3/ث") + '">' + P.join("") + "</svg>";
+  /* ------------------------------------------------- fallback entry point -- */
+  /* In fallback the block grows with its content. The panel's fixed height was
+     what clipped the chart and pushed labels out of the frame; the scene SVG
+     and the chart SVG are two blocks in normal flow, each with its own height. */
+  function fbMount(el, m, h) {
+    el.style.height = "auto";
+    el.style.blockSize = "auto";
+    el.insertAdjacentHTML("afterbegin", fallbackSVG(m, h, { w: el.clientWidth, h: el.clientHeight }));
   }
 
   /* ------------------------------------------------------------------ mount */
@@ -364,7 +400,7 @@
       lost = true;
       try { canvas.remove(); } catch (e) {}
       if (!el.querySelector(".rp3d-fb")) {
-        el.insertAdjacentHTML("afterbegin", fallbackSVG(model, h, small));
+        fbMount(el, model, h);
         el.insertAdjacentHTML("beforeend", '<span class="rh3d-note">نسخة ثابتة · سياق WebGL انقطع</span>');
       }
       el.setAttribute("data-rh3d", "fallback");
@@ -378,7 +414,7 @@
 
     if (!gl) {
       canvas.remove();
-      el.insertAdjacentHTML("afterbegin", fallbackSVG(model, h, small));
+      fbMount(el, model, h);
       el.insertAdjacentHTML("beforeend", '<span class="rh3d-note">نسخة ثابتة · WebGL غير متاح</span>');
       el.setAttribute("data-rh3d", "fallback");
       return {

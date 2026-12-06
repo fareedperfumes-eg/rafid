@@ -335,8 +335,14 @@
   /* ------------------------------------------------------- curve chart ---- */
   /* Drawn from the same two functions the duty point is solved from, so the
      picture cannot drift away from the numbers. */
-  function chartSVG(m, d) {
-    var W = 240, H = 132, L = 26, R = 228, T = 16, B = 104;
+  function chartSVG(m, d, pw) {
+    /* pw: the pixel width the chart will occupy. With no width it keeps the
+       240x132 card space; with one it draws in CSS pixels, so tick labels stay
+       10px at any panel size. */
+    var W = pw ? Math.max(260, Math.round(pw)) : 240;
+    var H = pw ? Math.round(W * 0.44) : 132;
+    var L = pw ? Math.round(W * 0.115) : 26, R = pw ? W - Math.round(W * 0.05) : 228,
+        T = pw ? 18 : 16, B = pw ? H - 28 : 104;
     var qMax = 80, hMax = 36;
     function X(q) { return L + (q / qMax) * (R - L); }
     function Y(h) { return B - (h / hMax) * (B - T); }
@@ -352,30 +358,41 @@
     var g = [];
     for (var h = 0; h <= 30; h += 10) {
       g.push('<path d="M' + L + " " + Y(h).toFixed(1) + "L" + R + " " + Y(h).toFixed(1) + '" stroke="var(--border,rgba(124,199,242,.16))" stroke-width="1"/>');
-      g.push('<text class="rp3d-m" x="' + (L - 4) + '" y="' + (Y(h) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10">' + h + "</text>");
+      g.push('<text class="rp3d-m" x="' + (L - 4) + '" y="' + (Y(h) + 3.5).toFixed(1) + '" text-anchor="end" style="font-size:10px">' + h + "</text>");
     }
     for (var q = 0; q <= 80; q += 20) {
       g.push('<path d="M' + X(q).toFixed(1) + " " + T + "L" + X(q).toFixed(1) + " " + B + '" stroke="var(--border,rgba(124,199,242,.10))" stroke-width="1"/>');
-      g.push('<text class="rp3d-m" x="' + X(q).toFixed(1) + '" y="' + (B + 11) + '" text-anchor="middle" font-size="10">' + q + "</text>");
+      g.push('<text class="rp3d-m" x="' + X(q).toFixed(1) + '" y="' + (B + 11) + '" text-anchor="middle" style="font-size:10px">' + q + "</text>");
     }
-    g.push('<text class="rp3d-m" x="' + (R + 1) + '" y="' + (B + 12) + '" font-size="9">m³/h</text>');
-    g.push('<text class="rp3d-m" x="' + L + '" y="' + (T - 6) + '" font-size="9">H m</text>');
+    g.push('<text class="rp3d-m" x="' + R + '" y="' + (B + 24) + '" text-anchor="end" style="font-size:9px">m³/h</text>');
+    g.push('<text class="rp3d-m" x="' + L + '" y="' + (T - 6) + '" style="font-size:9px">H m</text>');
     g.push('<path d="' + path(function (qq) { return m.H0 - d.a * qq * qq; }) + '" fill="none" stroke="var(--viz-line,#7cc7f2)" stroke-width="1.8"/>');
     g.push('<path d="' + path(function (qq) { return m.Hs + d.R * qq * qq; }) + '" fill="none" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.5" stroke-dasharray="4 3"/>');
     g.push('<path d="M' + X(d.Q).toFixed(1) + " " + B + "L" + X(d.Q).toFixed(1) + " " + Y(d.H).toFixed(1) +
       "L" + L + " " + Y(d.H).toFixed(1) + '" fill="none" stroke="var(--accent,#2fd3c0)" stroke-width="1" stroke-dasharray="2 2"/>');
     g.push('<circle cx="' + X(d.Q).toFixed(1) + '" cy="' + Y(d.H).toFixed(1) + '" r="3.4" fill="var(--accent,#2fd3c0)"/>');
-    g.push('<text class="rp3d-m is-key" x="' + (X(d.Q) - 8).toFixed(1) + '" y="' + (Y(d.H) + 13).toFixed(1) + '" text-anchor="end" font-size="10">' +
+    g.push('<text class="rp3d-m is-key" x="' + (X(d.Q) - 8).toFixed(1) + '" y="' + (Y(d.H) + 13).toFixed(1) + '" text-anchor="end" style="font-size:10px">' +
       d.Q.toFixed(1) + " m³/h</text>");
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="منحنى المضخة ومنحنى الشبكة ونقطة التشغيل">' +
       g.join("") + "</svg>";
   }
 
   /* ------------------------------------------------------- fallback (SVG) -- */
-  function fallbackSVG(m, d, compact) {
-    var L = compact
-      ? { W: 420, H: 560, sc: 520, cx: 210, cy: 172, chart: [10, 356, 400, 196] }
-      : { W: 740, H: 420, sc: 600, cx: 258, cy: 214, chart: [452, 262, 268, 142] };
+  function fallbackSVG(m, d, box) {
+    /* The block takes the height its own content needs: the pump is drawn at
+       the panel's real width in CSS pixels, the block grows to fit it, and the
+       curve chart is a second SVG underneath in normal flow, not inside this
+       viewBox. */
+    var W = Math.max(300, Math.round((box && box.w) || 740));
+    var pad = 12, narrow = W < 520;
+    var drawW = W - pad * 2;
+    var sc = (drawW - 104) / 0.62;
+    var H = Math.round(Math.max(240, 0.45 * sc + 118));
+    var L = {
+      W: W, H: H, sc: sc,
+      cx: pad + drawW / 2,
+      cy: pad + 14 + 0.30 * sc
+    };
     function X(z) { return L.cx + z * L.sc; }
     function Y(y) { return L.cy - y * L.sc; }
     function Rc(t) { return 0.118 + 0.030 * t; }
@@ -416,14 +433,17 @@
       return '<text class="rp3d-m' + (cls ? " " + cls : "") + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '"' +
         (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + body + "</text>";
     }
-    P.push(lab(X(-0.290), L.cy - sy - 10, "Q* = " + d.Q.toFixed(1) + " m³/h", "is-key"));
+    P.push(lab(pad + 4, L.cy - sy - 10, "Q* = " + d.Q.toFixed(1) + " m³/h", "is-key"));
     P.push(lab(L.cx + 0.040 * L.sc, dy0 + 4, "H* = " + d.H.toFixed(1) + " m", "is-key"));
-    P.push(lab(L.cx, L.cy + (m.eye * L.sc) + 22, "D2 = 220 mm · n = 1450 rpm", "", "middle"));
-    P.push(lab(L.cx, L.cy + (m.eye * L.sc) + 40, "η = " + (d.eta * 100).toFixed(0) + "% · P = " + (d.Ps / 1000).toFixed(2) + " kW", "", "middle"));
-    P.push('<svg x="' + L.chart[0] + '" y="' + L.chart[1] + '" width="' + L.chart[2] + '" height="' + L.chart[3] +
-      '" viewBox="0 0 240 128">' + chartSVG(m, d).replace(/^<svg[^>]*>|<\/svg>$/g, "") + "</svg>");
-    return '<svg class="rp3d-fb" viewBox="0 0 ' + L.W + " " + L.H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
-      ("مقطع مضخة طرد مركزي: تصرف " + d.Q.toFixed(1) + " م3/ساعة عند رأس " + d.H.toFixed(1) + " م") + '">' + P.join("") + "</svg>";
+    /* the nameplate sits under the casing, not across it */
+    var caseBot = L.cy + (Rc(1) + ro(1)) * L.sc + 18;
+    P.push(lab(L.cx, caseBot, "D2 = 220 mm · n = 1450 rpm", "", "middle"));
+    P.push(lab(L.cx, caseBot + 18, "η = " + (d.eta * 100).toFixed(0) + "% · P = " + (d.Ps / 1000).toFixed(2) + " kW", "", "middle"));
+    var chartH = Math.round(W * 0.44);
+    return '<svg class="rp3d-fb" viewBox="0 0 ' + L.W + " " + L.H + '" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:auto" role="img" aria-label="' +
+      ("مقطع مضخة طرد مركزي: تصرف " + d.Q.toFixed(1) + " م3/ساعة عند رأس " + d.H.toFixed(1) + " م") + '">' + P.join("") + "</svg>" +
+      '<svg class="rp3d-fb-chart" viewBox="0 0 ' + W + " " + chartH + '" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:auto;margin-block-start:8px" role="img" aria-label="منحنى المضخة ومنحنى الشبكة ونقطة التشغيل">' +
+      chartSVG(m, d, W).replace(/^<svg[^>]*>|<\/svg>$/g, "") + "</svg>";
   }
 
   function hudHTML(m, d) {
@@ -433,6 +453,15 @@
     return row("Q", d.Q.toFixed(2), "m³/h") + row("H", d.H.toFixed(2), "m") +
       row("η", (d.eta * 100).toFixed(1), "%") + row("P", (d.Ps / 1000).toFixed(2), "kW") +
       row("n", m.rpm, "1/min");
+  }
+
+  /* ------------------------------------------------- fallback entry point -- */
+  /* In fallback the block grows with its content: scene SVG and chart SVG are
+     two blocks in normal flow, so the panel's fixed height cannot clip them. */
+  function fbMount(el, m, d) {
+    el.style.height = "auto";
+    el.style.blockSize = "auto";
+    el.insertAdjacentHTML("afterbegin", fallbackSVG(m, d, { w: el.clientWidth, h: el.clientHeight }));
   }
 
   /* ------------------------------------------------------------------ mount */
@@ -465,7 +494,7 @@
 
     if (!gl) {
       canvas.remove();
-      el.insertAdjacentHTML("afterbegin", fallbackSVG(model, d, small));
+      fbMount(el, model, d);
       el.insertAdjacentHTML("beforeend", '<span class="rh3d-note">نسخة ثابتة · WebGL غير متاح</span>');
       el.setAttribute("data-rh3d", "fallback");
       return {

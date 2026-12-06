@@ -430,8 +430,9 @@
     ".rh3d-note{position:absolute;inset-block-end:var(--sp-3,.75rem);inset-inline-end:var(--sp-4,1rem);",
     "font-size:var(--fs-2xs,12px);color:var(--fg-subtle,#8299ac)}",
     "@media (max-width:40rem){.rh3d-hud{font-size:11px;padding:.5rem .6rem;line-height:1.5}}",
-    ".rh3d-fb{display:block;width:100%;height:100%;max-block-size:100%}",
-    ".rh3d[data-rh3d=fallback]{display:grid;place-items:stretch;padding:var(--sp-3,.75rem)}",
+    ".rh3d-fb{display:block;width:100%;height:auto}",
+    ".rh3d[data-rh3d=fallback]{display:block;height:auto;overflow:visible;padding:var(--sp-3,.75rem)}",
+    ".rh3d[data-rh3d=fallback] .rh3d-note{position:static;display:block;margin-block-start:6px;text-align:end}",
     ".rh3d-fb-t{font-family:var(--font-ar,inherit);font-size:14px;fill:var(--fg-subtle,#8299ac)}",
     ".rh3d-fb-m{font-family:var(--font-mono,monospace);font-size:13px;fill:var(--fg-muted,#a8bfd1);",
     "direction:ltr;unicode-bidi:isolate;letter-spacing:0}",
@@ -447,18 +448,32 @@
   }
 
   /* ---------------------------------------------------------------- fallback */
-  function fallbackSVG(h, m, compact) {
-    /* Two layouts: a wide sheet for desktop, a compact one for phones, so the
-       dimension text stays legible instead of shrinking with the viewBox. */
-    var L = compact
-      ? { W: 440, H: 340, sc: 36, cx: 220, by: 250, dyGap: 26, arrowGap: 22, fs: 15 }
-      : { W: 740, H: 376, sc: 62, cx: 380, by: 286, dyGap: 30, arrowGap: 26, fs: 13 };
+  function fallbackSVG(h, m, box) {
+    /* The block takes the height its own content needs: the section is drawn at
+       the panel's real width in CSS pixels and the block grows to fit it, so the
+       discharge line above the water and the dimensions under the bed stay
+       inside the frame at every width. */
+    var W = Math.max(300, Math.round((box && box.w) || 740));
+    var pad = 12, narrow = W < 460;
+    var hb0 = m.b / 2, ht0 = hb0 + m.z * h.y;
+    var arrowGap = narrow ? 26 : 30, topPad = arrowGap + 30, botPad = 58;
+    var rightPad = narrow ? 58 : 92, leftPad = narrow ? 16 : 52;
+    var drawW = W - leftPad - pad - rightPad;
+    var sc = drawW / (2 * ht0 + 0.7);
+    var H = Math.round(topPad + h.y * sc + botPad);
+    var L = {
+      W: W, H: H, sc: sc, fs: 13,
+      cx: leftPad + drawW / 2,
+      by: topPad + h.y * sc,
+      dyGap: narrow ? 16 : 26,
+      arrowGap: arrowGap
+    };
     function X(x) { return L.cx + x * L.sc; }
     function Y(y) { return L.by - y * L.sc; }
     var hb = m.b / 2, ht = hb + m.z * h.y;
     var P = [];
     function txt(x, y, body, cls, anchor, rot) {
-      return '<text class="rh3d-fb-m' + (cls ? " " + cls : "") + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + L.fs + '"' +
+      return '<text class="rh3d-fb-m' + (cls ? " " + cls : "") + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" style="font-size:' + L.fs + 'px"' +
         (anchor ? ' text-anchor="' + anchor + '"' : "") +
         (rot ? ' transform="rotate(-90 ' + x.toFixed(1) + " " + y.toFixed(1) + ')"' : "") + ">" + body + "</text>";
     }
@@ -467,12 +482,16 @@
     P.push('<path d="' + outline + '" fill="var(--surface-3,#0d2a42)" stroke="var(--viz-line,#7cc7f2)" stroke-width="2.5" stroke-linejoin="round"/>');
     P.push('<path d="' + outline + 'Z" fill="url(#rh3d-fb-w)" opacity=".92"/>');
     P.push('<path d="M' + X(-ht) + " " + Y(h.y) + "L" + X(ht) + " " + Y(h.y) + '" stroke="var(--sky-100,#cfebfb)" stroke-width="2.5"/>');
-    P.push('<path d="M' + (X(-ht) - 48) + " " + Y(h.y) + "L" + X(-ht) + " " + Y(h.y) + "M" + X(ht) + " " + Y(h.y) + "L" + (X(ht) + 48) + " " + Y(h.y) + '" stroke="var(--border-strong,#6b8598)" stroke-width="2"/>');
+    var bank = narrow ? 18 : 48;
+    P.push('<path d="M' + (X(-ht) - bank) + " " + Y(h.y) + "L" + X(-ht) + " " + Y(h.y) + "M" + X(ht) + " " + Y(h.y) + "L" + (X(ht) + bank) + " " + Y(h.y) + '" stroke="var(--border-strong,#6b8598)" stroke-width="2"/>');
     /* discharge arrow along the water surface, with its value on the arrow */
     var ay = Y(h.y) - L.arrowGap, ax0 = X(ht) - 4, ax1 = X(-ht) + 4;
     P.push('<path d="M' + ax0 + " " + ay + "L" + ax1 + " " + ay + '" stroke="var(--accent,#2fd3c0)" stroke-width="2"/>');
     P.push('<path d="M' + (ax1 + 12) + " " + ay + 'l12 5.5l-12 5.5z" fill="var(--accent,#2fd3c0)"/>');
-    P.push(txt(X(-ht), ay - 12, "Q = " + m.Q.toFixed(2) + " m\u00b3/s \u00b7 V = " + h.V.toFixed(2) + " m/s", "is-key"));
+    var qBody = "Q = " + m.Q.toFixed(2) + " m\u00b3/s \u00b7 V = " + h.V.toFixed(2) + " m/s";
+    P.push(narrow
+      ? '<text class="rh3d-fb-m is-key" x="' + L.cx.toFixed(1) + '" y="' + (ay - 10).toFixed(1) + '" text-anchor="middle" style="font-size:11.5px">' + qBody + "</text>"
+      : '<text class="rh3d-fb-m is-key" x="' + X(-ht).toFixed(1) + '" y="' + (ay - 12).toFixed(1) + '" style="font-size:13px">' + qBody + "</text>");
     /* bed width, dimensioned under the bed */
     var bY = L.by + 26;
     P.push('<path d="M' + X(-hb) + " " + bY + "L" + X(hb) + " " + bY + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
@@ -482,15 +501,17 @@
     var dy = X(ht) + L.dyGap;
     P.push('<path d="M' + dy + " " + Y(0) + "L" + dy + " " + Y(h.y) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
     P.push('<path d="M' + (dy - 6) + " " + Y(0) + "L" + (dy + 6) + " " + Y(0) + "M" + (dy - 6) + " " + Y(h.y) + "L" + (dy + 6) + " " + Y(h.y) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
-    if (compact) P.push(txt(dy + 15, Y(h.y / 2), "y = " + h.y.toFixed(2) + " m", "", "middle", true));
+    if (narrow) P.push(txt(dy + 15, Y(h.y / 2), "y = " + h.y.toFixed(2) + " m", "", "middle", true));
     else P.push(txt(dy - 9, Y(h.y / 2) + 5, "y = " + h.y.toFixed(2) + " m", "", "end"));
     /* critical depth: dashed across the water, labelled on the left bank */
     var yc = h.yc, htc = hb + m.z * yc;
     P.push('<path d="M' + X(-htc).toFixed(1) + " " + Y(yc).toFixed(1) + "L" + X(htc).toFixed(1) + " " + Y(yc).toFixed(1) +
       '" stroke="var(--accent,#2fd3c0)" stroke-width="1.6" stroke-dasharray="7 5"/>');
-    P.push(txt(X(-htc) - 8, Y(yc) + 4, "yc = " + yc.toFixed(2) + " m", "is-key", "end"));
+    if (narrow) P.push(txt(X(-htc) + 8, Y(yc) - 6, "yc = " + yc.toFixed(2) + " m", "is-key"));
+    else P.push(txt(X(-htc) - 8, Y(yc) + 4, "yc = " + yc.toFixed(2) + " m", "is-key", "end"));
     /* side slope, off the section so it never sits on the water */
-    P.push(txt(X(hb) + 22, bY + 22, "1 : " + m.z.toFixed(1)));
+    P.push(narrow ? txt(W - pad, bY + 22, "1 : " + m.z.toFixed(1), "", "end")
+                  : txt(X(hb) + 22, bY + 22, "1 : " + m.z.toFixed(1)));
     return [
       '<svg class="rh3d-fb" viewBox="0 0 ' + L.W + " " + L.H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
         ("مقطع عرضي لقناة مفتوحة: عرض القاع " + m.b.toFixed(2) + " م، العمق " + h.y.toFixed(2) + " م، التصرف " + m.Q.toFixed(2) + " م3/ث") + '">',
@@ -500,6 +521,13 @@
       P.join(""),
       "</svg>"
     ].join("");
+  }
+
+  /* ------------------------------------------------- fallback entry point -- */
+  function fbMount(el, h, m) {
+    el.style.height = "auto";
+    el.style.blockSize = "auto";
+    el.insertAdjacentHTML("afterbegin", fallbackSVG(h, m, { w: el.clientWidth, h: el.clientHeight }));
   }
 
   /* ------------------------------------------------------------------ mount */
@@ -532,7 +560,7 @@
 
     if (!gl) {
       canvas.remove();
-      el.insertAdjacentHTML("afterbegin", fallbackSVG(h, model, small));
+      fbMount(el, h, model);
       el.insertAdjacentHTML("beforeend", '<span class="rh3d-note">نسخة ثابتة · WebGL غير متاح</span>');
       el.setAttribute("data-rh3d", "fallback");
       return {
