@@ -1,0 +1,77 @@
+/* بنك أسئلة من ملفات المصدر: CII 421 E — Groundwater Hydrology [1]، كلية الهندسة، جامعة الأزهر.
+   الأسئلة والأربعة اختيارات والتوضيح العربي منقولة حرفيًا من ملفات الواجبات كما وصلت
+   (Assignment 01 الآن). لا صياغة من عندنا ولا خيار مضاف.
+   ans (الإجابة النموذجية) موجودة حيث تُحسب من معطيات السؤال نفسه؛ وحيث لا توجد في الملف
+   تُكتب null ويُذكر السؤال في قائمة المراجعة، لا يُخترع له حل. */
+window.SOURCE_BANK = {
+ "v": 1,
+ "built": "2026-12-06",
+ "source": "CII 421 E — Groundwater Hydrology [1] · Al-Azhar University, Faculty of Engineering · ملفات الدكتور راني",
+ "docs": [
+  {"id": "a1", "title": "Assignment 01 — Hydraulic properties of soils and aquifers", "topic": "خصائص التربة والخزانات الهيدروليكية", "count": 10}
+ ],
+ "items": [
+  {"id": "src-gw-a1-q01", "doc": "a1", "no": 1, "t": "gwvv107", "tt": "المسامية وأنواعها", "tr": "groundwater", "lvl": 1,
+   "q": "A soil specimen has a total volume of 1.50 m³ and a void volume of 0.45 m³. What is its porosity?",
+   "o": ["15%", "30%", "45%", "70%"], "a": 1,
+   "hint": "احسب نسبة حجم الفراغات إلى الحجم الكلي للعينة، ثم اختر الإجابة الصحيحة.",
+   "ans": "n = Vv ÷ Vt = 0.45 ÷ 1.50 = 0.30 = 30%.",
+   "calc": true},
+  {"id": "src-gw-a1-q02", "doc": "a1", "no": 2, "t": "gwvv107", "tt": "المسامية وأنواعها", "tr": "groundwater", "lvl": 1,
+   "q": "An unconfined soil has a porosity of 0.32 and a specific retention of 0.09. What is its specific yield?",
+   "o": ["0.41", "0.09", "0.23", "0.032"], "a": 2,
+   "hint": "استخدم العلاقة بين المسامية الكلية والمياه القابلة للصرف والمياه المحتجزة.",
+   "ans": "Sy = n − Sr = 0.32 − 0.09 = 0.23.",
+   "calc": true},
+  {"id": "src-gw-a1-q03", "doc": "a1", "no": 3, "t": "gwvv107", "tt": "المسامية وأنواعها", "tr": "groundwater", "lvl": 1,
+   "q": "For equal saturated bulk volumes, which material is expected to release more water by gravity based on the lecture values?",
+   "o": ["Clay: n = 50%, Sy = 2%", "Sand: n = 25%, Sy = 22%", "Both release the same volume", "Not enough information because porosity is always equal to Sy"], "a": 1,
+   "hint": "قارن المياه التي يمكن صرفها بالجاذبية، وليس المسامية الكلية وحدها.",
+   "ans": "الرمل: Sy = 22% مقابل 2% للطين، والمياه المنصرفة تتبع Sy لا n.",
+   "calc": false},
+  {"id": "src-gw-a1-q04", "doc": "a1", "no": 4, "t": "gwvv109", "tt": "الناقلية ومعاملات التخزين", "tr": "groundwater", "lvl": 2,
+   "q": "During pumping from a confined aquifer, which mechanism principally releases water from storage?",
+   "o": ["Gravity drainage of newly unsaturated pores", "Evaporation from the water table", "Elastic compression of the aquifer skeleton and expansion of pore water", "Increase in recharge"], "a": 2,
+   "hint": "فكّر في التغير الذي يحدث للضغط المسامي والهيكل الحبيبي عند انخفاض الـ hydraulic head.",
+   "ans": null, "calc": false},
+  {"id": "src-gw-a1-q05", "doc": "a1", "no": 5, "t": "gwvv108", "tt": "النفاذية والتوصيل الهيدروليكي", "tr": "groundwater", "lvl": 1,
+   "q": "On a grain-size distribution curve, what does D10 represent?",
+   "o": ["The diameter retained by 10% of soil mass", "The diameter at which 10% by mass is finer", "The maximum particle diameter", "The diameter corresponding to 90% passing"], "a": 1,
+   "hint": "حدّد معنى القطر الفعال من نسبة الحبيبات الأدق على منحنى التدرج الحبيبي.",
+   "ans": null, "calc": false},
+  {"id": "src-gw-a1-q06", "doc": "a1", "no": 6, "t": "gwvv108", "tt": "النفاذية والتوصيل الهيدروليكي", "tr": "groundwater", "lvl": 1,
+   "q": "For the same porous medium and fluid density, what happens to hydraulic conductivity K if dynamic viscosity increases?",
+   "o": ["K increases", "K stays unchanged", "K decreases", "K becomes equal to porosity"], "a": 2,
+   "hint": "استعن بعلاقة التوصيلية الهيدروليكية بلزوجة السائل، مع ثبات باقي العوامل.",
+   "ans": null, "calc": false},
+  {"id": "src-gw-a1-q07", "doc": "a1", "no": 7, "t": "gwvv109", "tt": "الناقلية ومعاملات التخزين", "tr": "groundwater", "lvl": 2,
+   "q": "A homogeneous aquifer has K = 4 m/day and saturated thickness b = 12 m. What is its transmissivity?",
+   "o": ["0.33 m/day", "16 m²/day", "48 m²/day", "48 m/day"], "a": 2,
+   "hint": "احسب الـ Transmissivity من التوصيلية الهيدروليكية والسمك المشبع مع مراعاة الوحدات.",
+   "ans": "T = K · b = 4 × 12 = 48 m²/day.",
+   "calc": true},
+  {"id": "src-gw-a1-q08", "doc": "a1", "no": 8, "t": "gwvv109", "tt": "الناقلية ومعاملات التخزين", "tr": "groundwater", "lvl": 2,
+   "q": "An unconfined aquifer has S ≈ Sy = 0.20. Over an area of 500 m², the water table falls by 1.5 m. Estimate water released from storage.",
+   "o": ["15 m³", "75 m³", "150 m³", "750 m³"], "a": 2,
+   "hint": "استخدم معامل التخزين والمساحة ومقدار انخفاض المنسوب لحساب حجم المياه المنصرف.",
+   "ans": "V = S · A · Δh = 0.20 × 500 × 1.5 = 150 m³.",
+   "calc": true},
+  {"id": "src-gw-a1-q09", "doc": "a1", "no": 9, "t": "gwvv108", "tt": "النفاذية والتوصيل الهيدروليكي", "tr": "groundwater", "lvl": 2,
+   "q": "Two horizontal soil layers each have thickness 5 m, with K1 = 10 m/day and K2 = 1 m/day. Which statement is correct?",
+   "o": ["Kh = Kv = 5.5 m/day", "Kh = 1.82 m/day and Kv = 5.5 m/day", "Kh = 5.5 m/day and Kv ≈ 1.82 m/day", "Kh = Kv = 1 m/day"], "a": 2,
+   "hint": "قارن متوسط التوصيلية في اتجاه موازٍ للطبقات مع المتوسط في الاتجاه العمودي عليها.",
+   "ans": "Kh = (10×5 + 1×5) ÷ 10 = 5.5 m/day · Kv = 10 ÷ (5/10 + 5/1) = 10 ÷ 5.5 ≈ 1.82 m/day.",
+   "calc": true},
+  {"id": "src-gw-a1-q10", "doc": "a1", "no": 10, "t": "gwvv108", "tt": "النفاذية والتوصيل الهيدروليكي", "tr": "groundwater", "lvl": 1,
+   "q": "Which is the most defensible engineering use of the Hazen grain-size relation for estimating K?",
+   "o": ["Use it for all clays without testing", "Treat it as an unconditional replacement for pumping tests", "Apply it within its suitable granular-soil range and verify important designs with tests", "Use it to calculate specific yield directly"], "a": 2,
+   "hint": "اختر الاستخدام الهندسي الصحيح للعلاقة التجريبية، مع الانتباه لحدود صلاحيتها.",
+   "ans": null, "calc": false}
+ ],
+ "review": [
+  {"doc": "a1", "no": 4, "why": "الإجابة النموذجية (سبب انضغاط الهيكل وتمدد المياه) لم تُنقل بعد من شرح أوراق المراجعة؛ الاختيار الصحيح مثبت، والسبب مطلوب من المصدر لا من عندنا."},
+  {"doc": "a1", "no": 5, "why": "الإجابة النموذجية (تعريف D10) تحتاج نقل نص الشرح من أوراق المراجعة."},
+  {"doc": "a1", "no": 6, "why": "الإجابة النموذجية (علاقة K باللزوجة) تحتاج نقل الصيغة كما وردت في المصدر."},
+  {"doc": "a1", "no": 10, "why": "الإجابة النموذجية (حدود صلاحية علاقة Hazen) تحتاج نقل نص الشرح من أوراق المراجعة."}
+ ]
+};
