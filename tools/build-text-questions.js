@@ -71,7 +71,12 @@ function build(t, id) {
   blocks.forEach(b => {
     if (b.kind === "sentence") {
       const m = DEF.exec(b.text);
-      if (m) defs.push({ term: m[1].replace(/^[«"']|[»"']$/g, ""), pred: m[2].replace(/[.؟]$/, ""), b });
+      if (m) {
+        const term = m[1].replace(/^[«"']|[»"']$/g, "").trim();
+        const deictic = /^(هذا|هذه|ذلك|تلك|هو|هي|هم|كل|بعض|هؤلاء)\b/.test(term) || /\b(الذي|التي|الذين)\b/.test(term);
+        const pred = m[2].replace(/[.؟]$/, "").trim();
+        if (!deictic && term.length <= 40 && pred.length <= 90) defs.push({ term, pred, b });
+      }
       const n = NUM.exec(b.text);
       if (n) nums.push({ num: n[0], value: n[1], unit: n[2], b });
     } else if (b.kind === "rule") {
@@ -81,13 +86,21 @@ function build(t, id) {
     }
   });
 
+  const pick = (cands, answer) => {
+    const a = clean(answer).length;
+    return cands.map(clean)
+      .filter((c, i) => c && c.length <= 90 && c !== clean(answer) &&
+        c.indexOf(clean(answer)) === -1 && clean(answer).indexOf(c) === -1)
+      .sort((x, y) => Math.abs(x.length - a) - Math.abs(y.length - a))
+      .slice(0, 3);
+  };
   const push = (q, correct, wrongs, src) => {
     const answer = clean(correct);
     if (!answer || answer.length < 3) return;
     const stem = clean(q);
     if (count(stem, answer) > 0) return;            /* the answer is in the stem */
     if (count(text, answer) < 1) return;            /* the answer is not in the chapter */
-    const opts = [answer].concat(wrongs.map(clean).filter(w => w && w !== answer));
+    const opts = [answer].concat(pick(wrongs, answer));
     const uniq = [];
     opts.forEach(o => { if (uniq.indexOf(o) === -1) uniq.push(o); });
     if (uniq.length < 3) return;
