@@ -5,30 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>فهرس المحاكيات التدريسية</title>
 <style>
-:root{--navy:#0a2540;--blue:#14618f;--sky:#5eb3e4;--teal:#12b5b0;--bg:#eef4f8}
+:root{--navy:#F2F7F8;--blue:#55D6D2;--sky:#9BE7E4;--teal:#0D9488;--bg:#081827;--surface:#0B2132;--line:#1E3B4E;--ink-2:#A9C2CE}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--navy);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
-header{background:linear-gradient(135deg,#0a2540,#123f63 60%,#14618f);color:#fff;padding:22px 18px 18px}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(1100px 620px at 82% -12%, rgba(85,214,210,.10), transparent 62%),linear-gradient(to right, rgba(120,190,215,.05) 1px, transparent 1px),linear-gradient(to bottom, rgba(120,190,215,.05) 1px, transparent 1px);background-size:auto,64px 64px,64px 64px;color:var(--navy);font-family:"Plex Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+header{background:linear-gradient(180deg, rgba(18,59,85,.9), rgba(8,24,39,.9));color:#F2F7F8;border-bottom:1px solid var(--line);padding:22px 18px 18px}
 header h1{margin:0 0 6px;font-size:21px;font-weight:700}
 header p{margin:0;font-size:13px;color:#cfe3f0}
 main{max-width:1100px;margin:0 auto;padding:16px}
-.card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d7e3ec;border-radius:12px;padding:12px 14px;margin:0 0 10px}
-.num{flex:0 0 42px;height:42px;border-radius:10px;background:#e8f2f8;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.card{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(14,42,62,.92),rgba(11,33,50,.92));border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 10px;position:relative}
+.num{flex:0 0 42px;height:42px;border-radius:10px;background:rgba(85,214,210,.10);border:1px solid rgba(85,214,210,.35);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;font-family:"JetBrains Mono",ui-monospace,monospace}
 .body{flex:1 1 auto;min-width:0}
-.body h2{margin:0;font-size:15px;font-weight:700}
-.body p{margin:2px 0 0;font-size:12.5px;color:#4a6473}
-.open{flex:0 0 auto;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:9px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.open:hover{background:#eaf4fa}
-.open[aria-pressed="true"]{background:var(--blue);color:#fff}
+.body h2{margin:0;font-size:15px;font-weight:700;color:#F2F7F8}
+.body p{margin:3px 0 0;font-size:12.5px;color:var(--ink-2)}
+.open{flex:0 0 auto;border:1px solid rgba(85,214,210,.55);background:rgba(85,214,210,.08);color:var(--blue);border-radius:9px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .18s ease}
+.open:hover{background:rgba(85,214,210,.18)}
+.open[aria-pressed="true"]{background:var(--blue);color:#06202B}
 .open:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #stage{margin:14px 0 0}
-#frameWrap{display:none;background:#fff;border:1px solid #d7e3ec;border-radius:12px;overflow:hidden}
+#frameWrap{display:none;background:#F4F9FC;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 #frameWrap.on{display:block}
-#frameBar{display:flex;align-items:center;justify-content:space-between;background:#f4f9fc;padding:8px 12px;border-bottom:1px solid #d7e3ec}
-#frameBar span{font-size:13px;font-weight:700}
-#frameBar button{border:1px solid #b9cddb;background:#fff;border-radius:8px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
+#frameBar{display:flex;align-items:center;justify-content:space-between;background:#0E2A3E;padding:8px 12px;border-bottom:1px solid var(--line)}
+#frameBar span{font-size:13px;font-weight:700;color:#F2F7F8}
+#frameBar button{border:1px solid rgba(85,214,210,.5);background:rgba(85,214,210,.10);color:#55D6D2;border-radius:8px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
 iframe{display:block;width:100%;height:min(78vh,900px);border:0;background:#fff}
-.note{margin:16px 0 28px;font-size:12px;color:#5b7280}
+.note{margin:16px 0 28px;font-size:12px;color:var(--ink-2)}
 @media (max-width:520px){.card{flex-wrap:wrap}.body{flex-basis:calc(100% - 54px)}.open{width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>

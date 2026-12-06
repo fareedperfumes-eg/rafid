@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /* ---------------------------------------------------------------- shared */
-.ex-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 4px}
+.ex-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 4px}
 .ex-stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
 .ex-stat b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brand-d)}
 .ex-stat span{font-size:12.5px;color:var(--ink-3)}
@@ -160,14 +160,14 @@
 /* ------------------------------------------------------------ responsive */
 @media (max-width:900px){
   .ex-grid{grid-template-columns:1fr}
-  .ex-stats{grid-template-columns:repeat(3,1fr)}
+  .ex-stats{grid-template-columns:repeat(2,1fr)}
   .ex-weak-list{grid-template-columns:1fr}
   .ex-result-card{padding:18px}
   .ex-score-big{border-inline-end:0;padding-inline-end:0;min-width:auto;flex-direction:row;gap:10px;align-items:baseline}
   .ex-pct{font-size:36px}
 }
 @media (max-width:640px){
-  .ex-stats{grid-template-columns:1fr}
+  .ex-stats{grid-template-columns:repeat(2,1fr)}
   .ex-stat b{font-size:20px}
   .ex-run-head{padding:14px 0 12px;position:static}
   .ex-run-top{flex-wrap:wrap}

@@ -30,7 +30,10 @@
 <script defer src="assets/js/covers.js"></script>
 <script defer src="assets/js/motion.js"></script>
 <script>
-  document.getElementById("fx").innerHTML = App.math("h_f = f · (L/D) · v^(2/3) · Re_{x} + C_p · S^(1/2)");
+  /* core.js is deferred, so it runs after this tag: wait for the document */
+  document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("fx").innerHTML = App.math("h_f = f · (L/D) · v^(2/3) · Re_{x} + C_p · S^(1/2)");
+  });
 </script>
 </body>
 </html>
