@@ -49,6 +49,10 @@ button.ghost{background:#fff;color:var(--blue)}
 button:hover{filter:brightness(1.07)}
 .playrow{display:flex;gap:7px;align-items:center;margin-top:2px;flex-wrap:wrap}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
+.limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
+.limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -64,6 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="تصميم القنوات: المقطع الهيدروليكي الأمثل مقابل تصرف مطلوب - رسم تفاعلي"></canvas></div>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> الحل يفترض مقطعاً أمثل حراً بلا قيود تنفيذية؛ إذا طلع عرض القاع صغيراً جداً فقد لا يكون المقطع قابلاً للحفر أو التبطين عملياً.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -103,14 +108,14 @@ var SIM = window.SIM = {
     {key:'Q',  label:'التصرف المطلوب Q', unit:'m³/s', min:1, max:120, step:1, value:25},
     {key:'n',  label:'خشونة مانينغ n', unit:'-', min:0.010, max:0.040, step:0.001, value:0.020},
     {key:'S0', label:'ميل القاع S₀', unit:'m/m', min:0.0001, max:0.0100, step:0.0001, value:0.0015},
-    {key:'z',  label:'ميل الجوانب z', unit:'-', min:0, max:3, step:0.1, value:1.5}
+    {key:'z',  label:'ميل الجوانب z (أفقي:رأسي)', unit:'-', min:0, max:3, step:0.1, value:1.5}
   ],
   readouts: [
     {key:'y', label:'العمق الأمثل y', suffix:'m', digits:3},
     {key:'b', label:'عرض القاع b', suffix:'m', digits:3},
     {key:'A', label:'المساحة A', suffix:'m²', digits:2},
     {key:'P', label:'المحيط المبلول P', suffix:'m', digits:2},
-    {key:'R', label:'نصف القطر R', suffix:'m', digits:3},
+    {key:'R', label:'نصف القطر الهيدروليكي R', suffix:'m', digits:3},
     {key:'V', label:'السرعة V', suffix:'m/s', digits:3},
     {key:'Pr', label:'محيط مقطع تقليدي (b = 3y) بنفس المساحة', suffix:'m', digits:2},
     {key:'save', label:'توفير المحيط المبلول', suffix:'%', digits:1},
@@ -333,6 +338,8 @@ var SIM = window.SIM = {
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
   var cells = {};
@@ -371,6 +378,13 @@ var SIM = window.SIM = {
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
         : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 

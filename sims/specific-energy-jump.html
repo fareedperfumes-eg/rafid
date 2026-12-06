@@ -49,6 +49,10 @@ button.ghost{background:#fff;color:var(--blue)}
 button:hover{filter:brightness(1.07)}
 .playrow{display:flex;gap:7px;align-items:center;margin-top:2px;flex-wrap:wrap}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
+.limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
+.limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -64,6 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="الطاقة النوعية والقفزة الهيدروليكية: العمقان المترافقان - رسم تفاعلي"></canvas></div>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> لو الماء الخلفي أقل من العمق المترافق، القفزة تتجرف خارج الحوض ولن تجدها في مكان ثابت.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -87,7 +92,7 @@ y₂( y(x_j) ) = y_t</div></div>
     <ul class="asm">
             <li>مقطع مستطيل بعرض وحدة، وقاع أفقي (S₀ = 0)، وسريان ثابت، وسرعة منتظمة في كل مقطع.</li>
       <li>القفزة تُعامَل كتحوّل عند مقطع واحد؛ طول القفزة في الرسم تقريبي (نحو خمسة أضعاف فرق العمق) ولا يدخل في الحساب.</li>
-      <li>المجرى السريع يُحسب بمانينج مع تقريب القناة العريضة (R_h ≈ y).</li>
+      <li>المجرى السريع يُحسب بمانينغ مع تقريب القناة العريضة (R_h ≈ y).</li>
       <li>العمقان y₁ و y₂ هما العمقان المترافقان لنفس التصرف النوعي؛ منحنى الطاقة النوعية مرسوم لنفس q.</li>
       <li>إن كان الماء الخلفي أعلى من العمق المترافق عند البوابة فالقفزة تُغرق وتلتصق بالبوابة، وإن كان أقل من الحرج فلا قفزة مستقرة.</li>
       <li>الانقباض عند البوابة والتهوية والتخلخل الهوائي وتفاصيل الدوّامات خارج النموذج.</li>
@@ -105,7 +110,7 @@ var SIM = window.SIM = {
     {key:'q',  label:'التصرف النوعي q', unit:'m²/s', min:0.20, max:4.00, step:0.05, value:1.20},
     {key:'y1', label:'عمق السريان السريع y₁', unit:'m', min:0.05, max:0.60, step:0.01, value:0.20},
     {key:'yt', label:'عمق الماء الخلفي y_t', unit:'m', min:0.60, max:1.40, step:0.01, value:1.00},
-    {key:'n',  label:'خشونة مانينج n', unit:'-', min:0.010, max:0.025, step:0.001, value:0.014}
+    {key:'n',  label:'خشونة مانينغ n', unit:'-', min:0.010, max:0.025, step:0.001, value:0.014}
   ],
   readouts: [
     {key:'Fr1', label:'رقم فرود الداخل Fr₁', digits:2},
@@ -427,6 +432,8 @@ var SIM = window.SIM = {
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
   var cells = {};
@@ -465,6 +472,13 @@ var SIM = window.SIM = {
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
         : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 

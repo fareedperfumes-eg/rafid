@@ -51,6 +51,8 @@ button:hover{filter:brightness(1.07)}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 .limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
 .limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -66,7 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="منحنى السطح المائي خلف بوابة: من السريان الهادئ إلى السريع - رسم تفاعلي"></canvas></div>
-    <p class="limit"><span>حدود النموذج:</span> الحساب يفترض مقطعاً مستطيلاً وقاعاً أفقياً وخشونة ثابتة؛ قرب العمق الحرج يصبح المنحنى حساساً جداً لأي تغيير صغير.</p>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> الحساب يفترض مقطعاً مستطيلاً وقاعاً أفقياً وخشونة ثابتة؛ قرب العمق الحرج يصبح المنحنى حساساً جداً لأي تغيير صغير.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -79,9 +81,9 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
     <div class="eq"><div class="d">معادلة السطح المائي المتدرّج (GVF) لقناة مستطيلة، وهي المعادلة التي يُحلّها النموذج عددياً:</div><div class="fx">dy/dx = (S₀ − S_f) / (1 − Fr²)
 Fr² = V² / (g·y)
 V = q / y</div></div>
-<div class="eq"><div class="d">ميل الطاقة بمعادلة مانينج، والمحيط المبلول ونصف القطر الهيدروليكي:</div><div class="fx">S_f = (n·V)² / R_h^(4/3)
+<div class="eq"><div class="d">ميل الطاقة بمعادلة مانينغ، والمحيط المبلول ونصف القطر الهيدروليكي:</div><div class="fx">S_f = (n·V)² / R_h^(4/3)
 R_h = A / P = (b·y) / (b + 2y)</div></div>
-<div class="eq"><div class="d">العمق الطبيعي من معادلة مانينج، والعمق الحرج للقناة المستطيلة:</div><div class="fx">Q = (1/n)·A·R_h^(2/3)·√S₀
+<div class="eq"><div class="d">العمق الطبيعي من معادلة مانينغ، والعمق الحرج للقناة المستطيلة:</div><div class="fx">Q = (1/n)·A·R_h^(2/3)·√S₀
 y_c = (q² / g)^(1/3)</div></div>
 <div class="eq"><div class="d">عمق ما بعد القفزة (العمق المترافق) من زخم المقطع، ويُستخدم لتحديد موضع القفزة:</div><div class="fx">y₂/y₁ = ½·( √(1 + 8·Fr₁²) − 1 )</div></div>
 <div class="eq"><div class="d">الطاقة النوعية في أي مقطع:</div><div class="fx">E = y + q² / (2·g·y²)</div></div>
@@ -91,7 +93,7 @@ y_c = (q² / g)^(1/3)</div></div>
     <h2 style="margin-top:4px">الافتراضات وحدود النموذج</h2>
     <ul class="asm">
             <li>قناة مستطيلة المقطع، منتظمة الميل والخشونة، وتصرف ثابت (steady) موزّع بانتظام.</li>
-      <li>معامل مانينج n ثابت على طول القناة، والسريان أحادي البعد (توزيع سرعة منتظم).</li>
+      <li>معامل مانينغ n ثابت على طول القناة، والسريان أحادي البعد (توزيع سرعة منتظم).</li>
       <li>البوابة عند نهاية القناة تعمل كتحكّم: العمق عندها يُعطى من المستخدم، والمنحنى يُحسب صعوداً في اتجاه المنبع.</li>
       <li>المنحنى يُحسب بطريقة الفروق المحدودة (رونج-كوتا) على طول 200 m، والمسافة المذكورة هي طول تأثر المنحنى حتى العمق الطبيعي.</li>
       <li>مقاومة الهواء والانحناءات والقفزة نفسها (طولها) خارج النموذج؛ القفزة تُعامَل كتحوّل لحظي في المقطع.</li>
@@ -109,7 +111,7 @@ var SIM = window.SIM = {
     {key:'Q',  label:'التصرف Q', unit:'m³/s', min:0.5, max:20, step:0.1, value:6.0},
     {key:'b',  label:'عرض القناة b', unit:'m', min:1, max:10, step:0.1, value:4.0},
     {key:'S0', label:'ميل القاع S₀', unit:'-', min:0.0002, max:0.0100, step:0.0001, value:0.0010},
-    {key:'n',  label:'خشونة مانينج n', unit:'-', min:0.010, max:0.035, step:0.001, value:0.015},
+    {key:'n',  label:'خشونة مانينغ n', unit:'-', min:0.010, max:0.035, step:0.001, value:0.015},
     {key:'yg', label:'العمق عند البوابة y_g', unit:'m', min:0.10, max:2.50, step:0.01, value:1.20}
   ],
   readouts: [
@@ -167,6 +169,10 @@ var SIM = window.SIM = {
     else type='M2 (سريان هادئ فوق الحرج)';
     return {type:type, yn:yn, yc:yc, Fr:Frg, yup:yup, dyn:yup-yn, xj:jump?jump.x:NaN, E:E,
             pts:pts, jump:jump, blocked:blocked};
+  },
+  limitCheck: function(P,R){
+    if(R.blocked) return 'المنحنى وصل إلى العمق الحرج عند نهاية الطول المحسوب، فالمعادلة (اللي بتفترض تدرّجاً تدريجياً) مش صالحة بعد النقطة دي.';
+    return null;
   },
   draw: function(ctx,W,Hh,P,R,ts){
     ctx.clearRect(0,0,W,Hh);
@@ -410,6 +416,8 @@ var SIM = window.SIM = {
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
   var cells = {};
@@ -448,6 +456,13 @@ var SIM = window.SIM = {
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
         : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 

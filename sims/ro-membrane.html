@@ -51,6 +51,8 @@ button:hover{filter:brightness(1.07)}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 .limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
 .limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -66,7 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="تحلية المياه بالتناضح العكسي: الغشاء والضغط والملوحة - رسم تفاعلي"></canvas></div>
-    <p class="limit"><span>حدود النموذج:</span> الحساب يفترض غشاءً نظيفاً وتركيزاً متجانساً على السطح. لو تكون ترسيب (scaling) أو انسداد، أو زاد تركيز الراجع قرب حد التشبّع، فالغشاء يحتاج ضغطاً أعلى والتدفق المحسوب هنا يبقى تقديراً متفائلاً.</p>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> الحساب يفترض غشاءً نظيفاً وتركيزاً متجانساً على السطح. لو تكون ترسيب (scaling) أو انسداد، أو زاد تركيز الراجع قرب حد التشبّع، فالغشاء يحتاج ضغطاً أعلى والتدفق المحسوب هنا يبقى تقديراً متفائلاً.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -117,10 +119,10 @@ var SIM = window.SIM = {
     {key:'Cp', label:'ملوحة الناتج C_p', suffix:'mg/L', digits:1},
     {key:'Cc', label:'ملوحة الراجع C_c', suffix:'mg/L', digits:1},
     {key:'pi', label:'الضغط الأسموزي π', suffix:'bar', digits:2},
-    {key:'ndp', label:'صافي ضغط الدفع', suffix:'bar', digits:2},
+    {key:'ndp', label:'صافي ضغط الدفع NDP', suffix:'bar', digits:2},
     {key:'J', label:'تدفق الغشاء J', suffix:'L/m²·h', digits:2},
-    {key:'Am', label:'مساحة الغشاء المطلوبة', suffix:'m²', digits:1},
-    {key:'sec', label:'الطاقة النوعية', suffix:'kWh/m³', digits:2},
+    {key:'Am', label:'مساحة الغشاء المطلوبة A_m', suffix:'m²', digits:1},
+    {key:'sec', label:'الطاقة النوعية SEC', suffix:'kWh/m³', digits:2},
     {key:'state', label:'حالة التشغيل', text:true}
   ],
   compute: function(P){
@@ -139,6 +141,11 @@ var SIM = window.SIM = {
     else if(Cc>3000) st='الراجع مالح جداً: خطر ترسيب على الغشاء';
     else st='التشغيل ممكن';
     return {Qp:Qp, Qc:Qc, Cp:Cp, Cc:Cc, pi:pi, ndp:ndp, J:J, Am:Am, sec:sec, state:st};
+  },
+  limitCheck: function(P,R){
+    if(R.ndp<=0) return 'الضغط الأسموزي π = '+G.fmt(R.pi,2)+' bar أكبر من الضغط المسلّط P = '+G.fmt(P.P,1)+' bar، فالغشاء مش بينتج ماء والتدفق المفروض صفر.';
+    if(R.Cc>3000) return 'ملوحة الراجع C_c = '+G.fmt(R.Cc,0)+' mg/L عالية جداً، وفوق حد التشبّع المتوقع فهنا الترسيب هو اللي يحكم التشغيل مش الغشاء.';
+    return null;
   },
   draw: function(ctx,W,Hh,P,R,ts){
     ctx.clearRect(0,0,W,Hh);
@@ -359,6 +366,8 @@ var SIM = window.SIM = {
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
   var cells = {};
@@ -397,6 +406,13 @@ var SIM = window.SIM = {
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
         : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 

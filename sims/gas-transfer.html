@@ -51,6 +51,8 @@ button:hover{filter:brightness(1.07)}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 .limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
 .limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -66,7 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="انتقال الغازات في الماء: كيف يقترب التركيز من التشبّع - رسم تفاعلي"></canvas></div>
-    <p class="limit"><span>حدود النموذج:</span> النموذج يفترض أن تركيز التشبّع C_s ثابت. لو ارتفعت الحرارة أو زادت الملوحة أو تغيّر ضغط الهواء، فالقيمة الحقيقية للتشبّع تنزل، والمنحنى يقترب من رقم أقل مما تراه هنا.</p>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> النموذج يفترض أن تركيز التشبّع C_s ثابت. لو ارتفعت الحرارة أو زادت الملوحة أو تغيّر ضغط الهواء، فالقيمة الحقيقية للتشبّع تنزل، والمنحنى يقترب من رقم أقل مما تراه هنا.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -108,12 +110,12 @@ var SIM = window.SIM = {
   ],
   readouts: [
     {key:'C', label:'التركيز عند الزمن t', suffix:'mg/L', digits:2},
-    {key:'pct', label:'نسبة التشبّع', suffix:'%', digits:1},
+    {key:'pct', label:'نسبة التشبّع S', suffix:'%', digits:1},
     {key:'def', label:'نسبة النقص المتبقي', suffix:'%', digits:1},
-    {key:'t90', label:'زمن 90 % من الفرق', suffix:'h', digits:2},
-    {key:'mdot', label:'الكتلة المذابة', suffix:'kg/h', digits:3},
+    {key:'t90', label:'زمن 90 % من الفرق t₉₀', suffix:'h', digits:2},
+    {key:'mdot', label:'الكتلة المذابة ṁ', suffix:'kg/h', digits:3},
     {key:'td', label:'زمن المكوث V/Q', suffix:'h', digits:2},
-    {key:'note', label:'ملاحظة', text:true}
+    {key:'note', label:'حالة الاقتراب من التشبّع', text:true}
   ],
   compute: function(P){
     var C=P.Cs-(P.Cs-P.C0)*Math.exp(-P.kla*P.t);
@@ -124,6 +126,10 @@ var SIM = window.SIM = {
     var td=P.V/P.Q;
     var note = (P.t>=t90) ? 'وصل الحوض إلى 90 % من الفرق' : 'لم يصل بعد إلى 90 % من الفرق';
     return {C:C, pct:pct, def:def, t90:t90, mdot:mdot, td:td, note:note};
+  },
+  limitCheck: function(P,R){
+    if(P.C0>=P.Cs) return 'التركيز الابتدائي C₀ = '+G.fmt(P.C0,1)+' mg/L مش أقل من التشبّع C_s = '+G.fmt(P.Cs,1)+' mg/L، فالماء فوق التشبّع والمنحنى المفروض ينزل مش يطلع.';
+    return null;
   },
   draw: function(ctx,W,Hh,P,R,ts){
     ctx.clearRect(0,0,W,Hh);
@@ -346,6 +352,8 @@ var SIM = window.SIM = {
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
   var cells = {};
@@ -384,6 +392,13 @@ var SIM = window.SIM = {
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
         : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 

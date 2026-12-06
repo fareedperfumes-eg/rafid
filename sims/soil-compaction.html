@@ -51,6 +51,8 @@ button:hover{filter:brightness(1.07)}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 .limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
 .limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -66,7 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="دمك التربة: منحنى الرص ودرجة الدمك والفراغات - رسم تفاعلي"></canvas></div>
-    <p class="limit"><span>حدود النموذج:</span> المنحنى قطع مكافئ تقديري حول الرطوبة المثلى، وليس نتيجة اختبار رص حقيقي. لو كانت التربة حصوية أو مختلفة التدرج، أو تكرر الرص بطاقة أعلى، فالقمة تنتقل لموضع آخر.</p>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> المنحنى قطع مكافئ تقديري حول الرطوبة المثلى، وليس نتيجة اختبار رص حقيقي. لو كانت التربة حصوية أو مختلفة التدرج، أو تكرر الرص بطاقة أعلى، فالقمة تنتقل لموضع آخر.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -102,8 +104,8 @@ var SIM = window.SIM = {
   aspect: 0.62,
   controls: [
     {key:'Gs', label:'الوزن النوعي G_s', unit:'-', min:2.55, max:2.8, step:0.01, value:2.68},
-    {key:'omc', label:'الرطوبة المثلى OMC', unit:'%', min:8, max:25, step:0.5, value:14},
-    {key:'gdmax', label:'الكثافة الجافة العظمى', unit:'kN/m³', min:15, max:22, step:0.1, value:19},
+    {key:'omc', label:'الرطوبة المثلى OMC (w_opt)', unit:'%', min:8, max:25, step:0.5, value:14},
+    {key:'gdmax', label:'الكثافة الجافة العظمى γ_d,max', unit:'kN/m³', min:15, max:22, step:0.1, value:19},
     {key:'w', label:'المحتوى المائي w', unit:'%', min:4, max:30, step:0.5, value:14}
   ],
   readouts: [
@@ -112,7 +114,7 @@ var SIM = window.SIM = {
     {key:'zav', label:'الكثافة عند الفراغات الصفرية', suffix:'kN/m³', digits:3},
     {key:'e', label:'نسبة الفراغات e', digits:4},
     {key:'S', label:'درجة التشبّع S', suffix:'%', digits:1},
-    {key:'air', label:'نسبة الهواء في الفراغات', suffix:'%', digits:1},
+    {key:'airt', label:'نسبة الهواء في الفراغات', text:true},
     {key:'state', label:'حالة النقطة', text:true}
   ],
   compute: function(P){
@@ -121,12 +123,17 @@ var SIM = window.SIM = {
     var zav=P.Gs*9.81/(1+wf*P.Gs);
     var e=P.Gs*9.81/Math.max(gd,1e-6)-1;
     var S=wf*P.Gs/Math.max(e,1e-6);
-    var air=(1-Math.min(S,1))*100;
+    var air=(1-S)*100;
+    var airt=(S>=1)? '—  (الفراغات مشبعة)' : G.fmt(air,1)+' %';
     var st;
     if(gd>zav) st='نقطة مستحيلة: الكثافة أعلى من خط الفراغات الصفرية';
     else if(S>1) st='التربة مشبعة تماماً: لا هواء في الفراغات';
     else st='نقطة ممكنة داخل منحنى الرص';
-    return {gd:gd, dc:100*gd/P.gdmax, zav:zav, e:e, S:100*S, air:air, state:st};
+    return {gd:gd, dc:100*gd/P.gdmax, zav:zav, e:e, S:100*S, air:air, airt:airt, state:st};
+  },
+  limitCheck: function(P,R){
+    if(R.gd>R.zav) return 'الكثافة الجافة '+G.fmt(R.gd,3)+' kN/m³ أعلى من خط الفراغات الصفرية '+G.fmt(R.zav,3)+' kN/m³ عند نفس الرطوبة، وده مش ممكن فيزيائياً.';
+    return null;
   },
   draw: function(ctx,W,Hh,P,R,ts){
     ctx.clearRect(0,0,W,Hh);
@@ -345,6 +352,8 @@ var SIM = window.SIM = {
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
   var cells = {};
@@ -383,6 +392,13 @@ var SIM = window.SIM = {
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
         : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 

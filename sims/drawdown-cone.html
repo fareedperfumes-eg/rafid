@@ -51,6 +51,8 @@ button:hover{filter:brightness(1.07)}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 .limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
 .limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -66,7 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="مخروط الهبوط حول بئر مضخة: حل ثايس غير المستقر - رسم تفاعلي"></canvas></div>
-    <p class="limit"><span>حدود النموذج:</span> حل ثايس لا يصلح للأزمنة القصيرة جداً (أقل من يوم) ولا عندما يصبح الهبوط كبيراً بالنسبة لسمك الخزان.</p>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> حل ثايس لا يصلح للأزمنة القصيرة جداً (أقل من يوم) ولا عندما يصبح الهبوط كبيراً بالنسبة لسمك الخزان.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -104,7 +106,7 @@ var SIM = window.SIM = {
   aspect: 0.60,
   controls: [
     {key:'Q', label:'معدل الضخ Q', unit:'m³/d', min:100, max:5000, step:50, value:1500},
-    {key:'T', label:'الموصلية T', unit:'m²/d', min:50, max:2000, step:10, value:500},
+    {key:'T', label:'الناقلية T (الموصلية × سمك الطبقة)', unit:'m²/d', min:50, max:2000, step:10, value:500},
     {key:'lS', label:'لوغاريتم معامل الخزن log₁₀ S', unit:'-', min:-4.0, max:-0.7, step:0.05, value:-3.0},
     {key:'t', label:'زمن الضخ t', unit:'d', min:0.5, max:365, step:0.5, value:30},
     {key:'rw', label:'نصف قطر البئر r_w', unit:'m', min:0.10, max:0.50, step:0.01, value:0.20}
@@ -371,6 +373,8 @@ var SIM = window.SIM = {
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
   var cells = {};
@@ -409,6 +413,13 @@ var SIM = window.SIM = {
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
         : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 

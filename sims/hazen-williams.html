@@ -49,6 +49,10 @@ button.ghost{background:#fff;color:var(--blue)}
 button:hover{filter:brightness(1.07)}
 .playrow{display:flex;gap:7px;align-items:center;margin-top:2px;flex-wrap:wrap}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
+.limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
+.limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -64,6 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="هازن-ويليامز في مقابل دارسي-فايسباخ: أين تختلف الطريقتان - رسم تفاعلي"></canvas></div>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> هازن-ويليامز معادلة تجريبية لمياه باردة في أنابيب بسرعة 0.3–3 m/s؛ خارج هذا المدى يزيد الفرق عن دارسي-فايسباخ.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -77,7 +82,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 <div class="eq"><div class="d">معادلة دارسي-فايسباخ بنفس المدخلات، ومعامل الاحتكاك من سوايمي-جاين:</div><div class="fx">h_DW = f · (L/D) · V²/(2g)
 f = 0.25 / [ log₁₀( ε/(3.7·D) + 5.74/Re^0.9 ) ]²</div></div>
 <div class="eq"><div class="d">الفرق النسبي بين الطريقتين:</div><div class="fx">Δ% = 100 · (h_HW − h_DW) / h_DW</div></div>
-<div class="eq"><div class="d">الميل الهيدروليكي بالطريقتين:</div><div class="fx">i = h / L</div></div>
+<div class="eq"><div class="d">التدرّج الهيدروليكي بالطريقتين:</div><div class="fx">i = h / L</div></div>
   </section>
 
   <section class="eqs">
@@ -90,7 +95,7 @@ f = 0.25 / [ log₁₀( ε/(3.7·D) + 5.74/Re^0.9 ) ]²</div></div>
     </ul>
   </section>
 
-  <footer>رافد · هازن-ويليامز في مقابل دارسي-فايسباخ: أين تختلف الطريقتان</footer>
+  <footer>رافد · هازن-ويليامز في مقابل دارسي-فايسباخ: أين تختلف الطريقتان · يعمل محلياً في المتصفح: ملف واحد، بدون سيرفر وبدون أي طلب شبكة</footer>
 </div>
 <script>
 
@@ -110,8 +115,8 @@ var SIM = window.SIM = {
     {key:'diff', label:'الفرق النسبي', suffix:'%', digits:1},
     {key:'V',  label:'سرعة الماء V', suffix:'m/s', digits:2},
     {key:'f',  label:'معامل الاحتكاك f', digits:4},
-    {key:'iHW', label:'الميل i (هازن-ويليامز)', suffix:'m/m', digits:5},
-    {key:'iDW', label:'الميل i (دارسي)', suffix:'m/m', digits:5},
+    {key:'iHW', label:'التدرّج i (هازن-ويليامز)', suffix:'m/m', digits:5},
+    {key:'iDW', label:'التدرّج i (دارسي)', suffix:'m/m', digits:5},
     {key:'note', label:'أعلى قيمة للفقد', text:true}
   ],
   compute: function(P){
@@ -255,7 +260,7 @@ var SIM = window.SIM = {
     if (c.options) {
       var lb0 = document.createElement('label'); lb0.className = 'lb'; lb0.textContent = c.label;
       var seg = document.createElement('div'); seg.className = 'seg';
-      var st = { value: c.value, spec: c };
+      var st = { value: c.value, spec: c, box: seg };
       c.options.forEach(function (o) {
         var l = document.createElement('label');
         var r = document.createElement('input'); r.type = 'radio'; r.name = 'seg_' + c.key; r.value = o.v;
@@ -291,7 +296,7 @@ var SIM = window.SIM = {
     top.appendChild(lb); top.appendChild(un);
     d.appendChild(top); d.appendChild(row);
     host.appendChild(d);
-    inp[c.key] = { range: r, number: n, spec: c };
+    inp[c.key] = { range: r, number: n, spec: c, el: d };
   });
 
   /* ---------- time / play ---------- */
@@ -320,11 +325,24 @@ var SIM = window.SIM = {
   }
   function setVal(k, v) {
     var spec = inp[k].spec;
+    if (inp[k].seg) {
+      inp[k].seg.value = v;
+      var segEl = inp[k].seg.box.querySelectorAll('label');
+      for (var i = 0; i < segEl.length; i++) {
+        var r = segEl[i].querySelector('input');
+        var on = (r && r.value === v);
+        if (r) r.checked = on;
+        segEl[i].className = on ? 'on' : '';
+      }
+      sync(); return;
+    }
     v = Math.min(spec.max, Math.max(spec.min, v));
     inp[k].range.value = v; inp[k].number.value = (+v).toFixed(spec.step < 0.1 ? 3 : 2).replace(/0+$/, '').replace(/\.$/, '') || v;
     inp[k].number.value = v; sync();
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
+
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
 
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
@@ -351,6 +369,11 @@ var SIM = window.SIM = {
     S.controls.forEach(function (c) {
       P[c.key] = inp[c.key].seg ? inp[c.key].seg.value : +inp[c.key].range.value;
     });
+    S.controls.forEach(function (c) {
+      if (c.showIf && inp[c.key].el) {
+        inp[c.key].el.style.display = (P[c.showIf.key] === c.showIf.eq) ? '' : 'none';
+      }
+    });
     var R;
     try { R = S.compute(P); } catch (e) { R = {}; }
     lastR = R;
@@ -359,6 +382,13 @@ var SIM = window.SIM = {
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
         : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 

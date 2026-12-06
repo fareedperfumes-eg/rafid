@@ -51,6 +51,8 @@ button:hover{filter:brightness(1.07)}
 footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 .limit{margin:8px 2px 0;padding:9px 12px;background:#fff8ec;border:1px solid #f0dcb8;border-right:4px solid #b45309;border-radius:10px;font-size:12.5px;line-height:1.7;color:#5a4525}
 .limit span{font-weight:700;color:#8a4b07}
+.limit.on{background:#fdeceb;border-color:#e6b0ab;border-right-color:#c0392b;color:#6d1f18}
+.limit.on span{color:#a3251a}
 
 </style>
 </head>
@@ -66,7 +68,7 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
 
   <main class="stage">
     <div class="cvwrap"><canvas id="cv" role="img" aria-label="توجيه الفيضان بطريقة ماسكينجُم: كم تضعف القمة وكم تتأخر - رسم تفاعلي"></canvas></div>
-    <p class="limit"><span>حدود النموذج:</span> الطريقة خطية: لو الفيضان خرج عن الشكل المثلث، أو كان النهر واسع السهول ويتغير مقطعه أثناء الفيضان، فالنتيجة تقريبية ولا تصلح لتصميم منشأ.</p>
+    <p class="limit" id="limitCard"><span>حدود النموذج:</span> الطريقة خطية: لو الفيضان خرج عن الشكل المثلث، أو كان النهر واسع السهول ويتغير مقطعه أثناء الفيضان، فالنتيجة تقريبية ولا تصلح لتصميم منشأ.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
       <h2 style="margin:12px 0 6px">النتائج المحسوبة</h2>
@@ -83,6 +85,9 @@ C₀ + C₁ + C₂ = 1</div></div>
 C₁ = ( 0.5·Δt + K·X ) / D
 C₂ = ( K·(1−X) − 0.5·Δt ) / D
 D = K·(1−X) + 0.5·Δt</div></div>
+<div class="eq"><div class="d">قمة الموجة الداخلة I_p وقمة الموجة الخارجة O_p هما أعلى قيمة في المنحنيين، وتخفيف القمة يُقاس بينهما:</div><div class="fx">I_p = max I(t)
+O_p = max O(t)
+التخفيف = ( I_p − O_p ) / ( I_p − Q_b )</div></div>
 <div class="eq"><div class="d">شرط الاستقرار: يجب أن تقع خطوة الزمن بين الحدين التاليين وإلا خرجت معاملات سالبة:</div><div class="fx">2·K·X  ≤  Δt  ≤  2·K·(1 − X)</div></div>
   </section>
 
@@ -111,14 +116,14 @@ var SIM = window.SIM = {
     {key:'Tb', label:'قاعدة الزمن', unit:'h', min:6, max:72, step:1, value:24}
   ],
   readouts: [
-    {key:'Qpi', label:'قمة التصرف الداخل', suffix:'m³/s', digits:1},
-    {key:'Qpo', label:'قمة التصرف الخارج', suffix:'m³/s', digits:1},
+    {key:'Qpi', label:'قمة الموجة الداخلة I_p', suffix:'m³/s', digits:1},
+    {key:'Qpo', label:'قمة الموجة الخارجة O_p', suffix:'m³/s', digits:1},
     {key:'att', label:'نسبة تخفيف القمة', suffix:'%', digits:1},
     {key:'lag', label:'تأخر القمة', suffix:'h', digits:2},
-    {key:'Spk', label:'التخزين عند القمة', suffix:'m³', digits:0},
-    {key:'C0', label:'المعامل C₀', digits:4},
-    {key:'C1', label:'المعامل C₁', digits:4},
-    {key:'C2', label:'المعامل C₂', digits:4},
+    {key:'Spk', label:'التخزين عند القمة S_p', suffix:'m³', digits:0},
+    {key:'C0t', label:'المعامل C₀', text:true},
+    {key:'C1t', label:'المعامل C₁', text:true},
+    {key:'C2t', label:'المعامل C₂', text:true},
     {key:'ok', label:'حالة المعاملات', text:true}
   ],
   compute: function(P){
@@ -145,8 +150,18 @@ var SIM = window.SIM = {
     var att=100*(P.Qp-O[op])/Math.max(P.Qp-P.Qb,1e-9);
     var Spk=K*(X*I[op]+(1-X)*O[op])*3600;
     var ok = (C0>=0 && C1>=0 && C2>=0) ? 'المعاملات موجبة: التوجيه مستقر' : 'معامل سالب: اختر Δt بين '+G.fmt(2*K*X,2)+' و '+G.fmt(2*K*(1-X),2)+' h';
+    function co(v, edge){
+      var t=G.fmt(v,4);
+      if(Math.abs(v)<1e-9) return t+'  (على حد الاستقرار: '+(edge>0?'Δt = 2K·X':'Δt = 2K(1−X)')+')';
+      return t;
+    }
     return {Qpi:P.Qp, Qpo:O[op], att:att, lag:to-ti, Spk:Spk, C0:C0, C1:C1, C2:C2, ok:ok,
+            C0t:co(C0,-1), C1t:co(C1,0), C2t:co(C2,1),
             I:I, O:O, T:T2, ip:ip, op:op};
+  },
+  limitCheck: function(P,R){
+    if(R.C0<0 || R.C1<0 || R.C2<0) return 'خطوة الزمن Δt = '+G.fmt(P.dt,2)+' h بره شرط الاستقرار (من '+G.fmt(2*P.K*P.X,2)+' إلى '+G.fmt(2*P.K*(1-P.X),2)+' h)، فمعامل سالب والمنحنى بيتهز.';
+    return null;
   },
   draw: function(ctx,W,Hh,P,R,ts){
     ctx.clearRect(0,0,W,Hh);
@@ -364,6 +379,8 @@ var SIM = window.SIM = {
   }
   function step(dv) { setVal(tKey, (+inp[tKey].range.value) + dv); }
 
+  var LIMIT_BASE = (function(){ var el=document.getElementById('limitCard'); return el? el.innerHTML : ''; })();
+
   /* ---------- readouts ---------- */
   var outHost = document.getElementById('out');
   var cells = {};
@@ -402,6 +419,13 @@ var SIM = window.SIM = {
       cells[o.key].el.textContent = o.text ? String(val === undefined ? '' : val)
         : fmt(val, o.digits === undefined ? 2 : o.digits) + (o.suffix ? ' ' + o.suffix : '');
     });
+    var lc = document.getElementById('limitCard');
+    if (lc) {
+      var lmsg = null;
+      try { lmsg = S.limitCheck ? S.limitCheck(P, R) : null; } catch (e) { lmsg = null; }
+      if (lmsg) { lc.className = 'limit on'; lc.innerHTML = '<span>خارج نطاق النموذج:</span> ' + lmsg; }
+      else { lc.className = 'limit'; lc.innerHTML = LIMIT_BASE; }
+    }
     S.draw(ctx, W, H, P, R, perfNow());
   }
 
