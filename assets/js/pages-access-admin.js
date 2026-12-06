@@ -16,6 +16,7 @@
   }
 
   var state = null, me = null, users = [], note = "", loaded = false;
+  var q = "", statusFilter = "pending";
 
   function auth() { return window.RafidAuth.create({ store: window.RafidAuth.localStore("rafid.auth.v1") }); }
   async function load() {
@@ -66,14 +67,31 @@
         return '<div class="wrap ac"><h1>' + esc(T("طلبات فتح التخصصات", "Unlock requests")) + "</h1>" +
           '<div class="panel ac-card"><p class="ac-hint">' + esc(T("حسابك طالب، مش مشرف.", "Your account is a student, not an admin.")) + "</p></div></div>";
       }
-      var pending = state.requests.filter(function (r) { return r.status === "pending"; });
-      var decided = state.requests.filter(function (r) { return r.status !== "pending"; }).reverse();
+      var all = state.requests.slice();
+      var needle = q.trim().toLowerCase();
+      var matches = all.filter(function (r) {
+        if (statusFilter !== "all" && r.status !== statusFilter) return false;
+        if (!needle) return true;
+        var hay = [nameOf(r.studentId), trackName(r.trackId), r.note || "", r.reason || ""].join(" ").toLowerCase();
+        return hay.indexOf(needle) !== -1;
+      });
+      var pending = matches.filter(function (r) { return r.status === "pending"; });
+      var decided = matches.filter(function (r) { return r.status !== "pending"; }).reverse();
       return '<div class="wrap ac"><p class="kicker">' + esc(T("الإدارة", "Admin")) + "</p>" +
         "<h1>" + esc(T("طلبات فتح التخصصات", "Unlock requests")) + "</h1>" +
         '<p class="ac-local">' + esc(T(
           "ده محلي: الطلبات والقرارات على الجهاز ده بس، لأن مفيش سيرفر بعد. نفس الوحدة هتشتغل على السيرفر لما يوصل، واللي بيتغيّر هو المخزن.",
           "Local only: requests and decisions live on this device, because there is no server yet. The same module runs on the server later; only the store changes.")) + "</p>" +
         (note ? '<p class="ac-note">' + esc(note) + "</p>" : "") +
+        '<div class="arq-filter"><label class="ac-f"><span>' + esc(T("بحث", "Search")) + "</span>" +
+          '<input id="rqSearch" type="search" class="field" placeholder="' + esc(T("اسم الطالب أو التخصص أو السبب", "student, track or reason")) + '" value="' + esc(q) + '"></label>' +
+          '<label class="ac-f"><span>' + esc(T("الحالة", "Status")) + '</span><select id="rqStatus" class="field">' +
+            [["pending", T("معلّق", "pending")], ["approved", T("مقبول", "approved")], ["rejected", T("مرفوض", "rejected")], ["all", T("الكل", "all")]]
+              .map(function (o) { return '<option value="' + o[0] + '"' + (statusFilter === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") +
+          "</select></label></div>" +
+        '<p class="arq-count">' + esc(T("طلبات مطابقة", "matching requests")) + ": " + ltr(matches.length) +
+          " · " + esc(T("من", "of")) + " " + ltr(all.length) + "</p>" +
+        (matches.length ? "" : '<p class="ac-hint">' + esc(T("مفيش طلبات مطابقة للفلتر ده.", "No request matches this filter.")) + "</p>") +
         "<h2>" + esc(T("معلّق", "Pending")) + " (" + ltr(pending.length) + ")</h2>" +
         (pending.length ? '<ul class="cs-list">' + pending.map(requestRow).join("") + "</ul>"
           : '<p class="ac-hint">' + esc(T("مفيش طلبات معلّقة.", "No pending requests.")) + "</p>") +
@@ -102,6 +120,18 @@
           loaded = false; await load(); rerender();
         } catch (e) { note = e.message; rerender(); }
       }
+      var search = document.getElementById("rqSearch");
+      if (search) {
+        search.addEventListener("input", function () {
+          q = search.value;
+          rerender();
+          var again = document.getElementById("rqSearch");
+          if (again) { again.focus(); try { again.setSelectionRange(again.value.length, again.value.length); } catch (e) {} }
+        });
+      }
+      var sel = document.getElementById("rqStatus");
+      if (sel) sel.addEventListener("change", function () { statusFilter = sel.value; rerender(); });
+
       Array.prototype.forEach.call(document.querySelectorAll("[data-approve]"), function (b) {
         b.addEventListener("click", function () { decide(b.getAttribute("data-approve"), "approve"); });
       });

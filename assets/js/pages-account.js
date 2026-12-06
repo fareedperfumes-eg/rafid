@@ -119,7 +119,52 @@
       '<button class="btn ghost sm" id="doLogout">' + esc(T("خروج", "Sign out")) + "</button></div></div>";
   }
 
+  function dayOf(iso) {
+    var d = new Date(iso);
+    return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+  }
+
+  /* The printable paper is HTML, not the canvas image: the browser's own print
+     engine shapes the Arabic, embeds the font and writes real text into the
+     PDF, so the file stays sharp at any size and can be selected and searched.
+     It is built from the same RafidCertificate.lines() the PNG uses, so the two
+     cannot say different things. */
+  function printSheet(cert) {
+    var L = window.RafidCertificate.lines(cert, ar() ? "ar" : "en");
+    function pick(k) { return L.filter(function (x) { return x.k === k; })[0].value; }
+    var rows = L.filter(function (x) {
+      return ["university", "faculty", "year", "specialty", "date", "serial"].indexOf(x.k) !== -1;
+    });
+    var score = pick("score");
+    return '<div class="cert-sheet" id="certPrint" dir="' + (ar() ? "rtl" : "ltr") + '">' +
+      '<div class="cs-frame">' +
+        '<p class="cs-brand">' + esc(ar() ? "منصة مورد" : "MAWRID") + "</p>" +
+        '<p class="cs-tag">' + esc(ar() ? "حيث تصبح المياه هندسة" : "where water becomes engineering") + "</p>" +
+        '<p class="cs-title">' + esc(ar() ? "شهادة إنجاز" : "Achievement") + "</p>" +
+        '<p class="cs-lead">' + esc(ar() ? "تشهد منصة مورد أن" : "MAWRID records that") + "</p>" +
+        '<p class="cs-name">' + esc(cert.name) + "</p>" +
+        '<p class="cs-mid">' + esc(ar() ? "اجتاز المستوى التالي في مساره التعليمي" : "passed the following level on their path") + "</p>" +
+        '<p class="cs-level">' + esc(cert.levelName) + "</p>" +
+        '<p class="cs-score"><span dir="ltr">' + esc(score) + "</span></p>" +
+        '<table class="cs-rows">' + rows.map(function (r) {
+          var v = /^[0-9]/.test(r.value) || /^MRD-/.test(r.value) ? '<span dir="ltr">' + esc(r.value) + "</span>" : esc(r.value);
+          return "<tr><th>" + esc(r.label) + "</th><td>" + v + "</td></tr>";
+        }).join("") + "</table>" +
+        '<p class="cs-foot">' + esc(ar()
+          ? "صدرت من هذا الجهاز من بيانات حسابك وسجل اجتيازك عليه · لا تصدرها جهة خارجية ولا يمكن التحقق منها عندها"
+          : "Issued on this device from your own account and level record · no outside body issued it and none can verify it") + "</p>" +
+        '<p class="cs-date">' + esc((ar() ? "تاريخ الإصدار " : "Issued ") + dayOf(cert.issuedAt)) + "</p>" +
+      "</div></div>";
+  }
+
   /* ---------------------------------------------------- the achievement paper */
+  function chosenCert() {
+    var ps = passedLevels();
+    if (!ps.length || !window.RafidCertificate) return null;
+    var pick = ps.filter(function (x) { return x.id === certLevelId; })[0] || ps[0];
+    return { pick: pick, built: window.RafidCertificate.build({ user: me, level: pick.level, rec: pick.rec, lang: ar() ? "ar" : "en" }) };
+  }
+
   function certBlock() {
     var ps = passedLevels();
     if (!window.RafidCertificate) return "";
@@ -129,8 +174,8 @@
           "No paper before a real result. Pass one level check, and the paper is built from that result and your account.")) + "</p>" +
         '<div class="ac-actions"><a class="btn ghost sm" href="tracks.html">' + esc(T("المسارات والمستويات", "Paths and levels")) + "</a></div></div>";
     }
-    var pick = ps.filter(function (x) { return x.id === certLevelId; })[0] || ps[0];
-    var built = window.RafidCertificate.build({ user: me, level: pick.level, rec: pick.rec, lang: ar() ? "ar" : "en" });
+    var chosen = chosenCert();
+    var pick = chosen.pick, built = chosen.built;
     var head = '<div class="panel ac-card"><h2>' + esc(T("شهادة الإنجاز", "Achievement paper")) + "</h2>";
 
     if (!built.ok) {
@@ -157,7 +202,10 @@
       '<p class="ac-hint">' + esc(T("الصورة بتتولد هنا على جهازك من بيانات حسابك وسجل اجتيازك، وبتنزل على جهازك. مفيش سيرفر بيصدرها، ومفيش جهة تقدر تتحقق منها برّه، والشهادة نفسها بتقول كده.",
         "The image is drawn here on your device from your account and your pass record, and saved to your device. No server issues it, nothing outside can verify it, and the paper says so on its face.")) + "</p>" +
       '<div class="ac-actions"><button class="btn sm" id="doCert">' + esc(T("نزّل الشهادة (صورة PNG)", "Download the paper (PNG)")) + "</button>" +
+      '<button class="btn ghost sm" id="doPrint">' + esc(T("اطبع أو احفظ PDF", "Print or save as PDF")) + "</button>" +
       '<span class="chip outline">' + esc(T("محلي", "local")) + "</span></div>" +
+      '<p class="ac-hint">' + esc(T("في نافذة الطباعة اختار «حفظ كـ PDF» في خانة الوجهة. الـPDF بيتكتب من نفس بيانات الشهادة كنص، مش صورة محشورة، فبيفضل واضح لو اتصغّر أو اتبعت.",
+        "In the print dialog pick \"Save as PDF\" as the destination. The PDF is written from the same certificate data as text, not a pasted image, so it stays sharp when it is shrunk or forwarded.")) + "</p>" +
       '<p class="ac-msg" id="certMsg" role="status"></p></div>';
   }
 
@@ -236,14 +284,18 @@
 
   Pages.account = {
     render: function () {
-      var body;
+      var body, sheet = "";
       if (!me) body = tab === "register" ? formRegister() : formLogin();
       else if (tab === "profile") body = formProfile();
-      else body = progressBlock() + certBlock();
+      else {
+        body = progressBlock() + certBlock();
+        var chosen = chosenCert();
+        if (chosen && chosen.built.ok) sheet = printSheet(chosen.built.cert);
+      }
       return '<div class="wrap ac"><p class="kicker">' + esc(T("الحساب", "Account")) + "</p>" +
         "<h1>" + esc(me ? T("أهلًا، " + me.name, "Hello, " + me.name) : T("حسابك على مورد", "Your Mawrid account")) + "</h1>" +
         (notice ? '<p class="ac-note">' + esc(notice) + "</p>" : "") +
-        body + "</div>";
+        body + sheet + "</div>";
     },
     after: function () {
       function rerender() { if (window.App) App.boot(); }
@@ -308,6 +360,10 @@
 
       var pickEl = document.getElementById("certPick");
       if (pickEl) pickEl.addEventListener("change", function () { certLevelId = pickEl.value; rerender(); });
+
+      wire("#doPrint", function () {
+        try { window.print(); } catch (e) { say("certMsg", e.message, false); }
+      });
 
       wire("#doCert", async function () {
         var ps = passedLevels();

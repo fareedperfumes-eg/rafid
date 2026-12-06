@@ -96,6 +96,16 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   ok((await p.$$("[data-approve]")).length === 0, "after approving, nothing is pending");
   ok((await p.content()).indexOf("اتفتح التخصص للطالب") !== -1, "and the page says the track opened");
 
+  /* 5b. the filter: a status, a search that matches, a search that does not */
+  await p.select("#rqStatus", "all"); await wait(700);
+  ok((await p.$$("[data-rq]")).length === 1, "the status filter shows the decided request", String((await p.$$("[data-rq]")).length));
+  await p.type("#rqSearch", "مفيش حاجة كده"); await wait(800);
+  ok((await p.$$("[data-rq]")).length === 0, "a search with no match shows no rows");
+  ok((await p.content()).indexOf("مفيش طلبات مطابقة") !== -1, "and says so instead of an empty list");
+  await p.$eval("#rqSearch", function (e) { e.value = "طالب"; e.dispatchEvent(new Event("input")); }); await wait(800);
+  ok((await p.$$("[data-rq]")).length === 1, "searching the student's name keeps the request", String((await p.$$("[data-rq]")).length));
+  await p.screenshot({ path: "/downloads/reports/admin-requests-filter-390.png" });
+
   /* 6. the student now sees the lessons, as real DOM nodes */
   await logout();
   await login("student@example.com", "Water2026x");

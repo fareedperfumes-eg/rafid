@@ -100,6 +100,21 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   var msg = await p.$eval("#certMsg", function (e) { return e.innerText; }).catch(function () { return ""; });
   ok(msg.indexOf("اتنزلت") !== -1, "the page says the file landed", msg);
 
+  /* the print path: the browser writes the PDF, from the HTML paper, as text */
+  ok(await p.$("#doPrint") !== null, "the print / save-as-PDF button is there beside the image");
+  var pdfPath = path.join(dl, "cert-print.pdf");
+  await p.pdf({ path: pdfPath, format: "A4", landscape: true, printBackground: true });
+  var pdf = fs.readFileSync(pdfPath);
+  ok(pdf.slice(0, 5).toString() === "%PDF-", "the print path writes a real PDF", pdfPath);
+  var latin = pdf.toString("latin1");
+  ok(latin.indexOf("/Font") !== -1, "the PDF carries an embedded font, so its content is text");
+  ok(!/\/Subtype\s*\/Image/.test(latin), "the PDF holds no image object, so the paper is not a picture in a wrapper");
+  ok(pdf.length > 4000 && pdf.length < 400000, "and the file is a real page, not an empty one", pdf.length + " bytes");
+  var sheet = await p.$eval("#certPrint", function (e) { return e.innerText.replace(/\s+/g, " "); });
+  ok(sheet.indexOf("فريد صالح أحمد") !== -1 && sheet.indexOf("MRD-2026-CL1-") !== -1,
+    "the printable sheet carries the same name and reference as the image", sheet.slice(0, 120));
+  fs.copyFileSync(pdfPath, "/tmp/cert-print.pdf");
+
   await p.reload({ waitUntil: "networkidle0" });
   await sleep(900);
   var h1b = await p.$eval("h1", function (e) { return e.innerText; });
