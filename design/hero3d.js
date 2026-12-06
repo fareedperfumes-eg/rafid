@@ -4,8 +4,14 @@
    drawn to real hydraulics. No libraries, no textures, no CDN.
 
    Stated problem (the numbers on screen come from these):
-     Q = 10.10 m3/s   b = 3.50 m   side slope z = 1.5 H:1V
-     n = 0.017        S = 0.0002   g = 9.81 m/s2
+     Q = 10.10 m3/s   b = 5.00 m   side slope z = 1.5 H:1V
+     n = 0.022        S = 0.0002   g = 9.81 m/s2
+   These are the numbers of the platform's own worked example (chapter wsgv106,
+   "العمق الطبيعي لترعة": b = 5.0 m, z = 1.5, n = 0.022, S = 0.0002, and the
+   printed check Q = 10.10 m3/s at y = 1.8 m). An earlier version of this scene
+   drew b = 3.50 m with n = 0.017: a channel that does not exist anywhere on the
+   site, and with the example's n it would carry 7.81 m3/s, not 10.10. The scene
+   now solves the example, so the drawing and the chapter agree.
    The normal depth y is solved from Manning, then everything (water depth,
    top width, wetted perimeter, velocity, Froude number) is derived from it
    and the section is modelled at those proportions: 1 unit = 1 metre.
@@ -24,10 +30,10 @@
 
   /* ---------------------------------------------------------------- model */
   var MODEL = {
-    Q: 10.10,      // m3/s  design discharge
-    b: 3.50,       // m     bottom width
+    Q: 10.10,      // m3/s  design discharge, the example's printed check at y = 1.8 m
+    b: 5.00,       // m     bottom width, the example's channel
     z: 1.5,        // H:V   side slope
-    n: 0.017,      // s/m^(1/3) Manning roughness
+    n: 0.022,      // s/m^(1/3) Manning roughness, the example's
     S: 0.0002,     // m/m   bed slope
     g: 9.81,
     freeboard: 0.42,
