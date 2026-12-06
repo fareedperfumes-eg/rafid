@@ -10,7 +10,11 @@
   var App = window.App;
   var Pages = (window.Pages = window.Pages || {});
   var S = window.RafidSearch;
-  var DATA = window.SEARCH_UNIFIED || { docs: [], types: {}, count: 0 };
+  /* The index is 2 MB of JSON: it is fetched on the first sign that the learner
+     wants to search, not with the page. Reading it through a function keeps the
+     rest of the file working whether or not it has arrived yet. */
+  function data() { return window.SEARCH_UNIFIED || { docs: [], types: {}, count: 0 }; }
+  function hasData() { return !!window.SEARCH_UNIFIED; }
 
   var T = function (ar, en) { return App.lang === "ar" ? ar : en; };
   var esc = App.esc;
@@ -25,7 +29,7 @@
   var GROUP_ORDER = ["lesson", "project", "library", "volume", "reference", "question", "track", "level"];
 
   function typeLabel(k) {
-    var t = (DATA.types || {})[k];
+    var t = (data().types || {})[k];
     return t ? (t[App.lang] || t.ar) : k;
   }
 
@@ -39,7 +43,8 @@
   function ensureIndex() {
     if (INDEX) return INDEX;
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
-    INDEX = S.buildIndex(DATA.docs || [], { count: DATA.count, types: DATA.types, built: DATA.built });
+    var D = data();
+    INDEX = S.buildIndex(D.docs || [], { count: D.count, types: D.types, built: D.built });
     BUILD_MS = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
     return INDEX;
   }
@@ -131,7 +136,7 @@
 
   function coverageHtml() {
     var counts = {};
-    (DATA.docs || []).forEach(function (d) { counts[d[2]] = (counts[d[2]] || 0) + 1; });
+    (data().docs || []).forEach(function (d) { counts[d[2]] = (counts[d[2]] || 0) + 1; });
     var chips = GROUP_ORDER.filter(function (k) { return counts[k]; }).map(function (k) {
       return '<span class="sr-cov"><b>' + App.fmt(counts[k]) + "</b> " + esc(typeLabel(k)) + "</span>";
     }).join("");
@@ -206,7 +211,19 @@
       var chips = document.getElementById("srChips");
       if (!input || !out) return;
 
-      ensureIndex();
+      var LOADING = T("بيدوّر… بنجهّز الفهرس", "Loading the search index…");
+      function loadingState() {
+        out.innerHTML = '<div class="sr-empty"><p class="sr-loading">' + esc(LOADING) + "</p></div>";
+      }
+      function want() {
+        if (hasData()) { ensureIndex(); return; }
+        if (window.rafidEnsureSearchData) window.rafidEnsureSearchData(function () {
+          INDEX = null; GLOSSARY = null;
+          if (window.rafidSearchRepaint) window.rafidSearchRepaint();
+        });
+      }
+      window.rafidSearchRepaint = function () { ensureIndex(); paint(); };
+      if (hasData()) ensureIndex(); else if (App.qs("q")) { loadingState(); want(); }
 
       function paint() {
         var q = input.value.trim();
@@ -224,14 +241,23 @@
         out.innerHTML = html || '<div class="sr-empty"><p>' +
           esc(T("لا نتيجة لـ «" + q + "».", "Nothing for “" + q + "”.")) + "</p>" +
           '<p class="sr-empty-hint">' +
-          esc(T("جرّب كلمة أقصر، أو جذرها بلا «ال»، أو المصطلح الإنجليزي. البحث يغطي " + App.fmt(DATA.count || 0) + " وثيقة.",
-            "Try a shorter word, its stem without the article, or the English term. The search covers " + App.fmt(DATA.count || 0) + " documents.")) +
+          esc(T("جرّب كلمة أقصر، أو جذرها بلا «ال»، أو المصطلح الإنجليزي. البحث يغطي " + App.fmt(data().count || 0) + " وثيقة.",
+            "Try a shorter word, its stem without the article, or the English term. The search covers " + App.fmt(data().count || 0) + " documents.")) +
           "</p>" + nearHtml(q) + "</div>";
         writeUrl(q);
       }
 
+      /* A real gesture, not the page's own autofocus: nothing is fetched until the
+         learner reaches for the box. The state shows in the same tick as the tap. */
+      input.addEventListener("pointerdown", function () {
+        if (!hasData()) { loadingState(); want(); }
+      });
+      input.addEventListener("keydown", function () {
+        if (!hasData()) { loadingState(); want(); }
+      });
       var timer;
       input.addEventListener("input", function () {
+        if (!hasData()) { loadingState(); want(); return; }
         clearTimeout(timer);
         timer = setTimeout(paint, 70);
       });
@@ -263,7 +289,7 @@
         if (e.key === "/" && document.activeElement !== input) { e.preventDefault(); input.focus(); }
       });
 
-      if (App.qs("q")) { paint(); } else { input.focus(); }
+      if (App.qs("q")) { if (hasData()) paint(); } else { input.focus(); }
       state.shown = {};
 
       /* وضع القياس: ?bench=1 يكتب الأزمنة في الصفحة نفسها */

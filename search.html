@@ -33,7 +33,33 @@
 <script src="assets/js/spine.js"></script>
 <script src="assets/js/player.js"></script>
 <script src="data/search-terms.js"></script>
-<script src="data/search-unified.js"></script>
+<script>
+/* The unified index is 2 MB of JSON. It is fetched the first time the learner
+   reaches for the search box (or at once when the page opens with ?q=), and the
+   page stays usable until it lands: a state, never an empty screen. */
+(function () {
+  var started = false, waiting = [];
+  window.rafidEnsureSearchData = function (cb) {
+    if (window.SEARCH_UNIFIED) { if (cb) cb(); return; }
+    if (cb) waiting.push(cb);
+    if (started) return;
+    started = true;
+    var s = document.createElement("script");
+    s.src = "data/search-unified.js";
+    s.onload = function () {
+      var w = waiting; waiting = [];
+      for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e) {} }
+    };
+    s.onerror = function () {
+      var o = document.getElementById("srOut");
+      if (o) o.innerHTML = '<div class="sr-empty"><p>' +
+        (window.App && App.lang === "ar" ? "تعذّر تحميل فهرس البحث. حدّث الصفحة." : "The search index could not be loaded. Reload the page.") +
+        "</p></div>";
+    };
+    document.body.appendChild(s);
+  };
+})();
+</script>
 <script src="assets/js/search-core.js"></script>
 <script src="assets/js/pages-search.js"></script>
 <script>App.boot();</script>
