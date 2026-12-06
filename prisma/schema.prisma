@@ -1,0 +1,417 @@
+// MAJRA content model — phase 1.
+// The static site reads from src/data today; this schema is the same model in a database,
+// so migration later is a data load, not a rewrite.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// ENUMS
+// ---------------------------------------------------------------------------
+
+enum ContentStatus {
+  DRAFT // مكتوب، ما اتراجعش
+  NEEDS_VERIFICATION // مربوط بمصدر، مستني مراجعة بشرية
+  VERIFIED // اتطابق مع المصدر واتعتمد
+  PUBLISHED // ظاهر للطالب
+
+  @@map("content_status")
+}
+
+enum SourceType {
+  BOOK
+  STANDARD
+  PAPER
+  LECTURE
+  SLIDES
+  TABLE
+  VIDEO
+  PLAYLIST
+  CHANNEL
+  PAGE
+  DATASET
+  OWN_PROMPT
+
+  @@map("source_type")
+}
+
+enum SourceTier {
+  A // معيار أو دليل رسمي
+  B // كتاب أو بحث محكّم
+  C // دليل تقني موثوق
+  D // محاضرة أو فيديو يحتاج تحققًا
+
+  @@map("source_tier")
+}
+
+enum AccessStatus {
+  FULL // مقروء كامل
+  PARTIAL // جزئي
+  ABSTRACT_ONLY // ملخص فقط
+  UNAVAILABLE // غير متاح
+
+  @@map("access_status")
+}
+
+enum RightsStatus {
+  OWNED // ملكنا
+  OPEN // مفتوح
+  PROTECTED_REFERENCE // محمي، يُستخدم كمرجع فقط
+  UNKNOWN // مجهول
+
+  @@map("rights_status")
+}
+
+enum ReviewAction {
+  SUBMIT
+  APPROVE
+  REQUEST_CHANGES
+  REJECT
+  MARK_VERIFIED
+  UNPUBLISH
+  CONFLICT_FLAGGED
+
+  @@map("review_action")
+}
+
+enum EntityType {
+  SOURCE
+  CLAIM
+  LESSON
+  EQUATION
+  EXAMPLE
+  QUIZ
+  FLASHCARD
+  EXTERNAL_RESOURCE
+  MIND_MAP
+  THREE_D_SPEC
+
+  @@map("entity_type")
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  REVIEWER
+  ADMIN
+
+  @@map("role")
+}
+
+// ---------------------------------------------------------------------------
+// PEOPLE
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  role         Role       @default(STUDENT)
+  createdAt    DateTime   @default(now())
+  progress     Progress[]
+  reviewLogs   ReviewLog[]
+  authored     Version[]
+
+  @@map("users")
+}
+
+model Progress {
+  id           String   @id @default(cuid())
+  userId       String
+  lessonId     String
+  completed    Boolean  @default(false)
+  score        Int?
+  lastViewedAt DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@map("progress")
+}
+
+// ---------------------------------------------------------------------------
+// CURRICULUM
+// ---------------------------------------------------------------------------
+
+model Track {
+  id        String   @id @default(cuid())
+  code      String   @unique // "01".."06"
+  nameAr    String
+  nameEn    String
+  tagline   String
+  courses   Course[]
+  createdAt DateTime @default(now())
+
+  @@map("tracks")
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  trackId   String
+  titleAr   String
+  titleEn   String
+  level     Int // 0..7 authoring ladder
+  status    ContentStatus @default(DRAFT)
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  modules   Module[]
+
+  @@index([trackId])
+  @@map("courses")
+}
+
+model Module {
+  id       String   @id @default(cuid())
+  courseId String
+  titleAr  String
+  order    Int      @default(0)
+  status   ContentStatus @default(DRAFT)
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons  Lesson[]
+
+  @@index([courseId])
+  @@map("modules")
+}
+
+model Lesson {
+  id           String        @id @default(cuid())
+  moduleId     String
+  slug         String        @unique
+  titleAr      String
+  subtitle     String?
+  summary      String
+  level        String // "LEVEL 2 · أساسيات"
+  minutes      Int
+  status       ContentStatus @default(DRAFT)
+  publishedAt  DateTime?
+  updatedAt    DateTime      @updatedAt
+  module       Module        @relation(fields: [moduleId], references: [id], onDelete: Restrict)
+
+  claims       Claim[]
+  equations    Equation[]
+  examples     Example[]
+  quizzes      Quiz[]
+  flashcards   Flashcard[]
+  mindMaps     MindMap[]
+  threeDSpecs  ThreeDSpec[]
+  lessonSources LessonSource[]
+  progress     Progress[]
+
+  @@index([moduleId])
+  @@index([status])
+  @@map("lessons")
+}
+
+// ---------------------------------------------------------------------------
+// SOURCE REGISTRY (SRC)
+// ---------------------------------------------------------------------------
+
+model Source {
+  id            String        @id @default(cuid())
+  srcId         String        @unique // "SRC-0001"
+  type          SourceType
+  title         String
+  author        String?
+  year          String? // نص حر: طبعة أو سنة، مش تاريخ
+  edition       String?
+  language      String?
+  url           String?
+  filePath      String?
+  access        AccessStatus  @default(UNAVAILABLE)
+  rights        RightsStatus  @default(UNKNOWN)
+  tier          SourceTier
+  status        ContentStatus @default(NEEDS_VERIFICATION)
+  note          String?
+  addedAt       DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  claims        Claim[]
+  lessonSources LessonSource[]
+  equations     Equation[]
+  examples      Example[]
+  flashcards    Flashcard[]
+  external      ExternalResource[]
+  mindMaps      MindMap[]
+  threeDSpecs   ThreeDSpec[]
+
+  @@index([status])
+  @@index([tier])
+  @@map("sources")
+}
+
+/// Join table: which sources a lesson leans on, and in what role.
+model LessonSource {
+  id       String  @id @default(cuid())
+  lessonId String
+  sourceId String
+  role     String  @default("supporting") // primary | supporting
+  lesson   Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  source   Source  @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@unique([lessonId, sourceId])
+  @@index([sourceId])
+  @@map("lesson_sources")
+}
+
+/// One sentence of content that must be defensible. No claim without a source.
+model Claim {
+  id        String        @id @default(cuid())
+  claimRef  String        @unique // "CLM-01"
+  lessonId  String
+  sourceId  String
+  text      String
+  locator   String // صفحة/فصل/طابع زمني
+  status    ContentStatus @default(NEEDS_VERIFICATION)
+  createdAt DateTime      @default(now())
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  source    Source        @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@index([lessonId])
+  @@index([sourceId])
+  @@index([status])
+  @@map("claims")
+}
+
+// ---------------------------------------------------------------------------
+// KNOWLEDGE BLOCKS
+// ---------------------------------------------------------------------------
+
+model Equation {
+  id        String        @id @default(cuid())
+  lessonId  String
+  sourceId  String?
+  name      String
+  latex     String
+  symbols   Json // [{ symbol, meaning, unit }]
+  status    ContentStatus @default(DRAFT)
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  source    Source?       @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([lessonId])
+  @@map("equations")
+}
+
+model Example {
+  id        String        @id @default(cuid())
+  lessonId  String
+  sourceId  String?
+  prompt    String
+  given     Json // [{ label, value, unit }]
+  steps     Json // [{ title, latex, note }]
+  answer    Json // [{ label, value, unit }]
+  status    ContentStatus @default(DRAFT)
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  source    Source?       @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([lessonId])
+  @@map("examples")
+}
+
+model Quiz {
+  id        String        @id @default(cuid())
+  lessonId  String
+  title     String
+  questions Json // [{ id, prompt, options[], answer, explain }]
+  status    ContentStatus @default(DRAFT)
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@map("quizzes")
+}
+
+model Flashcard {
+  id        String        @id @default(cuid())
+  lessonId  String
+  sourceId  String?
+  front     String
+  back      String
+  status    ContentStatus @default(DRAFT)
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  source    Source?       @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([lessonId])
+  @@map("flashcards")
+}
+
+model ExternalResource {
+  id        String        @id @default(cuid())
+  sourceId  String?
+  title     String
+  url       String
+  provider  String?
+  kind      String // video | paper | tool | dataset
+  license   String?
+  status    ContentStatus @default(DRAFT)
+  source    Source?       @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([sourceId])
+  @@map("external_resources")
+}
+
+model MindMap {
+  id        String        @id @default(cuid())
+  lessonId  String
+  sourceId  String?
+  title     String
+  nodes     Json // { center, branches: [{ title, children[] }] }
+  status    ContentStatus @default(DRAFT)
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  source    Source?       @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([lessonId])
+  @@map("mind_maps")
+}
+
+model ThreeDSpec {
+  id        String        @id @default(cuid())
+  lessonId  String
+  sourceId  String?
+  kind      String // channel-section | weir | pump
+  params    Json // geometry and labels for the renderer
+  status    ContentStatus @default(DRAFT)
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  source    Source?       @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([lessonId])
+  @@map("3d_specs")
+}
+
+// ---------------------------------------------------------------------------
+// AUDIT TRAIL
+// ---------------------------------------------------------------------------
+
+model Version {
+  id         String     @id @default(cuid())
+  entityType EntityType
+  entityId   String
+  snapshot   Json
+  note       String?
+  authorId   String?
+  createdAt  DateTime   @default(now())
+  author     User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@map("versions")
+}
+
+model ReviewLog {
+  id         String       @id @default(cuid())
+  entityType EntityType
+  entityId   String
+  reviewerId String?
+  action     ReviewAction
+  fromStatus ContentStatus?
+  toStatus   ContentStatus?
+  notes      String?
+  createdAt  DateTime     @default(now())
+  reviewer   User?        @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@map("review_logs")
+}

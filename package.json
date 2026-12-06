@@ -1,0 +1,34 @@
+{
+  "name": "majra-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MAJRA Academy - Phase 1 platform (static Next.js export)",
+  "scripts": {
+    "dev": "node scripts/gen-tokens.mjs && next dev",
+    "prebuild": "node scripts/gen-tokens.mjs",
+    "build": "next build",
+    "start": "npx --yes serve out -l 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "katex": "^0.16.11",
+    "next": "15.5.4",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.7",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "puppeteer-core": "^23.11.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}

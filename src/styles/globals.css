@@ -1,0 +1,104 @@
+@import "./fonts.css";
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--page);
+    color: var(--ink);
+    font-family: var(--font-arabic);
+    background-image:
+      radial-gradient(circle at 88% -8%, color-mix(in srgb, var(--majra-aqua) 45%, transparent), transparent 45%),
+      radial-gradient(circle at 4% 0%, color-mix(in srgb, var(--majra-turquoise) 12%, transparent), transparent 38%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+  [data-theme="dark"] body {
+    background-image:
+      radial-gradient(circle at 88% -8%, color-mix(in srgb, var(--majra-blue) 40%, transparent), transparent 45%),
+      radial-gradient(circle at 4% 0%, color-mix(in srgb, var(--majra-turquoise) 12%, transparent), transparent 38%);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  ::selection {
+    background: var(--majra-aqua);
+    color: var(--majra-navy);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .katex {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .katex-display {
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.35rem;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-line bg-surface shadow-card;
+  }
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-bold transition-colors duration-200;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-majra-navy hover:bg-majra-aqua;
+  }
+  .btn-dark {
+    @apply btn bg-brand text-on-brand hover:bg-majra-blue;
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-surface text-ink hover:border-line-strong hover:text-accent-strong;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1 text-xs font-semibold text-muted;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+  .section-title {
+    @apply font-display text-2xl font-bold text-ink md:text-3xl;
+  }
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.18em] text-accent-strong;
+  }
+  .link-underline {
+    @apply underline decoration-line-strong decoration-2 underline-offset-4 transition-colors hover:text-accent-strong hover:decoration-accent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
