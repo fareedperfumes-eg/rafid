@@ -1073,3 +1073,24 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 .cs-c{font-size:12px;color:var(--ink-3);flex:0 0 auto}
 .chip.draft{background:var(--paper-2);color:var(--ink-3);border-color:var(--line)}
 @media(max-width:520px){.cs-row{gap:4px}.cs-t{flex:1 1 100%}.cs-c{font-size:11.5px}}
+
+/* ---------- Account ---------- */
+.ac{padding-block:26px 60px}
+.ac h1{font-size:26px;line-height:1.45;margin:6px 0 18px}
+.ac-card{max-width:520px}
+.ac-card h2{font-size:19px;margin:0 0 12px}
+.ac-local{background:var(--warn-t);color:var(--warn);border:1px solid #e7c4b9;border-radius:8px;padding:9px 12px;font-size:12.5px;line-height:1.7;margin:0 0 16px}
+.ac-f{display:block;margin:0 0 12px}
+.ac-f span{display:block;font-size:13px;color:var(--ink-2);margin-bottom:5px}
+.ac-f input{width:100%}
+.ac-hint{font-size:12px;color:var(--ink-3);margin:-6px 0 14px}
+.ac-msg{font-size:13px;margin:10px 0 0;min-height:1.2em}
+.ac-msg.bad{color:var(--warn)}
+.ac-msg.ok{color:var(--ok)}
+.ac-alt{font-size:13px;color:var(--ink-3);margin:14px 0 0}
+.ac-note{background:var(--ok-t);color:var(--ok);border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 14px}
+.ac-id{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 14px;font-size:13.5px;color:var(--ink-3)}
+.ac-id b{font-size:16px;color:var(--ink)}
+.ac-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ac .dash-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--paper-3);padding:8px 0;font-size:14px}
+.ac .dash-row b{font-weight:600}
