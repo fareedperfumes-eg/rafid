@@ -4,6 +4,32 @@
 window.SPINE = {
  "pass": 70,
  "levels": {
+  "CL1": {
+   "id": "CL1",
+   "ar": "المستوى الأول · فواقد التسرب وجدوى التبطين",
+   "en": "Level 1 · Seepage loss and whether lining pays",
+   "sub": {
+    "ar": "حساب الفقد من مقطع القناة، ثم مقارنته بتكلفة البطانة",
+    "en": "Computing the loss from the section, then weighing it against the cost of lining"
+   },
+   "topics": [
+    "cl-seepage"
+   ],
+   "questions": 18
+  },
+  "IR1": {
+   "id": "IR1",
+   "ar": "المستوى الأول · الاحتياج المائي والبخر-نتح",
+   "en": "Level 1 · Water requirement and evapotranspiration",
+   "sub": {
+    "ar": "الاحتياج المائي للمحصول من البخر-نتح وكفاءة الري",
+    "en": "Crop water requirement from evapotranspiration and irrigation efficiency"
+   },
+   "topics": [
+    "ir-et"
+   ],
+   "questions": 18
+  },
   "C1": {
    "id": "C1",
    "ar": "المستوى التأسيسي",
@@ -150,7 +176,10 @@ window.SPINE = {
     "gwvv116",
     "gwvv201",
     "gwvv202",
-    "gwvv203"
+    "gwvv203",
+    "gw-wells",
+    "gw-dewatering",
+    "gw-well"
    ],
    "questions": 160
   },
@@ -467,18 +496,22 @@ window.SPINE = {
    "id": "canal-lining",
    "ar": "تبطين القنوات",
    "en": "Canal lining",
-   "status": "shelf",
-   "levels": [],
-   "note_ar": "فصل واحد مبني من ثمانية.",
+   "status": "building",
+   "levels": [
+    "CL1"
+   ],
+   "note_ar": "مستوى واحد مبني بفصل واحد من ثمانية.",
    "note_en": "One of eight chapters built."
   },
   {
    "id": "irrigation",
    "ar": "الري والصرف",
    "en": "Irrigation and drainage",
-   "status": "shelf",
-   "levels": [],
-   "note_ar": "فصل واحد مبني من ستة.",
+   "status": "building",
+   "levels": [
+    "IR1"
+   ],
+   "note_ar": "مستوى واحد مبني بفصل واحد من ستة.",
    "note_en": "One of six chapters built."
   },
   {

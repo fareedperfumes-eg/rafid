@@ -331,6 +331,7 @@
       ["lectures", "lectures.html", ar ? "المحاضرات" : "Lectures"],
       ["series", "series.html", ar ? "السلسلة" : "Series"],
       ["curriculum", "curriculum.html", ar ? "المنهج" : "Curriculum"],
+      ["cstate", "curriculum-state.html", ar ? "حالة المنهج" : "Curriculum state"],
       ["lab", "lab.html", ar ? "المختبر التفاعلي" : "Lab"],
       ["bank", "bank.html", ar ? "بنك الأسئلة" : "Question bank"],
       ["exams", "exams.html", ar ? "الامتحانات" : "Exams"],
