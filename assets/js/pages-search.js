@@ -13,7 +13,27 @@
   /* The index is 2 MB of JSON: it is fetched on the first sign that the learner
      wants to search, not with the page. Reading it through a function keeps the
      rest of the file working whether or not it has arrived yet. */
-  function data() { return window.SEARCH_UNIFIED || { docs: [], types: {}, count: 0 }; }
+  var SERIES_MERGED = false;
+  function mergeSeriesDocs() {
+    if (SERIES_MERGED) return;
+    var D = window.SEARCH_UNIFIED;
+    if (!D || !D.docs || !window.SERIES_SEARCH_DOCS) return;
+    window.SERIES_SEARCH_DOCS().forEach(function (d) { D.docs.push(d); });
+    D.count = D.docs.length;
+    if (D.types && !D.types.lesson) D.types.lesson = { ar: "درس", en: "Lesson" };
+    SERIES_MERGED = true;
+  }
+  function data() {
+    mergeSeriesDocs();
+    return window.SEARCH_UNIFIED || { docs: [], types: {}, count: 0 };
+  }
+  /* The index is fetched lazily by the page loader; merge as soon as it lands. */
+  if (typeof window.rafidEnsureSearchData === "function") {
+    var _ensure = window.rafidEnsureSearchData;
+    window.rafidEnsureSearchData = function (cb) {
+      _ensure(function () { mergeSeriesDocs(); if (cb) cb(); });
+    };
+  }
   function hasData() { return !!window.SEARCH_UNIFIED; }
 
   var T = function (ar, en) { return App.lang === "ar" ? ar : en; };

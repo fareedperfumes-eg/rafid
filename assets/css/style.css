@@ -873,3 +873,28 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 
 /* a chapter with no prose yet: the title stays visible but is not a link */
 .draft-title{color:var(--ink-2);text-decoration:none;border-bottom:1px dashed var(--border,rgba(124,199,242,.35))}
+
+/* ---- السلسلة ---- */
+.ser-list{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.ser-row a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #dde6e8;border-radius:12px;background:#fff;text-decoration:none;color:inherit}
+.ser-row a:hover{border-color:#0a5c63}
+.ser-num{font-family:var(--sans,inherit);font-size:20px;font-weight:700;color:#0a5c63;min-width:2ch;text-align:center}
+.ser-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.ser-t b{font-weight:600;line-height:1.4}
+.ser-sub{font-size:13px;color:#5b6b70}
+.ser-prog{display:flex;align-items:center;gap:10px;margin:14px 0}
+.ser-bar{flex:1;height:8px;background:#e3ecee;border-radius:99px;overflow:hidden}
+.ser-bar i{display:block;height:100%;background:#0a5c63}
+.ser-cont{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid #cfe2e4;background:#f2f9f9;border-radius:14px;padding:14px 16px;margin:16px 0}
+.ser-cont h3{margin:0 0 4px;font-size:17px}
+.ser-cont p{margin:0;color:#42565c}
+.ep-player{margin:18px 0 10px}
+.ep-video{width:100%;border-radius:14px;background:#0d1f24;display:block}
+.ep-novideo{position:relative;border-radius:14px;overflow:hidden;background:#0d1f24}
+.ep-novideo img{display:block;width:100%;height:auto}
+.ep-novideo p{margin:0;padding:10px 14px;color:#cfeff1;font-size:14px;background:#0b2b31}
+.ep-tools{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.ep-prog{margin:8px 0 0}
+.ep-nav{display:flex;justify-content:space-between;gap:10px;margin:26px 0 0}
+.ep-deck{margin:14px 0 0}
+@media(max-width:520px){.ser-row a{padding:10px 12px;gap:9px}.ser-num{font-size:18px}}
