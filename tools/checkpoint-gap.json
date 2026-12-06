@@ -1,33 +1,93 @@
 [
  {
   "topic": "dsvv101",
+  "level": 1,
+  "score": 0
+ },
+ {
+  "topic": "dsvv101",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv101",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "dsvv102",
+  "level": 1,
+  "score": 8.6
  },
  {
   "topic": "dsvv102",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv102",
+  "level": 3,
+  "score": 2.5
+ },
+ {
+  "topic": "dsvv103",
+  "level": 1,
+  "score": 5.1
  },
  {
   "topic": "dsvv103",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv103",
+  "level": 3,
+  "score": 5.1
+ },
+ {
+  "topic": "dsvv104",
+  "level": 1,
+  "score": 5.1
  },
  {
   "topic": "dsvv104",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv104",
+  "level": 3,
+  "score": 5.1
+ },
+ {
+  "topic": "dsvv105",
+  "level": 1,
+  "score": 8.4
  },
  {
   "topic": "dsvv105",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv105",
+  "level": 3,
+  "score": 8.4
+ },
+ {
+  "topic": "dsvv106",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv106",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv106",
+  "level": 3,
+  "score": 0
  },
  {
   "topic": "dsvv107",
@@ -36,28 +96,58 @@
  },
  {
   "topic": "dsvv201",
+  "level": 1,
+  "score": 4.4
+ },
+ {
+  "topic": "dsvv201",
   "level": 2,
   "score": 5.9
  },
  {
+  "topic": "dsvv201",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dsvv202",
+  "level": 1,
+  "score": 0
+ },
+ {
   "topic": "dsvv202",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv202",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv203",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv203",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv203",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv204",
+  "level": 1,
+  "score": 0
+ },
+ {
+  "topic": "dsvv204",
+  "level": 2,
+  "score": 0
  },
  {
   "topic": "dsvv204",
@@ -67,242 +157,442 @@
  {
   "topic": "dsvv205",
   "level": 2,
-  "score": 4.5
+  "score": 0
+ },
+ {
+  "topic": "dsvv205",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dsvv206",
+  "level": 1,
+  "score": 11.8
  },
  {
   "topic": "dsvv206",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv206",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dsvv207",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv207",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv207",
   "level": 3,
-  "score": 9.9
+  "score": 0
  },
  {
   "topic": "dsvv208",
   "level": 2,
-  "score": 4.2
+  "score": 0
  },
  {
   "topic": "dsvv208",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv209",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv209",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv209",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv210",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv210",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv210",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv211",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv211",
   "level": 2,
-  "score": 9.6
+  "score": 0
  },
  {
   "topic": "dsvv211",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv212",
+  "level": 1,
+  "score": 0
+ },
+ {
+  "topic": "dsvv212",
+  "level": 2,
+  "score": 0
  },
  {
   "topic": "dsvv212",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv213",
+  "level": 1,
+  "score": 4
  },
  {
   "topic": "dsvv213",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv213",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv301",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv301",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv301",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv302",
+  "level": 1,
+  "score": 8
  },
  {
   "topic": "dsvv302",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv302",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv303",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv303",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv303",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv304",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv304",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv304",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv305",
+  "level": 1,
+  "score": 0
+ },
+ {
+  "topic": "dsvv305",
+  "level": 2,
+  "score": 0
  },
  {
   "topic": "dsvv305",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv306",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv306",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv306",
   "level": 3,
-  "score": 9.9
+  "score": 0
+ },
+ {
+  "topic": "dsvv307",
+  "level": 1,
+  "score": 4.4
  },
  {
   "topic": "dsvv307",
   "level": 2,
-  "score": 9.6
+  "score": 0
  },
  {
   "topic": "dsvv307",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv308",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv308",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv308",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "dsvv309",
+  "level": 1,
+  "score": 9.4
  },
  {
   "topic": "dsvv309",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv309",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dsvv310",
+  "level": 1,
+  "score": 5.2
  },
  {
   "topic": "dsvv310",
   "level": 2,
-  "score": 7.9
+  "score": 4.2
+ },
+ {
+  "topic": "dsvv310",
+  "level": 3,
+  "score": 5.2
+ },
+ {
+  "topic": "dsvv401",
+  "level": 1,
+  "score": 8.4
  },
  {
   "topic": "dsvv401",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv401",
+  "level": 3,
+  "score": 8.4
  },
  {
   "topic": "dsvv402",
   "level": 2,
-  "score": 7.9
+  "score": 0
+ },
+ {
+  "topic": "dsvv402",
+  "level": 3,
+  "score": 4
+ },
+ {
+  "topic": "dsvv403",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv403",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv403",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv404",
+  "level": 1,
+  "score": 7.3
  },
  {
   "topic": "dsvv404",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv404",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dsvv405",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv405",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv405",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv406",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv406",
   "level": 2,
-  "score": 9.6
+  "score": 0
  },
  {
   "topic": "dsvv406",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv407",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv407",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv407",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv408",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv408",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv408",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dsvv409",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dsvv409",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dsvv409",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv101",
+  "level": 1,
+  "score": 3.9
  },
  {
   "topic": "dwtv101",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv101",
+  "level": 3,
+  "score": 3.9
+ },
+ {
+  "topic": "dwtv102",
+  "level": 1,
+  "score": 6.3
  },
  {
   "topic": "dwtv102",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv102",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv103",
+  "level": 1,
+  "score": 5.9
  },
  {
   "topic": "dwtv103",
@@ -310,29 +600,84 @@
   "score": 4.5
  },
  {
+  "topic": "dwtv103",
+  "level": 3,
+  "score": 4.4
+ },
+ {
   "topic": "dwtv104",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv104",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv105",
+  "level": 1,
+  "score": 2.3
  },
  {
   "topic": "dwtv105",
   "level": 2,
-  "score": 9.6
+  "score": 4.5
+ },
+ {
+  "topic": "dwtv105",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv106",
+  "level": 1,
+  "score": 0.7
  },
  {
   "topic": "dwtv106",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv106",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv107",
+  "level": 1,
+  "score": 9
  },
  {
   "topic": "dwtv107",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv107",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv108",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dwtv108",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv108",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "dwtv109",
+  "level": 1,
+  "score": 7.4
  },
  {
   "topic": "dwtv109",
@@ -340,84 +685,199 @@
   "score": 4.5
  },
  {
+  "topic": "dwtv109",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv110",
+  "level": 1,
+  "score": 7.4
+ },
+ {
   "topic": "dwtv110",
   "level": 2,
   "score": 4.5
  },
  {
+  "topic": "dwtv110",
+  "level": 3,
+  "score": 4.4
+ },
+ {
+  "topic": "dwtv111",
+  "level": 1,
+  "score": 0
+ },
+ {
   "topic": "dwtv111",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dwtv111",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv112",
+  "level": 1,
+  "score": 0.7
  },
  {
   "topic": "dwtv112",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv112",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv113",
+  "level": 1,
+  "score": 3.4
  },
  {
   "topic": "dwtv113",
   "level": 2,
-  "score": 9.6
+  "score": 4.5
+ },
+ {
+  "topic": "dwtv113",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv114",
+  "level": 1,
+  "score": 5.1
  },
  {
   "topic": "dwtv114",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv114",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv115",
+  "level": 1,
+  "score": 7.8
  },
  {
   "topic": "dwtv115",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv115",
+  "level": 3,
+  "score": 3.9
+ },
+ {
+  "topic": "dwtv116",
+  "level": 1,
+  "score": 0.8
  },
  {
   "topic": "dwtv116",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dwtv116",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv117",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "dwtv117",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "dwtv117",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv201",
+  "level": 1,
+  "score": 0.7
  },
  {
   "topic": "dwtv201",
   "level": 2,
+  "score": 0
+ },
+ {
+  "topic": "dwtv201",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv202",
+  "level": 1,
   "score": 3.7
  },
  {
   "topic": "dwtv202",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv202",
+  "level": 3,
+  "score": 0.7
  },
  {
   "topic": "dwtv203",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv203",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv204",
+  "level": 1,
+  "score": 10.7
  },
  {
   "topic": "dwtv204",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv204",
+  "level": 3,
+  "score": 0.7
  },
  {
   "topic": "dwtv205",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv205",
+  "level": 3,
+  "score": 5.1
+ },
+ {
+  "topic": "dwtv206",
+  "level": 1,
+  "score": 10.4
  },
  {
   "topic": "dwtv206",
@@ -425,19 +885,59 @@
   "score": 4.5
  },
  {
+  "topic": "dwtv206",
+  "level": 3,
+  "score": 7.8
+ },
+ {
+  "topic": "dwtv207",
+  "level": 1,
+  "score": 5.1
+ },
+ {
   "topic": "dwtv207",
   "level": 2,
   "score": 4.5
  },
  {
+  "topic": "dwtv207",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv208",
+  "level": 1,
+  "score": 4.7
+ },
+ {
   "topic": "dwtv208",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv208",
+  "level": 3,
+  "score": 4.7
+ },
+ {
+  "topic": "dwtv209",
+  "level": 1,
+  "score": 11.4
  },
  {
   "topic": "dwtv209",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv209",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv210",
+  "level": 1,
+  "score": 2.5
  },
  {
   "topic": "dwtv210",
@@ -445,24 +945,69 @@
   "score": 4.5
  },
  {
+  "topic": "dwtv210",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv211",
+  "level": 1,
+  "score": 8.1
+ },
+ {
   "topic": "dwtv211",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv211",
+  "level": 3,
+  "score": 0.7
  },
  {
   "topic": "dwtv212",
   "level": 2,
-  "score": 4.5
+  "score": 0
+ },
+ {
+  "topic": "dwtv212",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv213",
+  "level": 1,
+  "score": 0.7
  },
  {
   "topic": "dwtv213",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv213",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv214",
+  "level": 1,
+  "score": 11.5
  },
  {
   "topic": "dwtv214",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv214",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv215",
+  "level": 1,
+  "score": 7.3
  },
  {
   "topic": "dwtv215",
@@ -470,9 +1015,24 @@
   "score": 4.5
  },
  {
+  "topic": "dwtv215",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv216",
+  "level": 1,
+  "score": 0
+ },
+ {
   "topic": "dwtv216",
   "level": 2,
-  "score": 9.6
+  "score": 0
+ },
+ {
+  "topic": "dwtv216",
+  "level": 3,
+  "score": 0
  },
  {
   "topic": "dwtv217",
@@ -480,9 +1040,29 @@
   "score": 5.4
  },
  {
+  "topic": "dwtv217",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv218",
+  "level": 1,
+  "score": 0
+ },
+ {
   "topic": "dwtv218",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv218",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "dwtv301",
+  "level": 1,
+  "score": 0.7
  },
  {
   "topic": "dwtv301",
@@ -490,14 +1070,39 @@
   "score": 4.5
  },
  {
+  "topic": "dwtv301",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv302",
+  "level": 1,
+  "score": 7.2
+ },
+ {
   "topic": "dwtv302",
   "level": 2,
   "score": 4.5
  },
  {
+  "topic": "dwtv302",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv303",
+  "level": 1,
+  "score": 3.3
+ },
+ {
   "topic": "dwtv303",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv303",
+  "level": 3,
+  "score": 3.3
  },
  {
   "topic": "dwtv304",
@@ -505,24 +1110,69 @@
   "score": 4.5
  },
  {
+  "topic": "dwtv304",
+  "level": 3,
+  "score": 5.1
+ },
+ {
+  "topic": "dwtv305",
+  "level": 1,
+  "score": 3.9
+ },
+ {
   "topic": "dwtv305",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv305",
+  "level": 3,
+  "score": 3.9
  },
  {
   "topic": "dwtv306",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv306",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv307",
+  "level": 1,
+  "score": 8.1
  },
  {
   "topic": "dwtv307",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv307",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv308",
+  "level": 1,
+  "score": 0.7
  },
  {
   "topic": "dwtv308",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv308",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv309",
+  "level": 1,
+  "score": 0.7
  },
  {
   "topic": "dwtv309",
@@ -530,84 +1180,244 @@
   "score": 4.5
  },
  {
+  "topic": "dwtv309",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv310",
+  "level": 1,
+  "score": 0.7
+ },
+ {
   "topic": "dwtv310",
   "level": 2,
   "score": 4.5
  },
  {
+  "topic": "dwtv310",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "dwtv311",
+  "level": 1,
+  "score": 0
+ },
+ {
   "topic": "dwtv311",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "dwtv311",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv101",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv101",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "flvv101",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv102",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv102",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "flvv102",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv103",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv103",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "flvv103",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv104",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv104",
   "level": 2,
-  "score": 4.5
+  "score": 0
+ },
+ {
+  "topic": "flvv104",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv105",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv105",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "flvv105",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv106",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv106",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "flvv106",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv107",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv107",
   "level": 2,
-  "score": 8.3
+  "score": 0
+ },
+ {
+  "topic": "flvv107",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv108",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv108",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "flvv108",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv109",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv109",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "flvv109",
+  "level": 3,
+  "score": 0
  },
  {
   "topic": "flvv110",
   "level": 2,
-  "score": 5.4
+  "score": 0
+ },
+ {
+  "topic": "flvv110",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv111",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv111",
   "level": 2,
-  "score": 4.5
+  "score": 0
+ },
+ {
+  "topic": "flvv111",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv112",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv112",
   "level": 2,
-  "score": 5.4
+  "score": 0
+ },
+ {
+  "topic": "flvv112",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "flvv113",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "flvv113",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "flvv113",
+  "level": 3,
+  "score": 0
  },
  {
   "topic": "flvv114",
   "level": 2,
   "score": 9.1
+ },
+ {
+  "topic": "flvv114",
+  "level": 3,
+  "score": 4.4
+ },
+ {
+  "topic": "flvv115",
+  "level": 1,
+  "score": 4
  },
  {
   "topic": "flvv115",
@@ -620,9 +1430,34 @@
   "score": 3.7
  },
  {
+  "topic": "flvv116",
+  "level": 1,
+  "score": 1.4
+ },
+ {
+  "topic": "flvv116",
+  "level": 3,
+  "score": 4.4
+ },
+ {
+  "topic": "flvv117",
+  "level": 1,
+  "score": 0
+ },
+ {
   "topic": "flvv117",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "flvv117",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gw-darcy",
+  "level": 2,
+  "score": 10.5
  },
  {
   "topic": "gw-darcy",
@@ -631,8 +1466,23 @@
  },
  {
   "topic": "gwvv101",
+  "level": 1,
+  "score": 1.4
+ },
+ {
+  "topic": "gwvv101",
   "level": 2,
   "score": 3.7
+ },
+ {
+  "topic": "gwvv101",
+  "level": 3,
+  "score": 4.4
+ },
+ {
+  "topic": "gwvv102",
+  "level": 1,
+  "score": 1.4
  },
  {
   "topic": "gwvv102",
@@ -640,39 +1490,109 @@
   "score": 3.7
  },
  {
+  "topic": "gwvv102",
+  "level": 3,
+  "score": 10.6
+ },
+ {
+  "topic": "gwvv103",
+  "level": 1,
+  "score": 5.1
+ },
+ {
   "topic": "gwvv103",
   "level": 2,
   "score": 8.3
  },
  {
+  "topic": "gwvv103",
+  "level": 3,
+  "score": 6
+ },
+ {
+  "topic": "gwvv104",
+  "level": 1,
+  "score": 1.4
+ },
+ {
   "topic": "gwvv104",
   "level": 2,
-  "score": 8.3
+  "score": 3.7
+ },
+ {
+  "topic": "gwvv104",
+  "level": 3,
+  "score": 4.4
  },
  {
   "topic": "gwvv105",
   "level": 2,
-  "score": 9.1
+  "score": 0
+ },
+ {
+  "topic": "gwvv105",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv106",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv106",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv106",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv107",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv107",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv107",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv108",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv108",
   "level": 2,
-  "score": 7
+  "score": 0
+ },
+ {
+  "topic": "gwvv108",
+  "level": 3,
+  "score": 0
  },
  {
   "topic": "gwvv109",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv109",
+  "level": 3,
+  "score": 4
+ },
+ {
+  "topic": "gwvv110",
+  "level": 1,
+  "score": 1.4
  },
  {
   "topic": "gwvv110",
@@ -680,19 +1600,59 @@
   "score": 8.3
  },
  {
+  "topic": "gwvv110",
+  "level": 3,
+  "score": 4.4
+ },
+ {
+  "topic": "gwvv111",
+  "level": 1,
+  "score": 0
+ },
+ {
   "topic": "gwvv111",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv111",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv112",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv112",
   "level": 2,
-  "score": 9.9
+  "score": 0
+ },
+ {
+  "topic": "gwvv112",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv113",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv113",
   "level": 2,
-  "score": 9.1
+  "score": 0
+ },
+ {
+  "topic": "gwvv113",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv114",
+  "level": 1,
+  "score": 1.4
  },
  {
   "topic": "gwvv114",
@@ -700,19 +1660,59 @@
   "score": 3.7
  },
  {
+  "topic": "gwvv114",
+  "level": 3,
+  "score": 4.4
+ },
+ {
+  "topic": "gwvv115",
+  "level": 1,
+  "score": 0
+ },
+ {
   "topic": "gwvv115",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv115",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv116",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv116",
   "level": 2,
-  "score": 8.3
+  "score": 0
+ },
+ {
+  "topic": "gwvv116",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv201",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv201",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv201",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv202",
+  "level": 1,
+  "score": 5.4
  },
  {
   "topic": "gwvv202",
@@ -720,9 +1720,29 @@
   "score": 3.7
  },
  {
+  "topic": "gwvv202",
+  "level": 3,
+  "score": 4.4
+ },
+ {
+  "topic": "gwvv203",
+  "level": 1,
+  "score": 0
+ },
+ {
   "topic": "gwvv203",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv203",
+  "level": 3,
+  "score": 0
+ },
+ {
+  "topic": "gwvv204",
+  "level": 1,
+  "score": 1.4
  },
  {
   "topic": "gwvv204",
@@ -730,6 +1750,16 @@
   "score": 3.7
  },
  {
+  "topic": "gwvv204",
+  "level": 3,
+  "score": 4.4
+ },
+ {
+  "topic": "gwvv205",
+  "level": 1,
+  "score": 0.7
+ },
+ {
   "topic": "gwvv205",
   "level": 2,
   "score": 3.7
@@ -741,13 +1771,23 @@
  },
  {
   "topic": "gwvv206",
+  "level": 1,
+  "score": 0
+ },
+ {
+  "topic": "gwvv206",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "gwvv206",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv207",
+  "level": 1,
+  "score": 0.7
  },
  {
   "topic": "gwvv207",
@@ -761,33 +1801,53 @@
  },
  {
   "topic": "gwvv208",
+  "level": 1,
+  "score": 0
+ },
+ {
+  "topic": "gwvv208",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "gwvv208",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv209",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv209",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "gwvv209",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv210",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv210",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "gwvv210",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv211",
+  "level": 1,
+  "score": 0.7
  },
  {
   "topic": "gwvv211",
@@ -801,63 +1861,108 @@
  },
  {
   "topic": "gwvv212",
+  "level": 1,
+  "score": 0
+ },
+ {
+  "topic": "gwvv212",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "gwvv212",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv213",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv213",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "gwvv213",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv214",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv214",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "gwvv214",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "gwvv215",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "gwvv215",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "gwvv215",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "ir-et",
+  "level": 3,
+  "score": 10.6
+ },
+ {
+  "topic": "wsgv101",
+  "level": 2,
+  "score": 5.4
+ },
+ {
+  "topic": "wsgv101",
+  "level": 3,
+  "score": 7.8
+ },
+ {
+  "topic": "wsgv102",
+  "level": 1,
+  "score": 4
  },
  {
   "topic": "wsgv102",
   "level": 2,
-  "score": 5.9
+  "score": 0
  },
  {
   "topic": "wsgv102",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "wsgv103",
+  "level": 1,
+  "score": 7.3
  },
  {
   "topic": "wsgv103",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "wsgv103",
   "level": 3,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "wsgv104",
@@ -867,7 +1972,12 @@
  {
   "topic": "wsgv104",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "wsgv105",
+  "level": 1,
+  "score": 7
  },
  {
   "topic": "wsgv105",
@@ -877,72 +1987,117 @@
  {
   "topic": "wsgv105",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "wsgv106",
+  "level": 2,
+  "score": 5.4
  },
  {
   "topic": "wsgv107",
   "level": 2,
-  "score": 9.9
+  "score": 0
+ },
+ {
+  "topic": "wsgv107",
+  "level": 3,
+  "score": 8.8
  },
  {
   "topic": "wsgv108",
   "level": 2,
-  "score": 4.5
+  "score": 0
+ },
+ {
+  "topic": "wsgv108",
+  "level": 3,
+  "score": 3.7
+ },
+ {
+  "topic": "wsgv109",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "wsgv109",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "wsgv109",
   "level": 3,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "wsgv110",
   "level": 2,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "wsgv110",
+  "level": 3,
+  "score": 0.7
+ },
+ {
+  "topic": "wsgv111",
+  "level": 1,
+  "score": 6.3
  },
  {
   "topic": "wsgv111",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "wsgv111",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "wsgv112",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "wsgv112",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "wsgv112",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "wsgv113",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "wsgv113",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "wsgv113",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "wsgv114",
+  "level": 1,
+  "score": 0
  },
  {
   "topic": "wsgv114",
   "level": 2,
-  "score": 9.6
+  "score": 0
  },
  {
   "topic": "wsgv114",
   "level": 3,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "wsgv115",
@@ -952,16 +2107,21 @@
  {
   "topic": "wsgv115",
   "level": 3,
-  "score": 3.7
+  "score": 0
+ },
+ {
+  "topic": "wsgv116",
+  "level": 1,
+  "score": 4
  },
  {
   "topic": "wsgv116",
   "level": 2,
-  "score": 3.7
+  "score": 0
  },
  {
   "topic": "wsgv116",
   "level": 3,
-  "score": 3.7
+  "score": 0
  }
 ]
