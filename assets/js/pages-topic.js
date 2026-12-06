@@ -354,6 +354,81 @@
   /* ------------------------------------------------------------ helpers */
   function blockIntro(html) { return '<p class="block-intro">' + html + "</p>"; }
 
+  /* ---------------------------------------------------------- نقطة تفتيش */
+  var CP_KEY = "rafid.cp.v1";
+  function cpAll() { try { return JSON.parse(window.localStorage.getItem(CP_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function cpGet(tid, n) { return cpAll()[tid + ":" + n] || ""; }
+  function cpSet(tid, n, v) { var a = cpAll(); a[tid + ":" + n] = v; try { window.localStorage.setItem(CP_KEY, JSON.stringify(a)); } catch (e) {} }
+  function cpOf(tid, n) { return (window.CHECKPOINTS || {})[tid + ":" + n] || null; }
+  function cpTotal(tid) {
+    var all = window.CHECKPOINTS || {}, k = 0;
+    for (var key in all) if (all.hasOwnProperty(key) && key.indexOf(tid + ":") === 0) k++;
+    return k;
+  }
+  function cpDone(tid) {
+    var st = cpAll(), k = 0, all = window.CHECKPOINTS || {};
+    for (var key in all) if (all.hasOwnProperty(key) && key.indexOf(tid + ":") === 0 && st[key] && st[key] !== "skip") k++;
+    return k;
+  }
+  function cpState(tid, n) {
+    return "نقاط التفتيش: " + cpDone(tid) + " من " + cpTotal(tid);
+  }
+  function checkpointSection(tid, n) {
+    var cp = cpOf(tid, n);
+    if (!cp) return "";
+    var opts = cp.o.map(function (o, oi) {
+      return '<li><label><input type="radio" name="cp' + n + '" value="' + oi + '">' +
+        "<span>" + App.esc(o) + "</span></label></li>";
+    }).join("");
+    return '<section class="block cp" id="cpBlock" data-topic="' + App.esc(tid) + '" data-level="' + n + '" data-answer="' + cp.a + '">' +
+      '<div class="block-head"><h2>نقطة تفتيش</h2>' +
+        '<span class="count" id="cpCount">' + App.esc(cpState(tid, n)) + "</span></div>" +
+      '<p class="block-intro">سؤال واحد على فكرة المستوى اللي قريته. لو مش متأكد، تقدر تتخطاه، والتخطي بيتسجل.</p>' +
+      '<div class="cp-q">' + App.esc(cp.q) + "</div>" +
+      '<ul class="opts">' + opts + "</ul>" +
+      '<div class="q-fb" id="cpFb"></div>' +
+      '<button class="btn ghost sm" id="cpSkip" type="button">تخطّي النقطة</button>' +
+      "</section>";
+  }
+  function cpPaint(tid, n, choice) {
+    var cp = cpOf(tid, n); if (!cp) return;
+    var box = document.getElementById("cpBlock"); if (!box) return;
+    var fb = document.getElementById("cpFb");
+    var ok = choice === cp.a;
+    fb.className = "q-fb show " + (ok ? "ok" : "no");
+    fb.innerHTML = "<b>" + (ok ? "صح. " : "مش دقيق. ") + "</b>" + App.esc(cp.x);
+    Array.prototype.forEach.call(box.querySelectorAll("label"), function (l, i) {
+      l.classList.remove("sel");
+      if (i === cp.a) l.classList.add("correct");
+      else if (i === choice) l.classList.add("wrong");
+    });
+    var c = document.getElementById("cpCount");
+    if (c) c.textContent = cpState(tid, n);
+    var sk = document.getElementById("cpSkip"); if (sk) sk.style.display = "none";
+  }
+  function cpBind() {
+    if (cpBind.done) return; cpBind.done = true;
+    document.addEventListener("change", function (e) {
+      var box = e.target && e.target.closest ? e.target.closest("#cpBlock") : null;
+      if (!box || !e.target.type || e.target.type !== "radio") return;
+      var tid = box.getAttribute("data-topic"), n = +box.getAttribute("data-level");
+      var choice = +e.target.value;
+      cpSet(tid, n, choice === +box.getAttribute("data-answer") ? "ok" : "no");
+      cpPaint(tid, n, choice);
+    });
+    document.addEventListener("click", function (e) {
+      if (!e.target || e.target.id !== "cpSkip") return;
+      var box = document.getElementById("cpBlock"); if (!box) return;
+      var tid = box.getAttribute("data-topic"), n = +box.getAttribute("data-level");
+      cpSet(tid, n, "skip");
+      var fb = document.getElementById("cpFb");
+      fb.className = "q-fb show";
+      fb.innerHTML = "<b>متخطى.</b> النقطة دي محسوبة متخطاة مش متجاوبة، وتقدر ترجع لها في أي وقت.";
+      e.target.style.display = "none";
+      var c = document.getElementById("cpCount"); if (c) c.textContent = cpState(tid, n);
+    });
+  }
+
   function refCard(r) {
     return '<div class="ref-card"><div><h3><a href="reference.html?id=' + r.id + '">' + App.esc(App.L(r.title)) + "</a></h3>" +
       '<div class="by">' + App.esc(App.L(r.author)) + " · " + App.esc(r.year) + "</div></div>" +
@@ -498,7 +573,7 @@
             '<span class="count">' + App.esc(kicker) + "</span></div>" +
           blockIntro(App.esc(goal)) +
           '<div class="deck" id="deckL' + activeLvl + '"></div>' +
-        "</section>";
+        "</section>" + checkpointSection(id, activeLvl);
 
       /* level-specific parts */
       if (activeLvl === 1) {
@@ -594,6 +669,18 @@
           kicker: App.t(lvMeta(activeLvl).key + "_t")
         });
         window.Deck.create(deckEl, slides, {});
+      }
+      /* نقطة التفتيش: تُربط مرة واحدة، وبتعيد رسم نفسها لو الطالب جاوب قبل كده */
+      cpBind();
+      var cpSt = cpGet(id, activeLvl);
+      if (cpSt === "ok" || cpSt === "no") {
+        var cpBox = document.getElementById("cpBlock");
+        if (cpBox) {
+          var ans = +cpBox.getAttribute("data-answer");
+          var cpData = cpOf(id, activeLvl);
+          var wrong = (ans + 1) % (cpData && cpData.o ? cpData.o.length : 3);
+          cpPaint(id, activeLvl, cpSt === "ok" ? ans : wrong);
+        }
       }
 
       /* worked example deck */

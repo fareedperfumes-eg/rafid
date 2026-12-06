@@ -847,3 +847,12 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 /* المشغّل: مكان الشرائح محجوز قبل ما الشريحة الأولى ترسم، فلوحة الملاحظات متتحركش */
 #plDeck{min-height:305px}
 @media(min-width:768px){#plDeck{min-height:548px}}
+
+/* نقطة تفتيش: سؤال واحد آخر المستوى، تغذية فورية، وتخطي مسجّل */
+.cp{border-color:#cfe0ea}
+.cp .cp-q{font-size:16px;line-height:1.7;margin:4px 0 10px;color:var(--ink)}
+.cp .q-fb{margin-top:10px}
+.cp .q-fb.ok{color:#146c43;background:#eaf7ef;border:1px solid #bfe4cd;border-radius:6px;padding:8px 10px;font-size:14px}
+.cp .q-fb.no{color:#8a2a2a;background:#fdeeee;border:1px solid #f0c9c9;border-radius:6px;padding:8px 10px;font-size:14px}
+.cp .opts label.correct{border-color:#bfe4cd;background:#eaf7ef}
+.cp .opts label.wrong{border-color:#f0c9c9;background:#fdeeee}
