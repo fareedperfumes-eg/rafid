@@ -145,7 +145,8 @@
       return '<li class="ch-row"><div class="ch-t">' + head +
         '<a href="topic.html?topic=' + tid + '"><b>' + esc(title) + "</b></a>" +
         (sum ? '<span class="ch-sum">' + esc(sum) + "</span>" : "") +
-        '<span class="ch-links"><a href="topic.html?topic=' + tid + '">' + esc(T("الدرس والمثال", "Lesson and example")) + "</a>" +
+        '<span class="ch-links"><a href="player.html?lvl=' + id + "&t=" + tid + '">' + esc(T("افتح في المشغّل", "Open in the player")) + "</a>" +
+        '<a href="topic.html?topic=' + tid + '">' + esc(T("الدرس والمثال", "Lesson and example")) + "</a>" +
         '<a href="topic.html?topic=' + tid + '#quizL1">' + esc(T("اختبار قصير", "Short test")) + "</a>" +
         '<a href="topic.html?topic=' + tid + '#examL2">' + esc(T("امتحان الفصل", "Chapter exam")) + "</a></span>" +
         "</div></li>";

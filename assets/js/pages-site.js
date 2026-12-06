@@ -355,7 +355,15 @@
         .sort(function (a, b) { return (App.spine.rec(b).at || "").localeCompare(App.spine.rec(a).at || ""); });
       var nextId = openIds.length ? openIds[0] : null;
       var nextL = nextId ? S.levels[nextId] : null;
-      var spinePanel = '<div class="panel"><h3>' + T("موقعك في المسار", "Where you are") + "</h3>" +
+      var cont = App.player && App.player.last ? App.player.last() : null;
+      var continueCard = cont
+        ? '<div class="pl-continue"><div><b>' + T("أكمل من حيث توقفت", "Continue where you stopped") + "</b><br>" +
+          '<span>' + App.esc(cont.title) + " · " + T("شريحة", "slide") + ' <span dir="ltr">' + (cont.slide + 1) + "</span></span></div>" +
+          '<a class="btn sm" href="' + cont.href + '">' + T("افتح الدرس", "Open the lesson") + "</a></div>"
+        : '<div class="pl-continue"><div><b>' + T("لم تفتح درسًا بعد", "No lesson opened yet") + "</b><br>" +
+          '<span>' + T("المشغّل يبدأ من أول درس في المستوى المفتوح.", "The player starts at the first lesson of the open level.") + "</span></div>" +
+          '<a class="btn sm" href="player.html?lvl=' + (nextId || (S.core && S.core[0])) + '">' + T("ابدأ الآن", "Start now") + "</a></div>";
+      var spinePanel = continueCard + '<div class="panel" style="margin-top:14px"><h3>' + T("موقعك في المسار", "Where you are") + "</h3>" +
         (nextL
           ? '<p style="font-size:14.5px;color:var(--ink-2)">' + T("المستوى المفتوح الآن:", "Open now:") + " <b>" +
             App.esc(App.lang === "ar" ? nextL.ar : nextL.en) + "</b> · " +

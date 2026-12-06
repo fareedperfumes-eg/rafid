@@ -13,6 +13,7 @@ PAGES = {
     'dashboard': ('لوحة الطالب', 'ما أنجزته، ونقاط ضعفك، وما التالي'),
     'admin': ('الإدارة', 'إدارة محلية للدروس والأسئلة والطلاب'),
     'level': ('المستوى', 'فصول المستوى وامتحانه وحد النجاح'),
+    'player': ('مشغّل الدروس', 'درس واحد في المرة، بملاحظات وعلامات مرجعية ومتابعة'),
 }
 
 shell = open(os.path.join(ROOT, 'approach.html')).read()
@@ -64,6 +65,11 @@ for f in os.listdir(ROOT):
     if 'data/spine.js' not in h and 'data/levels.js' in h:
         h = h.replace('<script src="data/levels.js"></script>',
                       '<script src="data/levels.js"></script>\n<script src="data/spine.js"></script>')
+        open(path, 'w').write(h)
+    h = open(path).read()
+    if 'assets/js/player.js' not in h and 'assets/js/spine.js' in h:
+        h = h.replace('<script src="assets/js/spine.js"></script>',
+                      '<script src="assets/js/spine.js"></script>\n<script src="assets/js/player.js"></script>')
         open(path, 'w').write(h)
     h = open(path).read()
     if 'assets/js/spine.js' not in h and 'assets/js/pages-site.js' in h:
