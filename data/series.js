@@ -192,7 +192,7 @@ window.SERIES = {
       "ar": "قانون دارسي",
       "en": ""
      },
-     "minutes": 7,
+     "minutes": 6,
      "material": [
       {
        "n": 12,
@@ -201,14 +201,9 @@ window.SERIES = {
      ],
      "topic": "gwvv112",
      "poster": "assets/img/series/gw-e3.svg",
-     "video": "",
+     "video": "assets/media/gw-s1-e3.mp4",
      "audio": "",
      "transcript": [
-      {
-       "t": "p",
-       "ar": "نص تجريبي: هذا موضع النص الكامل للحلقة. يُستبدل بنص الدرس عند تسليم الحلقة، ويُعرض هنا بعارض الدروس نفسه ويفهرس في البحث مثل أي فصل.",
-       "en": ""
-      },
       {
        "t": "h",
        "ar": "مصطلحات الحلقة",
@@ -244,7 +239,7 @@ window.SERIES = {
        ]
       }
      ],
-     "status": "soon",
+     "status": "available",
      "videoId": ""
     },
     {
