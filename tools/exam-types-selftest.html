@@ -232,12 +232,13 @@
 
     /* ---- explicit init: mount() repaints an empty main ---- */
     document.getElementById("main").innerHTML = "";
-    E().mount();
-    line($$("#exChapters .ex-card").length > 100, "mount() builds the page when main is empty", $$("#exChapters .ex-card").length);
+    App.boot();
+    line($$("#exChapters .ex-card").length > 100, "App.boot() builds the catalogue when main is empty", $$("#exChapters .ex-card").length);
     line($(".ex-queue") !== null || E().queue().length === 0, "the queue is shown on the catalogue when it has entries");
 
     /* the bank page still works through the same entry point */
-    line(typeof E().render("bank") === "string" && E().render("bank").length > 1000, "render('bank') returns the bank page");
+    var bankHtml = (window.Pages && Pages.bank && Pages.bank.render) ? Pages.bank.render() : "";
+    line(typeof bankHtml === "string" && bankHtml.length > 1000, "Pages.bank.render() returns the bank page", bankHtml.length);
 
     line(errors.length === 0, "no script errors", errors.join(" | "));
     out.innerHTML += "\nDONE passes=" + passes + " fails=" + fails + "\n";
