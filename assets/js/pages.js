@@ -122,9 +122,9 @@
      is read from. It is the first thing a visitor sees, so it is a real
      engineering subject, not a texture. */
   function heroShot() {
-    if (!window.MAJRA ACADEMY_COVERS) return "";
+    if (!window.MAJRA_COVERS) return "";
     var ar = App.lang === "ar";
-    var c = window.MAJRA ACADEMY_COVERS;
+    var c = window.MAJRA_COVERS;
     return '<div class="hero-shot ticks">' +
       c.img("hero-canal-gate", ar
         ? "صورة جوية لقناة مبطنة وقنطرة تحكم تصرف الماء منها إلى المصب"
@@ -141,9 +141,9 @@
     var ar = App.lang === "ar";
     var rows = window.TRACKS.map(function (tr, i) {
       var n = (i + 1 < 10 ? "0" : "") + (i + 1);
-      var cv = window.MAJRA ACADEMY_COVERS && window.MAJRA ACADEMY_COVERS.coverFor(tr.id, App.lang);
+      var cv = window.MAJRA_COVERS && window.MAJRA_COVERS.coverFor(tr.id, App.lang);
       return '<a class="dom" href="track.html?track=' + tr.id + '">' +
-        '<span class="dom-th">' + (cv ? '<img src="' + window.MAJRA ACADEMY_COVERS.dir + cv.file +
+        '<span class="dom-th">' + (cv ? '<img src="' + window.MAJRA_COVERS.dir + cv.file +
           '-480.webp" alt="" loading="lazy" decoding="async">' : "") + "</span>" +
         '<span class="dom-n">' + n + "</span>" +
         '<span class="dom-t"><span class="dom-ar">' + App.esc(App.L(tr.title)) + "</span>" +
@@ -164,10 +164,10 @@
 
   /* A wide photograph between sections: the field itself, once, at full width. */
   function fieldBand() {
-    if (!window.MAJRA ACADEMY_COVERS) return "";
+    if (!window.MAJRA_COVERS) return "";
     var ar = App.lang === "ar";
     return '<section class="section tight"><div class="wrap">' +
-      '<div class="shot r21-9 ticks">' + window.MAJRA ACADEMY_COVERS.img("spillway", ar
+      '<div class="shot r21-9 ticks">' + window.MAJRA_COVERS.img("spillway", ar
         ? "تصريف مياه الفيضان من سد عبر مفيض خرساني"
         : "Flood water discharging from a dam over a concrete spillway", "", "100vw") +
       "</div>" +
@@ -236,7 +236,7 @@
   function labsBand() {
     var ar = App.lang === "ar";
     return '<section class="section"><div class="wrap"><div class="b-labs">' +
-      '<div class="shot r4-3 ticks">' + window.MAJRA ACADEMY_COVERS.img("flume", ar
+      '<div class="shot r4-3 ticks">' + window.MAJRA_COVERS.img("flume", ar
         ? "قناة اختبار هيدروليكية في معمل: مقياس تصرف ومانومترات"
         : "A hydraulic test flume in a laboratory, with a discharge meter and manometers", "", "(max-width:900px) 100vw, 50vw") + "</div>" +
       '<div class="b-labs-body">' +

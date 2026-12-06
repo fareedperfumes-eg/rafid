@@ -104,7 +104,7 @@
     }
   }
 
-  window.MAJRA ACADEMY_COVERS = { map: COVERS, img: img, coverFor: coverFor, decorate: decorate, dir: DIR };
+  window.MAJRA_COVERS = { map: COVERS, img: img, coverFor: coverFor, decorate: decorate, dir: DIR };
 
   /* the page renders its cards after boot, and again when the language
      changes, so the decorator follows the DOM instead of guessing a moment */
