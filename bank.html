@@ -35,36 +35,7 @@
 <script src="assets/js/player.js"></script>
 <script>App.boot();</script>
 <script src="data/exam-index.js"></script>
-<script>
-/* The bank index is 1.6 MB. It is fetched once the page has painted, so the
-   shell, the filters and the note are usable while it lands; the list then fills
-   in on its own. Nothing here blocks the first paint. */
-(function () {
-  var started = false, waiting = [];
-  window.rafidEnsureBankData = function (cb) {
-    if (window.BANK_INDEX) { if (cb) cb(); return; }
-    if (cb) waiting.push(cb);
-    if (started) return;
-    started = true;
-    var s = document.createElement("script");
-    s.src = "data/bank-index.js";
-    s.onload = function () {
-      var w = waiting; waiting = [];
-      for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e) {} }
-    };
-    s.onerror = function () {
-      var m = document.querySelector(".lede");
-      if (m) m.textContent = (window.App && App.lang === "ar"
-        ? "تعذّر تحميل بنك الأسئلة. حدّث الصفحة."
-        : "The question bank could not be loaded. Reload the page.");
-    };
-    document.body.appendChild(s);
-  };
-  window.addEventListener("load", function () {
-    setTimeout(function () { window.rafidEnsureBankData && window.rafidEnsureBankData(); }, 0);
-  });
-})();
-</script>
+<script src="data/bank-index.js"></script>
 <script src="assets/js/exam.js"></script>
 </body>
 </html>
