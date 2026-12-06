@@ -84,7 +84,7 @@ var fitBad = fit.filter(function (f) { return !f.inside; });
 var out = {
   v: "1.1",
   updated: "2026-12-06",
-  title: "MAWRID ACADEMY — MASTER CURRICULUM V1.1",
+  title: "MAJRA ACADEMY ACADEMY — MASTER CURRICULUM V1.1",
   tags: review.tags,
   levels: levels,
   projects: projects,

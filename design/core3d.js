@@ -1,5 +1,5 @@
 /* ==========================================================================
-   مورد — core3d.js
+   مَجْرَى — core3d.js
    The shared core behind hero3d.js, pump3d.js, dam3d.js and network3d.js:
    matrix math, mesh building, the four shader programs, the colour tokens read
    from CSS, and the shared stylesheet. One file, no dependencies, no network.

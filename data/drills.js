@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Authored drill items for the exam engine: 55 questions written for مورد,
+   Authored drill items for the exam engine: 55 questions written for مَجْرَى,
    in the same bilingual shape as the chapter files (q/options/answer/explain,
    plus the fields the extended engine reads: num, fill, match, label, rub, case).
 

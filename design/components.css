@@ -1,5 +1,5 @@
 /* ==========================================================================
-   مورد — Components
+   مَجْرَى — Components
    Every class is namespaced .rf- so the file can be dropped into a page that
    already has styles without collisions. Layout uses CSS logical properties
    throughout: there is no left/right anywhere in this file, so the same CSS

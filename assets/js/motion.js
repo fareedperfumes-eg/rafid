@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MAWRID motion: a quiet, engineering-kind motion language.
+   MAJRA ACADEMY motion: a quiet, engineering-kind motion language.
 
    Rules it keeps:
    - it never hides content that the reader came for: reveals are short, they

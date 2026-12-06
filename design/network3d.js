@@ -1,5 +1,5 @@
 /* ==========================================================================
-   مورد — network3d.js
+   مَجْرَى — network3d.js
    A hand-written WebGL section through a pressurised irrigation network:
    pump station, main along the ground profile, three offtakes with valves,
    drawn to a Hazen-Williams solve. No libraries, no textures, no CDN.

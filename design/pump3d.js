@@ -1,5 +1,5 @@
 /* ==========================================================================
-   مورد — pump3d.js
+   مَجْرَى — pump3d.js
    A hand-written WebGL cutaway of a centrifugal pump, drawn to a computed
    duty point. No libraries, no textures, no CDN.
 

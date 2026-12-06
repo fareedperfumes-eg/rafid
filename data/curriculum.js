@@ -4,22 +4,22 @@ window.CURRICULUM = {
  "built": "2026-12-06",
  "layers": [
   {
-   "en": "MAWRID FOUNDATION",
+   "en": "MAJRA ACADEMY FOUNDATION",
    "ar": "التأسيس العلمي والرياضي والهندسي",
    "tags": "رياضيات • فيزياء • رسم • مساحة • تربة • مبادئ هندسية"
   },
   {
-   "en": "MAWRID CORE ENGINEERING",
+   "en": "MAJRA ACADEMY CORE ENGINEERING",
    "ar": "العلوم الهندسية الأساسية",
    "tags": "ميكانيكا الموائع • الهيدروليكا • الهيدرولوجيا • القنوات • الشبكات"
   },
   {
-   "en": "MAWRID SPECIALIZATIONS",
+   "en": "MAJRA ACADEMY SPECIALIZATIONS",
    "ar": "التخصصات الهندسية المستقلة",
    "tags": "السيول • المياه الجوفية • التحلية • المعالجة • التبطين • المنشآت • الطلمبات وغيرها"
   },
   {
-   "en": "MAWRID PROFESSIONAL MASTERY",
+   "en": "MAJRA ACADEMY PROFESSIONAL MASTERY",
    "ar": "التطبيق والاحتراف والتخصص المتقدم",
    "tags": "التصميم • البرامج • التنفيذ • المكتب الفني • المشروعات • البحث العلمي"
   }

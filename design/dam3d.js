@@ -1,5 +1,5 @@
 /* ==========================================================================
-   مورد — dam3d.js
+   مَجْرَى — dam3d.js
    A hand-written WebGL cutaway of a concrete gravity dam: reservoir, ogee
    spillway, outlet works and stilling basin, drawn to computed hydraulics.
    No libraries, no textures, no CDN.

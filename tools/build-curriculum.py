@@ -6,7 +6,7 @@ end = next(i for i, l in enumerate(raw) if l.startswith("# ======") and i > 100)
 lines = raw[:end]
 def clean(t):
     t = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", t)
-    t = t.replace("\\", "").replace("مَجْرَى", "مورد").replace("MAJRA", "MAWRID")
+    t = t.replace("\\", "").replace("مَجْرَى", "مَجْرَى").replace("MAJRA", "MAJRA ACADEMY")
     return t.strip()
 lines = [clean(l) for l in lines]
 text = "\n".join(lines)
@@ -27,7 +27,7 @@ def table_rows(block):
 out = {"v": 1, "built": "2026-12-06"}
 g = section(r"### 1\\?\. الهيكل الأكاديمي العام")
 layers = []
-for m in re.finditer(r"### (MAWRID [A-Z ]+)\n\n([^\n]+)\n\n([^\n]+)", g):
+for m in re.finditer(r"### (MAJRA ACADEMY [A-Z ]+)\n\n([^\n]+)\n\n([^\n]+)", g):
     layers.append({"en": m.group(1).strip(), "ar": m.group(2).strip(), "tags": m.group(3).strip()})
 out["layers"] = layers
 note = re.search(r"قاعدة أساسية:[^\n]+", g)

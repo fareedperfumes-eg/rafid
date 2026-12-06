@@ -139,10 +139,10 @@
     var score = pick("score");
     return '<div class="cert-sheet" id="certPrint" dir="' + (ar() ? "rtl" : "ltr") + '">' +
       '<div class="cs-frame">' +
-        '<p class="cs-brand">' + esc(ar() ? "منصة مورد" : "MAWRID") + "</p>" +
+        '<p class="cs-brand">' + esc(ar() ? "منصة مَجْرَى" : "MAJRA ACADEMY") + "</p>" +
         '<p class="cs-tag">' + esc(ar() ? "حيث تصبح المياه هندسة" : "where water becomes engineering") + "</p>" +
         '<p class="cs-title">' + esc(ar() ? "شهادة إنجاز" : "Achievement") + "</p>" +
-        '<p class="cs-lead">' + esc(ar() ? "تشهد منصة مورد أن" : "MAWRID records that") + "</p>" +
+        '<p class="cs-lead">' + esc(ar() ? "تشهد منصة مَجْرَى أن" : "MAJRA ACADEMY records that") + "</p>" +
         '<p class="cs-name">' + esc(cert.name) + "</p>" +
         '<p class="cs-mid">' + esc(ar() ? "اجتاز المستوى التالي في مساره التعليمي" : "passed the following level on their path") + "</p>" +
         '<p class="cs-level">' + esc(cert.levelName) + "</p>" +
@@ -380,7 +380,7 @@
         if (chosen && chosen.built.ok) sheet = printSheet(chosen.built.cert);
       }
       return '<div class="wrap ac"><p class="kicker">' + esc(T("الحساب", "Account")) + "</p>" +
-        "<h1>" + esc(me ? T("أهلًا، " + me.name, "Hello, " + me.name) : T("حسابك على مورد", "Your Mawrid account")) + "</h1>" +
+        "<h1>" + esc(me ? T("أهلًا، " + me.name, "Hello, " + me.name) : T("حسابك على مَجْرَى", "Your Majra account")) + "</h1>" +
         (notice ? '<p class="ac-note">' + esc(notice) + "</p>" : "") +
         body + sheet + "</div>";
     },

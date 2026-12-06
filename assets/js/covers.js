@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MAWRID covers: the photograph that belongs to each domain.
+   MAJRA ACADEMY covers: the photograph that belongs to each domain.
 
    One map, used everywhere a domain is shown, so a picture never appears in
    the wrong place and never has to be repeated to fill a slot. Each entry says
@@ -104,7 +104,7 @@
     }
   }
 
-  window.MAWRID_COVERS = { map: COVERS, img: img, coverFor: coverFor, decorate: decorate, dir: DIR };
+  window.MAJRA ACADEMY_COVERS = { map: COVERS, img: img, coverFor: coverFor, decorate: decorate, dir: DIR };
 
   /* the page renders its cards after boot, and again when the language
      changes, so the decorator follows the DOM instead of guessing a moment */
