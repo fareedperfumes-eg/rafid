@@ -1204,6 +1204,22 @@
       '<div class="ex-stat"><b>' + ltr(App.fmt(store.attempts.length)) + "</b><span>" + T("محاولة مسجّلة على هذا الجهاز", "attempts on this device") + "</span></div>" +
       "</div></div>";
 
+    /* the audit line: what the bank actually holds, measured here, with the
+       rule and the date, so nobody has to take the number on trust */
+    var meta = window.TOPIC_STATUS_META || {};
+    var audit = '<div class="wrap"><div class="panel sand" id="bankAudit" style="margin:16px 0 0">' +
+      "<h3>" + T("تدقيق البنك", "Bank audit") + "</h3>" +
+      "<p>" + T("البنك: " + ltr(App.fmt(I.items.length)) + " سؤال، النظيف " + ltr(App.fmt(mcq)) +
+        "، والفصول اللي عليها ورقة " + ltr(App.fmt(chaptersWith)) + " من " + ltr(App.fmt(chapters.length)) + ".",
+        "Bank: " + ltr(App.fmt(I.items.length)) + " questions, " + ltr(App.fmt(mcq)) + " clean, " +
+        ltr(App.fmt(chaptersWith)) + " of " + ltr(App.fmt(chapters.length)) + " chapters with a paper.") + "</p>" +
+      "<p>" + T("منهم " + ltr(App.fmt(meta.draft || 0)) + " فصل لسه بلا نص: معلَّم «قيد الإعداد»، ومش في المسارات ولا في سحب الامتحان ولا في البحث.",
+        ltr(App.fmt(meta.draft || 0)) + " of the chapters carry no prose yet: marked in preparation, and out of the tracks, the exam draw and search.") + "</p>" +
+      '<p class="src-stamp">' + T("الأرقام دي محسوبة في المتصفح من بيانات المنصة نفسها يوم " + ltr(meta.built_at || "") +
+        "، مش تقديرًا. القاعدة: السؤال اللي بيسأل عن مكان الشكل أو نص عبارة، أو اللي جوابه موجود في نص السؤال، مش بيدخل الامتحان.",
+        "These numbers are computed in the browser from the site's own data on " + ltr(meta.built_at || "") +
+        ", not estimated. Rule: a question about where a figure is printed or which wording appears, or one whose answer sits in its own stem, is not drawn.") + "</p></div></div>";
+
     var hist = "";
     if (store.attempts.length) {
       hist = '<section class="section tight"><div class="wrap"><h2>' + T("سجل المحاولات", "Attempt history") + "</h2>" +
@@ -1248,7 +1264,7 @@
       '<p class="ex-hint" id="exEmpty" hidden>' + T("لا فصل بهذا الاسم.", "No chapter by that name.") + "</p>" +
       "</div></section>";
 
-    return head + stats + hist + mockSec + levelSec + trackSec + chapterSec;
+    return head + stats + audit + hist + mockSec + levelSec + trackSec + chapterSec;
   }
 
   /* ------------------------------------------------------------- binding */
