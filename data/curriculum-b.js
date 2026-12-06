@@ -119,7 +119,7 @@ window.TOPICS.push(
       { ar: "الموصلية مقابل النفاذية", en: "Conductivity versus permeability" },
       { ar: "القياس المعملي والحقلي", en: "Laboratory and field measurement" }
     ] },
-  { id: "gw-well", track: "groundwater", level: 2, status: "outline", min: 28,
+  { id: "gw-well", track: "groundwater", level: 2, status: "built", min: 28,
     title: { ar: "عمق البئر والفلتر: التباعد والاختراق وتصميم الشبكة", en: "Well depth and screen: spacing, penetration and screen design" },
     summary: { ar: "البئر نفسه بيتعمل إزاي: العمق والتباعد والاختراق وطول الشبكة المبللة ومعيار الفلتر.", en: "How the well itself is made: depth, spacing, penetration, wetted screen length and the filter criterion." },
     outline: [
