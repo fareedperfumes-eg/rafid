@@ -121,6 +121,9 @@ function build(t, id) {
     if (!m) return;
     const rhs = m[2].trim();
     if (rhs.length < 3) return;
+    /* the same symbol defined twice in one chapter makes the stem ambiguous */
+    const sameLhs = forms.filter(x => (/^\s*([A-Za-z_][A-Za-z_0-9]*)\s*=/.exec(x.lines[0]) || [])[1] === m[1]);
+    if (sameLhs.length > 1) return;
     const wrongs = forms.map(x => (/=\s*(.+)$/.exec(x.lines[0]) || [])[1] || "")
       .map(x => x.trim())
       .filter((x, j) => x && x !== rhs && forms[j] !== f);
