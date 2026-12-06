@@ -1096,7 +1096,10 @@
       function run(q) {
         last = Tutor.ask(q, { lang: App.lang });
         lastCalc = null;
-        out.innerHTML = resultHTML(last);
+        /* loading the index rebuilds the page, so the box is looked up again */
+        var box = document.getElementById("tutorOut") || out;
+        out = box;
+        box.innerHTML = resultHTML(last);
         bindCalc();
         if (last.calc && last.calc.ready) {
           var vals = {};
@@ -1107,6 +1110,8 @@
           showCalc(vals);
         }
       }
+
+      Tutor.runQuery = run;
 
       function showCalc(vals) {
         var box = document.getElementById("tcOut");
@@ -1133,6 +1138,13 @@
         e.preventDefault();
         var q = (input.value || "").trim();
         if (!q) { input.focus(); return; }
+        if (!Tutor.__loaded) {
+          out.innerHTML = '<div class="tutor-wait" role="status">' +
+            T("بنجهّز الفهرس… سؤالك هيتنفّذ أول ما يوصل.", "Preparing the index… your question runs as soon as it arrives.") + "</div>";
+          window.__tutorPending = q;
+          if (window.rafidEnsureTutorData) window.rafidEnsureTutorData(function () { Tutor.__flush(); });
+          return;
+        }
         run(q);
         if (window.history && history.replaceState) {
           try { history.replaceState(null, "", "tutor.html?q=" + encodeURIComponent(q)); } catch (err) {}
@@ -1154,13 +1166,39 @@
         if (box) box.innerHTML = calcOutHTML(last.calc, lastCalc);
       }
 
+      function want() {
+        if (Tutor.__loaded) return;
+        if (window.rafidEnsureTutorData) window.rafidEnsureTutorData(function () { Tutor.__flush(); });
+      }
+      if (input) {
+        input.addEventListener("pointerdown", function () {
+          if (Tutor.__loaded) return;
+          out.innerHTML = '<div class="tutor-wait" role="status">' + T("بنجهّز الفهرس…", "Preparing the index…") + "</div>";
+          want();
+        });
+      }
+      if (!Tutor.__loaded && App.qs("q")) { out.innerHTML = '<div class="tutor-wait" role="status">' + T("بنجهّز الفهرس…", "Preparing the index…") + "</div>"; want(); }
+
       var q0 = App.qs("q");
       if (q0 && !last) { input.value = q0; run(q0); }
       else if (input && !input.value) input.focus();
     }
   };
 
-  if (window.TUTOR_INDEX) Tutor.load(window.TUTOR_INDEX);
+  /* The index is 1.3 MB. The page loads without it and asks for it the moment the
+     learner reaches for the question box; a question sent before it lands waits in
+     one slot and runs the instant it does. A lost question is worse than a wait. */
+  Tutor.__loaded = false;
+  Tutor.__flush = function () {
+    if (!window.TUTOR_INDEX) return false;
+    if (!Tutor.__loaded) { Tutor.load(window.TUTOR_INDEX); Tutor.__loaded = true; }
+    if (window.__tutorPending && Tutor.runQuery) {
+      var q = window.__tutorPending; window.__tutorPending = null;
+      Tutor.runQuery(q);
+    }
+    return true;
+  };
+  if (window.TUTOR_INDEX) Tutor.__flush();
 })();
 
   root.Tutor = Tutor;
