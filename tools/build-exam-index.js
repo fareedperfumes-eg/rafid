@@ -80,6 +80,19 @@ function put(obj, key, value) {
   if (value !== "" && value !== undefined && value !== null) obj[key] = value;
 }
 
+/* An item id is the chapter, the section and a hash of the question's own text,
+   never its position in the file: adding or deleting a neighbour must not move
+   the id of every question after it, or a saved attempt stops pointing at the
+   question it was about. */
+function shortHash(str) {
+  var h = 0x811c9dc5;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+  }
+  return h.toString(36);
+}
+
 function build() {
   var T = loadTopics();
   var ids = Object.keys(T).sort();
@@ -116,7 +129,7 @@ function build() {
         var key = "q|" + stem + "|" + q.options.map(function (o) { return ar(o); }).join("~");
         if (seen[key]) { noteDup(id, "quiz", stem, seen[key]); return; }
         seen[key] = { id: id, section: "quiz" };
-        var rec = { i: id + ":q:" + qi, t: id, k: "q", g: q.tag || "concept", q: stem };
+        var rec = { i: id + ":q:" + shortHash(key), j: qi, t: id, k: "q", g: q.tag || "concept", q: stem };
         put(rec, "e", en(q.q));
         rec.o = q.options.map(function (o) { return ar(o); });
         rec.a = q.answer;
@@ -134,7 +147,7 @@ function build() {
         var key = "i|" + stem + "|" + ar(q.a).slice(0, 120);
         if (seen[key]) { noteDup(id, "interview", stem, seen[key]); return; }
         seen[key] = { id: id, section: "interview" };
-        var rec = { i: id + ":i:" + qi, t: id, k: "i", g: q.tag || "interview", q: stem };
+        var rec = { i: id + ":i:" + shortHash(key), j: qi, t: id, k: "i", g: q.tag || "interview", q: stem };
         put(rec, "e", en(q.q));
         put(rec, "n", ar(q.a));
         put(rec, "m", en(q.a));
@@ -152,7 +165,7 @@ function build() {
       var key = "b|" + stem + "|" + ar(q.a).slice(0, 120);
       if (seen[key]) { noteDup(id, "bank", stem, seen[key]); return; }
       seen[key] = { id: id, section: "bank" };
-      var rec = { i: id + ":b:" + qi, t: id, k: "b", g: q.tag || "concept", q: stem };
+      var rec = { i: id + ":b:" + shortHash(key), j: qi, t: id, k: "b", g: q.tag || "concept", q: stem };
       put(rec, "e", en(q.q));
       put(rec, "n", ar(q.a));
       put(rec, "m", en(q.a));
@@ -175,7 +188,7 @@ function build() {
     if (!stem) { stats.drillSkipped++; return; }
     var tr = topicRecord(t);
     var kind = q.kind || "quiz";
-    var rec = { i: id + ":d:" + qi, t: id, k: kind === "quiz" ? "q" : kind, g: q.tag || "concept", q: stem };
+    var rec = { i: id + ":d:" + shortHash(stem + "|" + JSON.stringify(q.options || q.value || q.blanks || q.pairs || q.targets || "")), j: qi, t: id, k: kind === "quiz" ? "q" : kind, g: q.tag || "concept", q: stem };
     put(rec, "e", en(q.q));
     put(rec, "x", ar(q.explain));
     put(rec, "y", en(q.explain));

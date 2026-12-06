@@ -1765,6 +1765,10 @@
       if (a.tr !== b.tr) return String(a.tr).localeCompare(String(b.tr));
       if (a.tt !== b.tt) return String(a.tt).localeCompare(String(b.tt), "ar");
       if (a.k !== b.k) return rank[a.k] - rank[b.k];
+      /* j is where the question sits in its chapter file, so the list keeps the
+         order the chapter was written in now that the id is a hash */
+      var aj = a.j === undefined ? 1e6 : a.j, bj = b.j === undefined ? 1e6 : b.j;
+      if (aj !== bj) return aj - bj;
       return String(a.i).localeCompare(String(b.i));
     });
     return BANK_ALL;
