@@ -1,0 +1,240 @@
+/* ==========================================================================
+   Pages: home, tracks, track, approach.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var App = window.App;
+  var Pages = (window.Pages = window.Pages || {});
+
+  function crumbs(items) {
+    var parts = ['<a href="index.html">' + App.esc(App.t("crumbs_home")) + "</a>"];
+    items.forEach(function (it) {
+      parts.push('<span class="sep">/</span>');
+      parts.push(it.href ? '<a href="' + it.href + '">' + App.esc(it.label) + "</a>" : '<span class="here">' + App.esc(it.label) + "</span>");
+    });
+    return '<div class="wrap"><nav class="crumbs">' + parts.join("") + "</nav></div>";
+  }
+
+  function heroFigure() {
+    return '' +
+      '<svg viewBox="0 0 520 300" role="img" aria-label="Canal section diagram">' +
+        '<defs><pattern id="hg" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
+          '<line x1="0" y1="0" x2="0" y2="8" stroke="#c9c1af" stroke-width="1"/></pattern></defs>' +
+        '<line x1="30" y1="70" x2="490" y2="70" stroke="#ddd6c7" stroke-width="1" stroke-dasharray="4 5"/>' +
+        '<polygon points="80,70 180,190 340,190 440,70" fill="#f5f2ea" stroke="#0d5c63" stroke-width="2.2"/>' +
+        '<polygon points="113,100 407,100 340,190 180,190" fill="#dcebe9"/>' +
+        '<line x1="113" y1="100" x2="407" y2="100" stroke="#0d5c63" stroke-width="1.6" stroke-dasharray="7 4"/>' +
+        '<polygon points="80,70 180,190 340,190 440,70" fill="url(#hg)" opacity=".5"/>' +
+        '<line x1="180" y1="190" x2="340" y2="190" stroke="#0d5c63" stroke-width="3"/>' +
+        '<g stroke="#41535d" stroke-width="1" fill="#41535d" font-family="Plex Arabic, sans-serif" font-size="11.5">' +
+          '<line x1="180" y1="214" x2="340" y2="214"/><line x1="180" y1="209" x2="180" y2="219"/><line x1="340" y1="209" x2="340" y2="219"/>' +
+          '<text x="260" y="232" text-anchor="middle">b</text>' +
+          '<line x1="260" y1="100" x2="260" y2="190"/><line x1="255" y1="100" x2="265" y2="100"/><line x1="255" y1="190" x2="265" y2="190"/>' +
+          '<text x="272" y="150" text-anchor="start">y</text>' +
+          '<text x="96" y="58" text-anchor="middle">1.5 : 1</text>' +
+          '<text x="424" y="58" text-anchor="middle">1.5 : 1</text>' +
+        "</g>" +
+        '<g stroke="#ddd6c7" stroke-width="1">' +
+          '<line x1="40" y1="40" x2="40" y2="260"/><line x1="480" y1="40" x2="480" y2="260"/>' +
+        "</g>" +
+        '<g font-family="Plex Arabic, sans-serif" font-size="11" fill="#6b7a83">' +
+          '<text x="260" y="285" text-anchor="middle">' + (App.lang === "ar" ? "مقطع قناة: المقطع المبلل هو ما تُحسب عليه الفواقد" : "Canal section: losses act on the wetted perimeter") + "</text>" +
+        "</g>" +
+      "</svg>";
+  }
+
+  function trackCard(tr) {
+    var ts = App.topicsOf(tr.id);
+    var built = ts.filter(function (t) { return t.status === "built"; }).length;
+    var pct = App.trackPercent(tr.id);
+    var chip = built === ts.length && ts.length > 0
+      ? '<span class="chip built dot">' + App.esc(App.t("built_badge")) + "</span>"
+      : (built > 0 ? '<span class="chip partial dot">' + App.esc(App.t("status_built")) + "</span>"
+                   : '<span class="chip outline">' + App.esc(App.t("outline_badge")) + "</span>");
+    return '' +
+      '<article class="track-card">' +
+        '<div class="tc-top"><h3><a href="track.html?track=' + tr.id + '">' + App.esc(App.L(tr.title)) +
+          '</a><span class="en">' + App.esc(tr.title.en) + "</span></h3>" + App.icon(tr.icon) + "</div>" +
+        "<p>" + App.esc(App.L(tr.short)) + "</p>" +
+        '<div class="tc-meta"><span><b>' + tr.levels.length + "</b> " + App.esc(App.t("levels_n")) + "</span>" +
+        "<span><b>" + ts.length + "</b> " + App.esc(App.t("topics_n")) + "</span>" + chip + "</div>" +
+        (pct > 0 ? '<div class="prog-row" style="margin-top:10px">' + App.bar(pct, "thin") + "<span>" + pct + "%</span></div>" : "") +
+      "</article>";
+  }
+
+  /* ---------------------------------------------------------------- home */
+  Pages.home = {
+    render: function () {
+      var builtTopic = App.topic("cl-seepage");
+      var st = App.overall();
+      var facts = [
+        [window.TRACKS.length, App.t("facts_tracks")],
+        [window.TOPICS.length, App.t("facts_topics")],
+        [window.TOPICS.filter(function (t) { return t.status === "built"; }).length, App.t("facts_built")],
+        [window.REFS.length, App.t("facts_refs")]
+      ];
+      return '' +
+        '<section class="hero"><div class="wrap hero-in">' +
+          "<div>" +
+            '<span class="eyebrow">' + App.esc(App.t("hero_eyebrow")) + "</span>" +
+            "<h1>" + App.esc(App.t("hero_title")) + ' <span class="thin">' + App.esc(App.t("hero_title_2")) + "</span></h1>" +
+            '<p class="lede">' + App.esc(App.t("hero_lede")) + "</p>" +
+            '<div class="hero-cta">' +
+              '<a class="btn" href="topic.html?topic=cl-seepage">' + App.esc(App.t("cta_start")) + App.icon("arrow", "") + "</a>" +
+              '<a class="btn ghost" href="tracks.html">' + App.esc(App.t("cta_tracks")) + "</a>" +
+            "</div>" +
+          "</div>" +
+          '<div class="hero-fig">' + heroFigure() + "</div>" +
+        "</div></section>" +
+
+        '<section class="section tight"><div class="wrap">' +
+          '<div class="facts">' + facts.map(function (f) {
+            return '<div class="fact"><b>' + f[0] + "</b><span>" + App.esc(f[1]) + "</span></div>";
+          }).join("") + "</div>" +
+          '<p style="font-size:12.5px;color:var(--ink-3);margin:10px 2px 0">' + App.esc(App.t("built_note")) + "</p>" +
+        "</div></section>" +
+
+        '<section class="section"><div class="wrap">' +
+          '<div class="sec-head"><div><h2>' + App.esc(App.t("how_title")) + "</h2><p>" + App.esc(App.t("how_sub")) + "</p></div></div>" +
+          '<div class="steps">' +
+            [1, 2, 3, 4].map(function (i) {
+              return '<div class="step"><h3>' + App.esc(App.t("how_" + i + "_t")) + "</h3><p>" + App.esc(App.t("how_" + i + "_b")) + "</p></div>";
+            }).join("") +
+          "</div>" +
+        "</div></section>" +
+
+        '<section class="section" style="background:var(--paper-2);border-block:1px solid var(--line)"><div class="wrap">' +
+          '<div class="sec-head"><div><h2>' + App.esc(App.t("tracks_title")) + "</h2><p>" + App.esc(App.t("tracks_sub")) + "</p></div>" +
+            '<a class="link" href="tracks.html">' + App.esc(App.t("tracks_all")) + " →</a></div>" +
+          '<div class="grid-tracks">' + window.TRACKS.map(trackCard).join("") + "</div>" +
+        "</div></section>" +
+
+        '<section class="section"><div class="wrap">' +
+          '<div class="two-col">' +
+            '<div class="panel sand">' +
+              "<h3>" + App.esc(App.t("about_lib_title")) + "</h3>" +
+              "<p>" + App.esc(App.t("about_lib_body")) + "</p>" +
+              '<a class="btn ghost" href="approach.html">' + App.esc(App.t("about_lib_cta")) + "</a>" +
+            "</div>" +
+            '<div class="panel">' +
+              "<h3>" + App.esc(App.t("progress_title")) + "</h3>" +
+              "<p style=\"font-size:14px;color:var(--ink-3)\">" + App.esc(App.t("progress_sub")) + "</p>" +
+              (st.passed + st.started === 0
+                ? '<p style="font-size:14px;color:var(--ink-2)">' + App.esc(App.t("progress_empty")) + "</p>"
+                : '<div class="prog-row" style="margin-bottom:14px">' + App.bar(st.percent) + "<span>" + st.percent + "%</span></div>") +
+              '<div class="facts" style="grid-template-columns:repeat(3,1fr)">' +
+                '<div class="fact" style="padding:12px 14px"><b style="font-size:20px">' + st.passed + "</b><span>" + App.esc(App.t("progress_levels")) + "</span></div>" +
+                '<div class="fact" style="padding:12px 14px"><b style="font-size:20px">' + st.started + "</b><span>" + App.esc(App.t("progress_topics")) + "</span></div>" +
+                '<div class="fact" style="padding:12px 14px"><b style="font-size:20px">' + st.wrong + "</b><span>" + App.esc(App.t("progress_wrong")) + "</span></div>" +
+              "</div>" +
+              '<a class="btn ghost" style="margin-top:12px" href="board.html">' + App.esc(App.t("nav_board")) + "</a>" +
+            "</div>" +
+          "</div>" +
+        "</div></section>" +
+
+        '<section class="section tight"><div class="wrap">' +
+          '<div class="panel" style="display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
+            '<div style="max-width:64ch"><span class="chip built dot" style="margin-bottom:8px">' + App.esc(App.t("status_built")) + "</span>" +
+              "<h3 style=\"margin-top:8px\">" + App.esc(App.L(builtTopic.title)) + "</h3>" +
+              '<p style="margin:0;font-size:14.5px;color:var(--ink-2)">' + App.esc(App.L(builtTopic.summary)) + "</p></div>" +
+            '<a class="btn" href="topic.html?topic=cl-seepage">' + App.esc(App.t("open_topic")) + App.icon("arrow", "") + "</a>" +
+          "</div>" +
+        "</div></section>";
+    }
+  };
+
+  /* -------------------------------------------------------------- tracks */
+  Pages.tracks = {
+    render: function () {
+      return '<div class="page-head"><div class="wrap">' +
+        '<h1>' + App.esc(App.t("tracks_title")) + "</h1>" +
+        '<p class="lede">' + App.esc(App.t("tracks_sub")) + "</p>" +
+        "</div></div>" +
+        '<section class="section"><div class="wrap">' +
+        '<div class="grid-tracks">' + window.TRACKS.map(trackCard).join("") + "</div>" +
+        "</div></section>";
+    }
+  };
+
+  /* --------------------------------------------------------------- track */
+  Pages.track = {
+    render: function () {
+      var id = App.qs("track");
+      var tr = App.track(id);
+      if (!tr) {
+        return '<div class="page-head"><div class="wrap"><h1>404</h1><p class="lede">' +
+          '<a href="tracks.html">' + App.esc(App.t("tracks_all")) + "</a></p></div></div>";
+      }
+      var ts = App.topicsOf(tr.id);
+      var built = ts.filter(function (t) { return t.status === "built"; }).length;
+      var pct = App.trackPercent(tr.id);
+      var idx = 0;
+      var levels = tr.levels.map(function (lv, li) {
+        var topics = lv.topics.map(function (tid) { return App.topic(tid); }).filter(Boolean);
+        return '<section class="level">' +
+          '<div class="level-head"><span class="lv">' + App.esc(App.t("stage")) + " " + (li + 1) + "</span><h2>" + App.esc(App.L(lv.title)) + "</h2></div>" +
+          '<p class="level-sub">' + topics.length + " " + App.esc(App.t("topics_n")) + "</p>" +
+          '<div class="topic-list">' + topics.map(function (t) {
+            idx++;
+            var dots = App.topicDots(t.id).map(function (on) { return '<i class="' + (on ? "on" : "") + '"></i>'; }).join("");
+            var chip = t.status === "built"
+              ? '<span class="chip built dot">' + App.esc(App.t("status_built")) + "</span>"
+              : '<span class="chip outline">' + App.esc(App.t("status_outline")) + "</span>";
+            return '<div class="topic-row' + (t.status === "built" ? "" : " stub") + '">' +
+              '<span class="idx">' + (idx < 10 ? "0" : "") + idx + "</span>" +
+              "<div><h3><a href=\"topic.html?topic=" + t.id + '">' + App.esc(App.L(t.title)) + "</a></h3><p>" + App.esc(App.L(t.summary)) + "</p></div>" +
+              '<div class="right">' + chip + '<span class="dots" title="' + App.esc(App.t("topic_progress")) + '">' + dots + "</span></div>" +
+            "</div>";
+          }).join("") + "</div></section>";
+      }).join("");
+
+      return crumbs([{ label: App.t("crumbs_tracks"), href: "tracks.html" }, { label: App.L(tr.title) }]) +
+        '<div class="page-head" style="border-bottom:0"><div class="wrap">' +
+          "<h1>" + App.esc(App.L(tr.title)) + "</h1>" +
+          '<p class="lede">' + App.esc(App.L(tr.desc)) + "</p>" +
+          '<div class="head-meta">' +
+            "<span><b>" + tr.levels.length + "</b> " + App.esc(App.t("levels_n")) + "</span>" +
+            "<span><b>" + ts.length + "</b> " + App.esc(App.t("topics_n")) + "</span>" +
+            "<span><b>" + built + "</b> " + App.esc(App.t("status_built")) + "</span>" +
+            '<span style="min-width:160px;display:inline-flex;align-items:center;gap:10px">' + App.bar(pct) + "<b>" + pct + "%</b></span>" +
+          "</div>" +
+        "</div></div>" +
+        '<div class="wrap">' + levels + "</div>";
+    }
+  };
+
+  /* ------------------------------------------------------------- approach */
+  Pages.about = {
+    render: function () {
+      var built = window.TOPICS.filter(function (t) { return t.status === "built"; });
+      var ar = App.lang === "ar";
+      var body = ar ? [
+        ["ما هذه المنصة", "منهج متدرّج لهندسة المياه والري: مسارات، ومستويات، وموضوعات. كل موضوع وحدة كاملة: درس مكتوب، مثال محلول، امتحان مصحح، بنك أسئلة، أسئلة مقابلة، وخريطة ذهنية. لا فيديو ولا مؤقّت ولا شهادة في هذه النسخة."],
+        ["كيف بُني المحتوى", "الدروس مكتوبة لهذه المنصة. لا يُنقل نص من أي كتاب. حين يعتمد الدرس على مرجع، يُذكر في آخره ويُربط بصفحة مرجع مستقلة تحمل بيانات النشر ورابط الحصول عليه. الأرقام في الأمثلة محسوبة بالكامل وتُعرض خطوة بخطوة حتى يمكن مراجعتها."],
+        ["الحقوق", "الكتب التي بُنيت عليها المنصة ليست ملكنا ولا تُستضاف هنا. لا يوجد في هذا الموقع ملف كتاب واحد. المراجع تُذكر كبيانات: عنوان ومؤلف وسنة وناشر ورابط إلى مصدره. من يريد الكتاب يحصل عليه من الناشر أو الجهة المانحة أو المكتبة."],
+        ["نموذج البيانات", "ثلاثة كائنات منفصلة: الموضوع (ما يُدرَّس)، والمرجع (كتاب أو دليل خارجي)، وسجل التقدم (ما أنجزه القارئ). الدرس يشير إلى مراجعه بمعرّف، ولا يحتوي نصها. فصل المرجع عن الدرس هو ما يسمح بنشر المنصة دون نشر كتب الغير."],
+        ["ما هو مخطط وما هو مبني", "موضوعان مبنيان بالكامل بثلاثة مستويات: فواقد التسرب وتقييم جدوى التبطين، وحساب التصرف الأقصى. بقية الموضوعات مخططات موثقة، لكل واحد نطاق مكتوب بثلاث نقاط. الهيكل كامل، والمحتوى يُضاف موضوعًا موضوعًا بنفس الصيغة."],
+        ["ما لا تجده هنا", "لا أرقام مستخدمين، ولا شهادات، ولا إحصاءات تسويقية، ولا صور من مخزون. الصور الوحيدة رسوم خطية مرسومة في الصفحة، وخريطة ذهنية تُرسم ببرنامج التصفح."]
+      ] : [
+        ["What this platform is", "A graded curriculum for water and irrigation engineering: tracks, levels, topics. Each topic is a complete unit: a written lesson, a worked example, a scored exam, a question bank, interview questions and a mind map. No video, no timer and no certificate in this build."],
+        ["How the content was made", "The lessons are written for this platform. No text is copied from any book. Where a lesson rests on a reference, the reference is listed at the end and linked to its own page with publication data and a way to obtain it. Every number in the examples is computed in full and shown step by step so it can be checked."],
+        ["Rights", "The books behind the platform are not ours and are not hosted here. There is not one book file on this site. References are cited as data: title, author, year, publisher, and a link to the source. A reader who wants the book gets it from the publisher, the issuing agency or a library."],
+        ["The data model", "Three separate objects: the topic (what is taught), the reference (an external book or manual), and the progress record (what the reader has done). A lesson points at its references by id and contains none of their text. Separating reference from lesson is what lets the platform publish without republishing someone else's book."],
+        ["Built versus outlined", "Two topics are fully built in three levels: seepage loss and the viability of lining, and estimating peak discharge. The remaining topics are documented outlines, each with a written three-point scope. The structure is complete; content is added topic by topic in the same format."],
+        ["What you will not find", "No user counts, no testimonials, no marketing statistics, no stock photography. The only images are line drawings rendered in the page and a mind map drawn by the browser."]
+      ];
+      return '<div class="page-head"><div class="wrap">' +
+        "<h1>" + App.esc(App.t("about_title")) + "</h1>" +
+        '<p class="lede">' + App.esc(App.t("about_lede")) + "</p></div></div>" +
+        '<section class="section"><div class="wrap" style="max-width:820px">' +
+          body.map(function (b) {
+            return '<div style="margin-bottom:34px"><h2 style="font-size:19px;margin-bottom:8px">' + App.esc(b[0]) + "</h2>" +
+              '<p style="color:var(--ink-2);font-size:16px;line-height:1.85">' + App.esc(b[1]) + "</p></div>";
+          }).join("") +
+          '<div class="panel sand"><h3>' + App.esc(App.t("refs_all_title")) + "</h3>" +
+            "<p style=\"font-size:14.5px\">" + App.esc(App.t("refs_all_sub")) + "</p>" +
+            '<a class="btn ghost" href="references.html">' + App.esc(App.t("nav_refs")) + "</a></div>" +
+        "</div></section>";
+    }
+  };
+})();

@@ -1,0 +1,111 @@
+# رافد · Rafid — Irrigation & Hydraulics
+
+A static teaching site for water engineering. Arabic RTL by default, English
+toggle, no server, no build step, no dependencies.
+
+Open `index.html` in a browser. That is the whole installation.
+
+## What is in this folder
+
+```
+index.html            home: tracks, how a unit is taught, progress
+tracks.html           all nine tracks
+track.html            one track: stages and topics  (?track=canal-lining)
+topic.html            one topic, three levels  (?topic=cl-seepage&level=2)
+board.html            assessment board: levels passed, best scores, weak concepts
+library.html          our volumes, and the way into the shelf index
+volume.html           one volume  (?id=vol-dw-1)
+shelf.html            the personal library index: 252 files, filter and search
+references.html       external references
+reference.html        one reference  (?id=fao-tm7)
+search.html           search over topics, lessons, questions, references, shelf
+approach.html         content model and rights policy
+DEPLOY.md             how to publish, and what to check afterwards
+tools/build-shelf.py  regenerates data/shelf.js from the catalogue CSV
+
+data/brand.js                 name and interface strings (ar + en)
+data/curriculum-a.js          tracks 1-4 and their topics
+data/curriculum-b.js          tracks 5-9 and their topics
+data/references.js            reference objects + which topic cites which
+data/library.js               the ten volumes we write
+data/shelf.js                 the personal library index (generated)
+data/topic-canal-lining.js    built topic: cl-seepage, three levels
+data/topic-flood-peak.js      built topic: fl-peak, three levels
+
+assets/css/style.css
+assets/js/core.js        state, language, progress (v2), header/footer
+assets/js/deck.js        the slide deck: build slides, controller, keyboard, swipe
+assets/js/pages.js       home, tracks, track, approach
+assets/js/pages-topic.js the three-level topic page and its interactions
+assets/js/pages-learn.js assessment board, library, volume, shelf
+assets/js/pages-refs.js  references and search
+assets/js/mindmap.js     SVG mind map renderer
+assets/fonts/            IBM Plex Sans Arabic + Noto Naskh Arabic (OFL)
+screenshots/             renders of the key pages
+```
+
+## The content model
+
+Four separate objects, deliberately:
+
+- **Topic** (`curriculum-*.js`): what is taught, its track, its stage, and a
+  three-point outline. A topic with `status: "built"` also has a content file.
+- **Content** (`topic-*.js`): the three levels of one built topic. Written for
+  this platform, no text copied from any book.
+- **Reference** (`references.js`): an external book or manual, as data. Title,
+  author, year, publisher, coverage, a link to where it can be obtained, and a
+  rights note. No file.
+- **Volume** (`library.js`): a book *we* write. Series, volume number, page
+  count, coverage, the track it feeds, chapter list, and a file slot. These may
+  be hosted and downloaded because they are ours.
+
+The personal library (`shelf.js`) is a fifth thing: an index of the owner's own
+252 files. Title, specialty, type, author, pages, size, shelf. **No file links
+and no local paths** are generated into it, on purpose. See `DEPLOY.md`.
+
+## Three levels per topic
+
+| level | what the reader does | opens when |
+|---|---|---|
+| 1 · تفهم / understand | lesson deck, mind map, 6-question test | always open |
+| 2 · تحسب / compute | lesson deck, worked example step by step, 10-question exam | level 1 passed at 80% |
+| 3 · تقرر / decide | lesson deck, field decision case, written note, 5 interview questions | level 2 passed at 70% |
+
+Thresholds live in one place: `PASS_RATIO` in `assets/js/core.js`, and the
+strings that state them in `data/brand.js` (`lvl1_rule`, `lvl2_rule`).
+
+## Progress
+
+Stored in `localStorage` under `rafid.progress.v2`:
+
+```js
+{ v: 2, topics: { "<topicId>": {
+    levels: { "1": {best, total, passed, tries, at},
+              "2": {...},
+              "3": {passed, at} },
+    wrong: [{q, tag, lvl}],   // wrong answers, grouped by concept on the board
+    bank: [ids],              // bank questions reviewed
+    interview: [indices],     // interview answers opened
+    decision: true            // level 3 note written
+} } }
+```
+
+A v1 record is migrated on first load. The board page computes every number
+from this record; nothing on it is typed by hand. "Clear the progress record"
+on the board wipes it.
+
+## The deck
+
+`assets/js/deck.js` turns lesson blocks into slides: one idea per slide, a
+heading, a line or two, and a visual (list, formula, table, or an SVG figure
+that draws itself). Controls: next/previous, progress bar, contents panel,
+arrow keys (RTL-aware), swipe, Home/End. Entry animation is staggered; with
+`prefers-reduced-motion` everything appears at once and nothing animates. At
+390 px the slides stack vertically.
+
+## Rights
+
+No book file is in this folder. Not one. External references are cited as
+metadata with a link to the publisher or agency that issues them. The personal
+library is indexed, never hosted. If a book file is ever added here, the site
+stops being publishable.

@@ -1,0 +1,572 @@
+/* ==========================================================================
+   Topic page, three-level shape.
+   L1 understand: lesson deck + mind map + short quiz
+   L2 compute:    lesson deck + worked example stepped + numerical exam
+   L3 decide:     lesson deck + field decision case + interview set
+   Each level opens when the one before it is passed at a stated threshold.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var App = window.App;
+  var Pages = (window.Pages = window.Pages || {});
+
+  var TAGS = {
+    concept: { ar: "مفهوم", en: "Concept" },
+    calc: { ar: "حساب", en: "Calculation" },
+    field: { ar: "ميدان", en: "Field" },
+    decision: { ar: "قرار", en: "Decision" }
+  };
+  /* exam questions carry no tag of their own; tags are editorial, per topic */
+  var Q_TAGS = {
+    "cl-seepage": ["concept", "calc", "field", "calc", "calc", "decision", "decision", "calc", "decision", "field"],
+    "fl-peak": ["calc", "calc", "concept", "calc", "concept", "field", "concept", "concept", "calc", "decision"]
+  };
+
+  var LEVELS = [
+    { n: 1, key: "lvl1", ratio: 0.8 },
+    { n: 2, key: "lvl2", ratio: 0.7 },
+    { n: 3, key: "lvl3", ratio: null }
+  ];
+
+  function lvMeta(n) {
+    for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].n === n) return LEVELS[i];
+    return LEVELS[0];
+  }
+  function content(id) {
+    return (window.TOPIC_CONTENT && window.TOPIC_CONTENT[id]) || null;
+  }
+  function levelOf(C, n) {
+    var ls = C.levels || [];
+    for (var i = 0; i < ls.length; i++) if (ls[i].n === n) return ls[i];
+    return null;
+  }
+  function passNeed(ratio, total) { return Math.ceil(ratio * total); }
+
+  /* ---------------------------------------------------------------- quiz */
+  function quizHtml(questions, boxId) {
+    return '<div class="exam" id="' + boxId + '">' +
+      '<div class="exam-top"><span>' + App.esc(App.t("quiz_intro")) + '</span><span class="score"></span></div>' +
+      questions.map(function (q, qi) {
+        return '<div class="q" data-q="' + qi + '"><div class="q-head"><span class="q-num">' + (qi + 1) + "</span>" +
+          '<span class="q-text">' + App.esc(App.L(q.q)) + "</span></div>" +
+          '<ul class="opts">' + q.options.map(function (o, oi) {
+            return '<li><label data-oi="' + oi + '"><input type="radio" name="' + boxId + 'q' + qi + '" value="' + oi + '"><span>' + App.esc(App.L(o)) + "</span></label></li>";
+          }).join("") + "</ul>" +
+          '<div class="q-fb"></div></div>';
+      }).join("") +
+      '<div class="exam-actions">' +
+        '<button class="btn" data-act="submit">' + App.esc(App.t("exam_submit")) + "</button>" +
+        '<button class="mini-btn" data-act="retry" hidden>' + App.esc(App.t("exam_retry")) + "</button>" +
+        '<span class="exam-result"></span></div></div>';
+  }
+
+  function bindQuiz(boxId, topicId, n, questions, after) {
+    var box = document.getElementById(boxId);
+    if (!box) return;
+    var submit = box.querySelector('[data-act="submit"]');
+    var retry = box.querySelector('[data-act="retry"]');
+    var result = box.querySelector(".exam-result");
+    var scoreEl = box.querySelector(".exam-top .score");
+    var total = questions.length;
+    var tags = Q_TAGS[topicId] || [];
+
+    function paintBest() {
+      var rec = App.levelRec(topicId, n);
+      scoreEl.textContent = rec.best === null || rec.best === undefined ? "" :
+        App.t("lvl_best") + ": " + rec.best + " / " + (rec.total || total);
+    }
+    paintBest();
+
+    box.addEventListener("change", function (e) {
+      if (e.target && e.target.type === "radio") {
+        var q = e.target.closest(".q");
+        Array.prototype.forEach.call(q.querySelectorAll("label"), function (l) { l.classList.remove("sel"); });
+        e.target.closest("label").classList.add("sel");
+      }
+    });
+
+    submit.addEventListener("click", function () {
+      var score = 0, unanswered = 0, wrong = [];
+      questions.forEach(function (q, qi) {
+        var node = box.querySelector('.q[data-q="' + qi + '"]');
+        var picked = node.querySelector("input:checked");
+        var fb = node.querySelector(".q-fb");
+        Array.prototype.forEach.call(node.querySelectorAll("label"), function (l) {
+          l.classList.remove("correct", "wrong");
+          if (parseInt(l.getAttribute("data-oi"), 10) === q.answer) l.classList.add("correct");
+        });
+        if (!picked) {
+          unanswered++;
+          fb.className = "q-fb show no";
+          fb.innerHTML = "<b>" + App.esc(App.t("exam_unanswered")) + ".</b> " + App.esc(App.L(q.explain));
+          wrong.push({ q: "L" + n + "q" + qi, tag: q.tag || tags[qi] || "concept", lvl: n });
+          return;
+        }
+        var chosen = parseInt(picked.value, 10);
+        if (chosen === q.answer) {
+          score++;
+          fb.className = "q-fb show ok";
+          fb.innerHTML = "<b>" + App.esc(App.t("exam_correct")) + ".</b> " + App.esc(App.L(q.explain));
+        } else {
+          node.querySelector('label[data-oi="' + chosen + '"]').classList.add("wrong");
+          fb.className = "q-fb show no";
+          fb.innerHTML = "<b>" + App.esc(App.t("exam_wrong")) + ".</b> " + App.esc(App.L(q.explain));
+          wrong.push({ q: "L" + n + "q" + qi, tag: q.tag || tags[qi] || "concept", lvl: n });
+        }
+      });
+
+      var rec = App.saveScore(topicId, n, score, total, wrong);
+      var need = passNeed(lvMeta(n).ratio || 0.7, total);
+      result.innerHTML = '<b>' + score + " / " + total + "</b> · " +
+        (rec.passed ? '<span style="color:var(--ok)">' + App.esc(App.t("lvl_passed")) + "</span>"
+          : '<span style="color:var(--warn)">' + App.esc(App.t("lvl_need_n").replace("{n}", need).replace("{t}", total)) + "</span>") +
+        (unanswered ? " · " + unanswered + " " + App.esc(App.t("exam_unanswered")) : "");
+      submit.hidden = true;
+      retry.hidden = false;
+      paintBest();
+      if (after) after();
+    });
+
+    retry.addEventListener("click", function () {
+      Array.prototype.forEach.call(box.querySelectorAll("input[type=radio]"), function (i) { i.checked = false; });
+      Array.prototype.forEach.call(box.querySelectorAll("label"), function (l) { l.classList.remove("sel", "correct", "wrong"); });
+      Array.prototype.forEach.call(box.querySelectorAll(".q-fb"), function (f) { f.className = "q-fb"; f.innerHTML = ""; });
+      result.textContent = "";
+      submit.hidden = false;
+      retry.hidden = true;
+    });
+  }
+
+  /* ------------------------------------------------------- worked example */
+  function exampleSlides(ex) {
+    var slides = [{
+      title: App.L(ex.title), kicker: App.t("example_kicker"), kind: "lead",
+      body: [App.L(ex.lead)], visual: null
+    }];
+    slides.push({
+      title: App.t("example_given"), kicker: App.t("example_kicker"), kind: "table", body: [],
+      visual: {
+        type: "table",
+        table: {
+          caption: { ar: "المعطيات", en: "Given" },
+          head: [{ ar: "البند", en: "Item" }, { ar: "القيمة", en: "Value" }],
+          rows: ex.given.map(function (g) { return [App.L(g.k), g.v]; })
+        }
+      }
+    });
+    (ex.steps || []).forEach(function (s) {
+      slides.push({
+        title: App.L(s.h), kicker: App.t("example_kicker"), kind: "formula", body: [],
+        visual: { type: "formula", lines: s.calc, cap: s.note ? App.L(s.note) : "" }
+      });
+    });
+    if (ex.sensitivity) {
+      slides.push({
+        title: App.L(ex.sensitivity.title), kicker: App.t("example_kicker"), kind: "table", body: [],
+        visual: { type: "table", table: { caption: { ar: "الحساسية", en: "Sensitivity" }, head: ex.sensitivity.head, rows: ex.sensitivity.rows, numeric: [1, 2] } }
+      });
+    }
+    slides.push({
+      title: App.t("example_verdict"), kicker: App.t("example_kicker"), kind: "lead", body: [App.L(ex.verdict)], visual: null
+    });
+    return slides;
+  }
+
+  /* ------------------------------------------------------------ decision */
+  function decisionHtml(d) {
+    var ar = App.lang === "ar";
+    return '<div class="case"><div class="case-head">◆ ' + App.esc(App.L(d.title)) + "</div>" +
+      '<div class="case-body"><p>' + App.esc(App.L(d.scenario)) + "</p>" +
+      "<h4>" + App.esc(ar ? "الأدوار في الغرفة" : "The roles in the room") + "</h4><ul>" +
+        d.roles.map(function (r) { return "<li>" + App.esc(App.L(r)) + "</li>"; }).join("") + "</ul>" +
+      "<h4>" + App.esc(ar ? "خطوات القرار" : "How to work it") + "</h4><ol>" +
+        d.steps.map(function (s) { return "<li>" + App.esc(App.L(s)) + "</li>"; }).join("") + "</ol>" +
+      "<h4>" + App.esc(ar ? "ما يجب أن يظهر في مذكرة القرار" : "What the decision note must contain") + "</h4><ul>" +
+        d.record.map(function (s) { return "<li>" + App.esc(App.L(s)) + "</li>"; }).join("") + "</ul>" +
+      '<div class="case-good"><b>' + App.esc(ar ? "المعيار" : "The test") + ":</b> " + App.esc(App.L(d.good)) + "</div>" +
+      "</div></div>";
+  }
+
+  function noteBox(topicId) {
+    var ar = App.lang === "ar";
+    var saved = "";
+    try { saved = localStorage.getItem("rafid.note." + topicId) || ""; } catch (e) {}
+    return '<div style="margin-top:18px">' +
+      "<h4 style=\"font-size:14px;margin:0 0 8px\">" + App.esc(ar ? "قرارك أنت" : "Your decision") + "</h4>" +
+      '<p style="font-size:13.5px;color:var(--ink-3);margin:0 0 10px">' +
+        App.esc(ar ? "اكتب القرار كما ستدافع عنه: أي المقاطع، وبأي أرقام، وما أجّلته ولماذا. يبقى في هذا المتصفح." :
+          "Write the decision as you would defend it: which reaches, with what numbers, and what you deferred and why. It stays in this browser.") + "</p>" +
+      '<textarea id="decNote" rows="5" style="width:100%;font-family:inherit;font-size:14.5px;line-height:1.7;padding:12px;border:1px solid var(--line-2);border-radius:8px;background:#fff;resize:vertical">' +
+        App.esc(saved) + "</textarea>" +
+      '<div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap">' +
+        '<button class="btn" id="decSave">' + App.esc(App.t("lvl3_submit")) + "</button>" +
+        '<span id="decHint" style="font-size:12.5px;color:var(--ink-3)"></span>' +
+      "</div></div>";
+  }
+
+  /* ------------------------------------------------------------ helpers */
+  function blockIntro(html) { return '<p class="block-intro">' + html + "</p>"; }
+
+  function refCard(r) {
+    return '<div class="ref-card"><div><h3><a href="reference.html?id=' + r.id + '">' + App.esc(App.L(r.title)) + "</a></h3>" +
+      '<div class="by">' + App.esc(App.L(r.author)) + " · " + App.esc(r.year) + "</div></div>" +
+      '<span class="kind">' + App.esc(App.L(r.type)) + "</span></div>";
+  }
+
+  function volCard(v) {
+    var ar = App.lang === "ar";
+    return '<div class="ref-card"><div><h3><a href="volume.html?id=' + v.id + '">' + App.esc(App.L(v.title)) + "</a></h3>" +
+      '<div class="by">' + v.pages + " " + App.esc(ar ? "صفحة" : "pages") + "</div></div>" +
+      '<span class="kind">' + App.esc(App.L(v.series)) + "</span></div>";
+  }
+
+  function shelfStrip(trackId) {
+    var rows = App.shelfForTrack(trackId, 6);
+    if (!rows.length) return "";
+    var ar = App.lang === "ar";
+    return '<h3 style="font-size:15px;margin:30px 0 6px">' + App.esc(ar ? "من رفّك" : "From your shelf") + "</h3>" +
+      '<p style="font-size:13px;color:var(--ink-3);margin:0 0 12px">' +
+        App.esc(ar ? "كتب في مكتبتك الشخصية تغطي هذا التخصص. الفهرس يعرض بياناتها فقط، والملفات ليست على الموقع."
+          : "Books in your personal library that cover this specialty. The index shows their data only; the files are not on the site.") + "</p>" +
+      '<div class="ref-list">' + rows.map(function (b) {
+        return '<div class="ref-card"><div><h3 style="font-size:14.5px">' + App.esc(b.t) + "</h3>" +
+          '<div class="by">' + App.esc(b.sp) + (b.p !== null ? " · " + App.fmt(b.p) + " " + App.esc(ar ? "صفحة" : "pages") : "") +
+          " · " + App.esc((ar ? "الرف " : "shelf ") + (b.sh ? b.sh + " " : "") + b.sn) + "</div></div>" +
+          '<span class="kind">' + App.esc(ar ? "غير متاح للتنزيل" : "not downloadable") + "</span></div>";
+      }).join("") + "</div>" +
+      '<a class="link" style="display:inline-block;margin-top:10px" href="shelf.html?spec=' + encodeURIComponent(rows[0].sp) + '">' +
+        App.esc(ar ? "كل كتب هذا التخصص في الفهرس" : "Every book in this specialty") + " →</a>";
+  }
+
+  function levelCards(topicId, active) {
+    var ar = App.lang === "ar";
+    return '<div class="levels" id="levelCards">' + LEVELS.map(function (L) {
+      var open = App.levelOpen(topicId, L.n);
+      var rec = App.levelRec(topicId, L.n);
+      var passed = rec.passed;
+      var cls = "lvl" + (L.n === active ? " on" : "") + (!open ? " locked" : "");
+      var state = passed ? '<span class="st pass">✓ ' + App.esc(App.t("lvl_done")) + "</span>"
+        : open ? '<span class="st open">' + App.esc(App.t("lvl_open")) + "</span>"
+          : '<span class="st lock">🔒 ' + App.esc(App.t("lvl_locked")) + "</span>";
+      var scoreLine = "";
+      if (L.n === 3) {
+        scoreLine = rec.passed ? "" : "";
+      } else if (rec.best !== null && rec.best !== undefined) {
+        var pct = Math.round((rec.best / (rec.total || 1)) * 100);
+        scoreLine = '<div class="mini-bar"><i style="width:' + pct + '%"></i></div>';
+      }
+      return '<button class="' + cls + '" data-lvl="' + L.n + '"' + (open ? "" : " disabled") + '>' +
+        '<span class="ln">' + App.esc(ar ? "المستوى " + (L.n === 1 ? "الأول" : L.n === 2 ? "الثاني" : "الثالث") : "Level " + L.n) + "</span>" +
+        "<h3>" + App.esc(App.t(L.key + "_t")) + "</h3>" +
+        "<p>" + App.esc(App.t(L.key + "_s")) + "</p>" +
+        (rec.best !== null && rec.best !== undefined && L.n !== 3
+          ? '<p style="color:var(--ink-2);font-weight:600">' + App.esc(App.t("lvl_best")) + ": " + rec.best + " / " + (rec.total || "?") + "</p>" : "") +
+        scoreLine + state + "</button>";
+    }).join("") + "</div>";
+  }
+
+  function lockedPanel(topicId, n) {
+    var prev = n - 1;
+    var need = prev === 1 ? App.t("lvl1_need") : App.t("lvl2_need");
+    return '<div class="locked-panel"><h3>' + App.esc(App.t("lvl_locked_t")) + "</h3>" +
+      "<p>" + App.esc(need) + "</p>" +
+      '<button class="btn" data-goto="' + prev + '">' + App.esc(App.t("lvl_go_prev")) + "</button></div>";
+  }
+
+  function passBanner(topicId, n, C) {
+    var next = n + 1;
+    if (n >= 3) {
+      return '<div class="next-box" style="margin-top:22px"><div><h3>' + App.esc(App.t("lvl_all_done_t")) + "</h3>" +
+        "<p>" + App.esc(App.t("lvl_all_done_b")) + "</p></div>" +
+        '<a class="btn" href="board.html">' + App.esc(App.t("nav_board")) + "</a></div>";
+    }
+    var nextLvl = levelOf(C, next);
+    return '<div class="next-box" style="margin-top:22px"><div><h3>' + App.esc(App.t("lvl_next_t")) + "</h3>" +
+      "<p>" + App.esc(App.t("lvl_next_b").replace("{t}", App.t(lvMeta(next).key + "_t"))) + "</p></div>" +
+      '<button class="btn" data-goto="' + next + '">' + App.esc(App.t("lvl_next_cta")) + "</button></div>";
+  }
+
+  /* ================================================================ page */
+  Pages.topic = {
+    render: function () {
+      var id = App.qs("topic") || "cl-seepage";
+      var t = App.topic(id);
+      if (!t) {
+        return '<div class="page-head"><div class="wrap"><h1>404</h1><p class="lede"><a href="tracks.html">' +
+          App.esc(App.t("tracks_all")) + "</a></p></div></div>";
+      }
+      var tr = App.track(t.track);
+      var C = content(id);
+      var pct = App.topicPercent(id);
+      var refs = App.refsFor(id);
+      var vols = App.volumesForTopic(id);
+
+      var crumbs = '<div class="wrap"><nav class="crumbs"><a href="index.html">' + App.esc(App.t("crumbs_home")) + "</a>" +
+        '<span class="sep">/</span><a href="tracks.html">' + App.esc(App.t("crumbs_tracks")) + "</a>" +
+        '<span class="sep">/</span><a href="track.html?track=' + tr.id + '">' + App.esc(App.L(tr.title)) + "</a>" +
+        '<span class="sep">/</span><span class="here">' + App.esc(App.L(t.title)) + "</span></nav></div>";
+
+      var head = '<div class="page-head"><div class="wrap">' +
+        '<div style="font-size:12.5px;font-weight:600;color:var(--brand);margin-bottom:6px">' + App.esc(App.L(tr.title)) + "</div>" +
+        "<h1>" + App.esc(App.L(t.title)) + "</h1>" +
+        '<p class="lede">' + App.esc(App.L(t.summary)) + "</p>" +
+        '<div class="head-meta">' +
+          (t.status === "built"
+            ? '<span class="chip built dot">' + App.esc(App.t("status_built")) + "</span>"
+            : '<span class="chip outline">' + App.esc(App.t("status_outline")) + "</span>") +
+          "<span><b>" + t.min + "</b> " + App.esc(App.t("read_min")) + "</span>" +
+          (refs.length ? "<span><b>" + refs.length + "</b> " + App.esc(App.t(refs.length === 1 ? "ref_one" : "refs_count")) + "</span>" : "") +
+          '<span id="headProg" style="min-width:150px;display:inline-flex;align-items:center;gap:9px">' + App.bar(pct) + "<b>" + pct + "%</b></span>" +
+        "</div></div></div>";
+
+      /* not written yet: keep the outline page, no fake sections */
+      if (!C || t.status !== "built") {
+        var outline = (t.outline || []).map(function (o) { return "<li>" + App.esc(App.L(o)) + "</li>"; }).join("");
+        return crumbs + head + '<div class="wrap" style="padding-bottom:70px;max-width:820px">' +
+          '<div class="panel sand" style="margin-top:26px"><h3>' + App.esc(App.t("not_built_title")) + "</h3>" +
+          "<p>" + App.esc(App.t("not_built_body")) + "</p>" +
+          "<h3 style=\"font-size:14px;margin-top:18px\">" + App.esc(App.t("outline_has")) + "</h3>" +
+          '<ul style="color:var(--ink-2);font-size:15px;line-height:1.9">' + outline + "</ul>" +
+          '<a class="btn" href="topic.html?topic=cl-seepage">' + App.esc(App.t("not_built_cta")) + "</a></div></div>";
+      }
+
+      var want = parseInt(App.qs("level"), 10) || 1;
+      if (want < 1 || want > 3) want = 1;
+      var activeLvl = App.levelOpen(id, want) ? want : 1;
+
+      var lv = levelOf(C, activeLvl);
+      var kicker = App.t(lvMeta(activeLvl).key + "_t");
+      var goal = lv && lv.goal ? App.L(lv.goal) : "";
+      var passedNow = App.levelPassed(id, activeLvl);
+
+      var body = '<div class="wrap" style="padding-bottom:70px;max-width:1080px">' +
+        levelCards(id, activeLvl) +
+
+        '<section class="block" id="levelBlock">' +
+          '<div class="block-head"><h2>' + App.esc(App.t("lvl_goal")) + "</h2>" +
+            '<span class="count">' + App.esc(kicker) + "</span></div>" +
+          blockIntro(App.esc(goal)) +
+          '<div class="deck" id="deckL' + activeLvl + '"></div>' +
+        "</section>";
+
+      /* level-specific parts */
+      if (activeLvl === 1) {
+        body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_map")) + "</h2></div>" +
+          blockIntro(App.esc(App.t("map_intro"))) +
+          '<div class="mindmap" id="mapBox"></div>' +
+          '<div class="mm-legend"><span>' + App.esc(App.t("map_legend")) + "</span></div></section>";
+
+        body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_quiz")) + "</h2>" +
+          '<span class="count">' + lv.quiz.length + " · " + App.esc(App.t("lvl1_rule")) + "</span></div>" +
+          blockIntro(App.esc(App.t("quiz_intro"))) +
+          quizHtml(lv.quiz, "quizL1") +
+          '<div id="passL1">' + (passedNow ? passBanner(id, 1, C) : "") + "</div></section>";
+      }
+
+      if (activeLvl === 2) {
+        body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_example")) + "</h2>" +
+          '<span class="count">' + App.esc(App.t("example_count")) + "</span></div>" +
+          '<div class="deck" id="deckEx"></div></section>';
+
+        body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_exam")) + "</h2>" +
+          '<span class="count">' + lv.exam.questions.length + " · " + App.esc(App.t("lvl2_rule")) + "</span></div>" +
+          blockIntro(App.esc(App.t("exam_intro"))) +
+          quizHtml(lv.exam.questions, "examL2") +
+          '<div id="passL2">' + (passedNow ? passBanner(id, 2, C) : "") + "</div></section>";
+      }
+
+      if (activeLvl === 3) {
+        body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_case")) + "</h2>" +
+          '<span class="count">' + App.esc(App.t("lvl3_rule")) + "</span></div>" +
+          decisionHtml(lv.decision) + noteBox(id) +
+          '<div id="passL3">' + (passedNow ? passBanner(id, 3, C) : "") + "</div></section>";
+
+        body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_interview")) + "</h2>" +
+          '<span class="count">' + lv.interview.length + "</span></div>" +
+          blockIntro(App.esc(App.t("interview_intro"))) +
+          lv.interview.map(function (q, i) {
+            var paras = App.L(q.a).split("\n\n").map(function (p) { return "<p>" + App.esc(p) + "</p>"; }).join("");
+            return '<details class="qa" data-i="' + i + '"><summary><span class="qn">' + (i + 1) + "</span>" +
+              "<span>" + App.esc(App.L(q.q)) + '</span><span class="car">▾</span></summary>' +
+              '<div class="qa-body">' + paras + "</div></details>";
+          }).join("") + "</section>";
+      }
+
+      /* bank, references, related */
+      body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_bank")) + "</h2>" +
+        '<span class="count">' + C.bank.length + "</span></div>" +
+        blockIntro(App.esc(App.t("bank_intro"))) +
+        '<div class="bank-tools" id="bankTools">' +
+          '<button class="filter on" data-tag="all">' + App.esc(App.t("bank_all")) + "</button>" +
+          Object.keys(TAGS).map(function (k) {
+            return '<button class="filter" data-tag="' + k + '">' + App.esc(App.L(TAGS[k])) + "</button>";
+          }).join("") + "</div>" +
+        '<div class="bank" id="bankList">' + C.bank.map(function (q, i) {
+          return '<div class="bq" data-tag="' + q.tag + '" data-i="' + i + '">' +
+            '<div class="bq-top"><span class="tag">' + App.esc(App.L(TAGS[q.tag] || TAGS.concept)) + "</span><p>" + App.esc(App.L(q.q)) + "</p></div>" +
+            '<div class="reveal"><button class="mini-btn" data-act="reveal">' + App.esc(App.t("bank_show")) + "</button>" +
+              '<button class="mini-btn" data-act="mark" style="margin-inline-start:6px">' + App.esc(App.t("bank_mark")) + "</button></div>" +
+            '<div class="ans"><b>' + App.esc(App.t("bank_answer")) + ":</b> " + App.esc(App.L(q.a)) + "</div></div>";
+        }).join("") + "</div></section>";
+
+      var related = (C.related || []).map(App.topic).filter(Boolean);
+      body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_refs")) + "</h2>" +
+        '<span class="count">' + (refs.length + vols.length) + "</span></div>" +
+        blockIntro(App.esc(App.t("refs_intro"))) +
+        '<div class="ref-list">' + vols.map(volCard).join("") + refs.map(refCard).join("") + "</div>" +
+        shelfStrip(tr.id) +
+        (related.length
+          ? '<h3 style="font-size:15px;margin:30px 0 10px">' + App.esc(App.lang === "ar" ? "موضوعات مرتبطة" : "Related topics") + "</h3>" +
+            '<div class="tag-row">' + related.map(function (r) {
+              return '<a class="chip outline" style="border:1px solid var(--line);padding:5px 11px;font-weight:500" href="topic.html?topic=' + r.id + '">' +
+                App.esc(App.L(r.title)) + "</a>";
+            }).join("") + "</div>"
+          : "") + "</section></div>";
+
+      return crumbs + head + body;
+    },
+
+    after: function () {
+      var id = App.qs("topic") || "cl-seepage";
+      var t = App.topic(id);
+      var C = content(id);
+      if (!t || !C || t.status !== "built") return;
+      var want = parseInt(App.qs("level"), 10) || 1;
+      if (want < 1 || want > 3) want = 1;
+      var activeLvl = App.levelOpen(id, want) ? want : 1;
+      var lv = levelOf(C, activeLvl);
+
+      /* deck for the level lesson */
+      var deckEl = document.getElementById("deckL" + activeLvl);
+      if (deckEl && window.Deck) {
+        var slides = window.Deck.buildSlides(lv.lesson, activeLvl, {
+          kicker: App.t(lvMeta(activeLvl).key + "_t")
+        });
+        window.Deck.create(deckEl, slides, {});
+      }
+
+      /* worked example deck */
+      var exEl = document.getElementById("deckEx");
+      if (exEl && window.Deck && lv.example) {
+        window.Deck.create(exEl, exampleSlides(lv.example), {});
+      }
+
+      /* mind map */
+      var mapBox = document.getElementById("mapBox");
+      if (mapBox && window.MindMap && lv.map) mapBox.innerHTML = window.MindMap.render(lv.map);
+
+      /* quizzes */
+      function paintHead() {
+        var pct = App.topicPercent(id);
+        var bar = document.querySelector("#headProg .bar i");
+        if (bar) bar.style.width = pct + "%";
+        var val = document.querySelector("#headProg b");
+        if (val) val.textContent = pct + "%";
+      }
+      function afterPass(n) {
+        paintHead();
+        var holder = document.getElementById("passL" + n);
+        if (holder) holder.innerHTML = App.levelPassed(id, n) ? passBanner(id, n, C) : "";
+        var cards = document.getElementById("levelCards");
+        if (cards) cards.outerHTML = levelCards(id, activeLvl);
+        bindLevelNav();
+      }
+
+      if (activeLvl === 1 && lv.quiz) bindQuiz("quizL1", id, 1, lv.quiz, function () { afterPass(1); });
+      if (activeLvl === 2 && lv.exam) bindQuiz("examL2", id, 2, lv.exam.questions, function () { afterPass(2); });
+
+      /* level 3: note + completion */
+      var save = document.getElementById("decSave");
+      if (save) {
+        var note = document.getElementById("decNote");
+        var hint = document.getElementById("decHint");
+        function checkNote() {
+          var ok = (note.value || "").trim().length >= 20;
+          save.disabled = !ok;
+          hint.textContent = ok ? "" : App.t("lvl3_hint");
+        }
+        checkNote();
+        note.addEventListener("input", function () {
+          checkNote();
+          try { localStorage.setItem("rafid.note." + id, note.value); } catch (e) {}
+        });
+        save.addEventListener("click", function () {
+          try { localStorage.setItem("rafid.note." + id, note.value); } catch (e) {}
+          App.markLevel3(id);
+          save.textContent = "✓ " + App.t("lvl_done");
+          save.disabled = true;
+          afterPass(3);
+        });
+      }
+
+      /* interview tracking */
+      Array.prototype.forEach.call(document.querySelectorAll(".qa"), function (d) {
+        d.addEventListener("toggle", function () {
+          if (!d.open) return;
+          var i = parseInt(d.getAttribute("data-i"), 10);
+          var cur = (App.pget(id).interview || []).slice();
+          if (cur.indexOf(i) === -1) { cur.push(i); App.pset(id, { interview: cur }); }
+        });
+      });
+
+      /* bank */
+      var list = document.getElementById("bankList");
+      if (list) {
+        function paintBank() {
+          var done = App.pget(id).bank || [];
+          Array.prototype.forEach.call(list.querySelectorAll(".bq"), function (node) {
+            var i = parseInt(node.getAttribute("data-i"), 10);
+            var mark = node.querySelector('[data-act="mark"]');
+            var on = done.indexOf(i) !== -1;
+            mark.textContent = on ? "✓ " + App.t("bank_marked") : App.t("bank_mark");
+            mark.className = "mini-btn" + (on ? " done" : "");
+          });
+        }
+        paintBank();
+        list.addEventListener("click", function (e) {
+          var btn = e.target.closest("button");
+          if (!btn) return;
+          var node = btn.closest(".bq");
+          var i = parseInt(node.getAttribute("data-i"), 10);
+          if (btn.getAttribute("data-act") === "reveal") {
+            var open = node.classList.toggle("open");
+            btn.textContent = open ? App.t("bank_hide") : App.t("bank_show");
+          } else {
+            var done = (App.pget(id).bank || []).slice();
+            var at = done.indexOf(i);
+            if (at === -1) done.push(i); else done.splice(at, 1);
+            App.pset(id, { bank: done });
+            paintBank();
+          }
+        });
+        var tools = document.getElementById("bankTools");
+        if (tools) tools.addEventListener("click", function (e) {
+          var b = e.target.closest(".filter");
+          if (!b) return;
+          Array.prototype.forEach.call(tools.querySelectorAll(".filter"), function (f) { f.classList.remove("on"); });
+          b.classList.add("on");
+          var tag = b.getAttribute("data-tag");
+          Array.prototype.forEach.call(list.querySelectorAll(".bq"), function (n) {
+            n.hidden = !(tag === "all" || n.getAttribute("data-tag") === tag);
+          });
+        });
+      }
+
+      /* level navigation */
+      function bindLevelNav() {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"), function (b) {
+          b.addEventListener("click", function () {
+            window.location.href = "topic.html?topic=" + id + "&level=" + b.getAttribute("data-goto");
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("#levelCards .lvl"), function (b) {
+          b.addEventListener("click", function () {
+            window.location.href = "topic.html?topic=" + id + "&level=" + b.getAttribute("data-lvl");
+          });
+        });
+      }
+      bindLevelNav();
+      paintHead();
+    }
+  };
+})();
