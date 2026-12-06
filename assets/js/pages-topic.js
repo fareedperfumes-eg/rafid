@@ -190,14 +190,36 @@
   function passNeed(ratio, total) { return Math.ceil(ratio * total); }
 
   /* ---------------------------------------------------------------- quiz */
-  function quizHtml(questions, boxId) {
+  /* In the bank the right answer is stored first in almost every question (all
+     six of a chapter quiz in the chapters we checked), so a fixed order let a
+     learner pass by always tapping the first option. The order is planned by
+     assets/js/opt-shuffle.js from the question key: the same question shows the
+     same order on every render and every refresh (so an attempt keeps the order
+     the learner is looking at), and the correct position is spread evenly over
+     the paper. Each question records the position of its right answer in
+     data-a, so the rendered page can be audited. Values stay the stored indexes,
+     so grading and the wrong-answer list are untouched. */
+  function quizOrder(questions, keyPrefix) {
+    var keys = questions.map(function (q, qi) { return keyPrefix + ":" + qi; });
+    var plan = window.OPT ? window.OPT.plan(questions.map(function (q, qi) {
+      return { key: keys[qi], a: q.answer, n: (q.options || []).length };
+    })) : null;
+    return questions.map(function (q, qi) {
+      var n = (q.options || []).length, out = [], k;
+      for (k = 0; k < n; k++) out.push(k);
+      return (plan && plan[keys[qi]]) || out;
+    });
+  }
+
+  function quizHtml(questions, boxId, keyPrefix) {
+    var orders = quizOrder(questions, keyPrefix || boxId);
     return '<div class="exam" id="' + boxId + '">' +
       '<div class="exam-top"><span>' + App.esc(App.t("quiz_intro")) + '</span><span class="score"></span></div>' +
       questions.map(function (q, qi) {
-        return '<div class="q" data-q="' + qi + '"><div class="q-head"><span class="q-num">' + (qi + 1) + "</span>" +
+        return '<div class="q" data-q="' + qi + '" data-a="' + orders[qi].indexOf(q.answer) + '"><div class="q-head"><span class="q-num">' + (qi + 1) + "</span>" +
           '<span class="q-text">' + App.esc(App.L(q.q)) + "</span></div>" +
-          '<ul class="opts">' + q.options.map(function (o, oi) {
-            return '<li><label data-oi="' + oi + '"><input type="radio" name="' + boxId + 'q' + qi + '" value="' + oi + '"><span>' + App.esc(App.L(o)) + "</span></label></li>";
+          '<ul class="opts">' + orders[qi].map(function (oi) {
+            return '<li><label data-oi="' + oi + '"><input type="radio" name="' + boxId + 'q' + qi + '" value="' + oi + '"><span>' + App.esc(App.L(q.options[oi])) + "</span></label></li>";
           }).join("") + "</ul>" +
           '<div class="q-fb"></div></div>';
       }).join("") +
@@ -691,7 +713,7 @@
         body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_quiz")) + "</h2>" +
           '<span class="count">' + lv.quiz.length + " · " + App.esc(App.t("lvl1_rule")) + "</span></div>" +
           blockIntro(App.esc(App.t("quiz_intro"))) +
-          quizHtml(lv.quiz, "quizL1") +
+          quizHtml(lv.quiz, "quizL1", id) +
           '<div id="passL1">' + (passedNow ? passBanner(id, 1, C) : "") + "</div></section>";
       }
 
@@ -703,7 +725,7 @@
         body += '<section class="block"><div class="block-head"><h2>' + App.esc(App.t("sec_exam")) + "</h2>" +
           '<span class="count">' + lv.exam.questions.length + " · " + App.esc(App.t("lvl2_rule")) + "</span></div>" +
           blockIntro(App.esc(App.t("exam_intro"))) +
-          quizHtml(lv.exam.questions, "examL2") +
+          quizHtml(lv.exam.questions, "examL2", id + ":L2") +
           '<div id="passL2">' + (passedNow ? passBanner(id, 2, C) : "") + "</div></section>";
       }
 

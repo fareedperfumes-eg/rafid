@@ -356,8 +356,19 @@
     var body = document.getElementById("checkBody");
     if (!body) return;
     current = sample(id);
+    /* The order is planned by assets/js/opt-shuffle.js from the question itself,
+       not from the clock: a refresh in the middle of an attempt keeps the order
+       the learner is looking at, and the right answer is spread over the paper
+       instead of landing first. Falls back to the per-attempt seed if OPT is
+       missing on the page. */
+    var plan = window.OPT ? window.OPT.plan(current.map(function (q) {
+      return { key: "lv:" + (q.topic || "") + ":" + String(q.q || "").slice(0, 40), a: q.answer, n: (q.options || []).length };
+    })) : null;
     var seed = Date.now() % 100000;
-    current.forEach(function (q) { q.__order = shuffleOrder(q, seed); });
+    current.forEach(function (q) {
+      var k = "lv:" + (q.topic || "") + ":" + String(q.q || "").slice(0, 40);
+      q.__order = (plan && plan[k]) || shuffleOrder(q, seed);
+    });
     if (!current.length) {
       body.innerHTML = '<p class="muted">' + esc(T("ملفات الفصول لم تُحمّل بعد. أعد تحميل الصفحة.", "Chapter files did not load. Reload the page.")) + "</p>";
       return;
