@@ -101,7 +101,9 @@ window.SERIES = {
         }
        ]
       }
-     ]
+     ],
+     "status": "available",
+     "videoId": ""
     },
     {
      "id": "gw-s1-e2",
@@ -189,7 +191,9 @@ window.SERIES = {
         }
        ]
       }
-     ]
+     ],
+     "status": "soon",
+     "videoId": ""
     },
     {
      "id": "gw-s1-e3",
@@ -249,7 +253,9 @@ window.SERIES = {
         }
        ]
       }
-     ]
+     ],
+     "status": "soon",
+     "videoId": ""
     },
     {
      "id": "gw-s1-e4",
@@ -365,7 +371,9 @@ window.SERIES = {
         }
        ]
       }
-     ]
+     ],
+     "status": "soon",
+     "videoId": ""
     },
     {
      "id": "gw-s1-e5",
@@ -425,7 +433,9 @@ window.SERIES = {
         }
        ]
       }
-     ]
+     ],
+     "status": "soon",
+     "videoId": ""
     },
     {
      "id": "gw-s1-e6",
@@ -485,7 +495,9 @@ window.SERIES = {
         }
        ]
       }
-     ]
+     ],
+     "status": "soon",
+     "videoId": ""
     },
     {
      "id": "gw-s1-e7",
@@ -545,7 +557,9 @@ window.SERIES = {
         }
        ]
       }
-     ]
+     ],
+     "status": "soon",
+     "videoId": ""
     },
     {
      "id": "gw-s1-e8",
@@ -605,7 +619,9 @@ window.SERIES = {
         }
        ]
       }
-     ]
+     ],
+     "status": "soon",
+     "videoId": ""
     }
    ]
   }

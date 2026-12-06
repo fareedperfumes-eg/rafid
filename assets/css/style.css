@@ -897,3 +897,7 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 .ep-nav{display:flex;justify-content:space-between;gap:10px;margin:26px 0 0}
 .ep-deck{margin:14px 0 0}
 @media(max-width:520px){.ser-row a{padding:10px 12px;gap:9px}.ser-num{font-size:18px}}
+.ep-figure{margin:18px 0 10px}
+.ep-figure img{display:block;width:100%;height:auto;border-radius:14px}
+.ep-embed{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#0d1f24}
+.ep-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}

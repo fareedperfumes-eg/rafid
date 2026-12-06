@@ -46,9 +46,11 @@
     var m = Math.floor(sec / 60), s = sec % 60;
     return App.ltr(m + ":" + (s < 10 ? "0" + s : s));
   }
-  function chip(st, total) {
+  function chip(st, ep) {
+    if (ep && ep.status === "soon") return '<span class="chip outline">' + App.esc(App.lang === "ar" ? "قريب" : "soon") + "</span>";
     if (st && st.done) return '<span class="chip built dot">' + App.esc(App.lang === "ar" ? "خلصتها" : "watched") + "</span>";
     if (st && st.sec > 5) return '<span class="chip outline">' + App.esc(App.lang === "ar" ? "وقفت عند " : "at ") + clock(st.sec) + "</span>";
+    if (ep && ep.status === "available") return '<span class="chip built">' + App.esc(App.lang === "ar" ? "متاحة" : "available") + "</span>";
     return '<span class="chip outline">' + App.esc(App.lang === "ar" ? "لسه ما بدأتش" : "not started") + "</span>";
   }
 
@@ -68,7 +70,7 @@
           '<span class="ser-t"><b>' + App.esc(e.title.ar) + "</b>" +
             '<span class="ser-sub">' + App.esc(App.lang === "ar" ? "حلقة " : "episode ") + App.ltr(e.n + " / " + eps.length) +
             " · " + App.ltr(String(e.minutes)) + (App.lang === "ar" ? " د" : " min") + "</span></span>" +
-          chip(m[e.id]) + "</a></li>";
+          chip(m[e.id], e) + "</a></li>";
       }).join("");
       var cont = "";
       if (last) {
@@ -103,13 +105,17 @@
       (s.episodes || []).forEach(function (x, i) { if (x.id === e.id) idx = i; });
       var next = idx >= 0 ? s.episodes[idx + 1] : null;
       var prev = idx > 0 ? s.episodes[idx - 1] : null;
-      var player;
-      if (e.video) {
-        player = '<video id="epVideo" class="ep-video" poster="' + e.poster + '" preload="none" playsinline controls>' +
-          '<source src="' + e.video + '" type="video/mp4"></video>';
-      } else {
-        player = '<div class="ep-novideo"><img src="' + e.poster + '" alt="" loading="lazy" width="640" height="360">' +
-          '<p>' + App.esc(App.lang === "ar" ? "الفيديو لسه ما اترفعش. المكان جاهز، وأول ما يوصل بيتحط هنا." : "The video is not uploaded yet. The slot is ready.") + "</p></div>";
+      /* two sources, one page: an unlisted YouTube id, a hosted mp4, or nothing.
+         No player until one of them exists: an empty frame is a promise the page cannot keep. */
+      var player = "";
+      if (e.videoId) {
+        player = '<div class="ep-player ep-embed"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(e.videoId) +
+          '" title="' + App.esc(e.title.ar) + '" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>';
+      } else if (e.video) {
+        player = '<div class="ep-player"><video id="epVideo" class="ep-video" poster="' + e.poster + '" preload="none" playsinline controls>' +
+          '<source src="' + e.video + '" type="video/mp4"></video></div>';
+      } else if (e.poster) {
+        player = '<figure class="ep-figure"><img src="' + e.poster + '" alt="" loading="lazy" width="640" height="360"></figure>';
       }
       var audio = e.audio
         ? '<button class="btn ghost" id="epAudioBtn" type="button">' + App.esc(App.lang === "ar" ? "اسمع الحلقة" : "Listen to the episode") + "</button>" +
@@ -124,8 +130,8 @@
         '<p class="kicker"><a href="series.html">' + App.esc(s.title.ar) + "</a> · " +
           App.esc(App.lang === "ar" ? "حلقة " : "episode ") + App.ltr(e.n + " / " + total) + "</p>" +
         "<h1>" + App.esc(e.title.ar) + "</h1>" +
-        '<p class="muted">' + App.ltr(String(e.minutes)) + (App.lang === "ar" ? " دقايق" : " min") + " · " + chip(st) + "</p>" +
-        '<div class="ep-player">' + player + '<div class="ep-tools">' + audio + "</div></div>" +
+        '<p class="muted">' + App.ltr(String(e.minutes)) + (App.lang === "ar" ? " دقايق" : " min") + " · " + chip(st, e) + "</p>" +
+        player + '<div class="ep-tools">' + audio + "</div>" +
         '<div id="epProgress" class="ep-prog" data-ep="' + e.id + '"></div>' +
         '<h2 id="epText">' + App.esc(App.lang === "ar" ? "نص الحلقة" : "Episode text") + "</h2>" +
         '<p class="muted">' + App.esc(App.lang === "ar"
