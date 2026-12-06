@@ -84,7 +84,7 @@
       inner = '<p class="ac-note">طلبك معلّق ومستني قرار مشرف.</p>' +
         '<p class="ac-hint">هتقدر تقرا فصول التخصص ده أول ما يوافق المشرف.</p>';
     } else {
-      inner = '<label class="ac-f"><span>ليه محتاج التخصص ده؟</span><input id="gNote" class="field" placeholder="سطر واحد"></label>' +
+      inner = '<label class="ac-f"><span>محتاج التخصص ده ليه؟</span><input id="gNote" class="field" placeholder="اكتب سببك في سطر"></label>' +
         '<button class="btn" id="gAsk">اطلب فتح التخصص</button><p class="ac-msg" id="gMsg" role="status"></p>';
     }
     return '<div class="page-head"><div class="wrap"><h1>' + esc(trackName) + "</h1>" +

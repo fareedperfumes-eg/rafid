@@ -576,8 +576,9 @@
   }
 
   /* A locked level is not a wall: it says what it holds, so the student knows
-     what they are asking for. The numbers come from the chapter file, and the
-     minutes are the topic's own figure, labelled as such rather than split. */
+     what they are asking for. The reading time is one figure for the whole
+     chapter and it is printed once at the top; a card carries the sections and
+     the first heading, so the same number cannot appear twice and disagree. */
   function insideLine(topicId, n) {
     var ar = App.lang === "ar";
     var C = content(topicId);
@@ -587,7 +588,6 @@
     var first = heads.length ? App.L(heads[0]) : "";
     var parts = [];
     if (blocks.length) parts.push(App.fmt(blocks.length) + " " + (ar ? "قسمًا" : "sections"));
-    if (C && C.minutes) parts.push(App.fmt(C.minutes) + " " + (ar ? "دقيقة للموضوع كله" : "minutes for the whole chapter"));
     var line = parts.join(" · ");
     if (first) line += (line ? " · " : "") + "«" + first + "»";
     return line ? '<span class="lockinfo">' + App.esc(line) + "</span>" : "";
@@ -677,7 +677,7 @@
             : t.status === "built"
               ? '<span class="chip built dot">' + App.esc(App.t("status_built")) + "</span>"
               : '<span class="chip outline">' + App.esc(App.t("status_outline")) + "</span>") +
-          "<span><b>" + t.min + "</b> " + App.esc(App.t("read_min")) + "</span>" +
+          "<span><b>" + ((C && C.minutes) || t.min) + "</b> " + App.esc(App.t("read_min")) + "</span>" +
           (refs.length ? "<span><b>" + refs.length + "</b> " + App.esc(App.t(refs.length === 1 ? "ref_one" : "refs_count")) + "</span>" : "") +
           (App.isDraft(id) ? "" : '<span id="headProg" style="min-width:150px;display:inline-flex;align-items:center;gap:9px">' + App.bar(pct) + "<b>" + pct + "%</b></span>") +
         "</div></div></div>";
