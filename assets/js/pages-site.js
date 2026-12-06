@@ -176,13 +176,49 @@
 
   /* ------------------------------------------------------------------ lab */
   Pages.lab = {
+    /* One 3D scene at a time. Three WebGL contexts side by side left the wide
+       layout with empty canvases, so the lab shows a tab per scene and mounts
+       only the chosen one, destroying the previous on a switch. */
     after: function () {
-      var pairs = [["[data-rafid-hero3d]", window.RafidHero3D], ["[data-rafid-pump3d]", window.RafidPump3D], ["[data-rafid-dam3d]", window.RafidDam3D]];
-      pairs.forEach(function (pair) {
-        var el = document.querySelector(pair[0]);
-        if (!el || !pair[1] || el.getAttribute("data-mounted")) return;
-        try { pair[1].mount(el); el.setAttribute("data-mounted", "1"); } catch (e) {}
+      var wrap = document.querySelector("[data-lab3d]");
+      if (!wrap) return;
+      var scenes = [
+        ["[data-rafid-hero3d]", window.RafidHero3D],
+        ["[data-rafid-pump3d]", window.RafidPump3D],
+        ["[data-rafid-dam3d]", window.RafidDam3D]
+      ];
+      var holder = wrap.querySelector("[data-lab3d-stage]");
+      var capEl = wrap.querySelector("[data-lab3d-cap]");
+      var caps = [
+        ["مقطع القناة بمنسوب الماء المحسوب من مانينغ. الأبعاد والتصرف على الرسم.",
+         "The channel section at the water level computed from Manning. Dimensions and discharge on the drawing."],
+        ["نقطة تشغيل الطلمبة من تقاطع منحنى الطلمبة ومنحنى المنظومة، والرسم من الدالتين نفسيهما.",
+         "The duty point where the pump curve meets the system curve, drawn from the same two functions."],
+        ["مقطع سد ثقالي: الوش، وعتبة المفيض، والمنحدر الأوجي، والمأخذ، وحوض التهويل.",
+         "A gravity dam section: face, spillway crest, ogee profile, outlet and stilling basin."]
+      ];
+      var handle = null, current = -1;
+      function show(i) {
+        if (i === current) return;
+        current = i;
+        if (handle && handle.destroy) { try { handle.destroy(); } catch (e) {} }
+        handle = null;
+        holder.innerHTML = "";
+        var host = document.createElement("div");
+        host.className = "lab3d-scene";
+        host.setAttribute(scenes[i][0].slice(1, -1), "");
+        holder.appendChild(host);
+        if (scenes[i][1]) { try { handle = scenes[i][1].mount(host); } catch (e) {} }
+        Array.prototype.forEach.call(wrap.querySelectorAll("[data-lab3d-tab]"), function (b, bi) {
+          b.setAttribute("aria-pressed", bi === i ? "true" : "false");
+          b.classList.toggle("on", bi === i);
+        });
+        if (capEl && caps[i]) capEl.textContent = App.lang === "ar" ? caps[i][0] : caps[i][1];
+      }
+      Array.prototype.forEach.call(wrap.querySelectorAll("[data-lab3d-tab]"), function (b, bi) {
+        b.addEventListener("click", function () { show(bi); });
       });
+      show(0);
     },
     render: function () {
       /* built simulations: each says what it teaches and what you can change before you open it */
@@ -227,23 +263,17 @@
         ["Irrigation networks", "شبكات الري", "التصرفات والفواقد في الشبكة"]
       ];
       var scene3d =
-        '<section class="section tight"><div class="wrap"><div class="lab3d">' +
-          '<div class="lab3d-item"><div class="lab3d-scene" data-rafid-hero3d role="img" aria-label="' +
-            App.esc(ar() ? "مقطع قناة مفتوحة بمنسوب الماء" : "An open-channel section at its water level") + '"></div>' +
-            '<p class="hero3d-cap">' + App.esc(ar()
-              ? "مقطع القناة بمنسوب الماء المحسوب من مانينغ. الأبعاد والتصرف على الرسم."
-              : "The channel section at the water level computed from Manning. Dimensions and discharge on the drawing.") + "</p></div>" +
-          '<div class="lab3d-item"><div class="lab3d-scene" data-rafid-pump3d role="img" aria-label="' +
-            App.esc(ar() ? "محطة رفع ونقطة تشغيلها" : "A pumping station at its duty point") + '"></div>' +
-            '<p class="hero3d-cap">' + App.esc(ar()
-              ? "نقطة تشغيل الطلمبة من تقاطع منحنى الطلمبة ومنحنى المنظومة، والرسم من الدالتين نفسيهما."
-              : "The duty point where the pump curve meets the system curve, drawn from the same two functions.") + "</p></div>" +
-          '<div class="lab3d-item"><div class="lab3d-scene" data-rafid-dam3d role="img" aria-label="' +
-            App.esc(ar() ? "مقطع سد ثقالي ومفيضه" : "A gravity dam section and its spillway") + '"></div>' +
-            '<p class="hero3d-cap">' + App.esc(ar()
-              ? "مقطع سد ثقالي: الوش، وعتبة المفيض، والمنحدر الأوجي، والمأخذ، وحوض التهويل."
-              : "A gravity dam section: face, spillway crest, ogee profile, outlet and stilling basin.") + "</p></div>" +
-        "</div></div></section>";
+        '<section class="section tight"><div class="wrap" data-lab3d>' +
+          '<div class="lab3d-tabs" role="group" aria-label="' + App.esc(ar() ? "المشاهد ثلاثية الأبعاد" : "3D scenes") + '">' +
+            '<button type="button" class="lab3d-tab on" data-lab3d-tab aria-pressed="true">' + App.esc(ar() ? "مقطع القناة" : "Channel section") + "</button>" +
+            '<button type="button" class="lab3d-tab" data-lab3d-tab aria-pressed="false">' + App.esc(ar() ? "محطة الرفع" : "Pumping station") + "</button>" +
+            '<button type="button" class="lab3d-tab" data-lab3d-tab aria-pressed="false">' + App.esc(ar() ? "السد والمفيض" : "Dam and spillway") + "</button>" +
+          "</div>" +
+          '<div class="lab3d-stage" data-lab3d-stage></div>' +
+          '<p class="hero3d-cap" data-lab3d-cap>' + App.esc(ar()
+            ? "مقطع القناة بمنسوب الماء المحسوب من مانينغ. الأبعاد والتصرف على الرسم."
+            : "The channel section at the water level computed from Manning. Dimensions and discharge on the drawing.") + "</p>" +
+        "</div></section>";
       return head(T("المختبر التفاعلي", "Interactive lab"),
         T("محاكاة تُغيّر مدخلاتها وترى الأثر فورًا، بوحدات صريحة وافتراضات مكتوبة. كل واحدة ملف مستقل يعمل بلا خادم.", "Simulations you can change and watch. Explicit units, stated assumptions, each a standalone file with no server.")) +
         scene3d +
