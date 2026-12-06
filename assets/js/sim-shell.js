@@ -21,6 +21,8 @@
     return s.replace('-', '−');
   }
   num.fmt = fmt;
+  /* وحدة العرض: '-' معناها بلا وحدة، فمتطبعش شرطة لوحدها فوق خانة الرقم */
+  function UNIT(u) { u = (u === null || u === undefined) ? '' : String(u).trim(); return (u === '-' || u === '·' || u === '•' || u === '.' || u === '—') ? '' : u; }
   /* ---------- drawing helpers shared with sims ---------- */
   var g = window.G = {};
   g.fmt = fmt;
@@ -111,7 +113,7 @@
     }
     var top = document.createElement('div'); top.className = 'top';
     var lb = document.createElement('label'); lb.className = 'lb'; lb.textContent = c.label;
-    var un = document.createElement('span'); un.className = 'un'; un.textContent = c.unit || '';
+    var un = document.createElement('span'); un.className = 'un'; un.textContent = UNIT(c.unit);
     var row = document.createElement('div'); row.className = 'row';
     var r = document.createElement('input'); r.type = 'range';
     r.min = c.min; r.max = c.max; r.step = c.step; r.value = c.value; r.setAttribute('aria-label', c.label);
