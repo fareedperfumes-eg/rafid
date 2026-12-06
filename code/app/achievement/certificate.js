@@ -33,9 +33,17 @@
   function clean(s) { return typeof s === "string" ? s.trim() : ""; }
   function has(s) { return clean(s).length > 0; }
   function iso(v) { return typeof v === "string" && !isNaN(Date.parse(v)); }
-  function dayOf(v) {
+  /* A date on a paper a stranger will read: "٤ ديسمبر ٢٠٢٦", not "4/12/2026",
+     which is 12 April to half the world. */
+  var MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  var MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function arDigits(v) {
+    return String(v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
+  }
+  function dayOf(v, ar) {
     var d = new Date(v);
-    return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+    if (ar) return arDigits(d.getDate()) + " " + MONTHS_AR[d.getMonth()] + " " + arDigits(d.getFullYear());
+    return d.getDate() + " " + MONTHS_EN[d.getMonth()] + " " + d.getFullYear();
   }
 
   /* A stable 6-hex fingerprint of the facts the paper carries: the same result
@@ -158,7 +166,7 @@
         k: "score", label: ar ? "النتيجة" : "Score",
         value: cert.best + "%" + (cert.correct !== null && cert.total !== null ? " · " + cert.correct + "/" + cert.total : "")
       },
-      { k: "date", label: ar ? "تاريخ الاجتياز" : "Passed on", value: dayOf(cert.passedAt) },
+      { k: "date", label: ar ? "تاريخ الاجتياز" : "Passed on", value: dayOf(cert.passedAt, ar) },
       { k: "serial", label: ar ? "رقم الشهادة" : "Reference", value: cert.serial }
     ];
     return out;
@@ -269,7 +277,7 @@
       ? "صدرت من هذا الجهاز من بيانات حسابك وسجل اجتيازك عليه · لا تصدرها جهة خارجية ولا يمكن التحقق منها عندها"
       : "Issued on this device from your own account and level record · no outside body issued it and none can verify it";
     wrap(ctx, foot, cx, H - 148, W - 260, 26);
-    ctx.fillText(ar ? "تاريخ الإصدار " + iso2(dayOf(cert.issuedAt)) : "Issued " + dayOf(cert.issuedAt), cx, H - 100);
+    ctx.fillText(ar ? "تاريخ الإصدار " + dayOf(cert.issuedAt, true) : "Issued " + dayOf(cert.issuedAt), cx, H - 100);
     return cert;
   }
 
@@ -288,5 +296,5 @@
     return "mawrid-" + cert.levelId + "-" + cert.serial + ".png";
   }
 
-  return { build: build, lines: lines, draw: draw, fileName: fileName, fingerprint: fingerprint, NEED: NEED };
+  return { build: build, lines: lines, draw: draw, fileName: fileName, fingerprint: fingerprint, dayOf: dayOf, NEED: NEED };
 });

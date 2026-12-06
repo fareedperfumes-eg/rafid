@@ -119,9 +119,10 @@
       '<button class="btn ghost sm" id="doLogout">' + esc(T("خروج", "Sign out")) + "</button></div></div>";
   }
 
+  /* the same formatter the image uses, so the printed sheet and the PNG cannot
+     write the same date two ways */
   function dayOf(iso) {
-    var d = new Date(iso);
-    return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+    return window.RafidCertificate.dayOf(iso, ar());
   }
 
   /* The printable paper is HTML, not the canvas image: the browser's own print

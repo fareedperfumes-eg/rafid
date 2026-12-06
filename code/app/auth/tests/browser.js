@@ -108,7 +108,7 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   var j2 = rows2.join(" | ");
   ok(j2.indexOf("83%") !== -1, "the paper preview carries the recorded score", j2);
   ok(/MRD-2026-CL1-[0-9A-F]{6}/.test(j2), "the paper carries a reference built from the record", j2);
-  ok(j2.indexOf("4/12/2026") !== -1, "the paper carries the date of the pass, not of the printing", j2);
+  ok(j2.indexOf("٤ ديسمبر ٢٠٢٦") !== -1, "the paper carries the date of the pass, written as a month name", j2);
   ok(j2.indexOf("غير مذكور") === -1, "nothing on the paper reads as missing", j2);
 
   await p.click("#doCert");
@@ -141,6 +141,8 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   var sheet = await p.$eval("#certPrint", function (e) { return e.innerText.replace(/\s+/g, " "); });
   ok(sheet.indexOf("فريد صالح أحمد") !== -1 && sheet.indexOf("MRD-2026-CL1-") !== -1,
     "the printable sheet carries the same name and reference as the image", sheet.slice(0, 120));
+  ok(sheet.indexOf("٤ ديسمبر ٢٠٢٦") !== -1 && sheet.indexOf("4/12/2026") === -1,
+    "the sheet writes the date the same way the image does, as a month name", sheet.slice(-160));
   fs.copyFileSync(pdfPath, "/tmp/cert-print.pdf");
 
   await p.reload({ waitUntil: "networkidle0" });

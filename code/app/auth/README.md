@@ -84,3 +84,11 @@ The page rebuilds the paper from the same input when the button is pressed, so a
 stale screen cannot produce a paper the data no longer supports. Chapter badges
 on the achievements page read the same record, so a badge and a paper cannot
 disagree about what is finished.
+
+## Dates on the paper
+
+A date a stranger reads is written with its month name: `٤ ديسمبر ٢٠٢٦` on the
+Arabic paper, `4 December 2026` on the English one. `4/12/2026` is 12 April to
+half the world, and the pass date is the fact a reader checks. `dayOf()` is
+exported and the printable HTML sheet uses it too, so the image and the PDF
+cannot write the same date two ways.

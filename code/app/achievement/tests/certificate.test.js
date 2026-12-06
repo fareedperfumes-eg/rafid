@@ -127,7 +127,15 @@ test("the pass date comes from the record, not from the day it is printed", func
   assert.equal(r.cert.passedAt, new Date(AT).toISOString());
   assert.equal(r.cert.issuedAt, new Date(NOW).toISOString());
   var row = C.lines(r.cert, "ar").filter(function (l) { return l.k === "date"; })[0];
-  assert.equal(row.value, "4/12/2026");
+  assert.equal(row.value, "٤ ديسمبر ٢٠٢٦");
+});
+
+test("the date is written as a month name, so no reader takes it for another day", function () {
+  var ar = C.lines(build().cert, "ar").filter(function (l) { return l.k === "date"; })[0].value;
+  var en = C.lines(build().cert, "en").filter(function (l) { return l.k === "date"; })[0].value;
+  assert.equal(ar, "٤ ديسمبر ٢٠٢٦");
+  assert.equal(en, "4 December 2026");
+  assert.ok(!/\d+\/\d+/.test(ar) && !/\d+\/\d+/.test(en), "no numeric slash date on the paper");
 });
 
 test("the reference is stable for the same facts and changes with the score", function () {
