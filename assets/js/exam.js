@@ -22,7 +22,10 @@
   var App = window.App;
   var Pages = (window.Pages = window.Pages || {});
   var I = window.EXAM_INDEX || { items: [], count: 0 };
-  var B = window.BANK_INDEX || { items: [], topics: [], count: 0 };
+  /* The bank index is 1.6 MB. It is fetched after the page has painted, so the
+     shell and the filters are usable first; read through a function so nothing
+     captures an empty index at parse time. */
+  function B() { return window.BANK_INDEX || { items: [], topics: [], count: 0 }; }
   var SPINE = window.SPINE || { pass: 70, levels: {} };
   var PASS = 70;
   var KEY = "rafid.exams.v1";
@@ -40,7 +43,7 @@
   function topicTitle(id) {
     var t = App.topic(id);
     if (t) return App.L(t.title);
-    for (var i = 0; i < B.topics.length; i++) if (B.topics[i].id === id) return App.L(B.topics[i].title);
+    var bt = B().topics; for (var i = 0; i < bt.length; i++) if (bt[i].id === id) return App.L(bt[i].title);
     return id;
   }
   function topicHref(id, lvl) { return "topic.html?topic=" + encodeURIComponent(id) + "&level=" + (lvl || 1); }
@@ -1462,9 +1465,9 @@
   /* One list, grouped by chapter and then by kind, so a chapter's multiple
      choice questions come before its open ones. Built once. */
   function bankItems() {
-    if (BANK_ALL) return BANK_ALL;
+    if (BANK_ALL && window.BANK_INDEX) return BANK_ALL;
     var rank = { q: 0, b: 1, i: 2 };
-    BANK_ALL = (B.items || []).concat(I.items || []);
+    BANK_ALL = (B().items || []).concat(I.items || []);
     BANK_ALL.sort(function (a, b) {
       if (a.tr !== b.tr) return String(a.tr).localeCompare(String(b.tr));
       if (a.tt !== b.tt) return String(a.tt).localeCompare(String(b.tt), "ar");
@@ -1618,17 +1621,30 @@
 
   Pages.bank = {
     render: function () {
+      if (!window.BANK_INDEX) {
+        /* the shell first: the filters and the note are usable while the index
+           arrives, and the list fills in without the learner reloading */
+        if (window.rafidEnsureBankData) window.rafidEnsureBankData(function () {
+          BANK_ALL = null;
+          if (window.App && App.boot) App.boot();
+        });
+        return '<div class="page-head"><div class="wrap"><h1>' + T("بنك الأسئلة", "Question bank") + "</h1>" +
+          '<p class="lede">' + T("بنجهّز بنك الأسئلة… الصفحة شغالة، والقائمة تظهر بعد لحظة.",
+            "Preparing the question bank… the page is usable; the list follows in a moment.") + "</p></div></div>" +
+          '<div class="wrap"><div class="ex-stats"><div class="ex-stat"><b>…</b><span>' +
+          T("سؤالًا في بنك الامتحانات", "questions in the exam bank") + "</span></div></div></div>";
+      }
       var f = filtersFromUrl();
       var list = filtered(f);
       var total = bankItems().length;
-      var mcq = I.items.length, open = (B.items || []).length;
+      var mcq = I.items.length, open = (B().items || []).length;
       var pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
       if (f.page > pages) f.page = pages;
       var slice = list.slice((f.page - 1) * PER_PAGE, f.page * PER_PAGE);
 
       var tracks = {};
       bankItems().forEach(function (it) { if (it.tr) tracks[it.tr] = 1; });
-      var topics = (B.topics || []).slice().sort(function (a, b) { return String(a.title.ar).localeCompare(String(b.title.ar), "ar"); });
+      var topics = (B().topics || []).slice().sort(function (a, b) { return String(a.title.ar).localeCompare(String(b.title.ar), "ar"); });
 
       var head = '<div class="page-head"><div class="wrap"><h1>' + T("بنك الأسئلة", "Question bank") + "</h1>" +
         '<p class="lede">' + T(
