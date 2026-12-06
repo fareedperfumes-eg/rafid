@@ -61,6 +61,24 @@
              Hp: headPump(Q, m, c), Hs: headSys(Q, m, c) };
   }
 
+  /* ------------------------------------------------------------------ core */
+  /* Everything shared with hero3d/dam3d/network3d lives in core3d.js. What is
+     left in this file is the pump: its model, its geometry, its copy, its
+     chart and its own shader variant (a stronger head sheen on machined
+     surfaces). The variant is the core shader with one constant changed. */
+  var C = global.Rafid3DCore;
+  if (!C) throw new Error("Rafid3DCore must load before pump3d.js");
+  var mat4 = C.math.mat4, ident = C.math.ident, perspective = C.math.perspective,
+      lookAt = C.math.lookAt, mul = C.math.mul, rotX = C.math.rotX, project = C.math.project;
+  var mesh = C.mesh.mesh, push = C.mesh.push, tri = C.mesh.tri, quad = C.mesh.quad,
+      merge = C.mesh.merge, cyl = C.mesh.cyl, annulus = C.mesh.annulus;
+  var compile = C.gl.compile, program = C.gl.program, buffer = C.gl.buffer, upload = C.gl.upload;
+  var readTokens = C.tokens.readTokens, rgb = C.tokens.rgb, mixc = C.tokens.mixc, shade = C.tokens.shade;
+  var ensureCss = C.css.ensure;
+  var VS_SOLID = C.shaders.VS_SOLID, VS_SKY = C.shaders.VS_SKY, FS_SKY = C.shaders.FS_SKY,
+      VS_LINE = C.shaders.VS_LINE, FS_LINE = C.shaders.FS_LINE;
+  var FS_SOLID = C.shaders.FS_SOLID.replace("uColor * 0.28 * head", "uColor * 0.40 * head");
+
   /* ------------------------------------------------------------------ math */
   function mat4() { return new Float32Array(16); }
   function ident(o) { o[0]=1;o[1]=0;o[2]=0;o[3]=0;o[4]=0;o[5]=1;o[6]=0;o[7]=0;o[8]=0;o[9]=0;o[10]=1;o[11]=0;o[12]=0;o[13]=0;o[14]=0;o[15]=1; return o; }
@@ -314,169 +332,6 @@
     return new Float32Array(v);
   }
 
-  /* ---------------------------------------------------------------- shaders */
-  var VS_SOLID = [
-    "attribute vec3 aPos; attribute vec3 aNrm;",
-    "uniform mat4 uVP; uniform mat4 uModel;",
-    "varying vec3 vN; varying vec3 vW;",
-    "void main(){ vec4 w = uModel * vec4(aPos, 1.0); vW = w.xyz;",
-    "  vN = mat3(uModel) * aNrm; gl_Position = uVP * w; }"
-  ].join("\n");
-
-  var FS_SOLID = [
-    "precision highp float;",
-    "varying vec3 vN; varying vec3 vW;",
-    "uniform vec3 uCam; uniform vec3 uLight; uniform vec3 uColor; uniform vec3 uSun;",
-    "uniform vec3 uFog; uniform vec3 uAccent; uniform float uKind; uniform float uCut; uniform float uAlpha;",
-    "void main(){",
-    "  if (uCut > 0.5 && vW.z > 0.0) discard;",
-    "  vec3 N = normalize(vN);",
-    "  float lam = max(dot(N, uLight), 0.0);",
-    "  float sky = 0.5 + 0.5 * N.y;",
-    "  vec3 V = normalize(uCam - vW);",
-    "  float rim = pow(1.0 - abs(dot(N, V)), 2.4);",
-    "  float head = max(dot(N, V), 0.0);",
-    "  vec3 col;",
-    "  if (uKind > 3.5) {",                                     // water
-    "    col = uColor * (0.60 + 0.40 * sky) + uSun * 0.10 * pow(max(dot(N, normalize(V + uSun)), 0.0), 40.0);",
-    "  } else {",
-    "    col = uColor * (0.38 + 0.56 * lam + 0.26 * sky);",
-    "    col += uSun * (0.22 + 0.40 * uKind) * pow(lam, 22.0);",  // machined sheen
-    "    col += uColor * 0.40 * head + uSun * 0.05 * rim;",
-    "  }",
-    "  float fog = clamp(length(vW - uCam) / 4.0, 0.0, 0.28);",
-    "  col = mix(col, uFog, fog);",
-    "  gl_FragColor = vec4(col, uAlpha);",
-    "}"
-  ].join("\n");
-
-  var VS_SKY = [
-    "attribute vec2 aPos; varying vec2 vUv;",
-    "void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.9999, 1.0); }"
-  ].join("\n");
-  var FS_SKY = [
-    "precision highp float; varying vec2 vUv;",
-    "uniform vec3 uTop; uniform vec3 uBottom; uniform vec3 uHaze;",
-    "void main(){",
-    "  float h = clamp(vUv.y, 0.0, 1.0);",
-    "  vec3 c = mix(uBottom, uTop, pow(h, 0.85));",
-    "  c += uHaze * exp(-pow((h - 0.30) * 5.0, 2.0)) * 0.30;",
-    "  gl_FragColor = vec4(c, 1.0);",
-    "}"
-  ].join("\n");
-
-  var VS_LINE = [
-    "attribute vec3 aPos; uniform mat4 uVP;",
-    "void main(){ gl_Position = uVP * vec4(aPos, 1.0); }"
-  ].join("\n");
-  var FS_LINE = [
-    "precision highp float; uniform vec3 uColor; uniform float uAlpha;",
-    "void main(){ gl_FragColor = vec4(uColor, uAlpha); }"
-  ].join("\n");
-
-  function compile(gl, type, src) {
-    var s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      var log = gl.getShaderInfoLog(s);
-      gl.deleteShader(s);
-      throw new Error("shader: " + log);
-    }
-    return s;
-  }
-  function program(gl, vs, fs, attribs, uniforms) {
-    var p = gl.createProgram();
-    gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("link: " + gl.getProgramInfoLog(p));
-    var o = { p: p, a: {}, u: {} };
-    attribs.forEach(function (n) { o.a[n] = gl.getAttribLocation(p, n); });
-    uniforms.forEach(function (n) { o.u[n] = gl.getUniformLocation(p, n); });
-    return o;
-  }
-  function buffer(gl, data, target) {
-    var b = gl.createBuffer();
-    gl.bindBuffer(target || gl.ARRAY_BUFFER, b);
-    gl.bufferData(target || gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    return b;
-  }
-  function upload(gl, m) {
-    return {
-      pos: buffer(gl, new Float32Array(m.pos)),
-      nrm: buffer(gl, new Float32Array(m.nrm)),
-      idx: buffer(gl, new Uint16Array(m.idx), gl.ELEMENT_ARRAY_BUFFER),
-      count: m.idx.length,
-      tris: m.tris
-    };
-  }
-
-  /* --------------------------------------------------------------- colours */
-  function readTokens(el) {
-    var cs = getComputedStyle(el);
-    function tok(name, fb) { var v = cs.getPropertyValue(name).trim(); return v || fb; }
-    return {
-      water: tok("--water-500", "#1687c9"),
-      waterDeep: tok("--water-700", "#085c90"),
-      waterLight: tok("--sky-200", "#a8dcf8"),
-      navy: tok("--bg-2", tok("--navy-900", "#071b2e")),
-      navyDeep: tok("--bg", tok("--navy-950", "#04101f")),
-      surface: tok("--surface-3", "#0d2a42"),
-      accent: tok("--accent", "#2fd3c0"),
-      fg: tok("--fg", "#e8f2f8"),
-      muted: tok("--fg-muted", "#a8bfd1")
-    };
-  }
-  function rgb(str) {
-    var m = str.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
-    if (!m) return [0.1, 0.4, 0.7];
-    var h = m[1];
-    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-    return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
-  }
-  function mixc(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
-
-  /* ------------------------------------------------------------------- css */
-  var CSS = [
-    ".rh3d{position:relative;overflow:hidden;border-radius:var(--radius-lg,14px);",
-    "background:var(--navy-950,#04101f);isolation:isolate}",
-    ".rh3d-canvas{display:block;width:100%;height:100%}",
-    ".rh3d-hud{position:absolute;inset-block-start:var(--sp-4,1rem);inset-inline-start:var(--sp-4,1rem);",
-    "display:grid;gap:2px;padding:var(--sp-3,.75rem) var(--sp-4,1rem);",
-    "background:color-mix(in oklab,var(--navy-950,#04101f) 72%,transparent);",
-    "border:1px solid var(--border,rgba(124,199,242,.16));border-radius:var(--radius-md,10px);",
-    "backdrop-filter:blur(6px);font-size:var(--fs-xs,13px);color:var(--fg-muted,#a8bfd1);line-height:1.6}",
-    ".rh3d-hud div{display:flex;align-items:baseline;justify-content:space-between;gap:.75em;direction:ltr}",
-    ".rh3d-hud b{font-family:var(--font-mono,monospace);color:var(--fg,#e8f2f8);font-weight:500;",
-    "font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}",
-    ".rh3d-hud span{font-family:var(--font-mono,monospace);direction:ltr;unicode-bidi:isolate;opacity:.75}",
-    ".rh3d-chart{position:absolute;inset-block-end:var(--sp-3,.75rem);inset-inline-end:var(--sp-3,.75rem);",
-    "inline-size:clamp(10.5rem,38%,19rem);padding:.4rem .5rem .3rem;",
-    "background:color-mix(in oklab,var(--navy-950,#04101f) 74%,transparent);",
-    "border:1px solid var(--border,rgba(124,199,242,.16));border-radius:var(--radius-md,10px);backdrop-filter:blur(6px)}",
-    ".rh3d-chart svg{display:block;width:100%;height:auto;direction:ltr}",
-    ".rh3d-note{position:absolute;inset-block-end:var(--sp-3,.75rem);inset-inline-end:var(--sp-4,1rem);",
-
-    ".rh3d.is-compact .rh3d-note{inset-block-end:auto;inset-block-start:var(--sp-2,.5rem);inset-inline-end:var(--sp-3,.75rem);font-size:10px;padding:1px 6px}",    "font-size:var(--fs-2xs,12px);color:var(--fg-subtle,#8299ac)}",
-    "@media (max-width:40rem){.rh3d-hud{font-size:11px;padding:.45rem .6rem;line-height:1.5}",
-    ".rh3d-chart{inline-size:52%;inset-block-end:.5rem;inset-inline-end:.5rem}}",
-    ".rp3d-fb{display:block;width:100%;height:100%;max-block-size:100%}",
-    ".rh3d[data-rh3d=fallback]{display:grid;place-items:stretch;padding:var(--sp-3,.75rem)}",
-    ".rp3d-t{font-family:var(--font-ar,inherit);font-size:14px;fill:var(--fg-subtle,#8299ac)}",
-    ".rp3d-m{font-family:var(--font-mono,monospace);font-size:13px;fill:var(--fg-muted,#a8bfd1);",
-    "direction:ltr;unicode-bidi:isolate;letter-spacing:0}",
-    ".rp3d-m.is-key{fill:var(--sky-100,#cfebfb)}"
-  ].join("");
-
-  function ensureCss() {
-    if (document.getElementById("rp3d-css")) return;
-    var s = document.createElement("style");
-    s.id = "rp3d-css";
-    s.textContent = CSS;
-    document.head.appendChild(s);
-  }
-
   /* ------------------------------------------------------- curve chart ---- */
   /* Drawn from the same two functions the duty point is solved from, so the
      picture cannot drift away from the numbers. */
@@ -496,19 +351,19 @@
     }
     var g = [];
     for (var h = 0; h <= 30; h += 10) {
-      g.push('<path d="M' + L + " " + Y(h).toFixed(1) + "L" + R + " " + Y(h).toFixed(1) + '" stroke="rgba(124,199,242,.16)" stroke-width="1"/>');
+      g.push('<path d="M' + L + " " + Y(h).toFixed(1) + "L" + R + " " + Y(h).toFixed(1) + '" stroke="var(--border,rgba(124,199,242,.16))" stroke-width="1"/>');
       g.push('<text class="rp3d-m" x="' + (L - 4) + '" y="' + (Y(h) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10">' + h + "</text>");
     }
     for (var q = 0; q <= 80; q += 20) {
-      g.push('<path d="M' + X(q).toFixed(1) + " " + T + "L" + X(q).toFixed(1) + " " + B + '" stroke="rgba(124,199,242,.10)" stroke-width="1"/>');
+      g.push('<path d="M' + X(q).toFixed(1) + " " + T + "L" + X(q).toFixed(1) + " " + B + '" stroke="var(--border,rgba(124,199,242,.10))" stroke-width="1"/>');
       g.push('<text class="rp3d-m" x="' + X(q).toFixed(1) + '" y="' + (B + 11) + '" text-anchor="middle" font-size="10">' + q + "</text>");
     }
-    g.push('<text class="rp3d-m" x="' + R + '" y="' + (B + 23) + '" text-anchor="end" font-size="9">m³/h</text>');
+    g.push('<text class="rp3d-m" x="' + (R + 1) + '" y="' + (B + 12) + '" font-size="9">m³/h</text>');
     g.push('<text class="rp3d-m" x="' + L + '" y="' + (T - 6) + '" font-size="9">H m</text>');
-    g.push('<path d="' + path(function (qq) { return m.H0 - d.a * qq * qq; }) + '" fill="none" stroke="var(--water-300,#7cc7f2)" stroke-width="1.8"/>');
+    g.push('<path d="' + path(function (qq) { return m.H0 - d.a * qq * qq; }) + '" fill="none" stroke="var(--viz-line,#7cc7f2)" stroke-width="1.8"/>');
     g.push('<path d="' + path(function (qq) { return m.Hs + d.R * qq * qq; }) + '" fill="none" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.5" stroke-dasharray="4 3"/>');
     g.push('<path d="M' + X(d.Q).toFixed(1) + " " + B + "L" + X(d.Q).toFixed(1) + " " + Y(d.H).toFixed(1) +
-      "L" + L + " " + Y(d.H).toFixed(1) + '" stroke="var(--accent,#2fd3c0)" stroke-width="1" stroke-dasharray="2 2"/>');
+      "L" + L + " " + Y(d.H).toFixed(1) + '" fill="none" stroke="var(--accent,#2fd3c0)" stroke-width="1" stroke-dasharray="2 2"/>');
     g.push('<circle cx="' + X(d.Q).toFixed(1) + '" cy="' + Y(d.H).toFixed(1) + '" r="3.4" fill="var(--accent,#2fd3c0)"/>');
     g.push('<text class="rp3d-m is-key" x="' + (X(d.Q) - 8).toFixed(1) + '" y="' + (Y(d.H) + 13).toFixed(1) + '" text-anchor="end" font-size="10">' +
       d.Q.toFixed(1) + " m³/h</text>");
@@ -532,7 +387,7 @@
       var t = i / 72, th = t * Math.PI * 2, r = Rc(t) + ro(t);
       spiral.push((i ? "L" : "M") + X(Math.sin(th) * r).toFixed(1) + " " + Y(Math.cos(th) * r).toFixed(1));
     }
-    P.push('<path d="' + spiral.join("") + '" fill="none" stroke="var(--water-300,#7cc7f2)" stroke-width="6" stroke-linecap="round"/>');
+    P.push('<path d="' + spiral.join("") + '" fill="none" stroke="var(--viz-line,#7cc7f2)" stroke-width="6" stroke-linecap="round"/>');
     /* impeller: back shroud, hub and six backswept blades */
     P.push('<circle cx="' + L.cx + '" cy="' + L.cy + '" r="' + (m.eye * L.sc).toFixed(1) + '" fill="none" stroke="var(--fg-muted,#a8bfd1)" stroke-width="2"/>');
     for (var b = 0; b < 6; b++) {
@@ -543,7 +398,7 @@
       }
       P.push('<path d="' + pts.join("") + '" fill="none" stroke="var(--water-400,#3fa8e0)" stroke-width="3.2" stroke-linecap="round"/>');
     }
-    P.push('<circle cx="' + L.cx + '" cy="' + L.cy + '" r="' + (0.030 * L.sc).toFixed(1) + '" fill="var(--surface-3,#0d2a42)" stroke="var(--water-300,#7cc7f2)" stroke-width="2"/>');
+    P.push('<circle cx="' + L.cx + '" cy="' + L.cy + '" r="' + (0.030 * L.sc).toFixed(1) + '" fill="var(--surface-3,#0d2a42)" stroke="var(--viz-line,#7cc7f2)" stroke-width="2"/>');
     /* suction pipe (left) and discharge riser (up), both with flow arrows */
     var sy = 0.040 * L.sc, ry = (Rc(1) + ro(1)) * L.sc;
     P.push('<rect x="' + X(-0.300).toFixed(1) + '" y="' + (L.cy - sy).toFixed(1) + '" width="' + (X(-0.030) - X(-0.300)).toFixed(1) +
@@ -563,12 +418,8 @@
     }
     P.push(lab(X(-0.290), L.cy - sy - 10, "Q* = " + d.Q.toFixed(1) + " m³/h", "is-key"));
     P.push(lab(L.cx + 0.040 * L.sc, dy0 + 4, "H* = " + d.H.toFixed(1) + " m", "is-key"));
-    /* the two label lines clear the casing wall, not just the eye: in the phone
-       frame the eye radius sits inside the spiral and the text landed on it */
-    var caseR = (Rc(1) + ro(1)) * L.sc;
-    var labY = L.cy + Math.max(m.eye * L.sc, caseR) + (compact ? 30 : 22);
-    P.push(lab(L.cx, labY, "D2 = 220 mm · n = 1450 rpm", "", "middle"));
-    P.push(lab(L.cx, labY + (compact ? 22 : 18), "η = " + (d.eta * 100).toFixed(0) + "% · P = " + (d.Ps / 1000).toFixed(2) + " kW", "", "middle"));
+    P.push(lab(L.cx, L.cy + (m.eye * L.sc) + 22, "D2 = 220 mm · n = 1450 rpm", "", "middle"));
+    P.push(lab(L.cx, L.cy + (m.eye * L.sc) + 40, "η = " + (d.eta * 100).toFixed(0) + "% · P = " + (d.Ps / 1000).toFixed(2) + " kW", "", "middle"));
     P.push('<svg x="' + L.chart[0] + '" y="' + L.chart[1] + '" width="' + L.chart[2] + '" height="' + L.chart[3] +
       '" viewBox="0 0 240 128">' + chartSVG(m, d).replace(/^<svg[^>]*>|<\/svg>$/g, "") + "</svg>");
     return '<svg class="rp3d-fb" viewBox="0 0 ' + L.W + " " + L.H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
@@ -597,7 +448,6 @@
     var small = Math.min(global.innerWidth || 1024, global.innerHeight || 768) < 620;
 
     el.classList.add("rh3d");
-    if (small) el.classList.add("is-compact");
     if (!el.style.height && !el.clientHeight) el.style.height = small ? "320px" : "480px";
 
     var canvas = document.createElement("canvas");
@@ -645,11 +495,11 @@
     var T, C;
     function retint() {
       T = readTokens(el);
-      var steel = mixc(rgb(T.surface), rgb(T.fg), 0.26);
+      var steel = shade(T, 0.26);
       C = {
-        casing: mixc(rgb(T.surface), rgb(T.fg), 0.26),
-        impeller: mixc(rgb(T.water), rgb(T.fg), 0.34),
-        pipes: mixc(rgb(T.surface), rgb(T.fg), 0.40),
+        casing: shade(T, 0.50),
+        impeller: mixc(rgb(T.water), rgb(T.fg), 0.46),
+        pipes: shade(T, 0.60),
         water: rgb(T.water),
         line: rgb(T.accent),
         fog: mixc(rgb(T.navyDeep), rgb(T.navy), 0.55),

@@ -182,11 +182,32 @@
     after: function () {
       var wrap = document.querySelector("[data-lab3d]");
       if (!wrap) return;
+      /* Each scene loads when its tab is opened, not with the page: six WebGL
+         files on first paint is weight nobody asked for, and only one of them
+         can be on screen at a time anyway. */
       var scenes = [
-        ["[data-rafid-hero3d]", window.RafidHero3D],
-        ["[data-rafid-pump3d]", window.RafidPump3D],
-        ["[data-rafid-dam3d]", window.RafidDam3D]
+        { attr: "data-rafid-hero3d", g: "RafidHero3D", src: "design/hero3d.js" },
+        { attr: "data-rafid-pump3d", g: "RafidPump3D", src: "design/pump3d.js" },
+        { attr: "data-rafid-dam3d", g: "RafidDam3D", src: "design/dam3d.js" },
+        { attr: "data-rafid-drain3d", g: "RafidDrain3D", src: "design/drain3d.js" },
+        { attr: "data-rafid-network3d", g: "RafidNetwork3D", src: "design/network3d.js" },
+        { attr: "data-rafid-well3d", g: "RafidWell3D", src: "design/well3d.js" }
       ];
+      var loading = {};
+      function loadScene(src, done) {
+        if (loading[src]) { loading[src].push(done); return; }
+        loading[src] = [done];
+        var el = document.createElement("script");
+        el.src = src;
+        function finish() {
+          var q = loading[src] || [];
+          loading[src] = null;
+          q.forEach(function (f) { try { f(); } catch (e) {} });
+        }
+        el.onload = finish;
+        el.onerror = finish;
+        document.head.appendChild(el);
+      }
       var holder = wrap.querySelector("[data-lab3d-stage]");
       var capEl = wrap.querySelector("[data-lab3d-cap]");
       var caps = [
@@ -195,7 +216,13 @@
         ["نقطة تشغيل الطلمبة من تقاطع منحنى الطلمبة ومنحنى المنظومة، والرسم من الدالتين نفسيهما.",
          "The duty point where the pump curve meets the system curve, drawn from the same two functions."],
         ["مقطع سد ثقالي: الوش، وعتبة المفيض، والمنحدر الأوجي، والمأخذ، وحوض التهويل.",
-         "A gravity dam section: face, spillway crest, ogee profile, outlet and stilling basin."]
+         "A gravity dam section: face, spillway crest, ogee profile, outlet and stilling basin."],
+        ["مقطع حقل مصروف: مصرفان متوازيان تحت منسوب ماء هابط، على حل هوخودت.",
+         "A drained-field section: two parallel drains under a falling water table, on a Hooghoudt solve."],
+        ["مقطع شبكة ري مضغوطة: محطة رفع، وخط رئيسي على بروفيل الأرض، وثلاثة مآخذ بمحابس، على حل هيزن-وليامز.",
+         "A pressurised network section: pump station, main along the ground profile, three offtakes with valves, on a Hazen-Williams solve."],
+        ["مقطع بئر مضخة: مخروط الهبوط في خزان غير محصور، على حل دوبوي.",
+         "A pumped well section: the cone of depression in an unconfined aquifer, on a Dupuit solve."]
       ];
       var handle = null, current = -1;
       function show(i) {
@@ -204,11 +231,27 @@
         if (handle && handle.destroy) { try { handle.destroy(); } catch (e) {} }
         handle = null;
         holder.innerHTML = "";
+        var sc = scenes[i];
         var host = document.createElement("div");
         host.className = "lab3d-scene";
-        host.setAttribute(scenes[i][0].slice(1, -1), "");
+        host.setAttribute(sc.attr, "");
         holder.appendChild(host);
-        if (scenes[i][1]) { try { handle = scenes[i][1].mount(host); } catch (e) {} }
+        function mount() {
+          var api = window[sc.g];
+          if (api && host.parentNode) { try { handle = api.mount(host); } catch (e) {} }
+        }
+        if (window[sc.g]) mount(); else loadScene(sc.src, mount);
+        /* مفتاح البئر: السطر بيظهر مع تاب البئر بس */
+        var keyEl = wrap.querySelector("[data-lab3d-key]");
+        if (keyEl) {
+          if (i === 5) {
+            keyEl.hidden = false;
+            keyEl.innerHTML = App.esc(ar() ? "المفتاح" : "Key") + ": " +
+              App.esc(ar() ? "الخط = سطح الماء بعد الضخ، " : "line = water level after pumping, ") +
+              '<span class="k-water">' + App.esc(ar() ? "الأزرق" : "blue") + "</span> = " +
+              App.esc(ar() ? "الطبقة المشبعة." : "the saturated layer.");
+          } else { keyEl.hidden = true; keyEl.innerHTML = ""; }
+        }
         Array.prototype.forEach.call(wrap.querySelectorAll("[data-lab3d-tab]"), function (b, bi) {
           b.setAttribute("aria-pressed", bi === i ? "true" : "false");
           b.classList.toggle("on", bi === i);
@@ -363,11 +406,15 @@
             '<button type="button" class="lab3d-tab on" data-lab3d-tab aria-pressed="true">' + App.esc(ar() ? "مقطع القناة" : "Channel section") + "</button>" +
             '<button type="button" class="lab3d-tab" data-lab3d-tab aria-pressed="false">' + App.esc(ar() ? "محطة الرفع" : "Pumping station") + "</button>" +
             '<button type="button" class="lab3d-tab" data-lab3d-tab aria-pressed="false">' + App.esc(ar() ? "السد والمفيض" : "Dam and spillway") + "</button>" +
+            '<button type="button" class="lab3d-tab" data-lab3d-tab aria-pressed="false">' + App.esc(ar() ? "الصرف الحقلي" : "Field drainage") + "</button>" +
+            '<button type="button" class="lab3d-tab" data-lab3d-tab aria-pressed="false">' + App.esc(ar() ? "شبكة الري" : "Irrigation network") + "</button>" +
+            '<button type="button" class="lab3d-tab" data-lab3d-tab aria-pressed="false">' + App.esc(ar() ? "البئر ومخروط الهبوط" : "Well and cone of depression") + "</button>" +
           "</div>" +
           '<div class="lab3d-stage" data-lab3d-stage></div>' +
           '<p class="hero3d-cap" data-lab3d-cap>' + App.esc(ar()
             ? "مقطع القناة بمنسوب الماء المحسوب من مانينغ. الأبعاد والتصرف على الرسم."
             : "The channel section at the water level computed from Manning. Dimensions and discharge on the drawing.") + "</p>" +
+          '<p class="hero3d-cap lab3d-key" data-lab3d-key hidden></p>' +
         "</div></section>";
       return head(T("المختبر التفاعلي", "Interactive lab"),
         T("محاكاة تُغيّر مدخلاتها وترى الأثر فورًا، بوحدات صريحة وافتراضات مكتوبة. كل واحدة ملف مستقل يعمل بلا خادم.", "Simulations you can change and watch. Explicit units, stated assumptions, each a standalone file with no server.")) +

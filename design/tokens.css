@@ -24,6 +24,8 @@
   --water-500: #1687c9;
   --water-400: #3fa8e0;
   --water-300: #7cc7f2;
+  --viz-line: #7cc7f2;            /* chart strokes on a dark plate */
+  --scene-bg: var(--navy-950);    /* the surface a 3D scene is drawn on */
 
   /* Sky — highlights, illustration fills, quiet emphasis */
   --sky-200: #a8dcf8;
@@ -263,6 +265,8 @@
    -------------------------------------------------------------------------- */
 [data-theme="light"] {
   color-scheme: light;
+  --viz-line: var(--water-600);  /* same stroke, readable on a light plate */
+  --scene-bg: #fbfdfe;            /* the scene plate: just off the page white */
 
   --bg: var(--neutral-50);
   --bg-2: var(--white);

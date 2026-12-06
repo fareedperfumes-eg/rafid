@@ -167,7 +167,9 @@
     quad(w, [-xt, yw, -L], [-b / 2, 0, -L], [-b / 2, 0, L], [-xt, yw, L], [-1 / sl, z / sl, 0]);
     quad(w, [b / 2, 0, -L], [xt, yw, -L], [xt, yw, L], [b / 2, 0, L], [1 / sl, z / sl, 0]);
     quad(w, [-b / 2, 0, -L], [b / 2, 0, -L], [b / 2, 0, L], [-b / 2, 0, L], [0, 1, 0]);
-    quad(w, [-xt, yw, -L], [xt, yw, -L], [xt, yw, L], [-xt, yw, L], [0, 1, 0]);
+    /* no flat lid here: the subdivided top surface (buildWaterTop) closes the
+       volume. Two coplanar surfaces at y = yw z-fought and read as a jagged
+       tear across the water. */
     return w;
   }
   function buildWaterTop(yw, nx, nz) {
@@ -367,7 +369,8 @@
       waterDeep: tok("--water-700", "#085c90"),
       waterLight: tok("--sky-200", "#a8dcf8"),
       navy: tok("--bg-2", tok("--navy-900", "#071b2e")),
-      navyDeep: tok("--bg", tok("--navy-950", "#04101f")),
+      navyDeep: tok("--scene-bg", tok("--bg", tok("--navy-950", "#04101f"))),
+      bg: tok("--scene-bg", tok("--bg", "#04101f")),
       surface: tok("--surface-3", "#0d2a42"),
       accent: tok("--accent", "#2fd3c0"),
       fg: tok("--fg", "#e8f2f8"),
@@ -382,24 +385,29 @@
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
     return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
   }
+  function shade(T, k) {
+    var bg = rgb(T.bg || T.surface), lite = (bg[0] + bg[1] + bg[2]) / 3 > 0.5;
+    var kk = lite ? 0.5 + (k - 0.5) * 0.55 : k;
+    return mixc(rgb(T.surface), rgb(T.fg), Math.max(0, Math.min(1, kk)));
+  }
   function mixc(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 
   /* ------------------------------------------------------------------- css */
   var CSS = [
     ".rh3d{position:relative;overflow:hidden;border-radius:var(--radius-lg,14px);",
-    "background:var(--navy-950,#04101f);isolation:isolate}",
+    "background:var(--scene-bg,#04101f);border:1px solid var(--border,rgba(124,199,242,.16));isolation:isolate}",
     ".rh3d-canvas{display:block;width:100%;height:100%}",
     ".rh3d-hud{position:absolute;inset-block-start:var(--sp-4,1rem);inset-inline-start:var(--sp-4,1rem);",
     "display:grid;gap:2px;padding:var(--sp-3,.75rem) var(--sp-4,1rem);",
-    "background:color-mix(in oklab,var(--navy-950,#04101f) 72%,transparent);",
+    "background:color-mix(in oklab,var(--surface-2,#0a2237) 86%,transparent);",
     "border:1px solid var(--border,rgba(124,199,242,.16));border-radius:var(--radius-md,10px);",
     "backdrop-filter:blur(6px);font-size:var(--fs-xs,13px);color:var(--fg-muted,#a8bfd1);line-height:1.6}",
-    ".rh3d-hud div{display:flex;align-items:baseline;justify-content:space-between;gap:.75em;direction:ltr}",
+    ".rh3d-hud div{display:flex;align-items:baseline;justify-content:space-between;gap:.75em}",
     ".rh3d-hud b{font-family:var(--font-mono,monospace);color:var(--fg,#e8f2f8);font-weight:500;",
     "font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}",
     ".rh3d-hud span{font-family:var(--font-mono,monospace);direction:ltr;unicode-bidi:isolate;opacity:.75}",
     ".rh3d-lab{position:absolute;left:0;top:0;padding:1px 6px;border-radius:var(--radius-xs,4px);",
-    "background:color-mix(in oklab,var(--navy-950,#04101f) 78%,transparent);",
+    "background:color-mix(in oklab,var(--surface-2,#0a2237) 88%,transparent);",
     "border:1px solid var(--border-strong,rgba(124,199,242,.5));",
     "font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.01em;",
     "color:var(--fg,#e8f2f8);direction:ltr;unicode-bidi:isolate;white-space:nowrap;",
@@ -412,7 +420,7 @@
     ".rh3d-fb-t{font-family:var(--font-ar,inherit);font-size:14px;fill:var(--fg-subtle,#8299ac)}",
     ".rh3d-fb-m{font-family:var(--font-mono,monospace);font-size:13px;fill:var(--fg-muted,#a8bfd1);",
     "direction:ltr;unicode-bidi:isolate;letter-spacing:0}",
-    ".rh3d-fb-m.is-key{fill:var(--sky-100,#cfebfb)}"
+    ".rh3d-fb-m.is-key{fill:var(--fg,#e8f2f8)}"
   ].join("");
 
   function ensureCss() {
@@ -428,7 +436,7 @@
     /* Two layouts: a wide sheet for desktop, a compact one for phones, so the
        dimension text stays legible instead of shrinking with the viewBox. */
     var L = compact
-      ? { W: 440, H: 340, sc: 30, cx: 200, by: 250, dyGap: 28, arrowGap: 22, fs: 15 }
+      ? { W: 440, H: 340, sc: 36, cx: 220, by: 250, dyGap: 26, arrowGap: 22, fs: 15 }
       : { W: 740, H: 376, sc: 62, cx: 380, by: 286, dyGap: 30, arrowGap: 26, fs: 13 };
     function X(x) { return L.cx + x * L.sc; }
     function Y(y) { return L.by - y * L.sc; }
@@ -441,7 +449,7 @@
     }
     /* section, water prism, surface, and the ground either side of it */
     var outline = "M" + X(-ht) + " " + Y(h.y) + "L" + X(-hb) + " " + Y(0) + "L" + X(hb) + " " + Y(0) + "L" + X(ht) + " " + Y(h.y);
-    P.push('<path d="' + outline + '" fill="var(--surface-3,#0d2a42)" stroke="var(--water-300,#7cc7f2)" stroke-width="2.5" stroke-linejoin="round"/>');
+    P.push('<path d="' + outline + '" fill="var(--surface-3,#0d2a42)" stroke="var(--viz-line,#7cc7f2)" stroke-width="2.5" stroke-linejoin="round"/>');
     P.push('<path d="' + outline + 'Z" fill="url(#rh3d-fb-w)" opacity=".92"/>');
     P.push('<path d="M' + X(-ht) + " " + Y(h.y) + "L" + X(ht) + " " + Y(h.y) + '" stroke="var(--sky-100,#cfebfb)" stroke-width="2.5"/>');
     P.push('<path d="M' + (X(-ht) - 48) + " " + Y(h.y) + "L" + X(-ht) + " " + Y(h.y) + "M" + X(ht) + " " + Y(h.y) + "L" + (X(ht) + 48) + " " + Y(h.y) + '" stroke="var(--border-strong,#6b8598)" stroke-width="2"/>');
@@ -459,7 +467,7 @@
     var dy = X(ht) + L.dyGap;
     P.push('<path d="M' + dy + " " + Y(0) + "L" + dy + " " + Y(h.y) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
     P.push('<path d="M' + (dy - 6) + " " + Y(0) + "L" + (dy + 6) + " " + Y(0) + "M" + (dy - 6) + " " + Y(h.y) + "L" + (dy + 6) + " " + Y(h.y) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
-    if (compact) P.push(txt(dy + 18, Y(h.y / 2), "y = " + h.y.toFixed(2) + " m", "", "middle", true));
+    if (compact) P.push(txt(dy + 15, Y(h.y / 2), "y = " + h.y.toFixed(2) + " m", "", "middle", true));
     else P.push(txt(dy - 9, Y(h.y / 2) + 5, "y = " + h.y.toFixed(2) + " m", "", "end"));
     /* side slope, off the section so it never sits on the water */
     P.push(txt(X(hb) + 22, bY + 22, "1 : " + m.z.toFixed(1)));
@@ -546,7 +554,7 @@
     function retint() {
       T = readTokens(el);
       C = {
-      concrete: mixc(rgb(T.surface), rgb(T.fg), 0.22),
+      concrete: shade(T, 0.22),
       earth: mixc(rgb(T.surface), rgb(T.navyDeep), 0.30),
       waterBody: rgb(T.waterDeep),
       deep: mixc(rgb(T.waterDeep), rgb(T.navyDeep), 0.55),
