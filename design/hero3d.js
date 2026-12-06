@@ -1,5 +1,5 @@
 /* ==========================================================================
-   رافد — hero3d.js
+   مورد — hero3d.js
    A hand-written WebGL scene: an open-channel cross-section carrying water,
    drawn to real hydraulics. No libraries, no textures, no CDN.
 

@@ -1,4 +1,4 @@
-# Deploying رافد / Rafid
+# Deploying مورد / Rafid
 
 The site is a folder of plain files. No server, no build step, no database, no
 package manager. Double-click `index.html` and it opens; that is also how you
@@ -14,7 +14,7 @@ Everything is relative-path linked, so the folder works at a domain root
 **1. The name.** It lives in one place: `data/brand.js`. Four values:
 
 ```js
-ar: "رافد", en: "Rafid",
+ar: "مورد", en: "MAWRID",
 tagAr: "منصة الري والهيدروليكا", tagEn: "Irrigation & Hydraulics"
 ```
 

@@ -2,7 +2,7 @@
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d3b45"/><stop offset="1" stop-color="#0a5c63"/></linearGradient></defs>
 <rect width="640" height="360" fill="url(#g)"/>
 <path d="M0 330c60-18 120-18 180 0s120 18 180 0 120-18 180 0" fill="none" stroke="#8fd3d8" stroke-opacity=".3" stroke-width="5"/>
-<text x="600" y="48" text-anchor="end" font-family="serif" font-size="19" fill="#bfe9ec" opacity=".85">رافد · سلسلة المياه الجوفية</text>
+<text x="600" y="48" text-anchor="end" font-family="serif" font-size="19" fill="#bfe9ec" opacity=".85">مورد · سلسلة المياه الجوفية</text>
 <text x="600" y="215" text-anchor="end" font-family="serif" font-size="46" fill="#ffffff">ليه المية بتقف؟</text>
 <text x="600" y="312" text-anchor="end" font-family="serif" font-size="22" fill="#cfeff1">الحلقة 2 من 8</text>
 </svg>

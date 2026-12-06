@@ -1,5 +1,5 @@
 /* ==========================================================================
-   رافد — motion.js
+   مورد — motion.js
    A small, dependency-free motion layer. Every helper makes one decision at
    the top: if the user prefers reduced motion, the helper does nothing at all.
    "Nothing" always means the end state is applied, never a shortened

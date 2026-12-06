@@ -1,4 +1,4 @@
-# رافد · Rafid — Irrigation & Hydraulics
+# مورد · Rafid — Irrigation & Hydraulics
 
 A static teaching site for water engineering. Arabic RTL by default, English
 toggle, no server, no build step, no dependencies.

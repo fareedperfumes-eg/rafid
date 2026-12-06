@@ -1,5 +1,5 @@
 /* ==========================================================================
-   رافد — drain3d.js
+   مورد — drain3d.js
    A hand-written WebGL section through a drained field: two parallel pipe
    drains under a falling water table, drawn to a Hooghoudt solve. No
    libraries, no textures, no CDN.

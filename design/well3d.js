@@ -1,5 +1,5 @@
 /* ==========================================================================
-   رافد — well3d.js
+   مورد — well3d.js
    A hand-written WebGL cutaway of a pumped well: the cone of depression drawn
    to the transient Theis solve. No libraries, no textures.
 

@@ -89,7 +89,7 @@
           '<div class="idea-side">' +
             "<h3>" + App.esc(ar ? "لماذا تبدأ من هنا؟" : "Why start here?") + "</h3>" +
             "<p>" + App.esc(ar ? "لأن كل حد في المعادلة يقيس شيئًا مختلفًا: الخشونة تقاوم، والمقطع يمرر، والميل يدفع. من يفهم الثلاثة يحسب ترعة، ومن يحفظ الرقم لا يحسب شيئًا." : "Each term measures something different: roughness resists, the section passes, the slope drives.") + "</p>" +
-            "<p>" + App.esc(ar ? "هذه هي طريقة رافد في كل فصل: فكرة واحدة، ثم مثال محلول من المجلد بخطواته، ثم امتحان، ثم قرار مكتوب." : "That is how every Rafid chapter works: one idea, the volume's worked example step by step, an exam, then a written decision.") + "</p>" +
+            "<p>" + App.esc(ar ? "هذه هي طريقة مورد في كل فصل: فكرة واحدة، ثم مثال محلول من المجلد بخطواته، ثم امتحان، ثم قرار مكتوب." : "That is how every Rafid chapter works: one idea, the volume's worked example step by step, an exam, then a written decision.") + "</p>" +
             '<a class="btn" href="topic.html?topic=wsgv106">' + App.esc(ar ? "افتح الفصل كاملًا" : "Open the chapter") + App.icon("arrow", "") + "</a>" +
           "</div>" +
         "</div>" +

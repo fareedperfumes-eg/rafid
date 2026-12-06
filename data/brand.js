@@ -1,15 +1,15 @@
 /* ==========================================================================
-   رافد · Rafid
+   مورد · MAWRID
    Brand name lives here and nowhere else. Change these four values to rename
    the whole site (header, footer, page titles, search results).
    ========================================================================== */
 window.BRAND = {
-  ar: "رافد",
-  en: "Rafid",
-  tagAr: "شعبة الري والهيدروليكا",
-  tagEn: "Irrigation & Hydraulics Section",
-  siteAr: "رافد · شعبة الري والهيدروليكا",
-  siteEn: "Rafid · Irrigation & Hydraulics Section",
+  ar: "مورد",
+  en: "MAWRID",
+  tagAr: "حيث تصبح المياه هندسة",
+  tagEn: "Where water becomes engineering",
+  siteAr: "مورد · للتميز في هندسة الري والهيدروليكا",
+  siteEn: "MAWRID · Excellence in irrigation and hydraulics engineering",
   established: "٢٠٢٦"
 };
 
