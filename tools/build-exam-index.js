@@ -87,6 +87,7 @@ function build() {
   var open = [];
   var seen = {};
   var stats = { topics: 0, mcq: 0, bank: 0, interview: 0, drill: 0, drillSkipped: 0, noAnswer: 0, duplicate: 0 };
+  var dupList = [];
 
   function topicRecord(t) {
     return {
@@ -94,6 +95,11 @@ function build() {
       track: t.track || "",
       title: { ar: ar(t.title), en: en(t.title) }
     };
+  }
+
+  function noteDup(id, section, stem, first) {
+    stats.duplicate++;
+    dupList.push({ id: id, section: section, first: first.id, firstSection: first.section, stem: stem });
   }
 
   ids.forEach(function (id) {
@@ -108,8 +114,8 @@ function build() {
         if (!stem || !Array.isArray(q.options) || !q.options.length) return;
         if (typeof q.answer !== "number" || q.answer < 0 || q.answer >= q.options.length) { stats.noAnswer++; return; }
         var key = "q|" + stem + "|" + q.options.map(function (o) { return ar(o); }).join("~");
-        if (seen[key]) { stats.duplicate++; return; }
-        seen[key] = 1;
+        if (seen[key]) { noteDup(id, "quiz", stem, seen[key]); return; }
+        seen[key] = { id: id, section: "quiz" };
         var rec = { i: id + ":q:" + qi, t: id, k: "q", g: q.tag || "concept", q: stem };
         put(rec, "e", en(q.q));
         rec.o = q.options.map(function (o) { return ar(o); });
@@ -126,8 +132,8 @@ function build() {
         var stem = ar(q.q);
         if (!stem || !ar(q.a)) return;
         var key = "i|" + stem + "|" + ar(q.a).slice(0, 120);
-        if (seen[key]) { stats.duplicate++; return; }
-        seen[key] = 1;
+        if (seen[key]) { noteDup(id, "interview", stem, seen[key]); return; }
+        seen[key] = { id: id, section: "interview" };
         var rec = { i: id + ":i:" + qi, t: id, k: "i", g: q.tag || "interview", q: stem };
         put(rec, "e", en(q.q));
         put(rec, "n", ar(q.a));
@@ -144,8 +150,8 @@ function build() {
       var stem = ar(q.q);
       if (!stem || !ar(q.a)) return;
       var key = "b|" + stem + "|" + ar(q.a).slice(0, 120);
-      if (seen[key]) { stats.duplicate++; return; }
-      seen[key] = 1;
+      if (seen[key]) { noteDup(id, "bank", stem, seen[key]); return; }
+      seen[key] = { id: id, section: "bank" };
       var rec = { i: id + ":b:" + qi, t: id, k: "b", g: q.tag || "concept", q: stem };
       put(rec, "e", en(q.q));
       put(rec, "n", ar(q.a));
@@ -223,7 +229,7 @@ function build() {
     stats.drill++;
   });
 
-  return { mcq: mcq, open: open, stats: stats, topics: ids.map(function (id) { return topicRecord(T[id]); }) };
+  return { mcq: mcq, open: open, stats: stats, dups: dupList, topics: ids.map(function (id) { return topicRecord(T[id]); }) };
 }
 
 function write(name, payload, note) {
@@ -235,6 +241,28 @@ function write(name, payload, note) {
   fs.writeFileSync(file, body, "utf8");
   return file;
 }
+
+function dupReport(b, stream) {
+  var rows = b.dups || [];
+  if (!rows.length) return;
+  var byTopic = {};
+  rows.forEach(function (r) { (byTopic[r.id] = byTopic[r.id] || []).push(r); });
+  stream("duplicates dropped from the index: " + rows.length + " (baseline " + DUP_BASELINE + ")");
+  Object.keys(byTopic).sort().forEach(function (id) {
+    var list = byTopic[id];
+    stream("  " + id + ": " + list.length);
+    list.forEach(function (r) {
+      stream("    [" + r.section + "] also in " + r.first + " :: " + r.stem.slice(0, 70));
+    });
+  });
+}
+
+/* a copy is dropped from the index, so it has to be visible, never silent.
+   DUP_BASELINE is the eleven cross-chapter moves the dedupe pass left in place
+   (dwtv105/106/107 -> dwtv104, flvv115/116 -> flvv114, flvv116 -> dwtv116):
+   the same question serving two chapters, kept in the one it fits.
+   --check fails when the count rises above this line. */
+var DUP_BASELINE = 11;
 
 var built = build();
 var today = new Date().toISOString().slice(0, 10);
@@ -257,7 +285,12 @@ if (process.argv.indexOf("--check") !== -1) {
   else if (e.count !== built.mcq.length) problems.push("exam-index has " + e.count + " questions, chapters now hold " + built.mcq.length);
   if (!b) problems.push("data/bank-index.js missing");
   else if (b.count !== built.open.length) problems.push("bank-index has " + b.count + " items, chapters now hold " + built.open.length);
+  if (built.stats.duplicate > DUP_BASELINE) {
+    problems.push("duplicates rose to " + built.stats.duplicate + " (baseline " + DUP_BASELINE +
+      "); every copy is dropped from the index, so clean the chapter files: node tools/dedupe-topics.js --write");
+  }
   if (problems.length) {
+    if (built.stats.duplicate > DUP_BASELINE) dupReport(built, function (line) { console.error(line); });
     console.error("stale question index:\n  " + problems.join("\n  ") + "\nrun: node tools/build-exam-index.js");
     process.exit(1);
   }
@@ -287,4 +320,5 @@ write("bank-index.js", {
   }
 }, built.open.length + " open questions (chapter bank " + built.stats.bank + ", interview " + built.stats.interview + ") from " + built.stats.topics + " chapters.");
 
+dupReport(built, console.log);
 console.log(JSON.stringify(built.stats, null, 1));
