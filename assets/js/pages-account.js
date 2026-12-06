@@ -111,8 +111,8 @@
       ltr(passed.length + " / " + all.length) + "</b></div>" +
       '<div class="dash-row"><span>' + esc(T("المستوى المفتوح", "Open level")) + "</span><b>" +
       esc(L ? (ar() ? L.ar : L.en) : T("لا شيء", "none")) + "</b></div>" +
-      '<p class="ac-hint">' + esc(T("التقدم ده محفوظ على الجهاز، ومرتبط بالمتصفح مش بالحساب، لحد ما السيرفر يشتغل.",
-        "This progress is stored on the device and belongs to the browser, not to the account, until the server exists.")) + "</p>" +
+      '<p class="ac-hint">' + esc(T("تقدمك محفوظ على الجهاز ده ومربوط بالتخصص. لو دخلت من جهاز تاني، مش هيظهر.",
+        "Your progress is stored on this device and tied to the specialty. Signing in from another device will not show it.")) + "</p>" +
       '<div class="ac-actions">' +
       (nextId ? '<a class="btn sm" href="level.html?lvl=' + nextId + '">' + esc(T("افتح المستوى", "Open the level")) + "</a>" : "") +
       '<button class="btn ghost sm" data-go="profile">' + esc(T("ملفي", "My profile")) + "</button>" +

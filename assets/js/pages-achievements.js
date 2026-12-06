@@ -12,10 +12,18 @@
   function T(ar, en) { return App.lang === "en" ? en : ar; }
   function esc(s) { return App.esc(s); }
   function ltr(v) { return '<span class="lm-num">' + esc(v) + "</span>"; }
+  /* A date a reader cannot misread: "٣ ديسمبر ٢٠٢٦", not "3/12/26", which is
+     12 March to half the world. */
+  var MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  var MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function arDigits(v) {
+    return String(v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
+  }
   function dateShort(ms) {
     if (!ms) return "—";
     var d = new Date(ms);
-    return d.getDate() + "/" + (d.getMonth() + 1) + "/" + String(d.getFullYear()).slice(2);
+    if (App.lang === "en") return d.getDate() + " " + MONTHS_EN[d.getMonth()] + " " + d.getFullYear();
+    return arDigits(d.getDate()) + " " + MONTHS_AR[d.getMonth()] + " " + arDigits(d.getFullYear());
   }
   function levelName(lv) { return !lv ? "" : (App.lang === "en" ? lv.en : lv.ar); }
   function levelSub(lv) { return (!lv || !lv.sub) ? "" : (App.lang === "en" ? (lv.sub.en || "") : (lv.sub.ar || "")); }
