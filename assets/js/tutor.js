@@ -227,6 +227,52 @@
 
   /* ------------------------------------------------------------- answers */
 
+  /* ------------------------------------------------------- query expansion
+     An English question has to reach Arabic passages. data/search-terms.js is
+     the platform's own Arabic/English glossary (it already backs the search
+     page); the tutor ignored it, so "critical depth" came back as "not on the
+     platform" while «العمق الحرج» found the chapter. Each glossary row whose
+     form appears in the question adds its other forms to the query. A Latin
+     form that matched is dropped, because it cannot occur in an Arabic
+     passage and would only count as an unknown word (MAX_UNKNOWN would end the
+     search before it started). */
+  var GLOSS = null;
+  function glossary() {
+    if (GLOSS) return GLOSS;
+    GLOSS = (window.SEARCH_TERMS || []).map(function (row) {
+      return row.map(function (t) { return normalise(t).replace(/\s+/g, " ").trim(); })
+        .filter(function (t) { return t.length > 1; });
+    }).filter(function (row) { return row.length > 1; });
+    return GLOSS;
+  }
+  /* only forms the index actually uses are added: a synonym the platform never
+     writes would count as an unknown word and could end the search */
+  function inIndex(term) {
+    var st = Tutor.stats;
+    if (!st || !st.df) return true;
+    var tk = tokens(term);
+    if (!tk.length) return false;
+    for (var i = 0; i < tk.length; i++) if (!st.df[tk[i]]) return false;
+    return true;
+  }
+  function expandQuery(query) {
+    var rows = glossary();
+    if (!rows.length) return query;
+    var qn = " " + normalise(query).replace(/\s+/g, " ").trim() + " ", add = [], drop = [];
+    rows.forEach(function (row) {
+      var hit = -1, i;
+      for (i = 0; i < row.length; i++) if (qn.indexOf(" " + row[i] + " ") >= 0) { hit = i; break; }
+      if (hit < 0) return;
+      if (/[a-z]/.test(row[hit])) drop.push(row[hit]);
+      row.forEach(function (t, j) { if (j !== hit && !/[a-z]/.test(t) && inIndex(t)) add.push(t); });
+    });
+    if (!add.length) return query;
+    var keep = normalise(query);
+    drop.forEach(function (d) { keep = keep.split(d).join(" "); });
+    return keep + " " + add.join(" ");
+  }
+  Tutor.expandQuery = expandQuery;
+
   var MIN_SCORE = 2.0;      /* below this nothing in the index is an answer */
   var MIN_COVER = 0.5;      /* the best passage must hold half the question */
   var MAX_UNKNOWN = 0.34;   /* words the platform never uses end the search */
@@ -242,8 +288,9 @@
       calc: matchCalc(query),
       library: []
     };
-    var qt = uniq(tokens(query));
-    var qbi = bigramsOfList(tokens(query));
+    var expanded = expandQuery(query);
+    var qt = uniq(tokens(expanded));
+    var qbi = bigramsOfList(tokens(expanded));
     res.tokens = qt;
     res.words = words(query);
     if (!qt.length) { res.mode = "empty"; return res; }
