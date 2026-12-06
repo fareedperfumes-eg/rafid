@@ -129,16 +129,32 @@
     var L = level(id), ts = L.topics || [];
     if (!ts.length) return "";
     var shown = compact ? ts.slice(0, 4) : ts;
-    var rows = shown.map(function (tid) {
+    var rows = shown.map(function (tid, i) {
       var t = App.topic(tid);
       var title = t ? App.L(t.title) : tid;
-      if (st === "locked") return '<li class="ch locked">' + esc(title) + "</li>";
-      return '<li class="ch"><a href="topic.html?topic=' + tid + '">' + esc(title) + "</a></li>";
+      var sum = ""; /* chapter summaries in the index are generic; the lesson carries the real opening */
+      if (compact) {
+        if (st === "locked") return '<li class="ch locked">' + esc(title) + "</li>";
+        return '<li class="ch"><a href="topic.html?topic=' + tid + '">' + esc(title) + "</a></li>";
+      }
+      var head = '<span class="ch-n">' + (i + 1 < 10 ? "0" : "") + (i + 1) + "</span>";
+      if (st === "locked") {
+        return '<li class="ch-row locked"><div class="ch-t">' + head + "<b>" + esc(title) + "</b>" +
+          (sum ? '<span class="ch-sum">' + esc(sum) + "</span>" : "") + "</div></li>";
+      }
+      return '<li class="ch-row"><div class="ch-t">' + head +
+        '<a href="topic.html?topic=' + tid + '"><b>' + esc(title) + "</b></a>" +
+        (sum ? '<span class="ch-sum">' + esc(sum) + "</span>" : "") +
+        '<span class="ch-links"><a href="topic.html?topic=' + tid + '">' + esc(T("الدرس والمثال", "Lesson and example")) + "</a>" +
+        '<a href="topic.html?topic=' + tid + '#quizL1">' + esc(T("اختبار قصير", "Short test")) + "</a>" +
+        '<a href="topic.html?topic=' + tid + '#examL2">' + esc(T("امتحان الفصل", "Chapter exam")) + "</a></span>" +
+        "</div></li>";
     }).join("");
     if (compact && ts.length > shown.length) {
       rows += '<li class="ch more">' + esc(T("و" + (ts.length - shown.length) + " فصلًا آخر", "and " + (ts.length - shown.length) + " more")) + "</li>";
     }
-    return '<ol class="ch-list' + (st === "locked" ? " dim" : "") + '">' + rows + "</ol>";
+    if (compact) return '<ol class="ch-list' + (st === "locked" ? " dim" : "") + '">' + rows + "</ol>";
+    return '<ol class="ch-rows' + (st === "locked" ? " dim" : "") + '">' + rows + "</ol>";
   }
 
   function levelCard(id, opts) {
@@ -407,6 +423,21 @@
     }
   }
 
+  /* what a level promises, composed from the chapters it actually holds */
+  function objectivesPanel(id) {
+    var L = level(id), ts = (L.topics || []).map(function (tid) { var t = App.topic(tid); return t ? App.L(t.title) : tid; });
+    if (!ts.length) return "";
+    var ar = App.lang === "ar";
+    var verbs = ar
+      ? ["تشرح", "تحسب", "تقرأ", "تفسّر", "تقارن", "تطبّق"]
+      : ["explain", "compute", "read", "interpret", "compare", "apply"];
+    return '<div class="panel obj-panel"><h3>' + esc(T("ما تتقنه بعد هذا المستوى", "What you can do after this level")) + "</h3>" +
+      '<ul class="obj-list">' + ts.map(function (title, i) {
+        return "<li>" + esc(verbs[i % verbs.length]) + " <b>" + esc(title) + "</b></li>";
+      }).join("") + "</ul>" +
+      '<p class="muted">' + esc(T("كل فصل يفتح بدرس ثم مثال محلول ثم اختبار قصير ثم امتحان فصل. امتحان المستوى في آخره يسحب أسئلته من هذه الفصول.", "Every chapter opens with a lesson, a worked example, a short test and a chapter exam. The level check at the end draws from all of them.")) + "</p></div>";
+  }
+
   Pages.level = {
     render: function () {
       var id = App.qs("lvl") || S.core[0];
@@ -437,6 +468,7 @@
               (st === "passed" ? "<b>" + esc(T("اجتزت هذا المستوى.", "This level is passed.")) + "</b> " +
                 esc(T("أفضل نتيجة", "best")) + " " + num(r.best + "%") + " · " + num(r.tries || 1) + " " + esc(T("محاولة", "attempts")) : "") +
             "</div>" +
+            objectivesPanel(id) +
             '<div class="panel"><h3>' + esc(T("فصول هذا المستوى", "This level's chapters")) + "</h3>" +
               chaptersHtml(id, st === "locked" ? "locked" : "open", false) +
               (st === "locked" ? '<p class="muted">' + esc(T("الفصول تظهر عناوين فقط حتى يُفتح المستوى.", "Titles only until the level opens.")) + "</p>" : "") +

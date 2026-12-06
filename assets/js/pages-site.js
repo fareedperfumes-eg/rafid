@@ -334,8 +334,7 @@
     render: function () {
       var st = App.overall();
       var rows = built().map(function (t) {
-        var r = App.levelRec(t.id, 1);
-        return { t: t, pct: App.topicPercent(t.id), r: r };
+        return { t: t, pct: App.topicPercent(t.id) };
       }).filter(function (x) { return x.pct > 0; }).sort(function (a, b) { return b.pct - a.pct; });
       var weak = [];
       try {
@@ -346,15 +345,40 @@
         });
       } catch (e) {}
       weak.sort(function (a, b) { return b.n - a.n; });
+
+      /* the spine: where the student stands, what opens next */
+      var S = window.SPINE || { levels: {}, core: [], specialties: [] };
+      var all = Object.keys(S.levels);
+      var passedIds = all.filter(function (id) { return App.spine.passed(id); });
+      var openIds = all.filter(function (id) { return App.spine.state(id) === "open"; });
+      var scored = all.filter(function (id) { return App.spine.rec(id); })
+        .sort(function (a, b) { return (App.spine.rec(b).at || "").localeCompare(App.spine.rec(a).at || ""); });
+      var nextId = openIds.length ? openIds[0] : null;
+      var nextL = nextId ? S.levels[nextId] : null;
+      var spinePanel = '<div class="panel"><h3>' + T("موقعك في المسار", "Where you are") + "</h3>" +
+        (nextL
+          ? '<p style="font-size:14.5px;color:var(--ink-2)">' + T("المستوى المفتوح الآن:", "Open now:") + " <b>" +
+            App.esc(App.lang === "ar" ? nextL.ar : nextL.en) + "</b> · " +
+            '<a href="level.html?lvl=' + nextId + '">' + T("افتح المستوى", "Open the level") + "</a></p>"
+          : '<p class="muted">' + T("لا مستوى مفتوح. أعد تحميل الصفحة أو ابدأ من المسار الأساسي.", "No open level. Reload or start from the core path.") + "</p>") +
+        '<div class="dash-row"><span>' + T("مستويات مجتازة", "Levels passed") + '</span><b><span dir="ltr">' + passedIds.length + " / " + all.length + "</span></b></div>" +
+        (scored.length ? scored.slice(0, 6).map(function (id) {
+          var r = App.spine.rec(id), L = S.levels[id];
+          return '<div class="dash-row"><a href="level.html?lvl=' + id + '">' + App.esc(App.lang === "ar" ? L.ar : L.en) + "</a><b>" +
+            '<span dir="ltr">' + (r.best || 0) + "%</span> · " + (r.tries || 1) + " " + T("محاولة", "tries") + "</b></div>";
+        }).join("") : '<p class="muted" style="margin:10px 0 0">' + T("لم تؤدِّ امتحان مستوى بعد.", "No level check taken yet.") + "</p>") +
+        '<p class="local-note" style="margin-top:12px">' + T("التقدّم والنتائج ومحاولاتك محفوظة في هذا المتصفح وحده. لا حساب ولا مزامنة بين الأجهزة، ومسح بيانات المتصفح يمسحها.", "Progress, scores and attempts are stored in this browser only. No account, no sync across devices, and clearing site data erases them.") + "</p></div>";
+
       return head(T("لوحة الطالب", "Student dashboard"),
         T("كل رقم هنا محسوب من إجاباتك المحفوظة على هذا الجهاز.", "Every number here is computed from answers stored on this device.")) +
         '<section class="section tight"><div class="wrap">' +
         '<div class="facts">' +
-          '<div class="fact"><b>' + st.percent + "%</b><span>" + T("نسبة الإنجاز", "progress") + "</span></div>" +
-          '<div class="fact"><b>' + st.passed + "</b><span>" + T("مستويات مجتازة", "levels passed") + "</span></div>" +
+          '<div class="fact"><b>' + passedIds.length + "</b><span>" + T("مستويات مجتازة", "levels passed") + "</span></div>" +
+          '<div class="fact"><b>' + openIds.length + "</b><span>" + T("مستويات مفتوحة", "levels open") + "</span></div>" +
           '<div class="fact"><b>' + st.started + "</b><span>" + T("موضوعات بدأتها", "topics started") + "</span></div>" +
           '<div class="fact"><b>' + st.wrong + "</b><span>" + T("إجابات خاطئة", "wrong answers") + "</span></div>" +
         "</div>" +
+        '<div style="margin-top:18px">' + spinePanel + "</div>" +
         '<div class="two-col" style="margin-top:18px">' +
           '<div class="panel"><h3>' + T("ما أنجزته", "What you finished") + "</h3>" +
             (rows.length ? rows.slice(0, 8).map(function (x) {
@@ -367,7 +391,7 @@
             }).join("") : '<p class="muted">' + T("لا إجابات خاطئة مسجلة.", "No wrong answers recorded.") + "</p>") + "</div>" +
         "</div>" +
         '<div class="panel" style="margin-top:16px"><h3>' + T("خطة الأسبوع", "This week") + "</h3>" +
-          '<p style="color:var(--ink-2);font-size:14.5px">' + T("ثلاثة فصول من المستوى التأسيسي، ثم امتحان كل فصل. الخطة تُحسب من حالتك: الفصل التالي هو أول فصل لم تبدأه.", "Three foundation chapters, then an exam each. The plan is computed from your state.") + "</p>" +
+          '<p style="color:var(--ink-2);font-size:14.5px">' + T("ثلاثة فصول من المستوى المفتوح، ثم امتحان كل فصل. الخطة تُحسب من حالتك: الفصل التالي هو أول فصل لم تبدأه.", "Three chapters from the open level, then an exam each. The plan is computed from your state.") + "</p>" +
           (function () {
             var next = built().filter(function (t) { return App.topicPercent(t.id) === 0; }).slice(0, 3);
             return next.length ? '<ol class="plain-ol">' + next.map(function (t) {
