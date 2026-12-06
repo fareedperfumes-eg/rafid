@@ -135,9 +135,14 @@
       var sum = ""; /* chapter summaries in the index are generic; the lesson carries the real opening */
       if (compact) {
         if (st === "locked") return '<li class="ch locked">' + esc(title) + "</li>";
+        if (App.isDraft(tid)) return '<li class="ch">' + esc(title) + "</li>";
         return '<li class="ch"><a href="topic.html?topic=' + tid + '">' + esc(title) + "</a></li>";
       }
       var head = '<span class="ch-n">' + (i + 1 < 10 ? "0" : "") + (i + 1) + "</span>";
+      if (App.isDraft(tid)) {
+        return '<li class="ch-row stub"><div class="ch-t">' + head + "<b>" + esc(title) + "</b>" +
+          '<span class="ch-links"><span class="chip outline">' + esc(T("قيد الإعداد", "In preparation")) + "</span></span></div></li>";
+      }
       if (st === "locked") {
         return '<li class="ch-row locked"><div class="ch-t">' + head + "<b>" + esc(title) + "</b>" +
           (sum ? '<span class="ch-sum">' + esc(sum) + "</span>" : "") + "</div></li>";

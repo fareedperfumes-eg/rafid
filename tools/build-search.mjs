@@ -60,6 +60,7 @@ base.forEach(run);
 const topicFiles = fs.readdirSync(path.join(ROOT, "data"))
   .filter((f) => /^topic-.*\.js$/.test(f)).sort();
 topicFiles.forEach((f) => run("data/" + f));
+run("data/topic-status.js");
 
 if (!flag("--no-questions")) {
   run("data/exam-index.js");
@@ -151,10 +152,14 @@ const trackName = (id) => {
 };
 
 const topicById = new Map(TOPICS.map((t) => [t.id, t]));
+/* chapters with no prose are not studyable yet; they stay out of search */
+const DRAFT = W.TOPIC_DRAFT || {};
+const isDraft = (id) => !!DRAFT[id];
 const bankTopicTitle = new Map((BANK.topics || []).map((t) => [t.id, t.title]));
 
 /* 1) الدروس: كل موضوع له محتوى مكتوب */
 Object.keys(CONTENT).forEach((id) => {
+  if (isDraft(id)) return;
   const c = CONTENT[id];
   const t = c.title || (topicById.get(id) || {}).title || { ar: id, en: "" };
   const arBody = lessonText(c, "ar", 1500);
@@ -165,6 +170,7 @@ Object.keys(CONTENT).forEach((id) => {
 
 /* 2) المشروعات: حالات القرار في المستوى الثالث */
 Object.keys(CONTENT).forEach((id) => {
+  if (isDraft(id)) return;
   const c = CONTENT[id];
   const l3 = (c.levels || []).find((l) => l.decision) || (c.levels || [])[2];
   if (!l3 || !l3.decision) return;
@@ -277,6 +283,17 @@ docs.sort((a, b) => {
   const d = order.indexOf(a[2]) - order.indexOf(b[2]);
   return d !== 0 ? d : a[0].localeCompare(b[0], "ar");
 });
+
+/* chapters with no prose are out of search entirely: drop every doc that
+   points at one, whatever its type (lesson, question, project, level, ...) */
+const draftUrl = /[?&]topic=([^&]+)/;
+for (let i = docs.length - 1; i >= 0; i--) {
+  const m = draftUrl.exec(docs[i][1] || "");
+  if (m && DRAFT[decodeURIComponent(m[1])]) {
+    counts[docs[i][2]] = (counts[docs[i][2]] || 1) - 1;
+    docs.splice(i, 1);
+  }
+}
 
 const payload = {
   v: 1,

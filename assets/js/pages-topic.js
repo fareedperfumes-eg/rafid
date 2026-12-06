@@ -630,13 +630,26 @@
           (App.lang === "ar" ? "المحتوى من الحزمة " : "Content from bundle ") + App.ltr(C.source.file) +
           (App.lang === "ar" ? " · نسخة " : " · version ") + App.ltr(C.source.hash)) + "</p>" : "") +
         '<div class="head-meta">' +
-          (t.status === "built"
-            ? '<span class="chip built dot">' + App.esc(App.t("status_built")) + "</span>"
-            : '<span class="chip outline">' + App.esc(App.t("status_outline")) + "</span>") +
+          (App.isDraft(id)
+            ? '<span class="chip outline">' + App.esc(App.t("draft_chip")) + "</span>"
+            : t.status === "built"
+              ? '<span class="chip built dot">' + App.esc(App.t("status_built")) + "</span>"
+              : '<span class="chip outline">' + App.esc(App.t("status_outline")) + "</span>") +
           "<span><b>" + t.min + "</b> " + App.esc(App.t("read_min")) + "</span>" +
           (refs.length ? "<span><b>" + refs.length + "</b> " + App.esc(App.t(refs.length === 1 ? "ref_one" : "refs_count")) + "</span>" : "") +
-          '<span id="headProg" style="min-width:150px;display:inline-flex;align-items:center;gap:9px">' + App.bar(pct) + "<b>" + pct + "%</b></span>" +
+          (App.isDraft(id) ? "" : '<span id="headProg" style="min-width:150px;display:inline-flex;align-items:center;gap:9px">' + App.bar(pct) + "<b>" + pct + "%</b></span>") +
         "</div></div></div>";
+
+      /* no prose yet: say so on the chapter itself and offer nothing to study */
+      if (App.isDraft(id)) {
+        return crumbs + head + '<div class="wrap" style="padding-bottom:70px;max-width:820px">' +
+          '<div class="panel sand" id="draftState" style="margin-top:26px">' +
+          '<h3>' + App.esc(App.t("draft_title")) + "</h3>" +
+          "<p>" + App.esc(App.t("draft_body")) + "</p>" +
+          '<p class="src-stamp">' + App.esc(App.t("draft_note")) + "</p>" +
+          '<a class="btn ghost" href="track.html?track=' + tr.id + '">' +
+          App.esc(App.t("crumbs_tracks")) + "</a></div></div>";
+      }
 
       /* not written yet: keep the outline page, no fake sections */
       if (!C || t.status !== "built") {

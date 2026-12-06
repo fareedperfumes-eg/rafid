@@ -67,6 +67,8 @@
   function run(q) {
     var ix = ensureIndex();
     var res = S.search(ix, q, { limit: 400, glossary: ensureGlossary() });
+    /* a chapter with no prose stays out of search until it is written */
+    res.hits = (res.hits || []).filter(function (h) { return !isDraftDoc(ix && ix.docs ? ix.docs[h.i] : null); });
     state.lastTook = res.took;
     state.lastTotal = res.total || 0;
     return res;
@@ -91,6 +93,13 @@
   }
 
   function ix_doc(i) { return INDEX ? INDEX.docs[i] : null; }
+
+  /* a chapter with no prose is out of search until it is written */
+  function isDraftDoc(d) {
+    if (!d || !d.u) return false;
+    var m = /topic\.html\?topic=([^&]+)/.exec(d.u);
+    return !!(m && window.TOPIC_DRAFT && window.TOPIC_DRAFT[decodeURIComponent(m[1])]);
+  }
 
   /* --------------------------------------------------------------- العرض */
   function row(d, terms) {

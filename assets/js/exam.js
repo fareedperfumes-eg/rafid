@@ -122,8 +122,12 @@
   }
   function isIndex(it) { return it.k === "q" && (INDEX_Q.test(it.q) || leaksAnswer(it)); }
   var CLEAN = null;
+  function draftTopic(id) {
+    return !!(window.TOPIC_DRAFT && window.TOPIC_DRAFT[id]);
+  }
   function cleanPool() {
-    if (!CLEAN) CLEAN = I.items.filter(function (it) { return !isIndex(it); });
+    /* a chapter with no prose has no business in a paper */
+    if (!CLEAN) CLEAN = I.items.filter(function (it) { return !isIndex(it) && !draftTopic(it.t); });
     return CLEAN;
   }
   function optPlanFor(items) {

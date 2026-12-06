@@ -231,7 +231,7 @@
           '<a href="tracks.html">' + App.esc(App.t("tracks_all")) + "</a></p></div></div>";
       }
       var ts = App.topicsOf(tr.id);
-      var built = ts.filter(function (t) { return t.status === "built"; }).length;
+      var built = ts.filter(function (t) { return t.status === "built" && !App.isDraft(t.id); }).length;
       var pct = App.trackPercent(tr.id);
       var idx = 0;
       var levels = tr.levels.map(function (lv, li) {
@@ -242,12 +242,16 @@
           '<div class="topic-list">' + topics.map(function (t) {
             idx++;
             var dots = App.topicDots(t.id).map(function (on) { return '<i class="' + (on ? "on" : "") + '"></i>'; }).join("");
-            var chip = t.status === "built"
-              ? '<span class="chip built dot">' + App.esc(App.t("status_built")) + "</span>"
-              : '<span class="chip outline">' + App.esc(App.t("status_outline")) + "</span>";
-            return '<div class="topic-row' + (t.status === "built" ? "" : " stub") + '">' +
+            var draft = App.isDraft(t.id);
+            var chip = draft
+              ? '<span class="chip outline">' + App.esc(App.t("draft_chip")) + "</span>"
+              : t.status === "built"
+                ? '<span class="chip built dot">' + App.esc(App.t("status_built")) + "</span>"
+                : '<span class="chip outline">' + App.esc(App.t("status_outline")) + "</span>";
+            return '<div class="topic-row' + (t.status === "built" && !draft ? "" : " stub") + '">' +
               '<span class="idx">' + (idx < 10 ? "0" : "") + idx + "</span>" +
-              "<div><h3><a href=\"topic.html?topic=" + t.id + '">' + App.esc(App.L(t.title)) + "</a></h3><p>" + App.esc(App.L(t.summary)) + "</p></div>" +
+              "<div><h3>" + (draft ? App.esc(App.L(t.title)) : '<a href="topic.html?topic=' + t.id + '">' + App.esc(App.L(t.title)) + "</a>") +
+              "</h3><p>" + App.esc(App.L(t.summary)) + "</p></div>" +
               '<div class="right">' +
                 (function () {
                   var c = t.counts || (window.TOPIC_CONTENT && window.TOPIC_CONTENT[t.id] && window.TOPIC_CONTENT[t.id].counts) || null;

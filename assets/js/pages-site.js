@@ -124,9 +124,18 @@
   };
 
   /* --------------------------------------------------------------- courses */
+  /* a chapter with no prose yet: still listed, marked, not linked */
+  function chapterLink(t, lvl) {
+    if (App.isDraft(t.id)) return '<span class="draft-title">' + App.esc(App.L(t.title)) + "</span>";
+    return '<a href="' + topicHref(t, lvl) + '">' + App.esc(App.L(t.title)) + "</a>";
+  }
+  function draftChip(t) {
+    return App.isDraft(t.id) ? '<span class="chip outline">' + T("قيد الإعداد", "In preparation") + "</span>" : "";
+  }
+
   function courseRow(t) {
     var c = t.counts || {};
-    return '<div class="topic-row"><div><h3><a href="' + topicHref(t) + '">' + App.esc(App.L(t.title)) + "</a></h3>" +
+    return '<div class="topic-row"><div><h3>' + chapterLink(t) + '</h3>' +
       "<p>" + App.esc(App.L(t.summary)).slice(0, 150) + "</p></div>" +
       '<div class="right">' +
         '<span class="mini-chip">' + (c.examples || 0) + " " + T("مثال", "examples") + "</span>" +
@@ -165,9 +174,9 @@
         '<div class="topic-list" style="margin-top:16px">' +
         list.slice(0, 60).map(function (t) {
           var rec = App.levelRec(t.id, 1);
-          return '<div class="topic-row"><div><h3><a href="' + topicHref(t) + '">' + App.esc(App.L(t.title)) + "</a></h3>" +
+          return '<div class="topic-row"><div><h3>' + chapterLink(t) + '</h3>' +
             "<p>" + App.esc(App.L(App.track(t.track).title)) + "</p></div>" +
-            '<div class="right">' + (rec.passed ? '<span class="chip built dot">' + T("أُنجز", "done") + "</span>" : '<span class="chip outline">' + T("لم يبدأ", "not started") + "</span>") + "</div></div>";
+            '<div class="right">' + (App.isDraft(t.id) ? '<span class="chip outline">' + T("قيد الإعداد", "In preparation") + "</span>" : rec.passed ? '<span class="chip built dot">' + T("أُنجز", "done") + "</span>" : '<span class="chip outline">' + T("لم يبدأ", "not started") + "</span>") + "</div></div>";
         }).join("") + "</div>" +
         (list.length > 60 ? '<p class="muted">' + T("تظهر أول ستين محاضرة هنا؛ استخدم المسارات لتصفية الباقي.", "First sixty shown; filter by path for the rest.") + "</p>" : "") +
         "</div></section>";
@@ -451,7 +460,7 @@
   function bankRows(filterFn) {
     return built().filter(filterFn).map(function (t) {
       var c = t.counts || {};
-      return '<div class="topic-row"><div><h3><a href="' + topicHref(t) + '">' + App.esc(App.L(t.title)) + "</a></h3>" +
+      return '<div class="topic-row"><div><h3>' + chapterLink(t) + '</h3>' +
         "<p>" + App.esc(App.L(App.track(t.track).title)) + "</p></div>" +
         '<div class="right"><span class="mini-chip">' + T("أسئلة المستوى الأول", "L1 questions") + "</span>" +
         '<a class="link" href="' + topicHref(t, 1) + '">' + T("افتح", "open") + " ←</a></div></div>";
@@ -481,7 +490,7 @@
         built().map(function (t) {
           var r1 = App.levelRec(t.id, 1), r2 = App.levelRec(t.id, 2);
           var f = function (r) { return r && r.best !== null && r.best !== undefined ? App.ltr(r.best + " / " + r.total) : "—"; };
-          return '<div class="topic-row"><div><h3><a href="' + topicHref(t, 1) + '">' + App.esc(App.L(t.title)) + "</a></h3>" +
+          return '<div class="topic-row"><div><h3>' + chapterLink(t, 1) + '</h3>' +
             "<p>" + App.esc(App.L(App.track(t.track).title)) + "</p></div>" +
             '<div class="right"><span class="mini-chip">' + T("مستوى 1", "L1") + ": " + f(r1) + "</span>" +
             '<span class="mini-chip">' + T("مستوى 2", "L2") + ": " + f(r2) + "</span></div></div>";

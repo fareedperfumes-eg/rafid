@@ -869,3 +869,6 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 .cp-reveal .cp-grade{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:var(--ink-2)}
 .lab3d-key{margin-top:6px}
 .lab3d-key .k-water{color:#7cc7f2;font-weight:600}
+
+/* a chapter with no prose yet: the title stays visible but is not a link */
+.draft-title{color:var(--ink-2);text-decoration:none;border-bottom:1px dashed var(--border,rgba(124,199,242,.35))}

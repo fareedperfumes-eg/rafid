@@ -37,7 +37,11 @@
     for (var i = 0; i < window.TOPICS.length; i++) if (window.TOPICS[i].id === id) return window.TOPICS[i];
     return null;
   };
-  App.ref = function (id) {
+
+  /* a chapter with no prose is listed but not studyable; see data/topic-status.js */
+  App.isDraft = function (id) {
+    return !!(window.TOPIC_DRAFT && window.TOPIC_DRAFT[id]);
+  };  App.ref = function (id) {
     for (var i = 0; i < window.REFS.length; i++) if (window.REFS[i].id === id) return window.REFS[i];
     return null;
   };
