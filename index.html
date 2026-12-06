@@ -10,6 +10,17 @@
 /* paint before any script runs: the bar and the page box are CSS only */
 html,body{margin:0;background:#fbfaf7}
 .sk-head{height:64px;border-bottom:1px solid #e6e2d8;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff}
+#sk .site-head{border-bottom:1px solid #e6e2d8;background:#fff}
+#sk .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+#sk .head-in{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px;flex-wrap:wrap}
+#sk .brand{text-decoration:none;color:#17242c}
+#sk .brand-name{display:block;font-weight:700;font-size:20px;line-height:1.2}
+#sk .brand-sub{display:block;font-size:12px;color:#5b6b70}
+#sk .nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+#sk .nav a{color:#17242c;text-decoration:none}
+#sk h1{margin:26px 0 10px;font-size:30px;line-height:1.35;color:#17242c}
+#sk .lead{margin:0 0 20px;color:#42565c;font-size:16px;line-height:1.7;max-width:62ch}
+@media(max-width:520px){#sk h1{font-size:25px}#sk .nav{font-size:13px;gap:10px}}
 .sk-mark{width:30px;height:30px;border-radius:8px;background:#0a5c63;opacity:.9}
 .sk-line{height:10px;border-radius:6px;background:#eceadf}
 .sk-line.w1{width:38%}.sk-line.w2{width:64%}.sk-line.w3{width:52%}
@@ -25,7 +36,14 @@ html,body{margin:0;background:#fbfaf7}
 <link rel="preload" href="assets/fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body data-page="home" data-nav="home">
-<main id="main"><div id="sk" aria-hidden="true"><div class="sk-head"><span class="sk-mark"></span><span class="sk-line w1"></span></div><div class="sk-main"><div class="sk-hero"><span class="sk-line w2" style="height:26px"></span><span class="sk-line w3"></span></div><div class="sk-box"></div></div></div></main>
+<main id="main"><div id="sk">
+<header class="site-head"><div class="wrap head-in">
+<a class="brand" href="index.html"><span class="brand-txt"><span class="brand-name">رافد</span><span class="brand-sub">شعبة الري والهيدروليكا</span></span></a>
+<nav class="nav"><a href="tracks.html">المسارات</a><a href="lectures.html">المحاضرات</a><a href="series.html">السلسلة</a><a href="exams.html">الامتحانات</a></nav>
+</div></header>
+<div class="wrap"><h1>تعلّم هندسة المياه بالترتيب الصحيح</h1>
+<p class="lead">منصة تعليمية متدرجة لهندسة المياه والري: مسارات في المساحة والتصميم وتبطين القنوات والفيضانات والمياه الجوفية، بدروس وأمثلة محلولة وامتحانات وخرائط ذهنية.</p></div>
+</div></main>
 <script defer src="data/brand.js"></script>
 <script defer src="data/topic-status.js"></script>
 <script defer src="data/levels.js"></script>

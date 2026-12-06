@@ -1223,6 +1223,12 @@
         " chapters, not merged into it.") + "</p>" +
       "<p>" + T("منهم " + ltr(App.fmt(meta.draft || 0)) + " فصل لسه بلا نص: معلَّم «قيد الإعداد»، ومش في المسارات ولا في سحب الامتحان ولا في البحث.",
         ltr(App.fmt(meta.draft || 0)) + " of the chapters carry no prose yet: marked in preparation, and out of the tracks, the exam draw and search.") + "</p>" +
+      "<p>" + T("ومن الـ" + ltr(App.fmt(meta.total || 0)) + " فصل: " + ltr(App.fmt(meta.prose || 0)) +
+        " فيهم شرح مكتوب فعلاً بفقرات، و" + ltr(App.fmt(meta.callout || 0)) + " فيهم صندوق تعريف (وهو اللي اتحسب عليه «جاهز»)، و" +
+        ltr(App.fmt(meta.draft || 0)) + " قيد الإعداد.",
+        "Of " + ltr(App.fmt(meta.total || 0)) + " chapters: " + ltr(App.fmt(meta.prose || 0)) +
+        " carry real written prose, " + ltr(App.fmt(meta.callout || 0)) + " carry a definition box (which is what counted as ready), and " +
+        ltr(App.fmt(meta.draft || 0)) + " are in preparation.") + "</p>" +
       '<p class="src-stamp">' + T("الأرقام دي محسوبة في المتصفح من بيانات المنصة نفسها يوم " + ltr(meta.built_at || "") +
         "، مش تقديرًا. القاعدة: السؤال اللي بيسأل عن مكان الشكل أو نص عبارة، أو اللي جوابه موجود في نص السؤال، مش بيدخل الامتحان.",
         "These numbers are computed in the browser from the site's own data on " + ltr(meta.built_at || "") +
