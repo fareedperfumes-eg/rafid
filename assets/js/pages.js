@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   var App = window.App;
+  function ar2() { return App.lang === "ar"; }
   var Pages = (window.Pages = window.Pages || {});
 
   function crumbs(items) {
@@ -116,6 +117,11 @@
   }
 
   Pages.home = {
+    after: function () {
+      var el = document.querySelector("[data-rafid-hero3d]");
+      if (!el || !window.RafidHero3D || el.getAttribute("data-rh3d")) return;
+      try { el._rh3d = window.RafidHero3D.mount(el); } catch (e) {}
+    },
     render: function () {
       var builtTopic = App.topic("cl-seepage");
       var st = App.overall();
@@ -137,7 +143,13 @@
             "</div>" +
           "</div>" +
           '<div class="hero-fig">' + heroIdea() + "</div>" +
-        "</div></section>" +
+        "</div>" +
+        '<div class="wrap hero3d-wrap"><div class="hero3d" data-rafid-hero3d aria-label="' +
+          App.esc(ar2() ? "مقطع القناة ثلاثي الأبعاد" : "The channel section in three dimensions") + '"></div>' +
+          '<p class="hero3d-cap">' + App.esc(ar2()
+            ? "مقطع القناة بمنسوب الماء نفسه المحسوب من مانينغ. الأبعاد والتصرف على الرسم."
+            : "The channel section at the water level computed from Manning. Dimensions and discharge on the drawing.") + "</p></div>" +
+        "</section>" +
 
         '<section class="section tight"><div class="wrap">' +
           '<div class="facts">' + facts.map(function (f) {

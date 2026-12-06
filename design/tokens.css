@@ -1,0 +1,397 @@
+/* ==========================================================================
+   رافد — Design tokens
+   Identity: deep navy · water blue · sky · white · turquoise accent
+   Everything below is a CSS custom property. No component styles live here.
+   Themes: dark (default) and light. Both are audited for contrast in the demo.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Primitives — raw values. Never reference these directly in components;
+   use the semantic layer in section 3.
+   -------------------------------------------------------------------------- */
+:root {
+  /* Deep navy — the structural colour: page ground, headers, data surfaces */
+  --navy-950: #04101f;
+  --navy-900: #071b2e;
+  --navy-850: #0a2237;
+  --navy-800: #0d2a42;
+  --navy-700: #14384f;
+  --navy-600: #1d4a63;
+
+  /* Water blue — the action colour */
+  --water-700: #085c90;
+  --water-600: #0b6ba8;
+  --water-500: #1687c9;
+  --water-400: #3fa8e0;
+  --water-300: #7cc7f2;
+
+  /* Sky — highlights, illustration fills, quiet emphasis */
+  --sky-200: #a8dcf8;
+  --sky-100: #cfebfb;
+  --sky-50: #eaf6fd;
+
+  /* Turquoise — the accent. Reserved for measurement, progress, "live" data */
+  --teal-700: #0b7a6e;
+  --teal-600: #0e9384;
+  --teal-500: #14b8a6;
+  --teal-400: #2fd3c0;
+  --teal-300: #6ee7da;
+  --teal-100: #d3f7f1;
+
+  /* Cool neutrals — text and surfaces */
+  --white: #ffffff;
+  --neutral-50: #f5fafd;
+  --neutral-100: #e8f2f8;
+  --neutral-200: #d3e4ee;
+  --neutral-300: #b4cbda;
+  --neutral-400: #8fa9bc;
+  --neutral-500: #6b8598;
+  --neutral-600: #4e6a80;
+  --neutral-700: #29445a;
+  --neutral-800: #16303f;
+  --neutral-900: #0a1b2a;
+
+  /* Signal colours — states only, never decoration */
+  --signal-success: #1e9e6a;
+  --signal-success-dark: #57d9a3;
+  --signal-warning: #b45309;
+  --signal-warning-dark: #f5b544;
+  --signal-danger: #b42318;
+  --signal-danger-dark: #ff8a80;
+  --signal-info: #085c90;
+  --signal-info-dark: #7cc7f2;
+
+  /* --------------------------------------------------------------------------
+     2. Typography
+     Arabic-first. The Arabic face carries the whole interface; the Latin face
+     is used only inside LTR runs (codes, units, formulas). Never letter-space
+     Arabic: tracking breaks the joins and reads as a rendering fault.
+     -------------------------------------------------------------------------- */
+  --font-ar: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-latin: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Weights */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Fluid scale. 1rem = 16px. Arabic needs a larger x-height step than Latin,
+     so the body sits at 16px and small text never drops below 13px. */
+  --fs-display-1: clamp(2.25rem, 1.62rem + 2.6vw, 3.75rem);   /* 36 → 60 */
+  --fs-display-2: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);   /* 30 → 44 */
+  --fs-h1: clamp(1.75rem, 1.45rem + 1.2vw, 2.375rem);         /* 28 → 38 */
+  --fs-h2: clamp(1.5rem, 1.32rem + 0.8vw, 1.875rem);          /* 24 → 30 */
+  --fs-h3: 1.25rem;                                            /* 20 */
+  --fs-h4: 1.0625rem;                                          /* 17 */
+  --fs-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);         /* 17 → 20 */
+  --fs-body: 1rem;                                             /* 16 */
+  --fs-sm: 0.9375rem;                                          /* 15 */
+  --fs-xs: 0.8125rem;                                          /* 13 */
+  --fs-2xs: 0.75rem;                                           /* 12 — labels only */
+  --fs-mono: 0.9375rem;
+
+  /* Line heights. Arabic sits on a deeper baseline: 1.75 for body copy. */
+  --lh-tight: 1.15;
+  --lh-display: 1.22;
+  --lh-heading: 1.35;
+  --lh-body: 1.75;
+  --lh-ui: 1.45;
+
+  /* Tracking: Arabic 0, Latin labels only */
+  --tracking-ar: 0;
+  --tracking-label: 0.08em;
+  --tracking-latin: 0.01em;
+
+  /* Numerals. Engineering content is read in Latin digits, tabular in tables. */
+  --numeral-style: tabular-nums;
+
+  /* --------------------------------------------------------------------------
+     3. Space — 4px base, 8px rhythm. Section spacing is fluid.
+     -------------------------------------------------------------------------- */
+  --sp-0: 0;
+  --sp-1: 0.25rem;   /* 4  */
+  --sp-2: 0.5rem;    /* 8  */
+  --sp-3: 0.75rem;   /* 12 */
+  --sp-4: 1rem;      /* 16 */
+  --sp-5: 1.5rem;    /* 24 */
+  --sp-6: 2rem;      /* 32 */
+  --sp-7: 3rem;      /* 48 */
+  --sp-8: 4rem;      /* 64 */
+  --sp-9: 6rem;      /* 96 */
+  --sp-10: 8rem;     /* 128 */
+
+  --section-y: clamp(3rem, 1.8rem + 5vw, 6.5rem);
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --container: 78rem;      /* 1248 */
+  --container-narrow: 48rem;
+  --measure: 68ch;         /* comfortable Arabic reading measure */
+
+  /* --------------------------------------------------------------------------
+     4. Radius — restrained. Scientific, not soft.
+     -------------------------------------------------------------------------- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* --------------------------------------------------------------------------
+     5. Elevation — two layers: a tight contact shadow and a wide ambient one.
+     Dark theme swaps shadow for a hairline border plus a faint glow, because
+     shadows are invisible on navy.
+     -------------------------------------------------------------------------- */
+  --elev-1: 0 1px 2px rgb(4 16 31 / 0.06), 0 1px 3px rgb(4 16 31 / 0.08);
+  --elev-2: 0 2px 6px rgb(4 16 31 / 0.08), 0 8px 24px -8px rgb(4 16 31 / 0.18);
+  --elev-3: 0 4px 12px rgb(4 16 31 / 0.10), 0 24px 48px -16px rgb(4 16 31 / 0.28);
+  --glow-accent: 0 0 0 1px rgb(47 211 192 / 0.35), 0 0 24px -6px rgb(47 211 192 / 0.45);
+
+  /* --------------------------------------------------------------------------
+     6. Motion — durations and easings. The vocabulary is water: settle,
+     rise, flow, fill. Nothing bounces for decoration.
+     -------------------------------------------------------------------------- */
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+  --dur-slower: 680ms;
+  --dur-ambient: 1600ms;   /* water surface, drawn profiles */
+
+  --ease-standard: cubic-bezier(0.2, 0.6, 0.25, 1);
+  --ease-out: cubic-bezier(0.16, 0.84, 0.44, 1);
+  --ease-in: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+  --ease-in-out: cubic-bezier(0.65, 0.05, 0.36, 1);
+  --ease-settle: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);   /* press feedback only */
+
+  --reveal-shift: 14px;   /* distance a revealed block rises */
+  --reveal-stagger: 60ms;
+
+  /* --------------------------------------------------------------------------
+     7. Layout + layers
+     -------------------------------------------------------------------------- */
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-drawer: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+  --z-tooltip: 500;
+
+  --header-h: 4.25rem;
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
+
+  /* --------------------------------------------------------------------------
+     8. Water-engineering imagery — gradient stops used by illustrations.
+     All are plain CSS/SVG; no raster assets.
+     -------------------------------------------------------------------------- */
+  --water-surface-1: linear-gradient(180deg, #7cc7f2 0%, #1687c9 55%, #085c90 100%);
+  --water-surface-2: linear-gradient(180deg, #a8dcf8 0%, #3fa8e0 60%, #0b6ba8 100%);
+  --water-deep: linear-gradient(180deg, #0d2a42 0%, #071b2e 70%, #04101f 100%);
+  --water-shimmer: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.28) 45%, transparent 70%);
+  --section-fill: linear-gradient(180deg, rgb(124 199 242 / 0.10), transparent 60%);
+}
+
+/* --------------------------------------------------------------------------
+   9. Semantic layer — DARK theme (default)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: var(--navy-950);
+  --bg-2: var(--navy-900);
+  --surface: var(--navy-900);
+  --surface-2: var(--navy-850);
+  --surface-3: var(--navy-800);
+  --surface-inset: #030c17;
+
+  --border: rgb(124 199 242 / 0.16);
+  --border-strong: rgb(124 199 242 / 0.5);   /* 3.4:1 on navy — control outlines must clear 3:1 */
+  --border-quiet: rgb(124 199 242 / 0.09);
+
+  --fg: #e8f2f8;             /* 14.8:1 on --bg */
+  --fg-muted: #a8bfd1;       /* 8.4:1  on --bg */
+  --fg-subtle: #8299ac;      /* 5.6:1  on --bg — 13px and up only */
+  --fg-inverse: var(--navy-950);
+
+  --brand: var(--water-500);
+  --brand-hover: var(--water-400);
+  --brand-fg: #04101f;       /* text on a filled brand surface */
+  --brand-quiet: rgb(22 135 201 / 0.14);
+  --brand-quiet-fg: #9ed7f6;
+
+  --accent: var(--teal-400);
+  --accent-fg: #04101f;
+  --accent-quiet: rgb(47 211 192 / 0.14);
+  --accent-quiet-fg: #6ee7da;
+
+  --link: #7cc7f2;
+  --link-hover: #a8dcf8;
+  --focus: #6ee7da;
+
+  --success: var(--signal-success-dark);
+  --success-quiet: rgb(87 217 163 / 0.14);
+  --warning: var(--signal-warning-dark);
+  --warning-quiet: rgb(245 181 68 / 0.14);
+  --danger: var(--signal-danger-dark);
+  --danger-quiet: rgb(255 138 128 / 0.14);
+  --info: var(--signal-info-dark);
+  --info-quiet: rgb(124 199 242 / 0.14);
+
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.04) inset;
+  --shadow-md: var(--elev-2);
+  --shadow-lg: var(--elev-3);
+
+  --card-bg: linear-gradient(180deg, rgb(124 199 242 / 0.06), rgb(124 199 242 / 0.02));
+  --card-bg-solid: var(--navy-850);
+  --hairline: 1px solid var(--border);
+  --overlay: rgb(3 12 23 / 0.72);
+  --chart-grid: rgb(124 199 242 / 0.14);
+
+  /* Data visualisation ramp, dark ground */
+  --dv-1: #7cc7f2;
+  --dv-2: #2fd3c0;
+  --dv-3: #a8dcf8;
+  --dv-4: #14b8a6;
+  --dv-5: #3fa8e0;
+}
+
+/* --------------------------------------------------------------------------
+   10. Semantic layer — LIGHT theme
+   -------------------------------------------------------------------------- */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: var(--neutral-50);
+  --bg-2: var(--white);
+  --surface: var(--white);
+  --surface-2: #f0f7fb;
+  --surface-3: var(--neutral-100);
+  --surface-inset: #eaf2f8;
+
+  --border: rgb(13 42 66 / 0.12);
+  --border-strong: #6b8598;                   /* 3.7:1 on --bg — solid so it clears 3:1 */
+  --border-quiet: rgb(13 42 66 / 0.07);
+
+  --fg: #0a1b2a;             /* 15.4:1 on --bg */
+  --fg-muted: #33505f;       /* 8.1:1  on --bg */
+  --fg-subtle: #4e6a80;      /* 5.6:1  on --bg — 13px and up only */
+  --fg-inverse: var(--white);
+
+  --brand: var(--water-700);
+  --brand-hover: #06699f;
+  --brand-fg: var(--white);   /* 7.1:1 on --brand */
+  --brand-quiet: rgb(8 92 144 / 0.08);
+  --brand-quiet-fg: #085c90;
+
+  --accent: var(--teal-700);
+  --accent-fg: var(--white);  /* 5.2:1 on --accent */
+  --accent-quiet: rgb(14 147 132 / 0.10);
+  --accent-quiet-fg: #0b7a6e;
+
+  --link: var(--water-700);
+  --link-hover: #064b75;
+  --focus: #085c90;
+
+  --success: #127a51;
+  --success-quiet: rgb(30 158 106 / 0.12);
+  --warning: #8a4308;
+  --warning-quiet: rgb(180 83 9 / 0.10);
+  --danger: #a11d13;
+  --danger-quiet: rgb(180 35 24 / 0.09);
+  --info: var(--water-700);
+  --info-quiet: rgb(8 92 144 / 0.08);
+
+  --shadow-sm: var(--elev-1);
+  --shadow-md: var(--elev-2);
+  --shadow-lg: var(--elev-3);
+
+  --card-bg: var(--white);
+  --card-bg-solid: var(--white);
+  --hairline: 1px solid var(--border);
+  --overlay: rgb(10 27 42 / 0.42);
+  --chart-grid: rgb(13 42 66 / 0.12);
+
+  --dv-1: #085c90;
+  --dv-2: #0b7a6e;
+  --dv-3: #1687c9;
+  --dv-4: #0e9384;
+  --dv-5: #3fa8e0;
+}
+
+/* Follow the system when no theme was chosen explicitly */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: var(--neutral-50);
+    --bg-2: var(--white);
+    --surface: var(--white);
+    --surface-2: #f0f7fb;
+    --surface-3: var(--neutral-100);
+    --surface-inset: #eaf2f8;
+    --border: rgb(13 42 66 / 0.12);
+    --border-strong: #6b8598;                   /* 3.7:1 on --bg — solid so it clears 3:1 */
+    --border-quiet: rgb(13 42 66 / 0.07);
+    --fg: #0a1b2a;
+    --fg-muted: #33505f;
+    --fg-subtle: #4e6a80;
+    --fg-inverse: var(--white);
+    --brand: var(--water-700);
+    --brand-hover: #06699f;
+    --brand-fg: var(--white);
+    --brand-quiet: rgb(8 92 144 / 0.08);
+    --brand-quiet-fg: #085c90;
+    --accent: var(--teal-700);
+    --accent-fg: var(--white);
+    --accent-quiet: rgb(14 147 132 / 0.10);
+    --accent-quiet-fg: #0b7a6e;
+    --link: var(--water-700);
+    --link-hover: #064b75;
+    --focus: #085c90;
+    --success: #127a51;
+    --warning: #8a4308;
+    --danger: #a11d13;
+    --info: var(--water-700);
+    --shadow-sm: var(--elev-1);
+    --shadow-md: var(--elev-2);
+    --shadow-lg: var(--elev-3);
+    --card-bg: var(--white);
+    --card-bg-solid: var(--white);
+    --overlay: rgb(10 27 42 / 0.42);
+    --chart-grid: rgb(13 42 66 / 0.12);
+    --dv-1: #085c90;
+    --dv-2: #0b7a6e;
+    --dv-3: #1687c9;
+    --dv-4: #0e9384;
+    --dv-5: #3fa8e0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. Global motion hygiene
+   Reduced motion kills duration and iteration, not just the easing: a
+   decorative loop stops existing. JS helpers make the same decision in
+   motion.js and set the end state instead of animating to it.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 1ms;
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-slower: 1ms;
+    --dur-ambient: 1ms;
+    --reveal-shift: 0px;
+    --reveal-stagger: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

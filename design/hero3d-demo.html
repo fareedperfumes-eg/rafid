@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رافد — هيرو ثلاثي الأبعاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  body { margin: 0; }
+  .hero-wrap { display: grid; gap: var(--sp-5); grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem); }
+  @media (max-width: 60rem) { .hero-wrap { grid-template-columns: minmax(0, 1fr); } }
+  #scene { inline-size: 100%; block-size: clamp(20rem, 52vh, 34rem); }
+  @media (max-width: 40rem) { #scene { block-size: 20rem; } }
+</style>
+</head>
+<body class="rf-root">
+<main class="rf-container">
+  <div class="hero-wrap">
+    <div class="rf-stack">
+      <span class="rf-eyebrow">مقطع قناة · ثلاثة أبعاد</span>
+      <h1 class="rf-display-2">القناة كما تُحسب، لا كما تُرسم</h1>
+      <p class="rf-lead">مقطع عرضي لقناة مفتوحة بمنسوب ماء حقيقي: التصرف 10.10 م³/ث، عرض القاع 3.50 م، ميل الجانب 1:1.5. العمق 1.80 م محسوب من معادلة مانينغ، لا مختار.</p>
+      <div class="rf-row">
+        <span class="rf-badge rf-badge--brand">Q = 10.10 m³/s</span>
+        <span class="rf-badge rf-badge--accent">y = 1.80 m</span>
+        <span class="rf-badge rf-badge--outline">1 : 1.5</span>
+      </div>
+    </div>
+    <div id="scene" data-rafid-hero3d></div>
+  </div>
+</main>
+<script src="hero3d.js"></script>
+</body>
+</html>

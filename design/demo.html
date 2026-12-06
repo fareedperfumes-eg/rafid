@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رافد — نظام الهوية والحركة | Design system demo</title>
+<meta name="description" content="نظام التصميم الكامل لمنصة رافد: الرموز، المكوّنات، والحركة. صفحة عرض واحدة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  /* Demo-page chrome only. Nothing here belongs to the design system. */
+  body { margin: 0; }
+  .demo-sec { padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); border-block-start: 1px solid var(--border-quiet); }
+  .demo-sec__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-3); margin-block-end: var(--sp-6); }
+  .demo-sec__no {
+    font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--accent);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
+    padding: 2px 10px;
+  }
+  .demo-note { font-size: var(--fs-xs); color: var(--fg-subtle); max-width: 60ch; }
+  .swatches { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); }
+  .sw { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); }
+  .sw__chip { block-size: 3.5rem; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+  .sw__meta { padding: var(--sp-2); display: grid; gap: 2px; font-size: 10px; line-height: 1.4; }
+  .sw__name { font-family: var(--font-mono); font-size: 10px; color: var(--fg-muted); direction: ltr; text-align: left; }
+  .sw__hex { font-family: var(--font-mono); font-size: 10px; color: var(--fg-subtle); direction: ltr; text-align: left; }
+  .spec-row { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr); padding-block: var(--sp-3); border-block-end: 1px dashed var(--border); }
+  .spec-row:last-child { border: 0; }
+  .spec-row__meta { font-family: var(--font-mono); font-size: 11px; color: var(--fg-subtle); direction: ltr; text-align: start; }
+  .scale-item { display: flex; align-items: baseline; gap: var(--sp-3); min-width: 0; }
+  .scale-item > b { font-family: var(--font-mono); font-size: 11px; color: var(--fg-subtle); flex: none; inline-size: 6.5rem; direction: ltr; }
+  .space-bar { block-size: 0.75rem; background: linear-gradient(90deg, var(--water-500), var(--teal-400)); border-radius: 2px; }
+  .radii-item { display: grid; place-items: center; block-size: 5rem; background: var(--surface-2); border: 1px solid var(--border-strong); }
+  .elev-item { display: grid; place-items: center; block-size: 5.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .audit { inline-size: 100%; border-collapse: collapse; font-size: var(--fs-xs); }
+  .audit th, .audit td { padding: var(--sp-2) var(--sp-3); text-align: start; border-block-end: 1px solid var(--border); }
+  .audit td.n { font-family: var(--font-mono); direction: ltr; }
+  .pass, .fail { font-weight: 600; font-size: 11px; padding: 1px 8px; border-radius: var(--radius-pill); }
+  .pass { color: var(--success); background: var(--success-quiet); }
+  .fail { color: var(--danger); background: var(--danger-quiet); }
+  .demo-toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .demo-panel { padding: var(--sp-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
+  .demo-grid-tight { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .demo-art { display: grid; gap: var(--sp-5); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 46rem) { .demo-art { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body class="rf-root">
+<a class="rf-skip" href="#main">تجاوز إلى المحتوى</a>
+
+<header class="rf-header" data-nav>
+  <div class="rf-container rf-header__inner">
+    <a class="rf-brand" href="#top">
+      <svg class="rf-brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M4 22c4 0 4-3 8-3s4 3 8 3 4-3 8-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M4 15c4 0 4-3 8-3s4 3 8 3 4-3 8-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+        <path d="M16 4v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="16" cy="4" r="2" fill="currentColor"/>
+      </svg>
+      <span class="rf-brand__name">رافد</span>
+    </a>
+    <button class="rf-nav__toggle" data-nav-toggle aria-label="القائمة" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="rf-nav" aria-label="أقسام العرض">
+      <a class="rf-nav__link" href="#palette">اللوحة</a>
+      <a class="rf-nav__link" href="#type">الخط</a>
+      <a class="rf-nav__link" href="#space">المقاسات</a>
+      <a class="rf-nav__link" href="#motion">الحركة</a>
+      <a class="rf-nav__link" href="#components">المكوّنات</a>
+      <a class="rf-nav__link" href="#art">الرسوم</a>
+      <a class="rf-nav__link" href="#audit">التضاد</a>
+      <button class="rf-btn rf-btn--ghost rf-btn--sm" data-theme-toggle aria-pressed="false" aria-label="تبديل السمة">
+        <svg class="rf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke-linecap="round"/></svg>
+        <span>السمة</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="rf-hero" id="top">
+  <div class="rf-container rf-hero__grid">
+    <div>
+      <span class="rf-eyebrow">هوية رافد · نظام تصميم</span>
+      <h1 class="rf-display-1 rf-hero__title">هندسة المياه تُدرَّس<br>مقطعًا بعد مقطع</h1>
+      <p class="rf-lead">نظام بصري واحد لشعبة الري والهيدروليكا: كحلي عميق، أزرق ماء، سماوي، وأبيض، مع تركواز يُستخدم للقياس والتقدّم فقط. صفحة واحدة تعرض كل رمز وكل مكوّن وكل حركة.</p>
+      <div class="rf-hero__cta">
+        <a class="rf-btn rf-btn--lg" href="#components">
+          استعرض المكوّنات
+          <svg class="rf-icon rf-icon--directional" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="rf-btn rf-btn--secondary rf-btn--lg" href="#art">الرسوم الهندسية</a>
+      </div>
+      <div class="rf-hero__facts">
+        <div class="rf-hero__fact"><b data-count="6">0</b><span>مستويات</span></div>
+        <div class="rf-hero__fact"><b data-count="118">0</b><span>درسًا</span></div>
+        <div class="rf-hero__fact"><b data-count="215">0</b><span>موضوعًا</span></div>
+        <div class="rf-hero__fact"><b data-count="98" data-suffix="%">0</b><span>تباين مطابق</span></div>
+      </div>
+    </div>
+    <div class="rf-hero__art">
+      <!-- Original illustration: trapezoidal canal cross-section with water level -->
+      <svg class="rf-illus" viewBox="0 0 520 340" role="img" aria-labelledby="art-canal-t">
+        <title id="art-canal-t">مقطع عرضي لقناة شبه منحرفة مع منسوب الماء</title>
+        <defs>
+          <linearGradient id="rf-water-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3fa8e0" stop-opacity=".85"/>
+            <stop offset="100%" stop-color="#085c90" stop-opacity=".95"/>
+          </linearGradient>
+          <pattern id="rf-hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1" opacity=".35"/>
+          </pattern>
+        </defs>
+        <g stroke="currentColor" stroke-width="1" opacity=".18">
+          <path d="M0 60h520M0 110h520M0 160h520M0 210h520M0 260h520"/>
+          <path d="M60 0v340M160 0v340M260 0v340M360 0v340M460 0v340"/>
+        </g>
+        <!-- ground and excavation -->
+        <path d="M20 96 H120 L200 250 H320 L400 96 H500" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" data-draw pathLength="1"/>
+        <path d="M120 96 L200 250 H320 L400 96 Z" fill="url(#rf-hatch)" opacity=".5"/>
+        <!-- water body -->
+        <path d="M132 140 L200 250 H320 L388 140 Z" fill="url(#rf-water-fill)" opacity=".92"/>
+        <path d="M132 140 q16 -7 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" fill="none" stroke="#eaf6fd" stroke-width="2" opacity=".9"/>
+        <!-- dimensions -->
+        <g stroke="currentColor" stroke-width="1.2" opacity=".8">
+          <path d="M200 268 H320" marker-start="url(#rf-arrow)" marker-end="url(#rf-arrow)"/>
+          <path d="M420 140 V250"/>
+          <path d="M412 140 h16M412 250 h16"/>
+        </g>
+        <text class="rf-illus__label" x="252" y="284" text-anchor="middle" fill="currentColor">b = 3.5 m</text>
+        <text class="rf-illus__label" x="436" y="198" fill="currentColor">h = 1.8 m</text>
+        <text class="rf-illus__label" x="150" y="128" fill="currentColor">1 : 1.5</text>
+        <text class="rf-illus__label" x="240" y="205" fill="#eaf6fd">Q = 10.10 m³/s</text>
+        <!-- section markers -->
+        <g fill="currentColor" opacity=".9">
+          <circle cx="120" cy="96" r="3.5"/><circle cx="400" cy="96" r="3.5"/>
+          <circle cx="200" cy="250" r="3.5"/><circle cx="320" cy="250" r="3.5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="demo-sec" id="palette">
+  <div class="rf-container">
+    <div class="demo-sec__head">
+      <span class="demo-sec__no">01</span>
+      <h2 class="rf-h2">اللوحة اللونية</h2>
+      <p class="demo-note">القيم الفعلية تُقرأ من الرموز في المتصفح. النسب أسفل كل لون تُحسب الآن على الخلفية الحالية.</p>
+    </div>
+    <h3 class="rf-h3" style="margin-block-end:var(--sp-3)">الألوان الأساسية</h3>
+    <div class="swatches" id="sw-primary"></div>
+    <h3 class="rf-h3" style="margin-block:var(--sp-6) var(--sp-3)">الأدوار الدلالية في السمة الحالية</h3>
+    <div class="swatches" id="sw-semantic"></div>
+  </div>
+</section>
+
+<section class="demo-sec" id="type">
+  <div class="rf-container">
+    <div class="demo-sec__head">
+      <span class="demo-sec__no">02</span>
+      <h2 class="rf-h2">الخط والمقياس</h2>
+      <p class="demo-note">عائلة واحدة للعربية (IBM Plex Sans Arabic) وأخرى للاتينية والأرقام (IBM Plex Sans / Mono). التتبيع في العربية صفر دائمًا: أي letter-spacing يفكّ الوصل.</p>
+    </div>
+
+    <div class="rf-grid rf-grid--2">
+      <div class="rf-card"><div class="rf-card__body">
+        <h3 class="rf-h4">سلّم الأحجام</h3>
+        <div class="spec-row"><div class="scale-item"><b>display-1</b><span class="rf-display-1" style="font-size:2rem">هندسة المياه</span></div></div>
+        <div class="spec-row"><div class="scale-item"><b>display-2</b><span class="rf-display-2" style="font-size:1.6rem">هندسة المياه</span></div></div>
+        <div class="spec-row"><div class="scale-item"><b>h1</b><span class="rf-h1" style="font-size:1.5rem">هندسة المياه</span></div></div>
+        <div class="spec-row"><div class="scale-item"><b>h2</b><span class="rf-h2" style="font-size:1.3rem">هندسة المياه</span></div></div>
+        <div class="spec-row"><div class="scale-item"><b>h3</b><span class="rf-h3">هندسة المياه</span></div></div>
+        <div class="spec-row"><div class="scale-item"><b>h4</b><span class="rf-h4">هندسة المياه</span></div></div>
+        <div class="spec-row"><div class="scale-item"><b>lead</b><span class="rf-lead" style="font-size:1rem">مقطع طولي لمنسوب الماء</span></div></div>
+        <div class="spec-row"><div class="scale-item"><b>body</b><span class="rf-body">مقطع طولي لمنسوب الماء</span></div></div>
+        <div class="spec-row"><div class="scale-item"><b>sm</b><span class="rf-small">مقطع طولي لمنسوب الماء</span></div></div>
+        <div class="spec-row"><div class="scale-item"><b>xs</b><span class="rf-tiny">مقطع طولي لمنسوب الماء</span></div></div>
+      </div></div>
+
+      <div class="rf-card"><div class="rf-card__body">
+        <h3 class="rf-h4">العربية والاتينية والأرقام</h3>
+        <p class="rf-body">المعادلة تُقرأ داخل جملة عربية دون أن تنقلب: منسوب الماء <span class="rf-mono">Q = (1/n) · A · R^(2/3) · S^(1/2)</span> يعطي تصرفًا قدره <span class="rf-num">10.10 m³/s</span> لقناة عرضها <span class="rf-num">3.5 m</span>.</p>
+        <p class="rf-small">الوحدات والأكواد تُعزل بـ <span class="rf-mono">unicode-bidi: isolate</span> واتجاه LTR، وتبقى الأرقام جدولية في الجداول.</p>
+        <div class="rf-callout">
+          <strong>قاعدة الخط:</strong> لا تتبيع في العربية، ولا أحجام تحت 13px للنص المقروء. لون النص الثانوي مخصّص لـ 13px وما فوق.
+        </div>
+        <div class="rf-row">
+          <span class="rf-badge rf-badge--brand">عربي ٤٠٠–٧٠٠</span>
+          <span class="rf-badge rf-badge--accent">لاتيني ٤٠٠/٦٠٠</span>
+          <span class="rf-badge rf-badge--outline">أرقام جدولية</span>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="demo-sec" id="space">
+  <div class="rf-container">
+    <div class="demo-sec__head">
+      <span class="demo-sec__no">03</span>
+      <h2 class="rf-h2">المسافات والحواف والظل</h2>
+      <p class="demo-note">شبكة 4px مع إيقاع 8px. المسافة بين الأقسام سائلة وتتقلّص على الموبايل.</p>
+    </div>
+    <div class="rf-grid rf-grid--2">
+      <div class="rf-card"><div class="rf-card__body">
+        <h3 class="rf-h4">سلّم المسافات</h3>
+        <div id="space-scale" class="rf-stack" style="gap:var(--sp-2)"></div>
+      </div></div>
+      <div class="rf-stack">
+        <div class="rf-card"><div class="rf-card__body">
+          <h3 class="rf-h4">الحواف</h3>
+          <div class="demo-grid-tight" id="radius-scale"></div>
+        </div></div>
+        <div class="rf-card"><div class="rf-card__body">
+          <h3 class="rf-h4">الظل</h3>
+          <div class="demo-grid-tight" id="elev-scale"></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo-sec" id="motion">
+  <div class="rf-container">
+    <div class="demo-sec__head">
+      <span class="demo-sec__no">04</span>
+      <h2 class="rf-h2">الحركة</h2>
+      <p class="demo-note">مفردات الماء: يستقر، يعلو، يجري، يمتلئ. كل مساعد يقرأ prefers-reduced-motion أولًا، وإن كان مفعّلًا لا يشغّل شيئًا ويضع الحالة النهائية مباشرة.</p>
+    </div>
+
+    <div class="rf-grid rf-grid--2">
+      <div class="rf-card"><div class="rf-card__body">
+        <h3 class="rf-h4">المدد والمنحنيات</h3>
+        <div id="dur-list" class="rf-stack" style="gap:var(--sp-2)"></div>
+        <p class="rf-small" style="margin-block-start:var(--sp-3)">اضغط أي صف لإعادة تشغيله.</p>
+      </div></div>
+
+      <div class="rf-card"><div class="rf-card__body">
+        <h3 class="rf-h4">مساعدات الحركة</h3>
+        <div class="demo-toolbar">
+          <button class="rf-btn rf-btn--secondary rf-btn--sm" data-replay="reveal">ظهور</button>
+          <button class="rf-btn rf-btn--secondary rf-btn--sm" data-replay="count">عدّاد</button>
+          <button class="rf-btn rf-btn--secondary rf-btn--sm" data-replay="draw">رسم مقطع</button>
+          <button class="rf-btn rf-btn--secondary rf-btn--sm" data-replay="ring">حلقة تقدّم</button>
+          <button class="rf-btn rf-btn--secondary rf-btn--sm" data-replay="all">إعادة الكل</button>
+        </div>
+        <div class="rf-stack" style="margin-block-start:var(--sp-4)">
+          <div class="demo-panel" data-reveal-group>
+            <div class="rf-row" style="gap:var(--sp-3)">
+              <div data-reveal style="flex:1;min-width:5rem"><div class="rf-kpi"><span class="rf-kpi__value" data-count="42" data-suffix="%">0</span><span class="rf-kpi__label">ظهور متتابع</span></div></div>
+              <div data-reveal style="flex:1;min-width:5rem"><div class="rf-kpi"><span class="rf-kpi__value" data-count="7">0</span><span class="rf-kpi__label">عدّاد</span></div></div>
+              <div data-reveal style="flex:1;min-width:5rem"><div class="rf-kpi"><span class="rf-kpi__value">0.24s</span><span class="rf-kpi__label">مدة قاعدية</span></div></div>
+            </div>
+          </div>
+          <div class="rf-row" style="gap:var(--sp-5);align-items:center">
+            <div class="rf-ring rf-ring--lg" data-ring="72" role="img" aria-label="تقدّم 72 بالمئة">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="rf-ring__track" cx="18" cy="18" r="15.9155"/>
+                <circle class="rf-ring__value" cx="18" cy="18" r="15.9155"/>
+              </svg>
+              <span class="rf-ring__label" data-progress-label>0%</span>
+            </div>
+            <div style="flex:1;min-width:8rem">
+              <svg viewBox="0 0 200 60" style="inline-size:100%;height:auto" aria-label="مقطع يرسم نفسه">
+                <path d="M4 46 H56 L86 14 H130 L166 46 H196" fill="none" stroke="currentColor" stroke-width="2" data-draw pathLength="1" style="color:var(--accent)"/>
+              </svg>
+              <span class="rf-tiny">رسم المقطع بـ stroke-dashoffset</span>
+            </div>
+          </div>
+          <div class="rf-callout rf-callout--brand">
+            <strong>التبديل التلقائي:</strong> إذا غيّر المستخدم إعداد تقليل الحركة أثناء الجلسة، تُنهى كل الحركات فورًا وتُكتب القيم النهائية.
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="rf-card" style="margin-block-start:var(--sp-5)"><div class="rf-card__body">
+      <h3 class="rf-h4">حلقة زخرفية واحدة فقط: سطح الماء</h3>
+      <p class="rf-small">تتحرك ببطء شديد (9s) وتتوقف نهائيًا عند تقليل الحركة، وتُوقف إطاراتها عند إخفاء التبويب.</p>
+      <div class="rf-waterline" style="margin-block-start:var(--sp-3)">
+        <svg viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true" style="height:3rem">
+          <path d="M0 30 q75 -14 150 0 t150 0 t150 0 t150 0 V60 H0 Z" fill="url(#rf-water-fill)" opacity=".5"/>
+          <path d="M0 38 q75 12 150 0 t150 0 t150 0 t150 0 V60 H0 Z" fill="url(#rf-water-fill)" opacity=".8"/>
+        </svg>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="demo-sec" id="components">
+  <div class="rf-container">
+    <div class="demo-sec__head">
+      <span class="demo-sec__no">05</span>
+      <h2 class="rf-h2">المكوّنات</h2>
+      <p class="demo-note">كل ما تحتاجه الواجهة فعلًا، لا أكثر. الاتجاه منطقي بالكامل: لا يوجد left أو right في ملف المكوّنات.</p>
+    </div>
+
+    <h3 class="rf-h3">الأزرار</h3>
+    <div class="rf-row" style="margin-block:var(--sp-3) var(--sp-6)">
+      <button class="rf-btn">إبدأ الدرس</button>
+      <button class="rf-btn rf-btn--secondary">تحميل الملف</button>
+      <button class="rf-btn rf-btn--accent">متابعة</button>
+      <button class="rf-btn rf-btn--ghost">تخطّي</button>
+      <button class="rf-btn rf-btn--danger">إنهاء المحاولة</button>
+      <button class="rf-btn" data-loading="true">جارٍ الحفظ</button>
+      <button class="rf-btn rf-btn--secondary" disabled>مغلق</button>
+      <button class="rf-btn rf-btn--icon rf-btn--secondary" aria-label="إعدادات">
+        <svg class="rf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <h3 class="rf-h3">الشارات والشرائح</h3>
+    <div class="rf-row" style="margin-block:var(--sp-3) var(--sp-6)">
+      <span class="rf-badge"><span class="rf-badge__dot"></span>غير مكتمل</span>
+      <span class="rf-badge rf-badge--brand">المستوى 02</span>
+      <span class="rf-badge rf-badge--accent">قيد القياس</span>
+      <span class="rf-badge rf-badge--success">مُجتاز</span>
+      <span class="rf-badge rf-badge--warning">يحتاج مراجعة</span>
+      <span class="rf-badge rf-badge--danger">مغلق</span>
+      <span class="rf-badge rf-badge--outline">12 دقيقة</span>
+      <button class="rf-chip" aria-pressed="true">الهيدروليكا</button>
+      <button class="rf-chip" aria-pressed="false">الريّ</button>
+      <button class="rf-chip" aria-pressed="false">معالجة المياه</button>
+      <span class="rf-chip">تصريف الفيضان <button class="rf-chip__x" aria-label="إزالة">×</button></span>
+    </div>
+
+    <h3 class="rf-h3">بطاقة كورس</h3>
+    <div class="rf-grid rf-grid--3" style="margin-block:var(--sp-3) var(--sp-6)">
+      <article class="rf-card rf-card--interactive" data-tilt>
+        <div class="rf-card__media">
+          <svg viewBox="0 0 320 180" role="img" aria-label="مقطع سد ثقلي">
+            <defs><linearGradient id="rf-dam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa8e0" stop-opacity=".9"/><stop offset="1" stop-color="#085c90"/></linearGradient></defs>
+            <rect width="320" height="180" fill="#0a2237"/>
+            <path d="M0 60 H120 L150 180 H0 Z" fill="url(#rf-dam)" opacity=".85"/>
+            <path d="M120 40 L200 180 H300 L240 40 Z" fill="#16303f" stroke="#7cc7f2" stroke-width="1.5"/>
+            <path d="M0 60 H120" stroke="#eaf6fd" stroke-width="2"/>
+            <text x="14" y="80" fill="#eaf6fd" font-size="10" font-family="monospace">R.L. 118.5</text>
+            <text x="246" y="70" fill="#a8dcf8" font-size="10" font-family="monospace">C.L. 122.0</text>
+          </svg>
+        </div>
+        <div class="rf-card__body">
+          <div class="rf-card__head">
+            <h4 class="rf-h4">السدود الثقيلة</h4>
+            <span class="rf-badge rf-badge--brand">المستوى 05</span>
+          </div>
+          <p class="rf-small">تصميم مقطع السد، تحليل الطفو، والتحقق من الاستقرار ضد الانقلاب والانزلاق.</p>
+          <div class="rf-row" style="gap:var(--sp-2)">
+            <span class="rf-badge rf-badge--outline">14 درسًا</span>
+            <span class="rf-badge rf-badge--outline">6 ساعات</span>
+          </div>
+        </div>
+        <div class="rf-card__foot">
+          <span class="rf-small"><span class="rf-num">4.9</span> · <span class="rf-num">312</span> متعلمًا</span>
+          <button class="rf-btn rf-btn--sm">افتح</button>
+        </div>
+      </article>
+
+      <article class="rf-card">
+        <div class="rf-card__body">
+          <div class="rf-card__head">
+            <h4 class="rf-h4">تقدّمك في المسار</h4>
+            <span class="rf-badge rf-badge--accent">مباشر</span>
+          </div>
+          <div class="rf-row" style="gap:var(--sp-4);align-items:center">
+            <div class="rf-ring" data-ring="64" role="img" aria-label="64 بالمئة">
+              <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="rf-ring__track" cx="18" cy="18" r="15.9155"/><circle class="rf-ring__value" cx="18" cy="18" r="15.9155"/></svg>
+              <span class="rf-ring__label" data-progress-label>0%</span>
+            </div>
+            <div class="rf-stack" style="gap:var(--sp-2);flex:1">
+              <div><div class="rf-row rf-row--between" style="gap:var(--sp-2)"><span class="rf-small">القنوات المفتوحة</span><span class="rf-tiny rf-num">18/28</span></div><div class="rf-progress" data-progress="64"><i></i></div></div>
+              <div><div class="rf-row rf-row--between" style="gap:var(--sp-2)"><span class="rf-small">المنشآت المائية</span><span class="rf-tiny rf-num">9/14</span></div><div class="rf-progress" data-progress="64"><i></i></div></div>
+            </div>
+          </div>
+          <div class="rf-callout">التالي: <strong>التحكم في الفيضان</strong> · 12 دقيقة</div>
+        </div>
+        <div class="rf-card__foot">
+          <span class="rf-tiny">آخر نشاط: اليوم</span>
+          <button class="rf-btn rf-btn--sm rf-btn--accent">أكمل</button>
+        </div>
+      </article>
+
+      <article class="rf-card">
+        <div class="rf-card__body">
+          <h4 class="rf-h4">مؤشرات الوحدة</h4>
+          <div class="demo-grid-tight">
+            <div class="rf-kpi rf-shimmer"><span class="rf-kpi__value" data-count="10.1" data-decimals="1">0</span><span class="rf-kpi__label">تصرف m³/s</span></div>
+            <div class="rf-kpi"><span class="rf-kpi__value" data-count="1.8" data-decimals="1">0</span><span class="rf-kpi__label">عمق m</span></div>
+          </div>
+          <div class="rf-callout rf-callout--warning"><strong>تنبيه:</strong> الميل أقل من الحد الأدنى للترسيب.</div>
+        </div>
+      </article>
+    </div>
+
+    <h3 class="rf-h3">بطاقات الدروس</h3>
+    <div class="rf-stack" style="margin-block:var(--sp-3) var(--sp-6)">
+      <div class="rf-lesson rf-lesson--current">
+        <span class="rf-lesson__no">07</span>
+        <div class="rf-lesson__main">
+          <span class="rf-lesson__title">معادلة مانينغ ومعامل الخشونة</span>
+          <span class="rf-lesson__meta"><span>12 دقيقة</span><span>فيديو + تمرين</span><span>4 أسئلة</span></span>
+        </div>
+        <div class="rf-lesson__side"><span class="rf-badge rf-badge--accent">الآن</span></div>
+        <div class="rf-lesson__progress"><i style="--value:45%"></i></div>
+      </div>
+      <div class="rf-lesson rf-lesson--done">
+        <span class="rf-lesson__no">06</span>
+        <div class="rf-lesson__main">
+          <span class="rf-lesson__title">المقطع الهيدروليكي للقناة</span>
+          <span class="rf-lesson__meta"><span>9 دقائق</span><span>مكتمل</span><span class="rf-num">100%</span></span>
+        </div>
+        <div class="rf-lesson__side">
+          <svg class="rf-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--success)" aria-hidden="true"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="rf-lesson rf-lesson--locked">
+        <span class="rf-lesson__no">08</span>
+        <div class="rf-lesson__main">
+          <span class="rf-lesson__title">المنحنى الطولي لمنسوب الماء</span>
+          <span class="rf-lesson__meta"><span>15 دقيقة</span><span>يفتح بعد الدرس 07</span></span>
+        </div>
+        <div class="rf-lesson__side"><span class="rf-badge">مغلق</span></div>
+      </div>
+    </div>
+
+    <h3 class="rf-h3">بطاقات المستويات الستة</h3>
+    <div class="rf-grid rf-grid--3" style="margin-block:var(--sp-3) var(--sp-6)">
+      <article class="rf-level"><span class="rf-level__no">01</span><h4 class="rf-level__title">التأسيس</h4><div class="rf-level__foot"><span class="rf-tiny rf-num">18 درسًا</span><span class="rf-badge rf-badge--success">مكتمل</span></div></article>
+      <article class="rf-level rf-level--active"><span class="rf-level__no">02</span><h4 class="rf-level__title">الجامعي</h4><div class="rf-level__foot"><span class="rf-tiny rf-num">24 درسًا</span><span class="rf-badge rf-badge--accent">الحالي</span></div></article>
+      <article class="rf-level"><span class="rf-level__no">03</span><h4 class="rf-level__title">المهني</h4><div class="rf-level__foot"><span class="rf-tiny rf-num">16 درسًا</span><span class="rf-badge">متاح</span></div></article>
+      <article class="rf-level"><span class="rf-level__no">04</span><h4 class="rf-level__title">البرمجيات والنمذجة</h4><div class="rf-level__foot"><span class="rf-tiny rf-num">12 درسًا</span><span class="rf-badge">متاح</span></div></article>
+      <article class="rf-level"><span class="rf-level__no">05</span><h4 class="rf-level__title">الموقع والمكتب الفني</h4><div class="rf-level__foot"><span class="rf-tiny rf-num">20 درسًا</span><span class="rf-badge">متاح</span></div></article>
+      <article class="rf-level rf-level--locked"><span class="rf-level__no">06</span><h4 class="rf-level__title">البحث المتقدم</h4><div class="rf-level__foot"><span class="rf-tiny rf-num">10 دروس</span><span class="rf-badge">مغلق</span></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="demo-sec" id="components-2">
+  <div class="rf-container">
+    <div class="rf-grid rf-grid--2">
+      <div class="rf-stack">
+        <h3 class="rf-h3">الجدول</h3>
+        <div class="rf-table-wrap">
+          <table class="rf-table">
+            <caption>مقاطع قنوات — الحساب بمقياس مانينغ</caption>
+            <thead><tr><th>المقطع</th><th class="rf-table__num">b (m)</th><th class="rf-table__num">y (m)</th><th class="rf-table__num">Q (m³/s)</th><th>الحالة</th></tr></thead>
+            <tbody>
+              <tr><td>قناة رئيسية</td><td class="rf-table__num">3.50</td><td class="rf-table__num">1.80</td><td class="rf-table__num">10.10</td><td><span class="rf-badge rf-badge--success">مطابق</span></td></tr>
+              <tr><td>فرع شرقي</td><td class="rf-table__num">1.20</td><td class="rf-table__num">0.65</td><td class="rf-table__num">1.42</td><td><span class="rf-badge rf-badge--success">مطابق</span></td></tr>
+              <tr><td>فرع غربي</td><td class="rf-table__num">0.90</td><td class="rf-table__num">0.40</td><td class="rf-table__num">0.31</td><td><span class="rf-badge rf-badge--warning">راسب</span></td></tr>
+            </tbody>
+            <tfoot><tr><td>الإجمالي</td><td class="rf-table__num">—</td><td class="rf-table__num">—</td><td class="rf-table__num">11.83</td><td></td></tr></tfoot>
+          </table>
+        </div>
+
+        <h3 class="rf-h3" style="margin-block-start:var(--sp-4)">الأكورديون</h3>
+        <div class="rf-acc" data-acc-single>
+          <details class="rf-acc__item" open>
+            <summary class="rf-acc__summary">كيف يُحسب معامل الخشونة؟
+              <svg class="rf-acc__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="rf-acc__panel">يُختار <span class="rf-mono">n</span> من جدول مانينغ حسب مادة البطانة وحالة الصيانة، ثم يُدقَّق مقابل قياس ميداني إن توفّر. القيم الافتراضية محفوظة في بطاقة الدرس.</div>
+          </details>
+          <details class="rf-acc__item">
+            <summary class="rf-acc__summary">ما الفرق بين المقطع والمنحنى؟
+              <svg class="rf-acc__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="rf-acc__panel">المقطع عرضي عند نقطة واحدة. المنحنى الطولي يتابع منسوب الماء على طول المسار ويحدد نوع المنحنى: <span class="rf-mono">M1</span> أو <span class="rf-mono">S2</span>.</div>
+          </details>
+          <details class="rf-acc__item">
+            <summary class="rf-acc__summary">هل يعمل بدون جافاسكربت؟
+              <svg class="rf-acc__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="rf-acc__panel">نعم. المكوّن مبني على <span class="rf-mono">&lt;details&gt;</span> الأصلي، والجافاسكربت يضيف فقط سلوك الفتح الواحد.</div>
+          </details>
+        </div>
+      </div>
+
+      <div class="rf-stack">
+        <h3 class="rf-h3">التبويبات</h3>
+        <div class="rf-tabs" data-tabs>
+          <div class="rf-tabs__list" role="tablist" aria-label="محتوى الدرس">
+            <button class="rf-tabs__tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true">الملخّص</button>
+            <button class="rf-tabs__tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">المعادلات</button>
+            <button class="rf-tabs__tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">التمرين</button>
+          </div>
+          <div class="rf-tabs__panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+            <p class="rf-body">يشرح الدرس انتقال الماء من السريان المنتظم إلى غير المنتظم، ويقيس الفاقد عند تغيّر الميل.</p>
+          </div>
+          <div class="rf-tabs__panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+            <div class="rf-callout"><span class="rf-mono">Q = (1/n) · A · R^(2/3) · S^(1/2)</span></div>
+          </div>
+          <div class="rf-tabs__panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+            <p class="rf-body">احسب التصرف لقناة عرضها <span class="rf-num">3.5 m</span> وعمقها <span class="rf-num">1.8 m</span> وميلها <span class="rf-num">0.0002</span>.</p>
+          </div>
+        </div>
+
+        <h3 class="rf-h3" style="margin-block-start:var(--sp-4)">حقول النموذج</h3>
+        <div class="rf-stack">
+          <div class="rf-field">
+            <label class="rf-field__label" for="f-name">اسم الطالب</label>
+            <input class="rf-input" id="f-name" placeholder="اكتب الاسم كما في الشهادة">
+            <span class="rf-field__hint">يظهر على شهادة إتمام المستوى.</span>
+          </div>
+          <div class="rf-field">
+            <label class="rf-field__label" for="f-q">التصرف المحسوب (m³/s)</label>
+            <input class="rf-input rf-input--ltr" id="f-q" value="10.10" inputmode="decimal">
+          </div>
+          <div class="rf-field">
+            <label class="rf-field__label" for="f-level">المستوى</label>
+            <select class="rf-select" id="f-level">
+              <option>01 — التأسيس</option>
+              <option selected>02 — الجامعي</option>
+              <option>03 — المهني</option>
+            </select>
+          </div>
+          <div class="rf-field">
+            <label class="rf-field__label" for="f-note">ملاحظة للمصحح</label>
+            <textarea class="rf-textarea" id="f-note" placeholder="اكتب خطوات الحل باختصار"></textarea>
+          </div>
+          <div class="rf-field">
+            <label class="rf-field__label" for="f-bad">البريد الإلكتروني</label>
+            <input class="rf-input" id="f-bad" aria-invalid="true" value="student@">
+            <span class="rf-field__error">الصيغة غير صحيحة</span>
+          </div>
+          <label class="rf-check"><input type="checkbox" checked> أرسل تذكيرًا قبل كل امتحان</label>
+          <label class="rf-check"><input type="radio" name="mode" checked> تدريب</label>
+          <label class="rf-check"><input type="radio" name="mode"> امتحان محسوب</label>
+          <label class="rf-switch"><input type="checkbox" checked> الوضع الليلي تلقائيًا</label>
+          <div class="rf-segmented" role="group" aria-label="طريقة العرض">
+            <button aria-pressed="true">قائمة</button>
+            <button aria-pressed="false">شبكة</button>
+          </div>
+        </div>
+
+        <h3 class="rf-h3" style="margin-block-start:var(--sp-4)">المودال والتنبيهات</h3>
+        <div class="rf-row">
+          <button class="rf-btn rf-btn--secondary" data-modal-open="demo-modal">افتح مودال</button>
+          <button class="rf-btn rf-btn--secondary" data-toast="saved">تنبيه نجاح</button>
+          <button class="rf-btn rf-btn--secondary" data-toast="warn">تنبيه تحذير</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog class="rf-modal" id="demo-modal" aria-labelledby="m-title">
+  <div class="rf-modal__head">
+    <h3 class="rf-h3" id="m-title">إنهاء المحاولة؟</h3>
+    <button class="rf-modal__close" data-modal-close aria-label="إغلاق">×</button>
+  </div>
+  <div class="rf-modal__body">
+    <p class="rf-body">أجبت عن <span class="rf-num">7</span> من <span class="rf-num">10</span> أسئلة. الأسئلة المتبقية ستُحسب خاطئة إذا أنهيت الآن.</p>
+    <div class="rf-callout rf-callout--warning"><strong>تنبيه:</strong> لا يمكن استئناف المحاولة بعد الإنهاء.</div>
+  </div>
+  <div class="rf-modal__foot">
+    <button class="rf-btn rf-btn--ghost" data-modal-close>متابعة الحل</button>
+    <button class="rf-btn rf-btn--danger" data-modal-close>إنهاء الآن</button>
+  </div>
+</dialog>
+
+<section class="demo-sec" id="art">
+  <div class="rf-container">
+    <div class="demo-sec__head">
+      <span class="demo-sec__no">06</span>
+      <h2 class="rf-h2">صور هندسة المياه</h2>
+      <p class="demo-note">كل الصور SVG مكتوبة بخط اليد: مقاطع، ومناسيب، وشبكات. لا صور نقطية ولا فيديو خلفي، فالحجم الكلي أقل من 20 كيلوبايت وتعمل في السمتين.</p>
+    </div>
+    <div class="demo-art">
+      <figure class="rf-card" style="margin:0"><div class="rf-card__body">
+        <figcaption class="rf-h4">مقطع سد ثقلي</figcaption>
+        <svg class="rf-illus" viewBox="0 0 400 220" role="img" aria-label="مقطع سد ثقلي مع خزان وضغط طفو">
+          <g stroke="currentColor" stroke-width="1" opacity=".15"><path d="M0 40h400M0 90h400M0 140h400M0 190h400"/></g>
+          <path d="M0 60 H150 L150 200 H0 Z" fill="url(#rf-water-fill)" opacity=".55"/>
+          <path d="M0 60 H150" stroke="#eaf6fd" stroke-width="2"/>
+          <defs><linearGradient id="rf-concrete" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d4a63"/><stop offset="1" stop-color="#0d2a42"/></linearGradient></defs>
+          <path d="M150 40 L240 200 H340 L260 40 Z" fill="url(#rf-concrete)" stroke="var(--water-300)" stroke-width="2" stroke-linejoin="round" data-draw pathLength="1"/>
+          <path d="M150 40 L240 200 H340 L260 40 Z" fill="url(#rf-hatch)" opacity=".35"/>
+          <path d="M150 200 H340" stroke="currentColor" stroke-width="2"/>
+          <path d="M150 200 L340 200 L340 210 L150 210 Z" fill="currentColor" opacity=".18"/>
+          <text class="rf-illus__label" x="10" y="130" fill="#eaf6fd">R.L. 118.5</text>
+          <text class="rf-illus__label" x="270" y="32" fill="currentColor">C.L. 122.0</text>
+          <text class="rf-illus__label" x="196" y="120" fill="currentColor">1 : 0.75</text>
+          <text class="rf-illus__label" x="60" y="150" fill="#eaf6fd">H = 3.5 m</text>
+        </svg>
+      </div></figure>
+
+      <figure class="rf-card" style="margin:0"><div class="rf-card__body">
+        <figcaption class="rf-h4">مقطع مرشح رملي</figcaption>
+        <svg class="rf-illus" viewBox="0 0 400 220" role="img" aria-label="مقطع مرشح رملي بطبقات">
+          <rect x="90" y="20" width="220" height="180" fill="none" stroke="currentColor" stroke-width="2" rx="4"/>
+          <rect x="90" y="20" width="220" height="52" fill="url(#rf-water-fill)" opacity=".7"/>
+          <rect x="90" y="72" width="220" height="46" fill="#e1c483" opacity=".55"/>
+          <rect x="90" y="118" width="220" height="34" fill="#8fa9bc" opacity=".55"/>
+          <rect x="90" y="152" width="220" height="26" fill="#4e6a80" opacity=".7"/>
+          <g stroke="#eaf6fd" stroke-width="1.4" opacity=".85">
+            <path d="M120 30v34M150 26v40M180 34v30M210 28v38M240 32v32M270 26v40"/>
+          </g>
+          <text class="rf-illus__label" x="96" y="16" fill="currentColor">water 1.4 m</text>
+          <text class="rf-illus__label" x="316" y="98" fill="currentColor">sand 0.9 m</text>
+          <text class="rf-illus__label" x="316" y="138" fill="currentColor">gravel</text>
+          <text class="rf-illus__label" x="316" y="170" fill="currentColor">drain</text>
+          <path d="M200 200 v-12" stroke="currentColor" stroke-width="2" marker-end="url(#rf-arrow)"/>
+          <text class="rf-illus__label" x="168" y="214" fill="currentColor">Q = 0.42 m³/s</text>
+        </svg>
+      </div></figure>
+
+      <figure class="rf-card" style="margin:0"><div class="rf-card__body">
+        <figcaption class="rf-h4">شبكة ريّ متفرعة</figcaption>
+        <svg class="rf-illus" viewBox="0 0 400 220" role="img" aria-label="شبكة ريّ متفرعة من المصدر إلى الحقول">
+          <g transform="translate(400,0) scale(-1,1)" stroke="var(--water-500)" stroke-width="2.5" fill="none" stroke-linecap="round">
+            <path d="M40 110 H150" data-draw pathLength="1"/>
+            <path d="M150 110 V50 H260" data-draw pathLength="1"/>
+            <path d="M150 110 V170 H260" data-draw pathLength="1"/>
+            <path d="M260 50 V30 H340M260 50 V70 H340" data-draw pathLength="1" opacity=".7"/>
+            <path d="M260 170 V150 H340M260 170 V190 H340" data-draw pathLength="1" opacity=".7"/>
+          </g>
+          <g fill="var(--accent)">
+            <circle cx="360" cy="110" r="6"/><circle cx="250" cy="110" r="5"/><circle cx="140" cy="50" r="4"/><circle cx="140" cy="170" r="4"/>
+          </g>
+          <g fill="currentColor" opacity=".5"><circle cx="60" cy="30" r="3"/><circle cx="60" cy="70" r="3"/><circle cx="60" cy="150" r="3"/><circle cx="60" cy="190" r="3"/></g>
+          <text class="rf-illus__label" x="336" y="100" fill="currentColor">source</text>
+          <text class="rf-illus__label" x="228" y="128" fill="currentColor">of-take</text>
+          <text class="rf-illus__label" x="24" y="14" fill="currentColor">fields</text>
+        </svg>
+      </div></figure>
+
+      <figure class="rf-card" style="margin:0"><div class="rf-card__body">
+        <figcaption class="rf-h4">منحنى طولي لمنسوب الماء</figcaption>
+        <svg class="rf-illus" viewBox="0 0 400 220" role="img" aria-label="منحنى طولي يوضح منسوب الماء الطبيعي والحرج">
+          <g stroke="currentColor" stroke-width="1" opacity=".18"><path d="M40 0v190M110 0v190M180 0v190M250 0v190M320 0v190M390 0v190"/><path d="M0 40h400M0 90h400M0 140h400M0 190h400"/></g>
+          <path d="M30 190 H380" stroke="currentColor" stroke-width="2"/>
+          <path d="M30 78 H380" stroke="var(--water-300)" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <path d="M30 118 H380" stroke="var(--teal-400)" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <path d="M30 150 C120 150 180 120 250 96 S340 66 380 62" fill="none" stroke="var(--water-500)" stroke-width="3" stroke-linecap="round" data-draw pathLength="1"/>
+          <text class="rf-illus__label" x="300" y="74" fill="currentColor">N.D.L.</text>
+          <text class="rf-illus__label" x="300" y="114" fill="currentColor">C.D.L.</text>
+          <text class="rf-illus__label" x="60" y="140" fill="var(--water-300)">M1 backwater</text>
+        </svg>
+      </div></figure>
+    </div>
+  </div>
+</section>
+
+<section class="demo-sec" id="audit">
+  <div class="rf-container">
+    <div class="demo-sec__head">
+      <span class="demo-sec__no">07</span>
+      <h2 class="rf-h2">تدقيق التضاد</h2>
+      <p class="demo-note">النسب محسوبة الآن من القيم الفعلية في المتصفح، مع دمج الشفافية على الخلفية. النص 4.5:1 والحدود والمؤشرات 3:1. بدّل السمة وستُحسب من جديد.</p>
+    </div>
+    <div class="rf-table-wrap">
+      <table class="audit" id="audit-table">
+        <thead><tr><th>الزوج</th><th>المقدّمة</th><th>الخلفية</th><th>النسبة</th><th>المطلوب</th><th>النتيجة</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="demo-sec" style="border:0">
+  <div class="rf-container rf-row rf-row--between">
+    <div class="rf-stack" style="gap:var(--sp-1)">
+      <span class="rf-brand__name" style="font-size:1rem">رافد</span>
+      <span class="rf-tiny">نظام التصميم · الإصدار 1.0 · شعبة الري والهيدروليكا</span>
+    </div>
+    <div class="rf-row">
+      <span class="rf-badge rf-badge--outline">tokens.css</span>
+      <span class="rf-badge rf-badge--outline">components.css</span>
+      <span class="rf-badge rf-badge--outline">motion.js</span>
+    </div>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="rf-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+</svg>
+
+<script src="motion.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var root = document.documentElement;
+
+  function v(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
+
+  function parse(str) {
+    if (!str) return [0, 0, 0, 0];
+    var m = str.match(/rgba?\(([^)]+)\)/);
+    if (m) {
+      var p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+      return [p[0] || 0, p[1] || 0, p[2] || 0, p.length > 3 ? p[3] : 1];
+    }
+    if (str.charAt(0) === "#") {
+      var h = str.slice(1);
+      if (h.length === 3) h = h.split("").map(function (c) { return c + c; }).join("");
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1];
+    }
+    return [0, 0, 0, 1];
+  }
+  function over(fg, bg) {
+    var a = fg[3];
+    return [fg[0] * a + bg[0] * (1 - a), fg[1] * a + bg[1] * (1 - a), fg[2] * a + bg[2] * (1 - a), 1];
+  }
+  function lum(c) {
+    var f = function (x) { x = x / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  }
+  function ratio(a, b) {
+    var l1 = lum(a), l2 = lum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function hex(c) {
+    var h = function (n) { return Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, "0"); };
+    return "#" + h(c[0]) + h(c[1]) + h(c[2]);
+  }
+  function resolved(name, base) {
+    var raw = parse(v(name));
+    return raw[3] < 1 ? over(raw, base || parse(v("--bg"))) : raw;
+  }
+
+  /* ---- palette ---- */
+  var PRIM = [
+    ["--navy-950", "أساس الصفحة"], ["--navy-900", "سطح"], ["--navy-800", "سطح مرتفع"], ["--navy-700", "حدود قوية"],
+    ["--water-700", "إجراء (فاتح)"], ["--water-600", "ماء"], ["--water-500", "ماء فاتح"], ["--water-400", "ماء ساطع"],
+    ["--sky-200", "سماء"], ["--sky-100", "سماء فاتح"], ["--teal-600", "تركواز"], ["--teal-400", "تركواز ساطع"],
+    ["--white", "أبيض"], ["--neutral-50", "ورق"], ["--neutral-200", "حد"], ["--neutral-600", "نص ثانوي"], ["--neutral-900", "حبر"]
+  ];
+  var SEM = ["--bg", "--surface", "--surface-2", "--surface-3", "--fg", "--fg-muted", "--fg-subtle", "--brand", "--accent", "--success", "--warning", "--danger", "--border-strong", "--focus"];
+
+  function swatch(name, note, host) {
+    var c = parse(v(name));
+    var solid = c[3] < 1 ? over(c, parse(v("--bg"))) : c;
+    var onWhite = ratio(solid, [255, 255, 255]).toFixed(1);
+    var onNavy = ratio(solid, [4, 16, 31]).toFixed(1);
+    var el = document.createElement("div");
+    el.className = "sw";
+    el.innerHTML = '<div class="sw__chip"></div><div class="sw__meta"><span class="sw__name"></span><span class="sw__hex"></span><span class="sw__hex"></span><span class="sw__hex"></span></div>';
+    el.querySelector(".sw__chip").style.background = v(name);
+    el.querySelectorAll(".sw__name")[0].textContent = name;
+    var lines = el.querySelectorAll(".sw__hex");
+    lines[0].textContent = hex(solid) + (c[3] < 1 ? " · a" + c[3].toFixed(2) : "");
+    lines[1].textContent = "on #fff " + onWhite;
+    lines[2].textContent = "on navy " + onNavy;
+    el.querySelector(".sw__meta").insertAdjacentHTML("beforeend", '<span style="color:var(--fg-muted);font-family:var(--font-ar)">' + note + "</span>");
+    host.appendChild(el);
+  }
+
+  function renderPalette() {
+    var p = $("#sw-primary"), s = $("#sw-semantic");
+    p.innerHTML = ""; s.innerHTML = "";
+    PRIM.forEach(function (x) { swatch(x[0], x[1], p); });
+    SEM.forEach(function (x) { swatch(x, "", s); });
+  }
+
+  /* ---- space / radius / elevation ---- */
+  function renderSpace() {
+    var host = $("#space-scale");
+    host.innerHTML = "";
+    for (var i = 1; i <= 10; i++) {
+      var row = document.createElement("div");
+      row.className = "rf-row";
+      row.style.gap = "var(--sp-3)";
+      row.innerHTML = '<span class="spec-row__meta" style="inline-size:6rem">--sp-' + i + '</span><span class="space-bar" style="inline-size:var(--sp-' + i + ');flex:none"></span>';
+      host.appendChild(row);
+    }
+    var extra = document.createElement("p");
+    extra.className = "rf-small";
+    extra.textContent = "المسافة الرأسية بين الأقسام: " + v("--section-y") + " · الهامش الجانبي: " + v("--gutter");
+    host.appendChild(extra);
+  }
+  function renderRadius() {
+    var host = $("#radius-scale"); host.innerHTML = "";
+    ["xs", "sm", "md", "lg", "xl", "pill"].forEach(function (k) {
+      var d = document.createElement("div");
+      d.className = "radii-item";
+      d.style.borderRadius = "var(--radius-" + k + ")";
+      d.innerHTML = '<span class="spec-row__meta">' + v("--radius-" + k) + "</span>";
+      host.appendChild(d);
+    });
+  }
+  function renderElev() {
+    var host = $("#elev-scale"); host.innerHTML = "";
+    ["1", "2", "3"].forEach(function (k) {
+      var d = document.createElement("div");
+      d.className = "elev-item";
+      d.style.boxShadow = "var(--elev-" + k + ")";
+      d.innerHTML = '<span class="spec-row__meta">--elev-' + k + "</span>";
+      host.appendChild(d);
+    });
+  }
+
+  /* ---- motion rows ---- */
+  var DURS = [
+    ["instant", "--dur-instant", "--ease-standard"], ["fast", "--dur-fast", "--ease-out"],
+    ["base", "--dur-base", "--ease-standard"], ["slow", "--dur-slow", "--ease-out"],
+    ["slower", "--dur-slower", "--ease-settle"], ["ambient", "--dur-ambient", "--ease-in-out"]
+  ];
+  function renderDur() {
+    var host = $("#dur-list"); host.innerHTML = "";
+    DURS.forEach(function (d) {
+      var dur = v(d[1]), ease = v(d[2]);
+      var row = document.createElement("div");
+      row.className = "rf-row rf-row--between";
+      row.style.cssText = "gap:var(--sp-3);padding-block:var(--sp-2);border-block-end:1px dashed var(--border);cursor:pointer";
+      row.innerHTML = '<span class="rf-small">' + d[0] + '</span><span class="spec-row__meta">' + dur + " · " + d[2].replace("--", "") + '</span><span class="demo-dot" style="inline-size:0.75rem;block-size:0.75rem;border-radius:50%;background:var(--accent);flex:none"></span>';
+      row.addEventListener("click", function () {
+        if (window.RafidMotion && RafidMotion.reduced()) return;
+        var dot = row.querySelector(".demo-dot");
+        var ms = parseFloat(dur) * (dur.indexOf("ms") > -1 ? 1 : 1000);
+        dot.animate([{ transform: "translateX(0)" }, { transform: "translateX(-120px)" }], { duration: ms, easing: ease });
+      });
+      host.appendChild(row);
+    });
+  }
+
+  /* ---- contrast audit ---- */
+  var PAIRS = [
+    ["نص أساسي", "--fg", "--bg", 4.5],
+    ["نص ثانوي", "--fg-muted", "--bg", 4.5],
+    ["نص صغير", "--fg-subtle", "--bg", 4.5],
+    ["نص على سطح", "--fg", "--surface-2", 4.5],
+    ["نص ثانوي على سطح 3", "--fg-muted", "--surface-3", 4.5],
+    ["نص الزر الأساسي", "--brand-fg", "--brand", 4.5],
+    ["نص الزر التركواز", "--accent-fg", "--accent", 4.5],
+    ["رابط", "--link", "--bg", 4.5],
+    ["شارة براند", "--brand-quiet-fg", "--surface-2", 4.5],
+    ["شارة تركواز", "--accent-quiet-fg", "--surface-2", 4.5],
+    ["نجاح", "--success", "--surface", 4.5],
+    ["تحذير", "--warning", "--surface", 4.5],
+    ["خطأ", "--danger", "--surface", 4.5],
+    ["حد عنصر تحكّم", "--border-strong", "--bg", 3],
+    ["حلقة التركيز", "--focus", "--bg", 3]
+  ];
+  function renderAudit() {
+    var body = $("#audit-table tbody");
+    body.innerHTML = "";
+    PAIRS.forEach(function (p) {
+      var bg = parse(v(p[2]));
+      var fg = resolved(p[1], bg);
+      var r = ratio(fg, bg);
+      var ok = r >= p[3];
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td></td>';
+      var td = tr.children;
+      td[0].textContent = p[0];
+      td[1].textContent = p[1] + " " + hex(fg);
+      td[2].textContent = p[2] + " " + hex(bg);
+      td[3].textContent = r.toFixed(2) + ":1";
+      td[4].textContent = p[3].toFixed(1) + ":1";
+      td[5].innerHTML = '<span class="' + (ok ? "pass" : "fail") + '">' + (ok ? "مطابق" : "دون الحد") + "</span>";
+      body.appendChild(tr);
+    });
+  }
+
+  function renderAll() {
+    renderPalette(); renderSpace(); renderRadius(); renderElev(); renderDur(); renderAudit();
+  }
+  renderAll();
+
+  /* re-render when the theme changes */
+  $$("[data-theme-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () { setTimeout(renderAll, 40); });
+  });
+  if (window.matchMedia) {
+    var mqL = window.matchMedia("(prefers-color-scheme: light)");
+    if (mqL.addEventListener) mqL.addEventListener("change", function () { setTimeout(renderAll, 40); });
+  }
+
+  /* toast demo buttons */
+  $$("[data-toast]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var kind = b.getAttribute("data-toast");
+      if (kind === "saved") RafidMotion.toast("تم حفظ تقدّمك في هذا الدرس", "success");
+      else RafidMotion.toast("سيُغلق التمرين بعد 5 دقائق", "warning");
+    });
+  });
+
+  /* replay buttons */
+  $$("[data-replay]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var what = b.getAttribute("data-replay");
+      if (what === "reveal" || what === "all") RafidMotion.replay();
+      if (what === "count" || what === "all") {
+        $$("[data-count]").forEach(function (el) {
+          var to = parseFloat(el.getAttribute("data-count"));
+          el.textContent = "0";
+          RafidMotion.countUp(el, to, { suffix: el.getAttribute("data-suffix") || "", decimals: parseInt(el.getAttribute("data-decimals") || "0", 10) });
+        });
+      }
+      if (what === "draw" || what === "all") {
+        $$("[data-draw]").forEach(function (p) {
+          p.style.transition = "none";
+          p.style.strokeDashoffset = "1";
+          void p.getBoundingClientRect();
+          p.style.transition = "";
+        });
+        $$("[data-draw-group]").forEach(function (g) { RafidMotion.drawSvg(g); });
+      }
+      if (what === "ring" || what === "all") {
+        $$("[data-ring]").forEach(function (el) {
+          var to = parseFloat(el.getAttribute("data-ring"));
+          RafidMotion.setProgress(el, 0);
+          var label = el.querySelector("[data-progress-label]");
+          if (label) label.textContent = "0%";
+          setTimeout(function () {
+            RafidMotion.setProgress(el, to);
+            if (label) label.textContent = Math.round(to) + "%";
+          }, 60);
+        });
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

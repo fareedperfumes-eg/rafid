@@ -21,6 +21,9 @@ for f in files:
     # book titles in the library index come from the owner's own catalogue and
     # may legitimately be Persian; the font-glitch check is for our own Arabic copy.
     library_data = '/library/library-index' in f
+    # supplied modules (design package, 3D hero) are code, not our copy:
+    # their '*' is multiplication, not leftover emphasis markup
+    supplied = '/design/' in f
     for ch in BAD:
         if ch in s and not library_data:
             problems.append((f, 'persian letter ' + hex(ord(ch))))
@@ -28,7 +31,7 @@ for f in files:
         problems.append((f, 'mixed digits: ' + stripped[max(0, m.start() - 20):m.end() + 20]))
     for m in BIDI_RE.finditer(stripped):
         problems.append((f, 'bidi control U+%04X' % ord(m.group(0))))
-    for m in re.finditer(r'\*\*|\s\*\S', stripped):
+    for m in (() if supplied else re.finditer(r'\*\*|\s\*\S', stripped)):
         problems.append((f, 'asterisk emphasis: ' + stripped[max(0, m.start() - 25):m.end() + 25]))
 if problems:
     for p in problems[:20]:

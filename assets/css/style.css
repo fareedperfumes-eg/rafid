@@ -783,3 +783,7 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 .pl-continue b{font-size:15px}
 .pl-continue span{font-size:12.5px;color:var(--ink-3)}
 @media (max-width:900px){.pl-grid{grid-template-columns:minmax(0,1fr)}}
+.hero3d-wrap{margin-top:6px}
+.hero3d{height:clamp(20rem,52vh,34rem);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.hero3d-cap{margin:10px 2px 0;font-size:12.5px;color:var(--ink-3)}
+@media (max-width:640px){.hero3d{height:20rem}}
