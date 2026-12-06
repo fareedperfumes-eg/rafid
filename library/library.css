@@ -169,3 +169,10 @@ p{margin:0 0 1em}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
+
+/* الأبعاد محجوزة: صف الأرقام وشرائح النوع تُملأ بعد التحميل، فمكانها محجوز من أول رسم */
+#facts{min-height:172px}
+#hydraNote{min-height:158px}
+#typeChips{min-height:148px}
+@media(min-width:640px){#typeChips{min-height:70px}#hydraNote{min-height:82px}}
+@media(min-width:1024px){#facts{min-height:87px}}

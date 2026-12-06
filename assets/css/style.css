@@ -843,3 +843,7 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
   .fl-grades{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fl-form label{min-width:100%}
 }
+
+/* المشغّل: مكان الشرائح محجوز قبل ما الشريحة الأولى ترسم، فلوحة الملاحظات متتحركش */
+#plDeck{min-height:305px}
+@media(min-width:768px){#plDeck{min-height:548px}}

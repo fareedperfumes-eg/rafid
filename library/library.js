@@ -501,10 +501,9 @@
     var hasTheory = ITEMS.some(function (it) {
       return /هيدروليك|مانينغ|ماننج|دارسي|منحنى المضخ|القناة المفتوحة|open channel/i.test(it.t);
     });
-    if (!hasTheory) {
-      var n = document.getElementById("notice");
-      n.insertAdjacentHTML("afterend", '<div class="notice" id="hydraNote">' + T.hydra_missing + "</div>");
-    }
+    var hn = document.getElementById("hydraNote");
+    if (hasTheory) { if (hn && hn.parentNode) hn.parentNode.removeChild(hn); }
+    else if (hn) { hn.innerHTML = T.hydra_missing; }
   }
 
   function fail(err) {
