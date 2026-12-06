@@ -8,8 +8,8 @@ first slice of the LMS the reference prompt describes.
 | File | What it does |
 |---|---|
 | `auth.js` | the account core: no DOM, takes a storage adapter and a clock, returns the API |
-| `tests/auth.test.js` | 17 unit tests, `node --test code/app/auth/tests/auth.test.js`, no packages |
-| `tests/browser.js` | 15 browser tests that drive `account.html` by clicking and typing |
+| `tests/auth.test.js` | 19 unit tests, `node --test code/app/auth/tests/auth.test.js`, no packages |
+| `tests/browser.js` | 30 browser tests that drive `account.html` by clicking and typing, including the achievement paper's download |
 
 The screen lives at `account.html` with `assets/js/pages-account.js`. The account
 logic never touches the page; the page never hashes anything.
@@ -24,6 +24,24 @@ var auth = RafidAuth.create({ store: RafidAuth.localStore("rafid.auth.v1") });
 `localStorage`; when a server exists, a `serverStore()` with the same two methods
 replaces it and nothing above changes. The tests run the same core against
 `memoryStore()`.
+
+## What the form asks for, and what is required
+
+| Field | Rule |
+|---|---|
+| name | required, 2 to 80 characters |
+| birth year | required, 1940 to 2015; the age is computed from it and never stored, so the two cannot disagree |
+| phone | required, Egyptian mobile: `01[0125]` plus 8 digits, accepted as `+20`, `0020` or `01...`, stored as `01XXXXXXXXX` |
+| email | required, one per account, compared without letter case |
+| university | required: it is part of the identity the achievement paper prints |
+| faculty | required, for the same reason |
+| study year | required, 1 to 7 |
+| specialty | **optional**. A preparatory or first year may not have declared one, and forcing a value would put invented data on a certificate. An empty specialty prints as "غير مذكور" |
+| password | required, at least 8 characters with a letter and a digit |
+
+`emailVerified` is always `false`. There is no server to send a verification
+message, so there is no verify button: the page shows the unverified state and
+says what it waits for.
 
 ## What the code does about passwords
 
@@ -43,6 +61,9 @@ replaces it and nothing above changes. The tests run the same core against
 ## What this is not, and the page says so
 
 There is no server. The database is the device, so nothing outside the browser
-can refuse a request, and anyone with the device can read the file. The form
+can refuse a request, and anyone with the device can read the file. The
+achievement paper is drawn on the device for the same reason, from the account
+and the pass record, and it says on its face that no outside body issued it and
+none can verify it. The form
 carries that sentence above it in both languages. M2 (server) is a decision for
 the owner, not for this module.

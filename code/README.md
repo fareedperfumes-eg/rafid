@@ -26,6 +26,10 @@ incomplete: the index gate reports 161 of 162 and the numbers gate 106 of 162.
 **Eight projects, 824 files** (plus this README, 825). The counts are the files
 actually tracked under each path, and the table above adds up to the total.
 
+The platform's own modules sit beside them under `code/app/`: accounts (4 files),
+the track gate and its access machine (4), and the achievement paper (2). That is
+10 more, so `code/` holds **835 files** in all.
+
 ## Chapter text
 
 Chapter text is the part that is expensive to lose, so it lives in the repository too.
