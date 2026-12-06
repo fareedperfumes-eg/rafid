@@ -239,8 +239,10 @@ var SIM = window.SIM = {
   }
 };
 
+  var AXKEY='rafid.drawdown.axis';
   function setMode(m){
     MODE = m;
+    try { localStorage.setItem(AXKEY, m); } catch (e) {}
     var lin=document.getElementById('axLin'), log=document.getElementById('axLog'), note=document.getElementById('axNote');
     if(lin) lin.setAttribute('aria-pressed', m==='lin'?'true':'false');
     if(log) log.setAttribute('aria-pressed', m==='log'?'true':'false');
@@ -256,6 +258,7 @@ var SIM = window.SIM = {
     if(t.id==='axLin') setMode('lin');
     else if(t.id==='axLog') setMode('log');
   });
+  try { if (localStorage.getItem(AXKEY) === 'log') setMode('log'); } catch (e) {}
 })();
 
 </script>
