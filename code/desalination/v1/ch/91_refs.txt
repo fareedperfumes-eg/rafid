@@ -1,0 +1,71 @@
+@part refs | المراجع الموصى بها | Recommended References
+[[box:obj]]
+المراجع مقسمة أربعة أقسام بحسب نوع الدليل، وقسم خامس منفصل للقراءة الموصى بها التي لم تُفتح في هذه الطبعة. المعرّف بين قوسين هو معرّف السجل في ملحق «سجل المصادر»، وهو ما يُتحقق منه.
+[[/box]]
+
+## الكتب
+
+[[refs]]
+- Pilson, M.E.Q. An Introduction to the Chemistry of the Sea, 2nd ed. Cambridge University Press. (V1-SR-005، مقتطف فقط)
+- El-Dessouky, H.T., Ettouney, H.M. (2002). Fundamentals of Salt Water Desalination. Elsevier. (V1-SR-011، لم يُفتح)
+- Voutchkov, N. (2013). Desalination Engineering: Operation and Maintenance. McGraw-Hill. (V1-SR-012، لم يُفتح)
+- Voutchkov, N. (2013). Desalination Engineering: Planning and Design. McGraw-Hill. (V1-SR-059، لم يُفتح)
+- Crittenden, J.C. et al. (2012). MWH's Water Treatment: Principles and Design, 3rd ed. Wiley. (V1-SR-042، لم يُفتح)
+[[/refs]]
+
+## المعايير والأدلة ووثائق الجهات
+
+[[refs]]
+- ASTM D4516-19a. Standard Practice for Standardizing Reverse Osmosis Performance Data. (V1-SR-007، صفحة المتجر والملخص)
+- IOC, SCOR, IAPSO (2010). The International Thermodynamic Equation of Seawater, TEOS-10. https://www.teos-10.org/ (V1-SR-017، النص الكامل)
+- WHO (2017). Guidelines for drinking-water quality, 4th ed. incorporating the first addendum. https://www.who.int/publications/i/item/9789241549950 (V1-SR-044، لم يُفتح)
+- WHO (2009). Boron, history of guideline development. https://cdn.who.int/media/docs/default-source/wash-documents/wash-chemicals/boron-history.pdf
+- WHO Regional Office for the Eastern Mediterranean. Desalination for safe water supply. WHO-EM/PEH/559/E. (V1-SR-006، النص الكامل)
+- DuPont. FilmTec SW30HRLE-440 Product Data Sheet. https://www.dupont.com/content/dam/water/amer/us/en/water/public/documents/en/RO-FilmTec-SW30HRLE-440-PDS-45-D00969-en.pdf (V1-SR-021، لم تُفتح)
+- TU Delft OpenCourseWare. Water Quality (CTB3365DWx). https://ocw.tudelft.nl/wp-content/uploads/2014-CTB3365DWx-Water_quality.pdf (V1-SR-019، النص الكامل)
+- APHA, AWWA, WEF (2023). Standard Methods for the Examination of Water and Wastewater, 24th ed. (V1-SR-045، لم يُفتح)
+[[/refs]]
+
+## الأوراق المحكّمة
+
+[[refs]]
+- Wang, Y., Huo, X. (2022). Desalination technology and its energy and cost outlook. Frontiers in Energy Research 10:960537. https://www.frontiersin.org/journals/energy-research/articles/10.3389/fenrg.2022.960537/full (V1-SR-001، النص الكامل)
+- Hybrid thermal and membrane seawater desalination. Water 15(12):2274 (2023). https://www.mdpi.com/2073-4441/15/12/2274 (V1-SR-002، النص الكامل)
+- TFC polyamide reverse osmosis membranes. Membranes 12(9):864 (2022). https://www.mdpi.com/2077-0375/12/9/864 (V1-SR-015، النص الكامل)
+- Wang, L., Cao, T., Dykstra, J.E., Porada, S., Biesheuvel, P.M., Elimelech, M. (2021). Salt and water transport in reverse osmosis membranes: beyond the solution-diffusion model. Environmental Science &amp; Technology 55, 16665-16675. https://edepot.wur.nl/560875 (V1-SR-014، النسخة المقبولة كاملة)
+- Classical and recent developments of membrane processes. PMC8948695 (2022). https://pmc.ncbi.nlm.nih.gov/articles/PMC8948695/ (V1-SR-003، النص الكامل)
+- The solution-diffusion model: what went wrong? OSTI 2576569. https://www.osti.gov/servlets/purl/2576569 (V1-SR-004، النص الكامل)
+- Water chemistry and microbiology. PMC7148907. https://pmc.ncbi.nlm.nih.gov/articles/PMC7148907/ (V1-SR-018، النص الكامل)
+- Ghaffour, N., Missimer, T.M., Amy, G.L. (2013). Technical review and evaluation of the economics of water desalination. Desalination 309, 16-30. https://kh.aquaenergyexpo.com/wp-content/uploads/2022/11/Technical-review-and-evaluation-of-the-economics-of-water-desalination-Current-and-future-challenges-for-better-water-supply-sustainability.pdf (V1-SR-010، نسخة مفتوحة)
+- Talley, L.D. Physical properties of seawater (SIO 210, chapter 3). https://talleylab.ucsd.edu/ltalley/sio210/DPO/TALLEY_9780750645522_chapter3.pdf (V1-SR-016، النص الكامل)
+- Jones, E. et al. (2019). The state of desalination and brine production: a global outlook. Science of the Total Environment 657, 1343-1356. https://doi.org/10.1016/j.scitotenv.2018.12.076 (V1-SR-008، الملخص فقط، يتطلب تحققاً)
+- Lattemann, S., Höpner, T. (2008). Environmental impact and impact assessment of seawater desalination. Desalination 220, 1-15. (V1-SR-009، الملخص فقط، يتطلب تحققاً)
+- Performance intensification of the coagulation process. Water SA. https://www.ajol.info/index.php/wsa/article/view/207049 (V1-SR-020، الملخص فقط، يتطلب تحققاً)
+- Elimelech, M., Phillip, W.A. (2011). The future of seawater desalination: energy, technology, and the environment. Science 333, 712-717. https://www.science.org/doi/10.1126/science.1200488 (V1-SR-026، الملخص فقط)
+- Millero, F.J. et al. (2008). The composition of Standard Seawater and the definition of the Reference-Composition Salinity Scale. Deep-Sea Research I 55, 50-72. https://doi.org/10.1016/j.dsr.2007.10.001 (V1-SR-025، لم يُفتح)
+[[/refs]]
+
+## المصادر المصرية والإقليمية
+
+[[refs]]
+- Egypt eyes 8 billion USD investment to ramp up desalination capacity. Utilities Middle East. https://www.utilities-me.com/news/egypt-eyes-8-billion-investment-to-ramp-up-desalination-capacity (V1-SR-035، لم يُفتح)
+- SWCC. Reverse osmosis report, August 2023 (Ras Al-Khair). https://www.swcc.gov.sa/uploads/RO-Report-AUG23.pdf (V1-SR-039، لم يُفتح)
+- Taweelah desalination plant, commercial operation. https://grupocox.com/en/coxabengoa-group-begins-commercial-operation-of-the-complete-taweelah-desalination-plant-in-abu-dhabi/ (V1-SR-041، لم يُفتح)
+- Sorek SWRO plant, full operation. https://www.wateronline.com/doc/world-largest-swro-desalination-plant-fully-operational-0001 (V1-SR-058، لم يُفتح)
+- WHO/UNICEF JMP (2025). Progress on household drinking water, sanitation and hygiene 2000-2024. https://www.unwater.org/news/progress-household-drinking-water-sanitation-and-hygiene-2000-2024-special-focus-inequalities (V1-SR-032، لم يُفتح)
+[[/refs]]
+
+[[box:warn|حدود هذا القسم]]
+المصادر المصرية في هذا المجلد محدودة: خبر صحفي عن خطط السعة، ولا تقرير رسمي مصري كامل فُتح نصه في هذه الطبعة. أما مداخل الخليج فتقارير مشغّلين وصفحات مشروعات. من يبني على أرقام محلية يحتاج تقارير الوزارة والجهاز التنظيمي مباشرة، وهي غير متاحة هنا.
+[[/box]]
+
+## قراءة موصى بها (لم تُفتح)
+
+[[refs]]
+- Henthorne, L., Boysen, B. (2015). State-of-the-art of reverse osmosis desalination pretreatment. Desalination 356, 129-139.
+- Greenlee, L.F. et al. (2009). Reverse osmosis desalination: water sources, technology, and today's challenges. Water Research 43, 2317-2348.
+- Fritzmann, C. et al. (2007). State-of-the-art of reverse osmosis desalination. Desalination 216, 1-76.
+- Khawaji, A.D. et al. (2008). Advances in seawater desalination technologies. Desalination 221, 47-69.
+- Schippers, J.C., Verdouw, J. (1980). The modified fouling index. Desalination 32, 137-148.
+- Chem. Soc. Rev. 52:8455 (2023). العمل مسجل في السجل بالمعرّف V1-SR-013، ولم تُطابق بمعرّف دائم في هذه الطبعة.
+[[/refs]]

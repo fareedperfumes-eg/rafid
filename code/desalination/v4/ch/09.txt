@@ -1,0 +1,112 @@
+@chapter 9 | مكتبة المراجع الموحدة | Consolidated Reference Library
+[[box:obj]]
+هذا الفصل مكتبة واحدة تجمع ما يحتاجه المهندس بعد إغلاق الموسوعة: كتب، وأدلة مصنّعين، وأوراق علمية، ومعايير، ومنظمات، وبرامج، وتدريب، ومواقع فنية. ما روجع فعليًّا موسوم، وما لم يُفتح مذكور بصراحة.
+[[/box]]
+
+## كيف تستخدم المكتبة
+
+- ابدأ بالمعايير وأدلة المصنّعين عند العمل الفعلي، وبالأوراق العلمية عند التصميم والبحث.
+- لا تنقل رقمًا من مصدر ثانوي إذا كان المصدر الأول متاحًا.
+- تحقق من إصدار كل معيار قبل الاستشهاد؛ المعايير تُحدَّث وتُسحب.
+
+[[box:warn|ما لا تفعله المكتبة]]
+لا تُغني عن وثيقة المصنّع السارية ولا عن الاشتراطات المحلية. المرجع يوجهك، والقرار يحتاج النسخة السارية من الوثيقة.
+[[/box]]
+
+[[fig:sources|مصادر الفصل: ما قُرئ كاملًا وما لم يُقرأ]]
+
+## الكتب المرجعية
+
+[[table:books|كتب أساسية||—]]
+| الكتاب | المجال | ملاحظة |
+|---|---|---|---|
+| El-Dessouky, H. T., Ettouney, H. M. (2002). Fundamentals of Salt Water Desalination | التحلية الحرارية | مرجع حسابي للتبخير والوميض |
+| Voutchkov, N. (2013). Desalination Engineering: Operation and Maintenance | التشغيل والصيانة | عملي في إدارة المحطات |
+| Crittenden, J. et al. MWH's Water Treatment: Principles and Design | معالجة المياه | مرجع تصميم موسوعي |
+| Karassik, I. et al. Pump Handbook | المضخات | مرجع هيدروليكا وميكانيكا |
+| Greenlee, L. et al. (2009). Reverse osmosis desalination: water sources, technology, and today's challenges | RO | مراجعة شاملة |
+[[/table]]
+
+## أوراق علمية أساسية
+
+[[table:papers|أوراق موصى بها||—]]
+| الورقة | الموضوع | الرابط |
+|---|---|---|---|
+| Elimelech, M., Phillip, W. A. (2011). The future of seawater desalination. Science 333 | الطاقة والتقنية والبيئة | https://www.science.org/doi/10.1126/science.1200488 |
+| Ghaffour, N., Missimer, T. M., Amy, G. L. (2013). Technical review and evaluation of the economics of water desalination. Desalination 309 | الاقتصاد والطاقة | https://kh.aquaenergyexpo.com/wp-content/uploads/2022/11/Technical-review-and-evaluation-of-the-economics-of-water-desalination-Current-and-future-challenges-for-better-water-supply-sustainability.pdf |
+| Jones, E. et al. (2019). The state of desalination and brine production. STOTEN 657 | حالة التحلية عالميًّا والمركّز | https://doi.org/10.1016/j.scitotenv.2018.12.076 |
+| Lattemann, S., Höpner, T. (2008). Environmental impact and impact assessment of seawater desalination. Desalination 220 | الأثر البيئي | https://doi.org/10.1016/j.desal.2007.03.009 |
+| Bleninger, T., Jirka, G. H. (2008). Modelling and environmentally sound management of brine discharges. Desalination 221 | نمذجة التصريف | https://doi.org/10.1016/j.desal.2007.02.059 |
+| Khawaji, A. D. et al. (2008). Advances in seawater desalination technologies. Desalination 221 | مراجعة تقنيات | — |
+[[/table]]
+
+## المعايير
+
+[[table:std|معايير يجب معرفتها||—]]
+| المعيار | الموضوع | ملاحظة |
+|---|---|---|---|
+| ASTM D4516 [V4-SR-019] | تطبيع بيانات أداء RO | أساس المقارنة الزمنية |
+| ISO 20816-3 | تقييم اهتزاز الآلات | حدود المناطق حسب فئة الآلة |
+| ISO 14617 | رموز المخططات | مرجع رموز P&ID |
+| ISA-5.1 | ترميز الأجهزة | مرجع وسوم الأجهزة |
+| ISO 9001 | إدارة الجودة | متطلب تعاقدي شائع |
+| ISO 45001 | الصحة والسلامة المهنية | إطار إدارة السلامة |
+| ISO 55001 | إدارة الأصول | إطار الصيانة والأصول |
+| OSHA 29 CFR 1910.147 | عزل الطاقة | مرجع LOTO |
+| OSHA 29 CFR 1910.146 | الأماكن المحصورة | مرجع التصاريح |
+[[/table]]
+
+## أدلة المصنّعين وبرامج التصميم
+
+[[table:vendor|أدلة وبرامج||—]]
+| المصدر | ما يفيدك فيه | الرابط |
+|---|---|---|---|
+| DuPont FilmTec WAVE PRO [V4-SR-023] | حساب تصميم الأغشية والتدفق النوعي | https://www.dupont.com/water/resources/wave-pro-design-software.html |
+| DuPont ROSA | حساب وتقييم أداء المنظومات | https://www.dupont.com/water/resources/rosa-software.html |
+| Hydranautics IMSDesign [V4-SR-035] | برنامج تصميم للمقارنة | https://membranes.com/solutions/software/ |
+| DuPont SW30HRLE-440 datasheet | مثال على ورقة بيانات عنصر | https://www.dupont.com/content/dam/water/amer/us/en/water/public/documents/en/RO-FilmTec-SW30HRLE-440-PDS-45-D00969-en.pdf |
+[[/table]]
+
+ما لا يحمل معرّف سجل في الجدولين أعلاه إشارة تعريفية فقط، لا مصدر يُبنى عليه رقم أو حكم.
+
+[[box:tip]]
+استخدم برنامجين من مصنّعين مختلفين لنفس المسألة. الفرق بين النتائج يكشف افتراضات مخفية، وهذا أهم من رقم واحد «صحيح».
+[[/box]]
+
+## المنظمات والجهات
+
+- منظمات المعايير: ISO، وASTM، وISA.
+- جهات الصحة والبيئة: منظمة الصحة العالمية، والجهات التنظيمية الوطنية.
+- جمعيات الصناعة: الجمعية الدولية للتحلية وغيرها من الجمعيات الفنية.
+- جهات التمويل الدولية التي تفرض اشتراطات بيئية على المشروعات.
+
+## التدريب والمواقع الفنية
+
+- دورات مصنّعي الأغشية والمضخات وأجهزة الاسترجاع، وتُقدَّم غالبًا مع المشاريع.
+- مؤتمرات ومعارض التحلية: للاطلاع على الجديد ومقارنة الادعاءات.
+- مواقع الجهات المشغلة: تقارير سنوية وأداء محطات حقيقية.
+
+[[box:err|خطأ شائع]]
+الاعتماد على صفحات الموردين كمصدر علمي. صفحات الموردين مفيدة للمواصفات والممارسة، لكنها ليست مرجعًا محايدًا للأداء المقارن.
+[[/box]]
+
+## ما روجع وما لم يُراجع
+
+روجعت في هذه الطبعة صفحات ووثائق محددة: معيار ASTM D4516، وقائمة ISO 20816-3، وصفحتا OSHA للعزل والأماكن المحصورة، وملخصا Lattemann وBleninger بمعرّفيهما، وورقة Ghaffour، وورقة بيانات DuPont، وصفحتا WAVE PRO وIMSDesign، ودراسات حالة المشروعات في الفصل الثالث.
+
+لم تُفتح نصوص كاملة لكتب Voutchkov وEl-Dessouky وKarassik وMWH، ولا لمعايير ISO 14617 وISA-5.1، وهي مذكورة كمراجع موصى بها.
+
+[[box:sum]]
+- المكتبة مرتبة بحسب الاستخدام: كتب، وأوراق، ومعايير، وأدلة، وبرامج، وجهات.
+- المعايير وأدلة المصنّعين للسارية، والأوراق للفهم والتصميم.
+- استخدم أكثر من برنامج تصميم لكشف الافتراضات.
+- ما لم يُراجع مذكور بصراحة، ولا يُستشهد به كأنه مُتحقق.
+[[/box]]
+
+[[box:rq]]
+1. ما المرجع الأول لتطبيع أداء RO؟
+2. لماذا تُستخدم وثيقة المصنّع قبل الكتاب؟
+3. اذكر معيارين للسلامة ومعيارين للجودة.
+4. لماذا نقارن برنامجي تصميم؟
+5. كيف تتحقق من رقم أداء نُشر في مقال؟
+[[/box]]

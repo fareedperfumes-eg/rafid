@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>exam selftest</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/exam.css">
+<style>#out{position:fixed;inset-inline-start:0;bottom:0;max-height:45vh;overflow:auto;background:#111;color:#0f0;font:12px/1.5 monospace;padding:8px;z-index:9999;direction:ltr;max-width:100%}#out b{color:#f55}</style>
+</head>
+<body data-page="exams" data-nav="exams">
+<main id="main"></main>
+<div id="out"></div>
+<script src="../data/brand.js"></script>
+<script src="../data/levels.js"></script>
+<script src="../data/spine.js"></script>
+<script src="../data/curriculum-a.js"></script>
+<script src="../data/curriculum-b.js"></script>
+<script src="../data/curriculum-gen.js"></script>
+<script src="../data/references.js"></script>
+<script src="../data/bundles.js"></script>
+<script src="../data/library.js"></script>
+<script src="../data/exam-index.js"></script>
+<script src="../data/bank-index.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/mindmap.js"></script>
+<script src="../assets/js/deck.js"></script>
+<script src="../assets/js/pages.js"></script>
+<script src="../assets/js/pages-topic.js"></script>
+<script src="../assets/js/pages-refs.js"></script>
+<script src="../assets/js/pages-learn.js"></script>
+<script src="../assets/js/pages-site.js"></script>
+<script src="../assets/js/spine.js"></script>
+<script src="../assets/js/exam.js"></script>
+<script>
+/* Drives the real pages through a full exam, and prints PASS/FAIL. */
+(function () {
+  var out = document.getElementById("out");
+  var fails = 0, passes = 0;
+  var errors = [];
+  window.addEventListener("error", function (e) { errors.push(e.message + " @" + e.filename + ":" + e.lineno); });
+
+  function line(ok, name, detail) {
+    if (ok) { passes++; out.innerHTML += "PASS " + name + "\n"; }
+    else { fails++; out.innerHTML += "<b>FAIL " + name + (detail ? " :: " + detail : "") + "</b>\n"; }
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  function click(el) { el.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  function choose(cardIndex, optionIndex) {
+    var card = document.getElementById("exq" + cardIndex);
+    var input = card.querySelector('input[value="' + optionIndex + '"]');
+    input.checked = true;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function attempts() {
+    try { return JSON.parse(localStorage.getItem("rafid.exams.v1") || "{}").attempts || []; } catch (e) { return []; }
+  }
+
+  function run() {
+    var shot = new URLSearchParams(location.search).get("shot");
+    if (shot) { out.style.display = "none"; shotMode(shot); return; }
+    App.boot();
+    var E = window.ExamEngine;
+    var specs = E.specs();
+    var chapterSpecs = specs.filter(function (s) { return s.kind === "chapter"; });
+    var levelSpecs = specs.filter(function (s) { return s.kind === "level"; });
+    var trackSpecs = specs.filter(function (s) { return s.kind === "track"; });
+    var mock = specs.filter(function (s) { return s.kind === "mock"; });
+
+    line($$("#exChapters .ex-card").length === chapterSpecs.length, "catalogue lists every chapter exam",
+      $$("#exChapters .ex-card").length + " cards vs " + chapterSpecs.length + " specs");
+    line(mock.length === 1 && $("[data-start='all']") !== null, "full mock present");
+    line(levelSpecs.length >= 3, "level exams built from the spine", levelSpecs.length + " levels");
+    line(trackSpecs.length >= 4, "track exams present", trackSpecs.map(function (s) { return s.key; }).join(","));
+    line(chapterSpecs.every(function (s) { return s.n >= 4; }), "every chapter exam has at least 4 questions");
+
+    /* pool sanity: each spec draws only from its own scope */
+    var chSpec = E.specById("ch:dsvv101");
+    var pool = E.poolOf(chSpec);
+    line(pool.length === chSpec.n && pool.every(function (i) { return i.t === "dsvv101"; }),
+      "chapter pool is scoped to the chapter", pool.length + "/" + chSpec.n);
+    var lvSpec = E.specById(levelSpecs[0].id);
+    var lvPool = E.poolOf(lvSpec);
+    var lvTopics = window.SPINE.levels[lvSpec.key].topics;
+    line(lvPool.every(function (i) { return lvTopics.indexOf(i.t) !== -1; }) && lvPool.length >= lvSpec.n,
+      "level pool is scoped to the level's chapters", lvPool.length + " items");
+    line(E.poolOf(E.specById("all")).length === window.EXAM_INDEX.items.length, "mock pool is the whole index");
+
+    /* no repeats inside a draw */
+    var drawn = E.pick(E.specById("all"), 12345);
+    var ids = {};
+    line(drawn.length === 30 && drawn.every(function (d) { if (ids[d.i]) return false; ids[d.i] = 1; return true; }),
+      "mock draw is 30 unique questions", drawn.length);
+    var drawn2 = E.pick(E.specById("all"), 12345);
+    line(drawn2.map(function (d) { return d.i; }).join() === drawn.map(function (d) { return d.i; }).join(),
+      "same seed gives the same paper");
+
+    /* ---- run a chapter exam through the UI ---- */
+    var startBtn = $("[data-start='ch:dsvv101']");
+    click(startBtn);
+    line($$(".ex-q").length === chSpec.n, "runner renders every question", $$(".ex-q").length + " vs " + chSpec.n);
+    line(/^\u2066?\d\d:\d\d\u2069?$/.test($("#exTimer").textContent.trim()), "timer shows mm:ss", JSON.stringify($("#exTimer").textContent));
+
+    var items = E.session().items;
+    choose(0, items[0].a);                       /* right */
+    choose(1, (items[1].a + 1) % items[1].o.length); /* wrong */
+    line($("#exCount").textContent.indexOf("2") !== -1, "answered counter tracks answers", $("#exCount").textContent);
+    line($$("#exNav .ex-n.done").length === 2, "question map marks answered", $$("#exNav .ex-n.done").length);
+
+    var flag = $('[data-flag="2"]');
+    click(flag);
+    line(flag.getAttribute("aria-pressed") === "true" && $$("#exNav .ex-n.flag").length === 1, "flag for review works");
+
+    /* answers survive a reload */
+    window.dispatchEvent(new Event("beforeunload"));
+    E.startExam(E.specById("ch:dsvv101"), {});
+    line($(".ex-restored") !== null, "answers restored from the device");
+    line($$("#exNav .ex-n.done").length === 2, "restored answers show on the map", $$("#exNav .ex-n.done").length);
+
+    /* grade and read the result */
+    var before = attempts().length;
+    window.confirm = function () { return true; };
+    click($("#exSubmit"));
+    var pct = parseInt($(".ex-pct").textContent.replace(/\D/g, ""), 10);
+    var expected = Math.round((1 / chSpec.n) * 100);
+    line(pct === expected, "score matches the answers given", pct + "% vs " + expected + "%");
+    line($$(".ex-rv").length === chSpec.n, "review lists every question", $$(".ex-rv").length);
+    line($$(".ex-rv.no").length === chSpec.n - 1, "every wrong answer is marked wrong", $$(".ex-rv.no").length);
+    line($$(".ex-rv[open]").length === chSpec.n - 1, "wrong answers are open by default", $$(".ex-rv[open]").length);
+    line($(".ex-verdict.fail") !== null && pct < 70, "below 70% reads as a fail");
+    line($$(".ex-bar-row").length > 0, "error analysis draws bars", $$(".ex-bar-row").length);
+    line($$(".ex-weak").length > 0, "weak chapters are listed with links", $$(".ex-weak").length);
+    var after = attempts().length;
+    line(after === before + 1, "attempt is saved to the device", before + " -> " + after);
+    var rec = attempts()[0];
+    line(rec && rec.exam === "ch:dsvv101" && rec.total === chSpec.n && rec.wrongIds.length === chSpec.n - 1,
+      "saved attempt carries score and wrong ids", JSON.stringify(rec && { s: rec.score, t: rec.total, w: rec.wrongIds.length }));
+
+    /* practise the mistakes */
+    var wrongBtn = $('[data-act="wrong"]');
+    click(wrongBtn);
+    line($(".ex-practice-chip") !== null, "practice mode opens from the result");
+    line($$(".ex-q").length === chSpec.n - 1, "practice holds exactly the missed questions", $$(".ex-q").length);
+
+    var pItems = E.session().items;
+    choose(0, pItems[0].a);
+    var fb = $("#exq0 .q-fb");
+    line(fb && fb.classList.contains("show") && fb.classList.contains("ok"), "practice marks the answer immediately");
+    line($$("#exq0 input:checked").length === 1 && $$("#exq0 input")[0].disabled, "practice locks the question after answering");
+    var openCards = $$(".ex-q").filter(function (c) { return c.querySelector(".ex-answer"); });
+    if (openCards.length) {
+      var reveal = openCards[0].querySelector('[data-act="reveal"]');
+      click(reveal);
+      line(openCards[0].querySelector(".ex-answer").hidden === false, "open question reveals its model answer");
+    }
+
+    var beforePractice = attempts().length;
+    click($("#exSubmit2"));
+    line(attempts().length === beforePractice, "practice does not pollute the exam history", attempts().length);
+    line($(".ex-pct") !== null, "practice ends on a result page");
+
+    /* history table appears on the catalogue (render it again, no navigation) */
+    var P = window.Pages.exams;
+    document.getElementById("main").innerHTML = P.render();
+    line($$("#exChapters .ex-card").length === chapterSpecs.length, "catalogue renders again after a run");
+    line($$(".ex-table tbody tr").length >= 1, "attempt history table shows the run", $$(".ex-table tbody tr").length);
+    line($("[data-retry='ch:dsvv101']") !== null, "history row offers a retry");
+    line($(".ex-card .mini-chip.go") !== null, "best score shows on the exam card");
+
+    /* search and track filter on the chapter list */
+    var search = $("#exSearch");
+    search.value = "تناضح";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    var visible = $$("#exChapters .ex-card").filter(function (c) { return !c.hidden; });
+    line(visible.length > 0 && visible.length < chapterSpecs.length, "chapter search narrows the list", visible.length + "/" + chapterSpecs.length);
+    search.value = "";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    var trackBtn = $('[data-track="desalination"]');
+    click(trackBtn);
+    var byTrack = $$("#exChapters .ex-card").filter(function (c) { return !c.hidden; });
+    line(byTrack.length === 40, "track filter keeps only that track's chapters", byTrack.length);
+
+    /* timer auto-submit */
+    E.startExam(E.specById("ch:dsvv101"), {});
+    E.session().deadline = Date.now() + 300;
+    line($("#exTimer") !== null, "a fresh run has a timer");
+    setTimeout(function () {
+      var auto = document.querySelector(".ex-result-side");
+      line(auto !== null && /تلقائي|automatically/.test(auto.textContent), "time out submits on its own",
+        auto ? auto.textContent.slice(0, 80) : "no result");
+
+      line(errors.length === 0, "no script errors", errors.join(" | "));
+      out.innerHTML += "\nDONE passes=" + passes + " fails=" + fails + "\n";
+
+      var shot = new URLSearchParams(location.search).get("shot");
+      if (shot) { out.style.display = "none"; }
+    }, 1600);
+  }
+
+  /* Renders one state and stops, for screenshots. */
+  function shotMode(which) {
+    App.boot();
+    var E = window.ExamEngine;
+    var spec = E.specById("ch:dsvv101");
+    E.startExam(spec, {});
+    var items = E.session().items;
+    function pick(i, oi) {
+      var input = document.querySelector('#exq' + i + ' input[value="' + oi + '"]');
+      if (!input) return;
+      input.checked = true;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    pick(0, items[0].a);
+    pick(1, (items[1].a + 1) % items[1].o.length);
+    pick(2, items[2].a);
+    pick(3, (items[3].a + 2) % items[3].o.length);
+    document.querySelector('[data-flag="4"]').dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    if (which === "result") {
+      window.confirm = function () { return true; };
+      document.getElementById("exSubmit").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    } else if (which === "practice") {
+      document.getElementById("exSubmit").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      var w = document.querySelector('[data-act="wrong"]');
+      if (w) w.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    }
+  }
+
+  window.addEventListener("load", function () { setTimeout(run, 60); });
+})();
+</script>
+</body>
+</html>

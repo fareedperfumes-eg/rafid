@@ -1,0 +1,147 @@
+[
+ {
+  "wait": 900
+ },
+ {
+  "label": "probe",
+  "eval": "(window.__EXAM_PROBE={},1)"
+ },
+ {
+  "label": "start ch:cl-seepage",
+  "click": "[data-start=\"ch:cl-seepage\"]",
+  "timeout": 15000
+ },
+ {
+  "wait": 800
+ },
+ {
+  "label": "paper",
+  "eval": "({cards:document.querySelectorAll('.ex-q').length, essay:document.querySelectorAll('.ex-rub').length, kinds:Array.from(document.querySelectorAll('.ex-q .ex-q-meta span:last-child')).map(s=>s.textContent)})"
+ },
+ {
+  "label": "answer choice cards (real clicks)",
+  "clickAll": ".ex-q .ex-opts li:first-child > label",
+  "max": 14,
+  "gap": 60
+ },
+ {
+  "label": "type the essay",
+  "type": {
+   "sel": ".ex-rub",
+   "text": "قبل أي تصرف: أقرأ المناسيب، وأحسب التدرج الهيدروليكي، ثم أتحقق من معامل الأمان ضد الانتفاخ."
+  }
+ },
+ {
+  "label": "count",
+  "eval": "({count:(document.getElementById('exCount')||{}).textContent, probe:window.__EXAM_PROBE})"
+ },
+ {
+  "label": "submit",
+  "click": "#exSubmit",
+  "timeout": 15000
+ },
+ {
+  "wait": 400
+ },
+ {
+  "label": "inline ask",
+  "eval": "({ask:!!document.getElementById('exAsk'), hidden:(document.getElementById('exAsk')||{}).hidden, text:(document.querySelector('#exAsk p')||{}).textContent})"
+ },
+ {
+  "shot": "/tmp/cur/shots2/walk-ask.png"
+ },
+ {
+  "label": "answer the ask (real click)",
+  "click": "[data-ask=\"yes\"]",
+  "timeout": 15000
+ },
+ {
+  "wait": 700
+ },
+ {
+  "label": "result",
+  "eval": "({pending:(document.querySelector('.ex-pending')||{}).textContent, chip:(document.querySelector('.ex-chip')||{}).textContent, body:(document.getElementById('main')||{}).textContent.slice(0,260), review:!!document.querySelector('[data-review]')})"
+ },
+ {
+  "shot": "/tmp/cur/shots2/walk-pending.png"
+ },
+ {
+  "label": "open the queue",
+  "click": "[data-review]",
+  "timeout": 15000
+ },
+ {
+  "wait": 500
+ },
+ {
+  "label": "review page",
+  "eval": "({cards:document.querySelectorAll('.ex-mkcard').length, inputs:document.querySelectorAll('.ex-mkin').length, head:(document.querySelector('.ex-hint')||{}).textContent})"
+ },
+ {
+  "label": "mark 0",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 0,
+   "text": "1"
+  }
+ },
+ {
+  "label": "mark 1",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 1,
+   "text": "1"
+  }
+ },
+ {
+  "label": "mark 2",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 2,
+   "text": "1"
+  }
+ },
+ {
+  "label": "mark 3",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 3,
+   "text": "1"
+  }
+ },
+ {
+  "label": "mark 4",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 4,
+   "text": "1"
+  }
+ },
+ {
+  "label": "mark 5",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 5,
+   "text": "1"
+  }
+ },
+ {
+  "label": "values",
+  "eval": "Array.from(document.querySelectorAll('.ex-mkin')).map(i=>i.value)"
+ },
+ {
+  "label": "save marks",
+  "click": "[data-mksave]",
+  "timeout": 15000
+ },
+ {
+  "wait": 600
+ },
+ {
+  "label": "after save",
+  "eval": "({pct:(document.querySelector('.ex-pct')||{}).textContent, verdict:(document.querySelector('.ex-verdict')||{}).textContent, body:(document.getElementById('main')||{}).textContent.slice(0,220)})"
+ },
+ {
+  "shot": "/tmp/cur/shots2/walk-final.png"
+ }
+]

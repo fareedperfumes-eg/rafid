@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "name": "worked examples",
+      "tool": "rederive.py",
+      "saw":      {"json": "/tmp/audit/rederive-{v}.json", "field": "modelled"},
+      "expected": {"json": "/tmp/audit/rederive-{v}.json", "field": "examples_in_volume"},
+      "note": "example blocks in the volume"
+    },
+    {
+      "name": "figures (svg)",
+      "tool": "svgcheck.py",
+      "saw":      {"counter": "html_re", "pattern": "<svg"},
+      "expected": {"counter": "html_imgs"},
+      "note": "all figures, svg + png"
+    },
+    {
+      "name": "pages",
+      "tool": "pagecheck.py",
+      "saw":      {"json": "/tmp/build/{v}/pagecheck.json", "field": "pages"},
+      "expected": {"counter": "pdf_pages"},
+      "note": "pdfinfo"
+    },
+    {
+      "name": "toc entries",
+      "tool": "tocaudit.py",
+      "saw":      {"json": "/tmp/build/{v}/tocaudit.json", "field": "on_page"},
+      "expected": {"counter": "html_re", "pattern": "<li class=\"l[12]\""},
+      "note": "toc entries in html"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+Exam engine: written case parts go to review, and the generated data catches up
+
+A case part that carries no expected value was scored against undefined, so a
+right answer could never earn its marks, and those marks sat inside the automatic
+total. Four case items carry such a part (flvv110:d:34, dwtv212:d:35,
+gwvv109:d:36, cl-seepage:d:37). A part with no expected value now counts as
+written: a text box, its marks out of the automatic total, and one criterion in
+the manual review queue. The queue closes the attempt once every criterion has a
+mark.
+
+Paper selection keeps room for the written kinds: a paper of six or more reserves
+up to a quarter of its slots for the non-multiple-choice kinds, one per kind
+first, then the one-per-wording fill, then a seeded shuffle of the whole paper.
+
+Generated data, rebuilt with the repo's own commands:
+- data/exam-index.js and data/bank-index.js: 991 multiple choice and 3,938 open
+  items, up from 979 and 3,901. The shipped indexes were 12 questions and 37
+  items behind the chapter files.
+- data/tutor-index.js and data/tutor-meta.js: rebuilt from the same sources.
+- data/flash-cards.js: 5,752 cards, up from 5,686.
+
+node tools/build-exam-index.js --check and node tools/build-cards.js --check both
+exit 0 now; both exited 1 on main before this commit.
+
+tools/exam-engine-selftest.html is new: 27 assertions over the review queue, the
+split between automatic and pending marks, the mark caps and the paper mix.

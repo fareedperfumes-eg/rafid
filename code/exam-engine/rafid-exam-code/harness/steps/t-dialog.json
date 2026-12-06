@@ -1,0 +1,6 @@
+[{"wait":900},
+ {"label":"start","click":"[data-start=\"lv:C1\"]","timeout":15000},
+ {"wait":700},
+ {"label":"click submit (no dialog handler)","click":"#exSubmit","timeout":15000},
+ {"label":"next eval (hang?)","eval":"({alive:true})","timeout":6000},
+ {"label":"second click (hang?)","click":".ex-q .ex-opts li > label","timeout":6000}]

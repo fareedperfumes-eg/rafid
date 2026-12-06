@@ -1,0 +1,224 @@
+{
+ "examples_in_volume": 7,
+ "modelled": 7,
+ "matched": 20,
+ "differed": 0,
+ "rounding": 1,
+ "missing": 0,
+ "unmodelled": 0,
+ "notes": [
+  "1-2.diff: rounding carried from a rounded intermediate, computed 191.236 printed 190.9 (0.18%)"
+ ],
+ "rows": [
+  {
+   "eid": "1-1",
+   "law": "ETc = Kc·ET0 ؛ NIR = ETc − Pe ؛ Ig = NIR/ηf",
+   "src": "مرجع: FAO-56, 1998, المعادلة 56 — رقمها مؤكَّد باستشهاد منشور FAO آخر بها",
+   "inputs": "Pe=25، eff=75",
+   "computed": "492",
+   "printed": "491.9",
+   "answer": "ETc",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "ETc = Kc·ET0 ؛ NIR = ETc − Pe ؛ Ig = NIR/ηf",
+   "src": "مرجع: FAO-56, 1998, المعادلة 56 — رقمها مؤكَّد باستشهاد منشور FAO آخر بها",
+   "inputs": "Pe=25، eff=75",
+   "computed": "467",
+   "printed": "466.9",
+   "answer": "NIR",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "ETc = Kc·ET0 ؛ NIR = ETc − Pe ؛ Ig = NIR/ηf",
+   "src": "مرجع: FAO-56, 1998, المعادلة 56 — رقمها مؤكَّد باستشهاد منشور FAO آخر بها",
+   "inputs": "Pe=25، eff=75",
+   "computed": "622.667",
+   "printed": "622.5",
+   "answer": "field",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "ETc = Kc·ET0 ؛ NIR = ETc − Pe ؛ Ig = NIR/ηf",
+   "src": "مرجع: FAO-56, 1998, المعادلة 56 — رقمها مؤكَّد باستشهاد منشور FAO آخر بها",
+   "inputs": "Pe=25، eff=75",
+   "computed": "6226.67",
+   "printed": "6,225",
+   "answer": "vol_ha",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-2",
+   "law": "Eo = ηn·ηd·ηf ؛ Ig = NIR/Eo",
+   "src": "سلسلة الكفاءات في نظم الري السطحي — FAO و ICID، بلا رقم معادلة",
+   "inputs": "NIR=466.9، en=0.9، ed=0.85، ef=0.75",
+   "computed": "0.57375",
+   "printed": "0.574",
+   "answer": "Eo",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-2",
+   "law": "Eo = ηn·ηd·ηf ؛ Ig = NIR/Eo",
+   "src": "سلسلة الكفاءات في نظم الري السطحي — FAO و ICID، بلا رقم معادلة",
+   "inputs": "NIR=466.9، en=0.9، ed=0.85، ef=0.75",
+   "computed": "813.769",
+   "printed": "813.4",
+   "answer": "Ig",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-2",
+   "law": "Eo = ηn·ηd·ηf ؛ Ig = NIR/Eo",
+   "src": "سلسلة الكفاءات في نظم الري السطحي — FAO و ICID، بلا رقم معادلة",
+   "inputs": "NIR=466.9، en=0.9، ed=0.85، ef=0.75",
+   "computed": "191.236",
+   "printed": "190.9",
+   "answer": "diff",
+   "verdict": "تقريب"
+  },
+  {
+   "eid": "2-1",
+   "law": "V = d·10·A ؛ Q = Vg/(t·3600)",
+   "src": "mm على هكتار = 10 m³ — تعريف، وتحويل الزمن",
+   "inputs": "A=40، d=45، eff=0.75، t=12، bs=0.6، ds=0.35",
+   "computed": "18,000",
+   "printed": "18,000",
+   "answer": "V",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-1",
+   "law": "V = d·10·A ؛ Q = Vg/(t·3600)",
+   "src": "mm على هكتار = 10 m³ — تعريف، وتحويل الزمن",
+   "inputs": "A=40، d=45، eff=0.75، t=12، bs=0.6، ds=0.35",
+   "computed": "24,000",
+   "printed": "24,000",
+   "answer": "Vg",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-1",
+   "law": "V = d·10·A ؛ Q = Vg/(t·3600)",
+   "src": "mm على هكتار = 10 m³ — تعريف، وتحويل الزمن",
+   "inputs": "A=40، d=45، eff=0.75، t=12، bs=0.6، ds=0.35",
+   "computed": "0.555556",
+   "printed": "0.556",
+   "answer": "Q",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-1",
+   "law": "V = d·10·A ؛ Q = Vg/(t·3600)",
+   "src": "mm على هكتار = 10 m³ — تعريف، وتحويل الزمن",
+   "inputs": "A=40، d=45، eff=0.75، t=12، bs=0.6، ds=0.35",
+   "computed": "2.6455",
+   "printed": "2.65",
+   "answer": "vel",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-2",
+   "law": "Q = Vg/(t·3600) ؛ الفواقد ∝ V²",
+   "src": "مرجع: Darcy–Weisbach: hf ∝ V² في مقطع ثابت",
+   "inputs": "Vg=24000، t=8",
+   "computed": "0.833333",
+   "printed": "0.833",
+   "answer": "Q",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "I = q·1000/(Se·Sl)",
+   "src": "مرجع: Merriam and Keller, 1978 — معدل إضافة الرشاشات، بلا رقم معادلة",
+   "inputs": "s1=12، s2=18، q=1.2",
+   "computed": "5.55556",
+   "printed": "5.56",
+   "answer": "I",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-2",
+   "law": "CU = 100·[1 − Σ|di|/(n·mean)] ؛ DU = 100·(أدنى ربع)/mean ؛ Dg = dn/DU",
+   "src": "مرجع: Christiansen, 1942, لمعامل الانتظام؛ Merriam and Keller, 1978, لـ DU",
+   "inputs": "net=25",
+   "computed": "4.0625",
+   "printed": "4.062",
+   "answer": "mean",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-2",
+   "law": "CU = 100·[1 − Σ|di|/(n·mean)] ؛ DU = 100·(أدنى ربع)/mean ؛ Dg = dn/DU",
+   "src": "مرجع: Christiansen, 1942, لمعامل الانتظام؛ Merriam and Keller, 1978, لـ DU",
+   "inputs": "net=25",
+   "computed": "94.1538",
+   "printed": "94.2",
+   "answer": "CU",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-2",
+   "law": "CU = 100·[1 − Σ|di|/(n·mean)] ؛ DU = 100·(أدنى ربع)/mean ؛ Dg = dn/DU",
+   "src": "مرجع: Christiansen, 1942, لمعامل الانتظام؛ Merriam and Keller, 1978, لـ DU",
+   "inputs": "net=25",
+   "computed": "91.0769",
+   "printed": "91.1",
+   "answer": "DU",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-2",
+   "law": "CU = 100·[1 − Σ|di|/(n·mean)] ؛ DU = 100·(أدنى ربع)/mean ؛ Dg = dn/DU",
+   "src": "مرجع: Christiansen, 1942, لمعامل الانتظام؛ Merriam and Keller, 1978, لـ DU",
+   "inputs": "net=25",
+   "computed": "27.4493",
+   "printed": "27.4",
+   "answer": "Dg",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "I = q/(Se·Sl) ؛ N = 10⁴/(Se·Sl) ؛ القطاعات = Qحقل/Qمصدر",
+   "src": "هندسة شبكة التنقيط — Merriam and Keller, 1978",
+   "inputs": "q=4، s1=0.6، s2=0.8، area=2.4، src=60",
+   "computed": "8.33333",
+   "printed": "8.33",
+   "answer": "I",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "I = q/(Se·Sl) ؛ N = 10⁴/(Se·Sl) ؛ القطاعات = Qحقل/Qمصدر",
+   "src": "هندسة شبكة التنقيط — Merriam and Keller, 1978",
+   "inputs": "q=4، s1=0.6، s2=0.8، area=2.4، src=60",
+   "computed": "20833.3",
+   "printed": "20,833",
+   "answer": "N",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "I = q/(Se·Sl) ؛ N = 10⁴/(Se·Sl) ؛ القطاعات = Qحقل/Qمصدر",
+   "src": "هندسة شبكة التنقيط — Merriam and Keller, 1978",
+   "inputs": "q=4، s1=0.6، s2=0.8، area=2.4، src=60",
+   "computed": "200",
+   "printed": "200",
+   "answer": "Q_field",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "I = q/(Se·Sl) ؛ N = 10⁴/(Se·Sl) ؛ القطاعات = Qحقل/Qمصدر",
+   "src": "هندسة شبكة التنقيط — Merriam and Keller, 1978",
+   "inputs": "q=4، s1=0.6، s2=0.8، area=2.4، src=60",
+   "computed": "3.33333",
+   "printed": "3.33",
+   "answer": "sectors",
+   "verdict": "طابق"
+  }
+ ]
+}

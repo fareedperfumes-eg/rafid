@@ -1,0 +1,1045 @@
+[
+ {
+  "example": "v5/1-1",
+  "law": "temperature correction",
+  "law_text": "q*(1+k/100*dt)",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 1000.0,
+   "k": 3.0,
+   "dt": 2.0
+  },
+  "computed": 1060.0,
+  "printed": "1,060",
+  "status": "ok"
+ },
+ {
+  "example": "v5/1-2",
+  "law": "lost-production cost per cycle",
+  "law_text": "q/tr*(h/24)*price",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 100000.0,
+   "price": 0.7,
+   "h": 8.0,
+   "tr": 4.0
+  },
+  "computed": 5833.333333333332,
+  "printed": "5,833",
+  "status": "ok"
+ },
+ {
+  "example": "v5/1-3",
+  "law": "hydraulic power of the concentrate",
+  "law_text": "qb/86400*p*0.1",
+  "source": "P[MW] = Q[m3/s]*dP[bar]*0.1 (no eq. no.)",
+  "inputs": {
+   "qb": 122222.0,
+   "p": 60.0
+  },
+  "computed": 8.487638888888888,
+  "printed": "8.49",
+  "status": "ok"
+ },
+ {
+  "example": "v5/1-4",
+  "law": "flow-normalised dP (square law)",
+  "law_text": "dp*(qd/q)**2",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 1050.0,
+   "qd": 1000.0,
+   "dp": 1.35
+  },
+  "computed": 1.2244897959183674,
+  "printed": "1.22",
+  "status": "ok"
+ },
+ {
+  "example": "v5/1-5",
+  "law": "water lost to availability shortfall",
+  "law_text": "q*365*(a1-a2)/100",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 100000.0,
+   "a1": 92.0,
+   "a2": 88.0
+  },
+  "computed": 1460000.0,
+  "printed": "1,460,000",
+  "status": "ok"
+ },
+ {
+  "example": "v5/1-6",
+  "law": "daily energy penalty",
+  "law_text": "sec*price*q",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "sec": 0.75,
+   "price": 0.08,
+   "q": 100000.0
+  },
+  "computed": 6000.0,
+  "printed": "6,000",
+  "status": "ok"
+ },
+ {
+  "example": "v5/2-1",
+  "law": "concentration factor",
+  "law_text": "feed/(1-r/100)",
+  "source": "CF = 1/(1-r); RO mass balance, standard form (no eq. no.)",
+  "inputs": {
+   "feed": 42000.0,
+   "r": 45.0
+  },
+  "computed": 76363.63636363635,
+  "printed": "76,364",
+  "status": "ok"
+ },
+ {
+  "example": "v5/2-2",
+  "law": "LSI (Langelier)",
+  "law_text": "ph-((9.3+(log10(tds)-1)/10+(-13.12*log10(T+273.15)+34.55))-(log10(ca)-0.4+log10(alk)))",
+  "source": "LSI = pH - pHs; pHs = (9.3+A+B)-(C+D); Langelier 1936 / ASTM D3739 form",
+  "inputs": {
+   "tds": 42000.0,
+   "ca": 500.0,
+   "alk": 130.0,
+   "ph": 8.0,
+   "T": 25.0
+  },
+  "computed": 0.6651731831077274,
+  "printed": "0.67.",
+  "status": "ok"
+ },
+ {
+  "example": "v5/2-3",
+  "law": "recovery from silica limit",
+  "law_text": "(1-1/(lim/si))*100",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "si": 15.0,
+   "lim": 100.0
+  },
+  "computed": 85.0,
+  "printed": "85",
+  "status": "ok"
+ },
+ {
+  "example": "v5/2-4",
+  "law": "dP slope acceleration",
+  "law_text": "(d4-d3)/(d2-d1)",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "d1": 1.2,
+   "d2": 1.3,
+   "d3": 1.45,
+   "d4": 1.75
+  },
+  "computed": 2.999999999999998,
+  "printed": "3.0",
+  "status": "ok"
+ },
+ {
+  "example": "v5/2-5",
+  "law": "quadratic root of biofouling curve",
+  "law_text": "(-b+sqrt(b*b+4*a*c))/(2*a)",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {},
+  "computed": null,
+  "printed": null,
+  "status": "missing:a"
+ },
+ {
+  "example": "v5/2-6",
+  "law": "cycles per year from interval",
+  "law_text": "365/f",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "f": 195.0
+  },
+  "computed": 1.8717948717948718,
+  "printed": "1.87",
+  "status": "ok"
+ },
+ {
+  "example": "v5/2-7",
+  "law": "pressure rise from dP fraction",
+  "law_text": "p*fr/100",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "p": 62.0,
+   "fr": 15.0
+  },
+  "computed": 9.3,
+  "printed": "9.3",
+  "status": "ok"
+ },
+ {
+  "example": "v5/2-11",
+  "law": "feed saving between recoveries",
+  "law_text": "q/(r1/100)-q/(r2/100)",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 100000.0,
+   "r1": 45.0,
+   "r2": 55.0
+  },
+  "computed": 40404.040404040425,
+  "printed": "40,404",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-1",
+  "law": "cleaning loop volume",
+  "law_text": "(pi*(d/2)**2*L*1000+n*v)*w",
+  "source": "V = (pi*(d/2)^2*L*1000 + n*void)*N; geometry",
+  "inputs": {
+   "d": 0.2,
+   "L": 6.5,
+   "n": 6.0,
+   "v": 40.0,
+   "w": 30.0
+  },
+  "computed": 13326.105674500097,
+  "printed": "13,320",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-2",
+  "law": "direct cleaning cost",
+  "law_text": "v*chem+v*mul*wp+v*disp+lab",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "v": 15.3,
+   "chem": 1.8,
+   "mul": 2.0,
+   "wp": 0.5,
+   "disp": 0.9,
+   "lab": 400.0
+  },
+  "computed": 456.61,
+  "printed": "456.6",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-3",
+  "law": "annual cleaning cost",
+  "law_text": "c*f1*tr",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "c": 6290.0,
+   "f1": 17.0,
+   "tr": 4.0
+  },
+  "computed": 427720.0,
+  "printed": "427,720",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-4",
+  "law": "loop volume from element volume",
+  "law_text": "round(n*ev/1000)+pipe",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "n": 700.0,
+   "ev": 5.7,
+   "pipe": 1.5
+  },
+  "computed": 5.5,
+  "printed": "5.5",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-5",
+  "law": "active chemical mass from weight percent",
+  "law_text": "v*pct/100",
+  "source": "m = V*rho*wt% ; definition",
+  "inputs": {
+   "v": 5500.0,
+   "pct": 0.2
+  },
+  "computed": 11.0,
+  "printed": "11",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-6",
+  "law": "rinse water cost",
+  "law_text": "loop*mul*price",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "loop": 5.5,
+   "mul": 3.0,
+   "price": 0.713
+  },
+  "computed": 11.7645,
+  "printed": "11.8",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-7",
+  "law": "cleaning response",
+  "law_text": "(a-b)/(a-base)*100",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "a": 1.35,
+   "b": 1.22,
+   "base": 1.0
+  },
+  "computed": 37.14285714285717,
+  "printed": "37",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-8",
+  "law": "protocol full-cost comparison",
+  "law_text": "4*(6000+12+2000+23766)+(700/5)*600+prod*0.03*0.08",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "prod": 33580000.0
+  },
+  "computed": 291704.0,
+  "printed": "291,704",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-9",
+  "law": "energy saved per m3 improvement",
+  "law_text": "m*12*0.07",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "m": 83350.08
+  },
+  "computed": 70014.0672,
+  "printed": "70,014",
+  "status": "ok"
+ },
+ {
+  "example": "v5/3-10",
+  "law": "percent drop in inlet pressure",
+  "law_text": "(p1-p2)/p1*100",
+  "source": "(p1-p2)/p1*100 ; definition",
+  "inputs": {
+   "p1": 55.26,
+   "p2": 53.49
+  },
+  "computed": 3.203040173724206,
+  "printed": "3.2",
+  "status": "ok"
+ },
+ {
+  "example": "v5/4-1",
+  "law": "replacement rate",
+  "law_text": "rep/n*100",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "n": 1972.0,
+   "rep": 148.0
+  },
+  "computed": 7.505070993914807,
+  "printed": "7.5",
+  "status": "ok"
+ },
+ {
+  "example": "v5/4-2",
+  "law": "replacement cost at doubled rate",
+  "law_text": "ceil(n*pct/100)*price",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "n": 1972.0,
+   "pct": 15.0,
+   "price": 600.0
+  },
+  "computed": 177600.0,
+  "printed": "177,600",
+  "status": "ok"
+ },
+ {
+  "example": "v5/4-3",
+  "law": "full replacement cost",
+  "law_text": "n*price",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "n": 1976.0,
+   "price": 600.0
+  },
+  "computed": 1185600.0,
+  "printed": "1,185,600",
+  "status": "ok"
+ },
+ {
+  "example": "v5/4-4",
+  "law": "replacement rate and life",
+  "law_text": "rep/n*100",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "n": 700.0,
+   "rep": 100.0
+  },
+  "computed": 14.285714285714285,
+  "printed": "14.3",
+  "status": "ok"
+ },
+ {
+  "example": "v5/4-5",
+  "law": "annual purchase after reordering",
+  "law_text": "n/life-n/new",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "n": 700.0,
+   "life": 7.0,
+   "new": 9.0
+  },
+  "computed": 22.22222222222223,
+  "printed": "22",
+  "status": "ok"
+ },
+ {
+  "example": "v5/4-6",
+  "law": "reused element price",
+  "law_text": "price/ratio",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "price": 600.0,
+   "ratio": 10.0
+  },
+  "computed": 60.0,
+  "printed": "60",
+  "status": "ok"
+ },
+ {
+  "example": "v5/4-8",
+  "law": "cumulative energy saving in years of output",
+  "law_text": "en/ann",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "en": 2268052.14,
+   "ann": 1000201.0
+  },
+  "computed": 2.2675963531330203,
+  "printed": "2.27",
+  "status": "ok"
+ },
+ {
+  "example": "v5/4-9",
+  "law": "power saved by lower stage pressure",
+  "law_text": "q*(p1-p2)/36",
+  "source": "P[kW] = Q[m3/h]*dP[bar]/36 (no eq. no.)",
+  "inputs": {
+   "p1": 64.0,
+   "p2": 61.5,
+   "q": 3000.0
+  },
+  "computed": 208.33333333333334,
+  "printed": "208",
+  "status": "ok"
+ },
+ {
+  "example": "v5/4-10",
+  "law": "annual energy cost of 0.07 kWh/m3",
+  "law_text": "d*q",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "d": 0.07,
+   "q": 33580000.0
+  },
+  "computed": 2350600.0,
+  "printed": "2,350,600",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-1",
+  "law": "specific energy without recovery",
+  "law_text": "p/(36*eff*r/100)+aux",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 100000.0,
+   "r": 45.0,
+   "p": 62.0,
+   "eff": 0.85,
+   "aux": 0.35
+  },
+  "computed": 4.852541757443718,
+  "printed": "4.85",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-2",
+  "law": "annual money value of saved energy",
+  "law_text": "sec*q*365*av/100*price/1e6",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "sec": 2.0,
+   "q": 100000.0,
+   "av": 92.0,
+   "price": 0.08
+  },
+  "computed": 5.3728,
+  "printed": "5.37",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-3",
+  "law": "power gap between efficiencies",
+  "law_text": "ph-0.92*base",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "ph": 8331.0,
+   "base": 8769.0
+  },
+  "computed": 263.5199999999995,
+  "printed": "264",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-4",
+  "law": "excess power from SEC rise",
+  "law_text": "d*q",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "d": 0.17,
+   "q": 4167.0
+  },
+  "computed": 708.3900000000001,
+  "printed": "708",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-5",
+  "law": "saving from energy recovery",
+  "law_text": "a-b",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "a": 4.97,
+   "b": 2.93
+  },
+  "computed": 2.0399999999999996,
+  "printed": "2.04",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-6",
+  "law": "payback of recovery device",
+  "law_text": "cost/save",
+  "source": "payback = CAPEX/annual saving ; definition",
+  "inputs": {
+   "cost": 2000000.0,
+   "save": 538560.0
+  },
+  "computed": 3.7136066547831255,
+  "printed": "3.7",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-7",
+  "law": "per-point efficiency loss",
+  "law_text": "(a-b)/15*7",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "a": 3.25,
+   "b": 2.93
+  },
+  "computed": 0.14933333333333326,
+  "printed": "0.15",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-8",
+  "law": "energy-recovery device efficiency",
+  "law_text": "(p3-p4)/(p1-p2)",
+  "source": "eff = (P_feed_out-P_feed_in)/(P_brine_in-P_brine_out) (no eq. no.)",
+  "inputs": {
+   "p1": 58.0,
+   "p2": 2.0,
+   "p3": 55.0,
+   "p4": 2.2
+  },
+  "computed": 0.9428571428571428,
+  "printed": "0.943",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-9",
+  "law": "recovery device capacity with reserve",
+  "law_text": "q*(1-r/100)*(1+res/100)",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 5000.0,
+   "r": 45.0,
+   "res": 10.0
+  },
+  "computed": 3025.0000000000005,
+  "printed": "3,025",
+  "status": "ok"
+ },
+ {
+  "example": "v5/5-10",
+  "law": "load share of two units",
+  "law_text": "qb/(2*cap)*100",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "qb": 1650.0,
+   "cap": 1000.0
+  },
+  "computed": 82.5,
+  "printed": "82.5",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-1",
+  "law": "high-pressure pump power",
+  "law_text": "q*p/(36*eff)",
+  "source": "P[kW] = Q[m3/h]*dP[bar]/36/eff; hydraulic power (no eq. no.)",
+  "inputs": {
+   "q": 9259.0,
+   "p": 62.0,
+   "eff": 0.85
+  },
+  "computed": 18760.065359477125,
+  "printed": "18,760",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-2",
+  "law": "pump power at higher pressure",
+  "law_text": "q*p/(36*eff)",
+  "source": "P[kW] = Q[m3/h]*dP[bar]/36/eff; hydraulic power (no eq. no.)",
+  "inputs": {
+   "q": 9259.0,
+   "p": 66.0,
+   "eff": 0.85
+  },
+  "computed": 19970.392156862745,
+  "printed": "19,970",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-3",
+  "law": "driving pressure at lower permeability",
+  "law_text": "ndp/(1-eff/100)",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "ndp": 24.0,
+   "eff": 15.0
+  },
+  "computed": 28.235294117647058,
+  "printed": "28.2",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-4",
+  "law": "SEC from power meter",
+  "law_text": "p/q",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "p": 12500.0,
+   "q": 4167.0
+  },
+  "computed": 2.999760019198464,
+  "printed": "3.00",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-5",
+  "law": "shaft power at pump efficiency",
+  "law_text": "q*p/36/eff",
+  "source": "P_shaft = Q*dP/36/eff (no eq. no.)",
+  "inputs": {
+   "q": 5000.0,
+   "p": 62.0,
+   "eff": 0.85
+  },
+  "computed": 10130.718954248367,
+  "printed": "10,131",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-6",
+  "law": "power lost in cartridge filters",
+  "law_text": "q*dp/36",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 5000.0,
+   "dp": 1.2
+  },
+  "computed": 166.66666666666666,
+  "printed": "166.7",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-7",
+  "law": "excess energy at 40% load",
+  "law_text": "q*d",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 1200000.0,
+   "d": 0.8
+  },
+  "computed": 960000.0,
+  "printed": "960,000",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-8",
+  "law": "daily energy saving between unit counts",
+  "law_text": "d*q",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "d": 0.22,
+   "q": 60000.0
+  },
+  "computed": 13200.0,
+  "printed": "13,200",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-9",
+  "law": "storage tank for peak shaving",
+  "law_text": "8*(peak-q/24)",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 100000.0,
+   "peak": 6000.0
+  },
+  "computed": 14666.666666666664,
+  "printed": "14,664",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-10",
+  "law": "combined instrument uncertainty",
+  "law_text": "sqrt(e1*e1+e2*e2)",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "e1": 1.5,
+   "e2": 2.0
+  },
+  "computed": 2.5,
+  "printed": "2.5",
+  "status": "ok"
+ },
+ {
+  "example": "v5/6-11",
+  "law": "auxiliary share of SEC",
+  "law_text": "aux/tot*100",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "aux": 0.28,
+   "tot": 3.13
+  },
+  "computed": 8.945686900958467,
+  "printed": "8.9",
+  "status": "ok"
+ },
+ {
+  "example": "v5/7-1",
+  "law": "LCOW from CRF",
+  "law_text": "(unit*q*crf)/(q*365*0.92)+sec*price+om",
+  "source": "LCOW = CAPEX*CRF/annual production + energy + O&M (no eq. no.)",
+  "inputs": {
+   "unit": 1200.0,
+   "q": 100000.0,
+   "crf": 0.0937,
+   "sec": 2.85,
+   "price": 0.08,
+   "om": 0.15
+  },
+  "computed": 0.7128421679571174,
+  "printed": "0.713",
+  "status": "ok"
+ },
+ {
+  "example": "v5/7-2",
+  "law": "LCOW after tariff rise",
+  "law_text": "ann/prod+sec*price+om",
+  "source": "LCOW = CAPEX*CRF/annual production + energy + O&M (no eq. no.)",
+  "inputs": {
+   "ann": 11.24,
+   "prod": 33.58,
+   "sec": 2.85,
+   "price": 0.12,
+   "om": 0.15
+  },
+  "computed": 0.826723049434187,
+  "printed": "0.827",
+  "status": "ok"
+ },
+ {
+  "example": "v5/7-3",
+  "law": "LCOW after financing cost rise",
+  "law_text": "ann/prod+sec*price+om",
+  "source": "LCOW = CAPEX*CRF/annual production + energy + O&M (no eq. no.)",
+  "inputs": {
+   "ann": 14.24,
+   "prod": 33.58,
+   "sec": 2.85,
+   "price": 0.08,
+   "om": 0.15
+  },
+  "computed": 0.8020619416319238,
+  "printed": "0.802",
+  "status": "ok"
+ },
+ {
+  "example": "v5/7-4",
+  "law": "capital component at lower availability",
+  "law_text": "ann*1e6/prod",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "ann": 11.24,
+   "prod": 31025000.0
+  },
+  "computed": 0.3622884770346495,
+  "printed": "0.362",
+  "status": "ok"
+ },
+ {
+  "example": "v5/7-6",
+  "law": "availability penalty",
+  "law_text": "short*pen",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "short": 1095000.0,
+   "pen": 0.02
+  },
+  "computed": 21900.0,
+  "printed": "21,900",
+  "status": "ok"
+ },
+ {
+  "example": "v5/8-1",
+  "law": "LCOW of thermal option",
+  "law_text": "capex*crf/prod+aux*price+om",
+  "source": "LCOW = CAPEX*CRF/annual production + energy + O&M (no eq. no.)",
+  "inputs": {
+   "capex": 200.0,
+   "crf": 0.0937,
+   "prod": 33.58,
+   "aux": 0.5,
+   "price": 0.08,
+   "om": 0.18
+  },
+  "computed": 0.7780702799285291,
+  "printed": "0.778",
+  "status": "ok"
+ },
+ {
+  "example": "v5/8-2",
+  "law": "break-even energy price between RO and thermal",
+  "law_text": "(a+b)/d",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "a": 0.223,
+   "b": 0.03,
+   "d": 2.35
+  },
+  "computed": 0.1076595744680851,
+  "printed": "0.108",
+  "status": "ok"
+ },
+ {
+  "example": "v5/8-3",
+  "law": "blended cost of two technologies",
+  "law_text": "w1*ro+w2*th",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "ro": 0.713,
+   "th": 0.778,
+   "w1": 0.6,
+   "w2": 0.4
+  },
+  "computed": 0.739,
+  "printed": "0.739",
+  "status": "ok"
+ },
+ {
+  "example": "v5/9-1",
+  "law": "oxidation incident replacement cost",
+  "law_text": "ceil(n*pct/100)*price",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "n": 1972.0,
+   "pct": 8.0,
+   "price": 600.0
+  },
+  "computed": 94800.0,
+  "printed": "94,800",
+  "status": "ok"
+ },
+ {
+  "example": "v5/9-2",
+  "law": "monthly production shortfall",
+  "law_text": "committed-target",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "target": 2780000.0,
+   "committed": 2798333.0
+  },
+  "computed": 18333.0,
+  "printed": "18,333",
+  "status": "ok"
+ },
+ {
+  "example": "v4/1-1",
+  "law": "thermal energy per m3 from PR",
+  "law_text": "2326/pr",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 20000.0,
+   "pr": 9.0
+  },
+  "computed": 258.44444444444446,
+  "printed": "258",
+  "status": "ok"
+ },
+ {
+  "example": "v4/1-2",
+  "law": "LMTD",
+  "law_text": "(t1-t2)/ln(t1/t2)",
+  "source": "dT_lm = (dT1-dT2)/ln(dT1/dT2); standard heat-exchanger relation",
+  "inputs": {
+   "t1": 25.0,
+   "t2": 10.0
+  },
+  "computed": 16.37035001905937,
+  "printed": "16.4",
+  "status": "ok"
+ },
+ {
+  "example": "v4/2-1",
+  "law": "dilution ratio",
+  "law_text": "(cb-cm)/(cm-ca)",
+  "source": "S = (Cb-Cm)/(Cm-Ca); mixing mass balance at the outfall",
+  "inputs": {
+   "cb": 76000.0,
+   "cm": 44000.0,
+   "ca": 42000.0
+  },
+  "computed": 16.0,
+  "printed": "16",
+  "status": "ok"
+ },
+ {
+  "example": "v4/2-2",
+  "law": "salt mass from concentrate flow",
+  "law_text": "q*c",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 1000.0,
+   "c": 70.0
+  },
+  "computed": 70000.0,
+  "printed": "70,000",
+  "status": "ok"
+ },
+ {
+  "example": "v4/3-1",
+  "law": "annual capital charge",
+  "law_text": "q*unit",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 24000.0,
+   "unit": 1542.0
+  },
+  "computed": 37008000.0,
+  "printed": "37,008,000",
+  "status": "ok"
+ },
+ {
+  "example": "v4/3-2",
+  "law": "station daily energy",
+  "law_text": "q*sec",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 50000.0,
+   "sec": 3.5
+  },
+  "computed": 175000.0,
+  "printed": "175,000",
+  "status": "ok"
+ },
+ {
+  "example": "v4/3-3",
+  "law": "SEC at design point with recovery",
+  "law_text": "(((q/(r/100)/86400*p*1e5/1e3)/eff)-(((q/(r/100)-q)/86400*(p-2)*1e5/1e3)*er)+aux)*24/q",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 5000.0,
+   "r": 40.0,
+   "p": 64.0,
+   "eff": 0.82,
+   "er": 0.85,
+   "aux": 120.0
+  },
+  "computed": 3.8002208672086724,
+  "printed": "3.80",
+  "status": "ok"
+ },
+ {
+  "example": "v4/3-4",
+  "law": "break-even days of energy penalty",
+  "law_text": "cost/pen",
+  "source": "days = cost/daily penalty ; definition",
+  "inputs": {
+   "cost": 3645.8,
+   "pen": 200.0
+  },
+  "computed": 18.229,
+  "printed": "18.2",
+  "status": "ok"
+ },
+ {
+  "example": "v4/4-2",
+  "law": "membrane area from flux",
+  "law_text": "floor(q*1000/24/1000)*1000/flux",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 10526.0,
+   "flux": 15.0
+  },
+  "computed": 29200.0,
+  "printed": "29,200",
+  "status": "ok"
+ },
+ {
+  "example": "v4/4-3",
+  "law": "feed salt mass",
+  "law_text": "q*tds",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "q": 973.0,
+   "tds": 42.0
+  },
+  "computed": 40866.0,
+  "printed": "40,866",
+  "status": "ok"
+ },
+ {
+  "example": "v4/4-4",
+  "law": "high-pressure pump power",
+  "law_text": "q*p/(36*eff)",
+  "source": "P[kW] = Q[m3/h]*dP[bar]/36/eff; hydraulic power (no eq. no.)",
+  "inputs": {
+   "q": 973.0,
+   "p": 62.0,
+   "eff": 0.85
+  },
+  "computed": 1971.4379084967322,
+  "printed": "1,971",
+  "status": "ok"
+ },
+ {
+  "example": "v4/4-5",
+  "law": "energy cost per m3",
+  "law_text": "sec*price",
+  "source": "relation defined in this book; no published equation number",
+  "inputs": {
+   "sec": 2.5,
+   "price": 0.08
+  },
+  "computed": 0.2,
+  "printed": "0.20",
+  "status": "ok"
+ }
+]

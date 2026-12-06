@@ -1,0 +1,9 @@
+[
+ {"wait": 900},
+ {"label":"probe on", "eval":"(window.__EXAM_PROBE={}, Object.keys(window.__EXAM_PROBE).length)"},
+ {"label":"click practice", "click":"[data-practice], #exPractice, button[data-drill]"},
+ {"wait": 800},
+ {"label":"practice state", "eval":"({mode: (window.ExamEngine&&1), cards: document.querySelectorAll('.ex-q').length, check: document.querySelectorAll('[data-check]').length, probe: window.__EXAM_PROBE})"},
+ {"label":"click first option", "click":".ex-q .ex-opts label", "timeout": 12000},
+ {"label":"after", "eval":"({count: (document.getElementById('exCount')||{}).textContent, probe: window.__EXAM_PROBE})", "timeout": 8000}
+]

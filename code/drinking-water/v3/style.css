@@ -1,0 +1,158 @@
+@page{size:A4;margin:21mm 17mm 20mm 17mm;
+ @top-center{content:string(chhead) " · V1";font-family:"Noto Sans Arabic";font-size:7.8pt;color:#52717a;border-bottom:.5pt solid #b7ccd1;padding-bottom:1.5mm;width:100%}
+ @bottom-center{content:counter(page);font-family:"Liberation Sans";font-size:9pt;color:#0b3a4a}
+ @bottom-left{content:"WTE-V1";font-family:"Liberation Sans";font-size:7.5pt;color:#7a929a}}
+@page:first{margin:0;@top-center{content:none;border:none}@bottom-center{content:none}@bottom-left{content:none}}
+@page frontpage{@top-center{content:"الموسوعة الهندسية لمعالجة مياه الشرب · V1";font-family:"Noto Sans Arabic";font-size:7.8pt;color:#52717a;border-bottom:.5pt solid #b7ccd1;padding-bottom:1.5mm;width:100%}}
+html{font-family:"Noto Sans Arabic","Liberation Sans";font-size:10pt;line-height:1.85;color:#17262b}
+body{margin:0}
+bdi{unicode-bidi:isolate}
+h1,h2,h3{font-family:"Noto Kufi Arabic","Noto Sans Arabic";color:#0b3a4a;margin:0}
+h2{font-size:13pt;margin:7mm 0 3mm;padding-bottom:1.5mm;border-bottom:1.2pt solid #1b8a9a;color:#0f5d6e;break-after:avoid}
+h3{font-size:11pt;margin:5mm 0 2mm;color:#17262b;break-after:avoid}
+h2 .sn{display:inline-block;background:#0f5d6e;color:#fff;font-family:"Liberation Sans";font-size:9pt;border-radius:1.5mm;padding:0 2mm;margin-left:2mm}
+section.chap{break-before:page}
+section.frontpage{page:frontpage;break-before:page}
+.chtag{display:inline-block;background:#0f5d6e;color:#fff;font-family:"Noto Kufi Arabic";font-size:11pt;padding:1mm 5mm;border-radius:1.5mm;margin-bottom:3mm}
+h1.chtitle{font-size:21pt;line-height:1.5;string-set:chhead content();border-bottom:2.5pt solid #1b8a9a;padding-bottom:3mm;margin-bottom:2mm}
+.chen{font-family:"Liberation Sans";color:#52717a;font-size:11pt;text-align:right;margin-bottom:6mm}
+p{margin:0 0 2.8mm;text-align:justify}
+ul,ol{margin:0 0 3mm;padding-right:7mm;padding-left:0}li{margin-bottom:1.2mm}
+.src{font-family:"Liberation Sans";font-size:7pt;color:#0f5d6e;background:#e1eef1;border-radius:1mm;padding:0 1mm}
+.m{font-family:"DejaVu Serif","Liberation Serif";font-size:10pt;font-style:italic}
+.calc{font-family:"DejaVu Serif","Liberation Serif";font-size:10pt;text-align:left;margin:1mm 0 1mm 4mm;color:#102b33}
+table{width:100%;border-collapse:collapse;margin:1mm 0 4mm;font-size:8.8pt;line-height:1.6}
+tr{break-inside:avoid}
+th{background:#0f5d6e;color:#fff;font-weight:700;padding:1.3mm 1.8mm;text-align:right}
+td{border-bottom:.5pt solid #c8d8dc;padding:1.1mm 1.8mm;vertical-align:top}
+tr:nth-child(even) td{background:#f3f8f9}
+.tcap{font-size:9pt;margin:3mm 0 1mm;color:#0b3a4a;break-after:avoid}
+.box{border-right:3pt solid #1b8a9a;background:#eef6f8;padding:2.2mm 4mm;margin:3mm 0;border-radius:1.5mm;font-size:9.5pt;line-height:1.75}
+.box p{margin-bottom:1.8mm;text-align:right}
+.bh{font-family:"Noto Kufi Arabic";font-weight:700;font-size:9.5pt;margin-bottom:1mm;color:#0b3a4a}
+.b-warn{border-right-color:#c2410c;background:#fdf1e8}.b-warn .bh{color:#9a3412}
+.b-mistake{border-right-color:#b45309;background:#fdf6e3}
+.b-health{border-right-color:#be123c;background:#fdeef1}.b-health .bh{color:#9f1239}
+.b-site{border-right-color:#4d7c0f;background:#f1f8e6}
+.b-ex{border-right-color:#0f5d6e;background:#fff;border:.8pt solid #9cc4cc;border-right:3pt solid #0f5d6e}
+.b-eq{border-right-color:#6d28d9;background:#f5f0fd}
+.b-q{border-right-color:#475569;background:#f1f5f9}
+.b-egypt{border-right-color:#b45309;background:#fffbeb}
+.b-research{border-right-color:#0e7490;background:#ecfeff}
+.b-case{border-right-color:#0b3a4a;background:#e6eef1;border:.8pt solid #8fb0b8;border-right:4pt solid #0b3a4a}
+.rf{margin-bottom:1.5mm;font-size:9pt;line-height:1.65}
+.bl{margin:0 3mm 1mm 0}
+.eqbox{border:.8pt solid #b9a5e8;border-radius:1.5mm;margin:3mm 0;background:#faf8ff;break-inside:avoid}
+.eqh{background:#ede7fb;padding:1.2mm 3mm;font-size:9.5pt}
+.nat{font-size:8pt;color:#5b3fb0;border:.5pt solid #b9a5e8;border-radius:1mm;padding:0 1.5mm;margin-right:2mm}
+.eqrow{display:flex;justify-content:space-between;align-items:center;padding:2mm 4mm}
+.expr{font-family:"DejaVu Serif","Liberation Serif";font-size:12pt;direction:ltr;flex:1;text-align:center}
+.eqn{font-family:"Liberation Sans";font-size:9pt;color:#5b3fb0}
+.eqt{padding:0 4mm 1.5mm;font-size:9pt}.eqt p{margin-bottom:1.2mm}
+.valid{color:#7a2d12}
+.fig{margin:4mm 0;break-inside:avoid;text-align:center}
+.fig svg{width:100%;height:auto;border:.6pt solid #cfdde0;border-radius:1.5mm;background:#fff}
+.fcap{font-size:8.8pt;margin-top:1.5mm;color:#17262b;text-align:center}.fsrc{color:#6b8790;font-size:8pt}
+.role{display:inline-block;font-size:7.8pt;border-radius:1mm;padding:0 2mm;margin:0 0 1mm;color:#fff}
+.rJ{background:#64748b}.rS{background:#4d7c0f}.rD{background:#0f5d6e}.rR{background:#6d28d9}.rX{background:#be123c}
+.qa li{margin-bottom:2mm}.ans{font-size:8.8pt;color:#33484f;background:#f3f8f9;padding:1mm 2mm;margin-top:.8mm;border-radius:1mm}
+.cover{height:297mm;background:#07303c;color:#fff;padding:26mm 20mm;position:relative;box-sizing:border-box}
+.cv-top{font-family:"Liberation Sans";letter-spacing:.3em;font-size:10pt;color:#7fd3df;margin-bottom:10mm}
+.cv-band{height:3mm;background:#2fb7c9;width:50mm;margin-bottom:10mm}
+.cv-vol{font-family:"Liberation Sans";font-size:64pt;font-weight:700;color:#2fb7c9;line-height:1;margin-bottom:4mm}
+.cover h1{font-size:25pt;line-height:1.55;color:#fff;margin-bottom:6mm}
+.cv-sub{font-size:12pt;color:#cfe8ec;line-height:1.9;margin-bottom:12mm}
+.cv-box{border:1pt solid #2fb7c9;padding:5mm 6mm;border-radius:2mm;margin-bottom:10mm;font-size:10.5pt;line-height:1.9}
+.cv-foot{position:absolute;bottom:18mm;right:20mm;left:20mm;font-size:9pt;color:#9bc7ce;border-top:.5pt solid #2b6573;padding-top:4mm}
+ol.toc{list-style:none;padding:0}ol.toc li{padding:.8mm 0;font-size:9.5pt;margin:0}
+ol.toc li.c{font-family:"Noto Kufi Arabic";font-size:10.5pt;margin-top:2mm;color:#0b3a4a}
+ol.toc li.s{padding-right:8mm;font-size:8.8pt;color:#33484f}
+ol.toc a{color:inherit;text-decoration:none}
+ol.toc a::after{content:leader('.') target-counter(attr(href),page);color:#52717a;font-family:"Liberation Sans"}
+.tt{font-size:16pt;font-family:"Noto Kufi Arabic";color:#0b3a4a;border-bottom:2pt solid #1b8a9a;padding-bottom:2mm;margin-bottom:4mm}
+.small{font-size:8.8pt;color:#3d555c}
+.srctab td,.srctab th{font-size:7.6pt;padding:.8mm 1.2mm}
+.ltr{direction:ltr;text-align:left;font-family:"Liberation Sans"}
+.st-v{color:#166534;font-weight:700}.st-p{color:#92400e;font-weight:700}.st-u{color:#9f1239;font-weight:700}
+/* ---- HTML figure kit ---- */
+.figbox{border:.6pt solid #cfdde0;border-radius:1.5mm;background:#fff;padding:3mm 3mm 2mm}
+.fcap-in{font-size:8.6pt;color:#52717a;text-align:center;margin-bottom:2.5mm}
+.frow{display:flex;flex-direction:row;justify-content:center;width:100%}
+.fcol{display:flex;flex-direction:column;align-items:center}
+.fb{flex:1 1 0;min-width:0;border:.9pt solid #1b8a9a;background:#e1eef1;border-radius:1.2mm;padding:1.6mm .8mm;text-align:center}
+.fa{display:block;font-size:8.6pt;font-weight:700;color:#0b3a4a;line-height:1.35}
+.fe{display:block;font-family:"Liberation Sans";font-size:6.4pt;color:#52717a;line-height:1.3}
+.fs{display:block;font-size:6.6pt;color:#3d555c}
+.fb-t{background:#c9e6ea;border-color:#0f5d6e}
+.fb-w{background:#fde9d9;border-color:#c2410c}
+.fb-g{background:#f1f8e6;border-color:#4d7c0f}
+.farr{font-family:"DejaVu Sans";font-size:11pt;color:#0f5d6e;line-height:1;padding:0 .3mm}
+.fband{background:#f3f8f9;border:.6pt solid #9cc4cc;border-radius:1.2mm;padding:1.4mm 2mm;margin-top:2.5mm;font-size:8.2pt;text-align:center;line-height:1.6}
+.fband-w{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.fnote{font-size:7.4pt;color:#6b8790;text-align:center;margin-top:2mm;line-height:1.5}
+.hbar-row{display:flex;align-items:center;gap:2mm;margin-bottom:1.6mm}
+.hbar-lab{flex:0 0 62mm;font-size:8pt;text-align:right;line-height:1.4}
+.hbar-track{flex:1;background:#eef4f6;border-radius:1mm;height:5.5mm;border:.5pt solid #d5e2e6}
+.hbar{height:100%;border-radius:1mm}
+.hbar-tag{flex:0 0 16mm;font-size:7pt;color:#52717a;text-align:left;font-family:"Liberation Sans"}
+.fgrid5{display:flex;flex-wrap:wrap;gap:1.5mm;justify-content:center}
+.fstep{flex:0 0 30mm;border:.7pt solid #9cc4cc;background:#f3f8f9;border-radius:1.2mm;padding:1.4mm;font-size:7.6pt;text-align:center;line-height:1.4}
+.fnum{display:inline-block;background:#0f5d6e;color:#fff;font-family:"Liberation Sans";font-size:6.8pt;border-radius:50%;width:3.6mm;height:3.6mm;line-height:3.6mm;margin-left:1mm}
+.srctab{table-layout:fixed;width:100%}
+.srctab td,.srctab th{overflow-wrap:anywhere;word-break:break-all;font-size:6.8pt;line-height:1.45;padding:.7mm .9mm}
+.srccard{border:.6pt solid #cfdde0;border-right:3pt solid #1b8a9a;border-radius:1.2mm;padding:1.6mm 2.5mm;margin-bottom:1.8mm;break-inside:avoid;font-size:7.8pt;line-height:1.5}
+.sc-h{display:flex;gap:2mm;align-items:baseline}
+.sc-id{font-family:"Liberation Sans";font-size:7.4pt;color:#fff;background:#0f5d6e;border-radius:1mm;padding:0 1.2mm;flex:0 0 auto}
+.sc-t{flex:1;font-weight:700;color:#0b3a4a;font-size:8.4pt}
+.sc-st{flex:0 0 auto;font-size:7.2pt}
+.sc-m{color:#3d555c;font-size:7.2pt}
+.sc-k{color:#52717a}
+.sc-sep{color:#b7ccd1}
+.sc-u{font-family:"Liberation Sans";font-size:6.6pt;color:#0f5d6e;word-break:break-all;margin:.4mm 0}
+/* ---- mind map ---- */
+.mm{background:#fbfdfd}
+.mm-c{background:#0f5d6e;color:#fff;border-radius:1.5mm;padding:1.6mm 3mm;text-align:center;font-weight:700;font-size:9pt;margin:0 auto 2.5mm;max-width:120mm}
+.mm-grid{display:grid;gap:1.8mm}
+.mm-b{border:.7pt solid #9cc4cc;border-radius:1.2mm;background:#f3f8f9;padding:1.4mm 2mm}
+.mm-t{font-weight:700;font-size:8pt;color:#0b3a4a;border-bottom:.5pt dashed #9cc4cc;padding-bottom:.6mm;margin-bottom:.8mm}
+.mm-s{font-size:7.4pt;color:#33484f;line-height:1.45}
+/* ---- mind map ---- */
+.mm{background:#fbfdfd}
+.mm-c{background:#0f5d6e;color:#fff;border-radius:1.5mm;padding:1.6mm 3mm;text-align:center;font-weight:700;font-size:9pt;margin:0 auto 2.5mm;max-width:120mm}
+.mm-grid{display:grid;gap:1.8mm}
+.mm-b{border:.7pt solid #9cc4cc;border-radius:1.2mm;background:#f3f8f9;padding:1.4mm 2mm}
+.mm-t{font-weight:700;font-size:8pt;color:#0b3a4a;border-bottom:.5pt dashed #9cc4cc;padding-bottom:.6mm;margin-bottom:.8mm}
+.mm-s{font-size:7.4pt;color:#33484f;line-height:1.45}
+.bibitem{margin-bottom:2.2mm;font-size:8.4pt;line-height:1.6;overflow-wrap:anywhere}
+.biburl{font-family:"Liberation Sans";font-size:6.8pt;color:#0f5d6e;word-break:break-all;margin-top:.3mm}
+ul{padding-right:6mm}
+.bibitem{direction:ltr;text-align:left;unicode-bidi:isolate}
+.bibwrap{text-align:left;direction:ltr;padding:0}
+.bibwrap ul{padding:0 0 0 5mm;margin:0}
+.bibwrap .bibitem{direction:ltr;text-align:left}
+.bibitem{list-style:none;margin:0 0 2.4mm;padding:0;border-bottom:.4pt solid #e3edef;padding-bottom:1.4mm}
+.bibar{font-size:8.4pt;color:#0b3a4a;line-height:1.5}
+.bibtit{font-size:8pt;color:#17262b;line-height:1.5;word-break:break-word}
+.bibwrap ul{padding:0;margin:0;list-style:none}
+.bibitem{list-style:none;margin:0 0 2.4mm;padding:0;border-bottom:.4pt solid #e3edef;padding-bottom:1.4mm}
+.bibar{font-size:8.4pt;color:#0b3a4a;line-height:1.5}
+.bibtit{font-size:8pt;color:#17262b;line-height:1.5;word-break:break-word}
+.bibwrap ul{padding:0;margin:0;list-style:none}
+.bibitem{unicode-bidi:normal;direction:rtl;text-align:right;overflow-wrap:anywhere}
+.bibtit{unicode-bidi:isolate;direction:ltr;text-align:left;max-width:100%;overflow-wrap:anywhere;word-break:break-word;font-size:7.8pt}
+.biburl{overflow-wrap:anywhere}
+.bibitem{unicode-bidi:normal;direction:rtl;text-align:right;overflow-wrap:anywhere}
+.bibtit{unicode-bidi:isolate;direction:ltr;text-align:left;max-width:100%;overflow-wrap:anywhere;word-break:break-word;font-size:7.8pt}
+.biburl{overflow-wrap:anywhere}
+.bibwrap{padding:0 6mm 0 0;box-sizing:border-box;width:100%}
+.bibwrap ul{width:100%}
+.bibtit{width:158mm;max-width:158mm}
+.biburl{width:158mm;max-width:158mm}
+.bibtit{width:158mm;max-width:158mm}
+.biburl{width:158mm;max-width:158mm}
+.figbox.mm{break-inside:avoid}
+.mm-b{min-height:12mm}
+.figbox.mm{break-inside:avoid}
+.mm-b{min-height:12mm}
+
+.h4blk{break-inside:avoid}

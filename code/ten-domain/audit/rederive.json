@@ -1,0 +1,224 @@
+{
+ "examples_in_volume": 32,
+ "modelled": 10,
+ "matched": 20,
+ "differed": 0,
+ "rounding": 1,
+ "missing": 0,
+ "unmodelled": 22,
+ "notes": [
+  "6-2.loss: rounding carried from a rounded intermediate, computed 0.175483 printed 0.174 (0.85%)"
+ ],
+ "rows": [
+  {
+   "eid": "1-1",
+   "law": "Q[m³/s] = V[MCM]·10⁶/(365.25×86400) ؛ النسبة = التصرف/المتوسط",
+   "src": "تعريف الوحدات وسنة 365.25 يوماً (لا معادلة مصدر)",
+   "inputs": "P=85، ET=68، dS=-3، A=1200",
+   "computed": "20",
+   "printed": "20",
+   "answer": "Q_mm",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "Q[m³/s] = V[MCM]·10⁶/(365.25×86400) ؛ النسبة = التصرف/المتوسط",
+   "src": "تعريف الوحدات وسنة 365.25 يوماً (لا معادلة مصدر)",
+   "inputs": "P=85، ET=68، dS=-3، A=1200",
+   "computed": "24",
+   "printed": "24",
+   "answer": "V_MCM",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "Q[m³/s] = V[MCM]·10⁶/(365.25×86400) ؛ النسبة = التصرف/المتوسط",
+   "src": "تعريف الوحدات وسنة 365.25 يوماً (لا معادلة مصدر)",
+   "inputs": "P=85، ET=68، dS=-3، A=1200",
+   "computed": "0.761035",
+   "printed": "0.761",
+   "answer": "Qavg",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "Q[m³/s] = V[MCM]·10⁶/(365.25×86400) ؛ النسبة = التصرف/المتوسط",
+   "src": "تعريف الوحدات وسنة 365.25 يوماً (لا معادلة مصدر)",
+   "inputs": "P=85، ET=68، dS=-3، A=1200",
+   "computed": "0.235294",
+   "printed": "0.235",
+   "answer": "ratio",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-1",
+   "law": "Re = V·D/ν ؛ hf = f·(L/D)·V²/(2g)",
+   "src": "مرجع: Colebrook, 1939, و Darcy–Weisbach — نص قياسي بلا رقم معادلة",
+   "inputs": "D=0.3، v=1.2، nu=8.93e-07، rho=997، sigma=0.072، r=0.1",
+   "computed": "403135",
+   "printed": "403,000",
+   "answer": "Re",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-1",
+   "law": "Re = V·D/ν ؛ hf = f·(L/D)·V²/(2g)",
+   "src": "مرجع: Colebrook, 1939, و Darcy–Weisbach — نص قياسي بلا رقم معادلة",
+   "inputs": "D=0.3، v=1.2، nu=8.93e-07، rho=997، sigma=0.072، r=0.1",
+   "computed": "0.147231",
+   "printed": "0.1472",
+   "answer": "h_cap",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "F = γ·h̄·A ؛ ycp = ȳ + I/(ȳ·A)",
+   "src": "ميكانيكا الموائع: الضغط الهيدروستاتيكي — نص قياسي بلا رقم معادلة",
+   "inputs": "b=2، h=3، rho=1000",
+   "computed": "88.29",
+   "printed": "88.3",
+   "answer": "F_kN",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "F = γ·h̄·A ؛ ycp = ȳ + I/(ȳ·A)",
+   "src": "ميكانيكا الموائع: الضغط الهيدروستاتيكي — نص قياسي بلا رقم معادلة",
+   "inputs": "b=2، h=3، rho=1000",
+   "computed": "2",
+   "printed": "2",
+   "answer": "ycp",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-2",
+   "law": "الغاطس = W/(γ·Aw) ؛ GM = BM − BG + …",
+   "src": "اتزان الأجسام الطافية — نص قياسي بلا رقم معادلة",
+   "inputs": "L=4، B=3، m=8000، KG=0.6، rho=997",
+   "computed": "0.668673",
+   "printed": "0.669",
+   "answer": "draft",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-2",
+   "law": "الغاطس = W/(γ·Aw) ؛ GM = BM − BG + …",
+   "src": "اتزان الأجسام الطافية — نص قياسي بلا رقم معادلة",
+   "inputs": "L=4، B=3، m=8000، KG=0.6، rho=997",
+   "computed": "0.855961",
+   "printed": "0.856",
+   "answer": "GM",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "Q = (1/n)·A·R^(2/3)·S^(1/2)",
+   "src": "مرجع: Chow, 1959, Open-Channel Hydraulics — Manning، بلا رقم معادلة",
+   "inputs": "z1=50، z2=20، L=800، D=0.25، f=0.02، K1=0.5، K2=1",
+   "computed": "2.99771",
+   "printed": "2.998",
+   "answer": "V",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "Q = (1/n)·A·R^(2/3)·S^(1/2)",
+   "src": "مرجع: Chow, 1959, Open-Channel Hydraulics — Manning، بلا رقم معادلة",
+   "inputs": "z1=50، z2=20، L=800، D=0.25، f=0.02، K1=0.5، K2=1",
+   "computed": "0.14715",
+   "printed": "0.1471",
+   "answer": "Q",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-2",
+   "law": "P = ρ·g·Q·H/η",
+   "src": "تعريف القدرة الهيدروليكية والقدرة على عمود المضخة",
+   "inputs": "Q=0.05، H=40، eta=70",
+   "computed": "19,620",
+   "printed": "19,620",
+   "answer": "P_hyd_W",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-2",
+   "law": "P = ρ·g·Q·H/η",
+   "src": "تعريف القدرة الهيدروليكية والقدرة على عمود المضخة",
+   "inputs": "Q=0.05، H=40، eta=70",
+   "computed": "28.0286",
+   "printed": "28",
+   "answer": "P_shaft_kW",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "5-1",
+   "law": "f = 0.25/[log10(ε/(3.7D) + 5.74/Re^0.9)]²",
+   "src": "مرجع: Swamee and Jain, 1976, J. Hydraul. Div. ASCE — بلا رقم معادلة",
+   "inputs": "D=0.3، v=1.2، nu=8.93e-07، eps=0.15",
+   "computed": "0.0179844",
+   "printed": "0.01798",
+   "answer": "f_SJ",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "5-1",
+   "law": "f = 0.25/[log10(ε/(3.7D) + 5.74/Re^0.9)]²",
+   "src": "مرجع: Swamee and Jain, 1976, J. Hydraul. Div. ASCE — بلا رقم معادلة",
+   "inputs": "D=0.3، v=1.2، nu=8.93e-07، eps=0.15",
+   "computed": "4.37117",
+   "printed": "4.37",
+   "answer": "hf_per_km",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "6-1",
+   "law": "Manning بالحل التكراري للعمق الطبيعي",
+   "src": "مرجع: Chow, 1959, Open-Channel Hydraulics — Manning، بلا رقم معادلة",
+   "inputs": "b=5، z=1.5، n=0.022، S=0.0002، Q=10",
+   "computed": "1.79084",
+   "printed": "1.791",
+   "answer": "y_normal",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "6-2",
+   "law": "y2/y1 = 0.5·(√(1 + 8·Fr1²) − 1)",
+   "src": "مرجع: Chow, 1959, Open-Channel Hydraulics — Belanger، بلا رقم معادلة",
+   "inputs": "b=5، z=1.5، y1=0.4، Q=10",
+   "computed": "1.15625",
+   "printed": "1.156",
+   "answer": "y2",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "6-2",
+   "law": "y2/y1 = 0.5·(√(1 + 8·Fr1²) − 1)",
+   "src": "مرجع: Chow, 1959, Open-Channel Hydraulics — Belanger، بلا رقم معادلة",
+   "inputs": "b=5، z=1.5، y1=0.4، Q=10",
+   "computed": "0.175483",
+   "printed": "0.174",
+   "answer": "loss",
+   "verdict": "تقريب"
+  },
+  {
+   "eid": "7-1",
+   "law": "Q = (2/3)·Cd·√(2g)·b·H^(3/2)",
+   "src": "مرجع: Bos, 1989, Discharge Measurement Structures; ISO 1438 — صيغة الهدار الحاد",
+   "inputs": "b=3، H=0.35، Cd=0.62، B=4، y=0.9",
+   "computed": "1.1373",
+   "printed": "1.137",
+   "answer": "Q0",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "7-1",
+   "law": "Q = (2/3)·Cd·√(2g)·b·H^(3/2)",
+   "src": "مرجع: Bos, 1989, Discharge Measurement Structures; ISO 1438 — صيغة الهدار الحاد",
+   "inputs": "b=3، H=0.35، Cd=0.62، B=4، y=0.9",
+   "computed": "1.16218",
+   "printed": "1.162",
+   "answer": "Q_corr",
+   "verdict": "طابق"
+  }
+ ]
+}

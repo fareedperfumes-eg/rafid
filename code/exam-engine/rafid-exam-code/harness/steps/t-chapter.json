@@ -1,0 +1,8 @@
+[{"wait":900},
+ {"label":"probe","eval":"(window.__EXAM_PROBE={},1)"},
+ {"label":"start chapter","click":"[data-start^=\"ch:\"]","timeout":15000},
+ {"wait":600},
+ {"label":"cards","eval":"({cards:document.querySelectorAll('.ex-q').length})"},
+ {"label":"t0","eval":"Date.now()"},
+ {"label":"click option","click":".ex-q .ex-opts label","timeout":15000},
+ {"label":"t1","eval":"({t:Date.now(), count:(document.getElementById('exCount')||{}).textContent, probe:window.__EXAM_PROBE})","timeout":8000}]

@@ -1,0 +1,146 @@
+{
+ "examples_in_volume": 5,
+ "modelled": 5,
+ "matched": 10,
+ "differed": 0,
+ "rounding": 3,
+ "missing": 0,
+ "unmodelled": 0,
+ "notes": [
+  "1-1.annual: rounding carried from a rounded intermediate, computed 6.15 printed 6.18 (0.49%)",
+  "3-1.q: rounding carried from a rounded intermediate, computed 4.28571e-05 printed 4.29e-05 (0.10%)",
+  "3-1.daily_total: rounding carried from a rounded intermediate, computed 740.571 printed 740 (0.08%)"
+ ],
+ "rows": [
+  {
+   "eid": "1-1",
+   "law": "صافي الشهر = وارد − طلب − تبخر ؛ السعة = أعلى تراكمي − أدنى تراكمي",
+   "src": "مرجع: Rippl, 1883 — منحنى الكتل التراكمي",
+   "inputs": "demand=1.5",
+   "computed": "8.51",
+   "printed": "8.5",
+   "answer": "storage",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "صافي الشهر = وارد − طلب − تبخر ؛ السعة = أعلى تراكمي − أدنى تراكمي",
+   "src": "مرجع: Rippl, 1883 — منحنى الكتل التراكمي",
+   "inputs": "demand=1.5",
+   "computed": "6.15",
+   "printed": "6.18",
+   "answer": "annual",
+   "verdict": "تقريب"
+  },
+  {
+   "eid": "2-1",
+   "law": "Q = C·L·H^(3/2) ⇒ L = Q/(C·H^1.5)",
+   "src": "مرجع: Bos, 1989 — صيغة المفيض، بلا رقم معادلة",
+   "inputs": "Q=250، C=2، H=2",
+   "computed": "44.1942",
+   "printed": "44.2",
+   "answer": "L",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-2",
+   "law": "Q = C·L·H^(3/2) ؛ النسبة = (H/H0)^1.5",
+   "src": "مرجع: Bos, 1989 — صيغة المفيض، بلا رقم معادلة",
+   "inputs": "L=44.2، C=2، H=2.2، H0=2",
+   "computed": "288.46",
+   "printed": "288.5",
+   "answer": "Q",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-2",
+   "law": "Q = C·L·H^(3/2) ؛ النسبة = (H/H0)^1.5",
+   "src": "مرجع: Bos, 1989 — صيغة المفيض، بلا رقم معادلة",
+   "inputs": "L=44.2، C=2، H=2.2، H0=2",
+   "computed": "1.15369",
+   "printed": "1.154",
+   "answer": "ratio",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "q = k·H·(Nf/Nd) ؛ Δh = H/Nd",
+   "src": "مرجع: Casagrande, 1937, و Cedergren, 1989 — شبكات السريان، بلا رقم معادلة",
+   "inputs": "H=8، Nf=5، Nd=14، L=200",
+   "computed": "4.28571e-05",
+   "printed": "4.29e-05",
+   "answer": "q",
+   "verdict": "تقريب"
+  },
+  {
+   "eid": "3-1",
+   "law": "q = k·H·(Nf/Nd) ؛ Δh = H/Nd",
+   "src": "مرجع: Casagrande, 1937, و Cedergren, 1989 — شبكات السريان، بلا رقم معادلة",
+   "inputs": "H=8، Nf=5، Nd=14، L=200",
+   "computed": "3.70286",
+   "printed": "3.7",
+   "answer": "daily_per_m",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "q = k·H·(Nf/Nd) ؛ Δh = H/Nd",
+   "src": "مرجع: Casagrande, 1937, و Cedergren, 1989 — شبكات السريان، بلا رقم معادلة",
+   "inputs": "H=8، Nf=5، Nd=14، L=200",
+   "computed": "0.571429",
+   "printed": "0.571",
+   "answer": "dh",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "q = k·H·(Nf/Nd) ؛ Δh = H/Nd",
+   "src": "مرجع: Casagrande, 1937, و Cedergren, 1989 — شبكات السريان، بلا رقم معادلة",
+   "inputs": "H=8، Nf=5، Nd=14، L=200",
+   "computed": "740.571",
+   "printed": "740",
+   "answer": "daily_total",
+   "verdict": "تقريب"
+  },
+  {
+   "eid": "4-1",
+   "law": "FS = tanφ/tanβ ؛ مشبع: FS = (γ′/γsat)·FSجاف",
+   "src": "مرجع: Taylor, 1937 — المنحدر اللانهائي، بلا رقم معادلة",
+   "inputs": "beta=18، phi=30، gsat=20، gw=9.81",
+   "computed": "1.7769",
+   "printed": "1.78",
+   "answer": "FS_dry",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "FS = tanφ/tanβ ؛ مشبع: FS = (γ′/γsat)·FSجاف",
+   "src": "مرجع: Taylor, 1937 — المنحدر اللانهائي، بلا رقم معادلة",
+   "inputs": "beta=18، phi=30، gsat=20، gw=9.81",
+   "computed": "10.19",
+   "printed": "10.19",
+   "answer": "gsub",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "FS = tanφ/tanβ ؛ مشبع: FS = (γ′/γsat)·FSجاف",
+   "src": "مرجع: Taylor, 1937 — المنحدر اللانهائي، بلا رقم معادلة",
+   "inputs": "beta=18، phi=30، gsat=20، gw=9.81",
+   "computed": "0.905331",
+   "printed": "0.91",
+   "answer": "FS_sat",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "FS = tanφ/tanβ ؛ مشبع: FS = (γ′/γsat)·FSجاف",
+   "src": "مرجع: Taylor, 1937 — المنحدر اللانهائي، بلا رقم معادلة",
+   "inputs": "beta=18، phi=30، gsat=20، gw=9.81",
+   "computed": "12.75",
+   "printed": "12.7",
+   "answer": "beta_130",
+   "verdict": "طابق"
+  }
+ ]
+}

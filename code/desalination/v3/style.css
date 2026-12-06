@@ -1,0 +1,107 @@
+@page { size: A4; margin: 22mm 19mm 22mm 19mm;
+  @top-right { content: "الموسوعة الهندسية الشاملة لتحلية مياه البحر ومحطات إنتاج مياه الشرب"; font-family: 'Noto Kufi Arabic','Noto Sans'; font-size: 7.5pt; color: #5F6B73; border-bottom: .5pt solid #C9D3D8; padding-bottom: 2mm; width: 100%; text-align: right; direction: rtl; }
+  @top-left { content: "المجلد الثالث"; font-family: 'Noto Kufi Arabic','Noto Sans'; font-size: 7.5pt; color: #1D7A8C; border-bottom: .5pt solid #C9D3D8; padding-bottom: 2mm; direction: rtl; }
+  @bottom-center { content: counter(page); font-family: 'Noto Sans'; font-size: 9pt; color: #0B3C5D; font-weight: 700; }
+}
+@page cover { margin: 0; @top-right { content: none; border: none } @top-left { content: none; border: none } @bottom-center { content: none } }
+@page plain { @top-right { content: none; border: none } @top-left { content: none; border: none } }
+
+html { direction: rtl; }
+body { margin: 0; font-family: 'Noto Sans','Noto Naskh Arabic','DejaVu Sans',sans-serif; font-size: 11.2pt; line-height: 1.95; color: #1B2A34; text-align: justify; text-justify: inter-word; orphans: 3; widows: 3; font-feature-settings: "liga" 1; }
+bdi.en { font-family: 'Noto Sans','DejaVu Sans',sans-serif; font-size: .86em; color: #0B3C5D; direction: ltr; unicode-bidi: isolate; letter-spacing: .1px; }
+a { color: inherit; text-decoration: none; }
+a.url { color: #1D5FA3; text-decoration: underline; word-break: break-all; font-family: 'Noto Sans'; font-size: 8.4pt; direction: ltr; unicode-bidi: isolate; }
+.cover { page: cover; width: 210mm; height: 297mm; page-break-after: always; overflow: hidden; }
+.cover svg { width: 210mm; height: 297mm; display: block; }
+.plainpage { page: plain; page-break-after: always; }
+
+/* chapter opener */
+section.chapter { page-break-before: always; }
+.chead { margin: 0 0 8mm 0; padding: 7mm 8mm 6mm 8mm; background: linear-gradient(100deg, #0B3C5D, #1D7A8C); color: #fff; border-radius: 3mm; page-break-after: avoid; }
+.chead .cnum { font-family: 'Noto Kufi Arabic'; font-size: 11pt; color: #F2D9A8; letter-spacing: .5px; font-weight: 600; }
+.chead h1 { font-family: 'Noto Kufi Arabic'; font-size: 24pt; line-height: 1.5; margin: 1mm 0 1mm 0; font-weight: 800; color: #fff; text-align: right; }
+.chead .cen { font-family: 'Noto Sans'; font-size: 9.5pt; color: #BFE3EC; text-align: left; letter-spacing: .4px; }
+h2 { font-family: 'Noto Kufi Arabic'; font-size: 15pt; color: #0B3C5D; line-height: 1.6; margin: 9mm 0 3mm 0; padding: 0 3mm 1.2mm 0; border-right: 4px solid #D9B26F; border-bottom: .6pt solid #C9D3D8; page-break-after: avoid; text-align: right; font-weight: 700; }
+h2 .hn { color: #1D7A8C; font-family: 'Noto Sans'; font-size: 11pt; margin-left: 3mm; font-weight: 700; display: inline-block; direction: ltr; }
+h3 { font-family: 'Noto Kufi Arabic'; font-size: 12pt; color: #1D7A8C; margin: 5mm 0 1.5mm 0; page-break-after: avoid; text-align: right; font-weight: 700; }
+p { margin: 0 0 2.6mm 0; }
+ul, ol { margin: 0 0 3mm 0; padding: 0 7mm 0 0; }
+li { margin-bottom: 1.2mm; }
+b { color: #0B3C5D; font-weight: 700; }
+
+/* callouts */
+.box { margin: 4.5mm 0; border-radius: 2.2mm; border: .8pt solid #C9D3D8; border-right-width: 3.2mm; background: #F7FAFB; page-break-inside: avoid; overflow: hidden; }
+.box .bh { font-family: 'Noto Kufi Arabic'; font-weight: 700; font-size: 10pt; padding: 1.4mm 4mm; color: #fff; text-align: right; }
+.box .bh .bt { font-weight: 500; opacity: .95; }
+.box .bb { padding: 2.6mm 4.5mm 1.2mm 4.5mm; font-size: 10.4pt; line-height: 1.9; }
+.box .bb p { margin-bottom: 2mm; }
+.box.info { border-color: #1D7A8C; } .box.info .bh { background: #1D7A8C; }
+.box.tip { border-color: #3E8E5A; background: #F3FAF5; } .box.tip .bh { background: #3E8E5A; }
+.box.eq { border-color: #0B3C5D; background: #F1F6FA; } .box.eq .bh { background: #0B3C5D; }
+.box.ex { border-color: #D9822B; background: #FFF9F0; } .box.ex .bh { background: #D9822B; }
+.box.warn { border-color: #B83A2E; background: #FDF4F3; } .box.warn .bh { background: #B83A2E; }
+.box.err { border-color: #8E5BA8; background: #FAF5FC; } .box.err .bh { background: #8E5BA8; }
+.box.q { border-color: #5F6B73; background: #F5F7F8; } .box.q .bh { background: #5F6B73; }
+.box.app { border-color: #2F7D8C; background: #F0FAFB; } .box.app .bh { background: #2F7D8C; }
+.box.obj { border-color: #D9B26F; background: #FFFBF1; } .box.obj .bh { background: #B58A3C; }
+.box.sum { border-color: #0B3C5D; background: #EEF4F8; } .box.sum .bh { background: #0B3C5D; }
+.box.rq { border-color: #1D7A8C; background: #F3FAFC; } .box.rq .bh { background: #1D7A8C; }
+.box.note { border-color: #8B96A0; } .box.note .bh { background: #8B96A0; }
+.box.res { border-color: #0F5B78; background: #EFF7FA; border-bottom: 2.4pt solid #8FD0DE; } .box.res .bh { background: #0F5B78; }
+.box.eg { border-color: #7B4B12; background: #FDF8F0; } .box.eg .bh { background: #7B4B12; }
+.box.sr { border-color: #0B3C5D; background: #F7FAFC; } .box.sr .bh { background: #0B3C5D; }
+.box.cm { border-color: #3B4C8C; background: #F6F7FC; } .box.cm .bh { background: #3B4C8C; }
+.srcid { font-family: "Noto Sans"; font-size: 6.6pt; color: #1D7A8C; vertical-align: super; }
+.ver-ok { color:#2E7D5B; font-weight:700 } .ver-part { color:#B8860B; font-weight:700 } .ver-no { color:#B03A2E; font-weight:700 }
+.box ul, .box ol { margin-bottom: 2mm; }
+.box.ex .bb, .box.eq .bb { font-size: 10.2pt; }
+
+/* equations */
+.eqrow { display: flex; align-items: center; margin: 3mm 0; page-break-inside: avoid; direction: ltr; background: #F5F8FA; border: .5pt solid #DCE5EA; border-radius: 1.5mm; padding: 1.5mm 3mm; }
+.eqn { flex: 1; text-align: center; font-family: 'Liberation Serif','Noto Serif','DejaVu Serif',serif; font-size: 13pt; line-height: 1.75; color: #0B3C5D; unicode-bidi: isolate; }
+.eqn i { font-style: italic; } .eqn sub, .eqn sup { font-size: .68em; line-height: 0; }
+.eqno { font-family: 'Noto Sans'; font-size: 9pt; color: #5F6B73; min-width: 14mm; text-align: right; }
+.box .eqrow { background: #fff; }
+.frac { display: inline-block; vertical-align: middle; text-align: center; }
+.frac > span { display: block; padding: 0 2px; } .frac > span:first-child { border-bottom: 1pt solid #0B3C5D; }
+
+/* figures and tables */
+figure { margin: 5mm 0; padding: 3mm 3mm 2mm 3mm; border: .6pt solid #DCE5EA; border-radius: 2mm; background: #fff; page-break-inside: avoid; text-align: center; }
+figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+figcaption { font-size: 9.6pt; line-height: 1.7; color: #1B2A34; text-align: right; margin-top: 2mm; border-top: .5pt solid #E3EAEE; padding-top: 1.5mm; }
+figcaption b { color: #1D7A8C; font-family: 'Noto Kufi Arabic'; font-size: 9.6pt; }
+.src { font-size: 8.4pt; color: #5F6B73; margin-top: .5mm; text-align: right; line-height: 1.6; }
+.tblwrap { margin: 5mm 0; page-break-inside: auto; }
+.tcap { font-size: 9.8pt; margin-bottom: 1.4mm; text-align: right; page-break-after: avoid; }
+.tcap b { color: #1D7A8C; font-family: 'Noto Kufi Arabic'; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.55; text-align: right; }
+th { background: #0B3C5D; color: #fff; font-family: 'Noto Kufi Arabic'; font-weight: 600; padding: 1.6mm 2mm; border: .5pt solid #0B3C5D; font-size: 8.8pt; vertical-align: middle; }
+th bdi.en { color: #fff; }
+td { padding: 1.4mm 2mm; border: .5pt solid #CFD9DE; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #F3F7F9; }
+tr { page-break-inside: avoid; }
+thead { display: table-header-group; }
+td bdi.en { font-size: .9em; }
+
+/* toc */
+.toc { margin-top: 3mm; }
+.trow { display: flex; align-items: baseline; direction: rtl; font-size: 10pt; line-height: 1.7; padding: .3mm 0; }
+.trow .tt { flex: 0 1 auto; }
+.trow .td { flex: 1; border-bottom: .6pt dotted #9FB0B8; margin: 0 2mm; transform: translateY(-1.2mm); }
+.trow .tp { flex: 0 0 9mm; text-align: left; font-family: 'Noto Sans'; color: #0B3C5D; font-weight: 600; direction: ltr; }
+.trow.l1 { font-family: 'Noto Kufi Arabic'; font-weight: 700; color: #0B3C5D; margin-top: 2.6mm; font-size: 10.6pt; }
+.trow.l2 { padding-right: 7mm; color: #2B3A44; font-size: 9.6pt; }
+.pagetitle { font-family: 'Noto Kufi Arabic'; font-size: 22pt; color: #0B3C5D; border-right: 5px solid #D9B26F; padding-right: 4mm; margin: 0 0 6mm 0; font-weight: 800; }
+.titlepage { text-align: center; padding-top: 55mm; }
+.titlepage .t1 { font-family: 'Noto Kufi Arabic'; font-size: 17pt; color: #1D7A8C; font-weight: 700; line-height: 1.8; }
+.titlepage .t2 { font-family: 'Noto Kufi Arabic'; font-size: 30pt; color: #0B3C5D; font-weight: 800; line-height: 1.7; margin: 10mm 0; }
+.titlepage .t3 { font-family: 'Noto Sans'; font-size: 13pt; color: #5F6B73; letter-spacing: 1px; direction: ltr; }
+.titlepage .rule { width: 60mm; height: 2px; background: #D9B26F; margin: 8mm auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 2mm; margin: 3mm 0; }
+.legend span { font-family: 'Noto Kufi Arabic'; color: #fff; font-size: 9pt; padding: 1mm 3mm; border-radius: 1.5mm; }
+ol.refs { font-size: 8.2pt; line-height: 1.45; padding: 0 0 0 6mm; margin: 0 0 2mm 0; text-align: left; direction: ltr; font-family: 'Noto Sans','Noto Naskh Arabic'; }
+ol.refs li { margin-bottom: 0.7mm; }
+.gl td:first-child { font-family: 'Noto Sans'; font-weight: 700; color: #0B3C5D; direction: ltr; text-align: left; width: 26%; }
+.small { font-size: 9.2pt; color: #5F6B73; }
+
+.nref { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }

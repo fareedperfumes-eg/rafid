@@ -1,0 +1,102 @@
+From 0a3fad7ca63584cd69b13992f365eb4575a9c355 Mon Sep 17 00:00:00 2001
+From: exam <exam@local>
+Date: Sun, 6 Dec 2026 05:26:58 +0200
+Subject: [PATCH] Load exam.css on the exam pages, and stop the buttons
+ promising a count
+
+The two pages never linked assets/css/exam.css, so the engine's own classes did
+nothing: the score block ran the percentage into the fraction ("2 / 15%13") and
+the verdict chip spilled out of its column. Both pages load the stylesheet now,
+and the result card lays out as designed (44px percentage over the fraction,
+the chip inside its own box).
+
+"Practise my mistakes" carried the number of wrong ids but opened the practice
+paper, which is a different count (unanswered questions join it). The button
+drops the number instead of promising one it cannot keep.
+
+The two stale assertions that failed on main are updated: practice marks the
+answer when the check button is pressed, not on the choice, and the kind filter
+is compared with the number of multiple-choice items in the index rather than
+with every item.
+---
+ assets/js/exam.js        | 2 +-
+ bank.html                | 1 +
+ exams.html               | 1 +
+ tools/bank-selftest.html | 4 +++-
+ tools/exam-selftest.html | 7 +++++--
+ 5 files changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/assets/js/exam.js b/assets/js/exam.js
+index a6c1515..afb9432 100644
+--- a/assets/js/exam.js
++++ b/assets/js/exam.js
+@@ -882,7 +882,7 @@
+     var actions = '<section class="section tight"><div class="wrap"><div class="ex-actions">' +
+       '<button class="btn" data-act="again">' + T("أعد الامتحان", "Retake the exam") + "</button>" +
+       (res.wrongIds.length ? '<button class="btn ghost" data-act="wrong">' +
+-        T("تدرّب على أخطائي", "Practise my mistakes") + " (" + ltr(res.wrongIds.length) + ")" + "</button>" : "") +
++        T("تدرّب على أخطائي", "Practise my mistakes") + "</button>" : "") +
+       (res.state === "pending" && res.recId
+         ? '<button class="btn" data-review="' + esc(res.recId) + '">' + T("صحّح الأجزاء المكتوبة", "Mark the written parts") + "</button>"
+         : "") +
+diff --git a/bank.html b/bank.html
+index cb1758c..a013382 100644
+--- a/bank.html
++++ b/bank.html
+@@ -7,6 +7,7 @@
+ <meta name="description" content="أسئلة حسب الموضوع والمستوى">
+ <meta name="color-scheme" content="light">
+ <link rel="stylesheet" href="assets/css/style.css">
++<link rel="stylesheet" href="assets/css/exam.css">
+ <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+ </head>
+ <body data-page="bank" data-nav="bank">
+diff --git a/exams.html b/exams.html
+index 33dce8b..67cf919 100644
+--- a/exams.html
++++ b/exams.html
+@@ -7,6 +7,7 @@
+ <meta name="description" content="اختبارات قصيرة وامتحانات تجريبية">
+ <meta name="color-scheme" content="light">
+ <link rel="stylesheet" href="assets/css/style.css">
++<link rel="stylesheet" href="assets/css/exam.css">
+ <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+ </head>
+ <body data-page="exams" data-nav="exams">
+diff --git a/tools/bank-selftest.html b/tools/bank-selftest.html
+index 2441857..402a1d2 100644
+--- a/tools/bank-selftest.html
++++ b/tools/bank-selftest.html
+@@ -75,7 +75,9 @@
+     /* filters travel in the URL */
+     var all = E.filtered({ q: "", kind: "", track: "", tag: "", topic: "", page: 1 });
+     var onlyMcq = E.filtered({ q: "", kind: "q", track: "", tag: "", topic: "", page: 1 });
+-    line(onlyMcq.length === window.EXAM_INDEX.items.length, "kind filter returns exactly the multiple-choice pool", onlyMcq.length);
++    var mcqTotal = window.EXAM_INDEX.items.filter(function (i) { return i.k === "q"; }).length;
++    line(onlyMcq.length === mcqTotal, "kind filter returns exactly the multiple-choice pool",
++      onlyMcq.length + " vs " + mcqTotal + " of " + window.EXAM_INDEX.items.length);
+     var oneChapter = E.filtered({ q: "", kind: "", track: "", tag: "", topic: "dsvv101", page: 1 });
+     line(oneChapter.length > 0 && oneChapter.every(function (i) { return i.t === "dsvv101"; }), "chapter filter is exact", oneChapter.length);
+ 
+diff --git a/tools/exam-selftest.html b/tools/exam-selftest.html
+index 0f0d26d..b0cd0dd 100644
+--- a/tools/exam-selftest.html
++++ b/tools/exam-selftest.html
+@@ -163,9 +163,12 @@
+ 
+     var pItems = E.session().items;
+     choose(0, pItems[0].a);
++    var check0 = $("#exq0 [data-check]");
++    line(check0 !== null, "practice offers a check button after a choice");
++    if (check0) click(check0);
+     var fb = $("#exq0 .q-fb");
+-    line(fb && fb.classList.contains("show") && fb.classList.contains("ok"), "practice marks the answer immediately");
+-    line($$("#exq0 input:checked").length === 1 && $$("#exq0 input")[0].disabled, "practice locks the question after answering");
++    line(fb && fb.classList.contains("show") && fb.classList.contains("ok"), "practice marks the answer when checked");
++    line($$("#exq0 input:checked").length === 1 && $$("#exq0 input")[0].disabled, "practice locks the question after checking");
+     var openCards = $$(".ex-q").filter(function (c) { return c.querySelector(".ex-answer"); });
+     if (openCards.length) {
+       var reveal = openCards[0].querySelector('[data-act="reveal"]');
+-- 
+2.34.1
+

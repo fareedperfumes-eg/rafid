@@ -1,0 +1,53 @@
+@part sr | سجل المصادر | Source Register
+[[box:obj]]
+سجل واحد لكل مصدر استُند إليه في هذا المجلد: نوعه، ومعرّفه الدائم، وما فُتح منه فعلًا، وحالته، وموضعه. الغرض أن يعيد قارئ غريب التحقق من أي رقم في دقائق، وأن يعرف قبل ذلك أي رقم يستحق التحقق.
+[[/box]]
+
+## كيف يُقرأ السجل
+
+- **مُتحقق**: فُتح النص الكامل وقُرئ الرقم أو الحكم منه.
+- **جزئي**: فُتحت الصفحة أو الملخص أو البيان، لا النص الكامل.
+- **غير مُتحقق**: ذُكر كقراءة موصى بها أو كمعيار أو كصفحة مورد، ولم يُفتح أصله، ولا يُنسب إليه رقم.
+
+[[table:sr4|سجل المصادر — المجلد الرابع||—]]
+| المعرّف | المرجع | النوع | المعرّف الدائم | ما فُتح | الحالة | الموضع |
+|---|---|---|---|---|---|---|
+| V4-SR-001 | <bdi>Water 10(3):305 (2018)</bdi> | ورقة محكّمة | <bdi>10.3390/w10030305</bdi> | النص الكامل | مُتحقق | ف1، ف10 |
+| V4-SR-002 | <bdi>Water 15(6):1225 (2023)</bdi> | ورقة محكّمة | <bdi>10.3390/w15061225</bdi> | النص الكامل | مُتحقق | ف1، ف10 |
+| V4-SR-003 | <bdi>Processes 8(7):794 (2020)</bdi> | ورقة محكّمة | <bdi>10.3390/pr8070794</bdi> | النص الكامل | مُتحقق | ف1، ف10 |
+| V4-SR-004 | <bdi>Membranes 11(10):753 (2021)</bdi> | مراجعة منهجية | <bdi>10.3390/membranes11100753</bdi> | النص الكامل | مُتحقق | ف2، ف10 |
+| V4-SR-005 | <bdi>Membranes 11(10):774 (2021)</bdi> | ورقة محكّمة | <bdi>10.3390/membranes11100774</bdi> | النص الكامل | مُتحقق | ف3، ف10 |
+| V4-SR-006 | <bdi>Processes 8(8):901 (2020)</bdi> | مراجعة محكّمة | <bdi>10.3390/pr8080901</bdi> | النص الكامل | مُتحقق | ف5، ف10 |
+| V4-SR-007 | <bdi>IJERPH 19(17):10599 (2022)</bdi> | مراجعة محكّمة | <bdi>10.3390/ijerph191710599</bdi> | النص الكامل | مُتحقق | ف5، ف10 |
+| V4-SR-009 | <bdi>ACWA Power / EWEC — Al Taweelah IWP</bdi> | بيان مشروع | <bdi>acwapower.com</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-010 | <bdi>IDE Technologies — Sorek</bdi> | ملف مشروع | <bdi>ide-tech.com</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-011 | <bdi>PUB Singapore — Tuas Desalination Plant</bdi> | بيان صحفي | <bdi>nas.gov.sg</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-012 | <bdi>SWA — Shuaiba-5</bdi> | بيان جهة | <bdi>swa.gov.sa</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-013 | <bdi>DuPont — Torrevieja SWRO case study</bdi> | ملف مورد | <bdi>dupont.com</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-014 | <bdi>Carlsbad Desalination Plant</bdi> | صفحة مشروع | <bdi>carlsbaddesal.com</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-015 | <bdi>SUEZ — Perth RO case study</bdi> | ملف مورد | <bdi>suezwaterhandbook.com</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-016 | <bdi>ECO Business Egypt — Ain Sokhna وSharm El-Sheikh</bdi> | صفحات مشروعات | <bdi>ecobusinessegypt.com</bdi> | الصفحتان | جزئي | ف3 |
+| V4-SR-017 | <bdi>Saudi Gazette — Ras Al-Khair</bdi> | خبر صحفي | <bdi>saudigazette.com.sa</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-018 | <bdi>Presidency of Egypt — El-Yosr Hurghada</bdi> | بيان جهة | <bdi>presidency.eg</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-028 | <bdi>DG Jones and Partners — SWRO Plant El Alamein</bdi> | ملف مشروع | <bdi>dgjonesworld.com</bdi> | الصفحة | جزئي | ف3 |
+| V4-SR-019 | <bdi>ASTM D4516-19</bdi> | معيار | <bdi>10.1520/D4516-19</bdi> | صفحة المعيار | جزئي | ف4 |
+| V4-SR-023 | <bdi>DuPont WAVE PRO Design Software</bdi> | أداة تصميم | <bdi>dupont.com/water/resources/wave-pro-design-software</bdi> | لم تُفتح | غير مُتحقق | ف4، ف5 |
+| V4-SR-035 | <bdi>Hydranautics (Nitto) IMSDesign Software</bdi> | أداة تصميم | <bdi>membranes.com/solutions/software</bdi> | لم تُفتح | غير مُتحقق | ف4 |
+| V4-SR-024 | <bdi>Ghaffour et al. (2013), Desalination 309</bdi> | مراجعة محكّمة | <bdi>10.1016/j.desal.2012.10.015</bdi> | لم تُفتح | غير مُتحقق | ف4 |
+| V4-SR-025 | <bdi>Jones et al. (2019), STOTEN 657</bdi> | ورقة محكّمة | <bdi>10.1016/j.scitotenv.2018.12.076</bdi> | لم تُفتح | غير مُتحقق | ف2 |
+| V4-SR-026 | <bdi>Lattemann &amp; Höpner (2008), Desalination 220</bdi> | ورقة محكّمة | <bdi>10.1016/j.desal.2007.03.009</bdi> | لم تُفتح | غير مُتحقق | ف2 |
+| V4-SR-027 | <bdi>Bleninger &amp; Jirka (2008), Desalination 221</bdi> | ورقة محكّمة | <bdi>10.1016/j.desal.2007.02.059</bdi> | لم تُفتح | غير مُتحقق | ف2 |
+| V4-SR-029 | El-Dessouky, H. T., Ettouney, H. M. (2002). Fundamentals of Salt Water Desalination. Elsevier. | سجل ببليوغرافي من قائمة الفصل | لا معرّف إضافي مفترض | بيانات من القائمة الأصلية فقط؛ لم يُتحقق من المحتوى | غير مُتحقق | ف1 |
+| V4-SR-030 | Khawaji, A. D., Kutubkhanah, I. K., Wie, J.-M. (2008). Advances in seawater desalination technologies. Desalination 221, 47-69. | سجل ببليوغرافي من قائمة الفصل | لا معرّف إضافي مفترض | بيانات من القائمة الأصلية فقط؛ لم يُتحقق من المحتوى | غير مُتحقق | ف1 |
+| V4-SR-031 | Al-Shammiri, M., Safar, M. (1999). Multi-effect distillation plants: state of the art. Desalination 126, 45-59. | سجل ببليوغرافي من قائمة الفصل | لا معرّف إضافي مفترض | بيانات من القائمة الأصلية فقط؛ لم يُتحقق من المحتوى | غير مُتحقق | ف1 |
+| V4-SR-032 | Elimelech, M., Phillip, W. A. (2011). The future of seawater desalination: energy, technology, and the environment. Science 333, 712-717. https://www.science.org/doi/10.1126/science.1200488 | سجل ببليوغرافي من قائمة الفصل | لا معرّف إضافي مفترض | بيانات من القائمة الأصلية فقط؛ لم يُتحقق من المحتوى | غير مُتحقق | ف5 |
+| V4-SR-033 | Voutchkov, N. (2013). Desalination Engineering: Operation and Maintenance. McGraw-Hill. | سجل ببليوغرافي من قائمة الفصل | لا معرّف إضافي مفترض | بيانات من القائمة الأصلية فقط؛ لم يُتحقق من المحتوى | غير مُتحقق | ف6 |
+[[/table]]
+
+العناوين الكاملة لكل مصدر في «المراجع الموصى بها» آخر المجلد؛ والسجل يعطي الاختصار والمعرّف الدائم ليُتحقق منه في سطر واحد.
+
+## ما يقوله الجدول
+
+ثمانية مصادر قُرئ نصها كاملًا (سبع أوراق محكّمة ووثيقة جهة واحدة)، وعشرة مصادر مشروعات فُتحت صفحاتها وتُستخدم لأرقام تعريفية فقط (الطاقة الإنتاجية وتاريخ التشغيل)، وتسعة مصادر لم تُفتح وتُذكر كقراءة موصى بها. النسبة هنا أفضل من المجلد الثالث، والسبب أن الهندسة الحرارية وإدارة المحلول المركّز لهما أدبيات مفتوحة أكثر من تشغيل المحطات.
+
+قاعدة النقل: لا رقم أداء تفصيلي من صفحة مشروع أو بيان صحفي. صفحات المشروعات تعطي الطاقة الإنتاجية والتشغيل والتقنية، ولا تعطي منحنيات أداء ولا معاملات أغشية؛ وما في الفصل الثالث من أداء تفصيلي مصدره ورقة غران كناريا وحدها.

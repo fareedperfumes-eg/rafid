@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>البحث | مورد</title>
+<meta name="description" content="بحث واحد على المنصة كلها: الدروس، بنك الأسئلة، المكتبة الهندسية، المشروعات، المسارات والمستويات، عربي وإنجليزي.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/search.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/plex-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body data-page="search" data-nav="search">
+<main id="main"></main>
+<script defer src="data/brand.js"></script>
+<script defer src="data/topic-status.js"></script>
+<script defer src="data/levels.js"></script>
+<script defer src="data/spine.js"></script>
+<script defer src="data/curriculum-a.js"></script>
+<script defer src="data/curriculum-b.js"></script>
+<script defer src="data/curriculum-units.js"></script>
+<script defer src="data/curriculum-gen.js"></script>
+<script defer src="data/references.js"></script>
+<script defer src="data/bundles.js"></script>
+<script defer src="data/library.js"></script>
+<script defer src="data/shelf.js"></script>
+<script defer src="data/series.js"></script>
+<script defer src="assets/js/core.js"></script>
+<script defer src="assets/js/mindmap.js"></script>
+<script defer src="assets/js/deck.js"></script>
+<script defer src="assets/js/opt-shuffle.js"></script>
+<script defer src="assets/js/pages.js"></script>
+<script defer src="assets/js/pages-topic.js"></script>
+<script defer src="assets/js/pages-refs.js"></script>
+<script defer src="assets/js/pages-learn.js"></script>
+<script defer src="assets/js/pages-site.js"></script>
+<script defer src="assets/js/spine.js"></script>
+<script defer src="assets/js/player.js"></script>
+<script defer src="data/search-terms.js"></script>
+<script>
+/* The unified index is 2 MB of JSON. It is fetched the first time the learner
+   reaches for the search box (or at once when the page opens with ?q=), and the
+   page stays usable until it lands: a state, never an empty screen. */
+(function () {
+  var started = false, waiting = [];
+  window.rafidEnsureSearchData = function (cb) {
+    if (window.SEARCH_UNIFIED) { if (cb) cb(); return; }
+    if (cb) waiting.push(cb);
+    if (started) return;
+    started = true;
+    var s = document.createElement("script");
+    s.src = "data/search-unified.js";
+    s.onload = function () {
+      var w = waiting; waiting = [];
+      for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e) {} }
+    };
+    s.onerror = function () {
+      var o = document.getElementById("srOut");
+      if (o) o.innerHTML = '<div class="sr-empty"><p>' +
+        (window.App && App.lang === "ar" ? "تعذّر تحميل فهرس البحث. حدّث الصفحة." : "The search index could not be loaded. Reload the page.") +
+        "</p></div>";
+    };
+    document.body.appendChild(s);
+  };
+})();
+</script>
+<script defer src="assets/js/search-core.js"></script>
+<script defer src="assets/js/pages-search.js"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){window.App&&App.boot();});</script>
+</body>
+</html>

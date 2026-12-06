@@ -1,0 +1,1 @@
+{"checks": [{"name": "planted-missing", "tool": "x.py", "saw": {"json": "/tmp/build/{v}/nosuch.json", "field": "a"}, "expected": {"counter": "pdf_pages"}}]}

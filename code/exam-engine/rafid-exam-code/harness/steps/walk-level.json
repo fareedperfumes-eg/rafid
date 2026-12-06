@@ -1,0 +1,83 @@
+[
+ {
+  "wait": 900
+ },
+ {
+  "label": "probe",
+  "eval": "(window.__EXAM_PROBE={},1)"
+ },
+ {
+  "label": "start lv:C1",
+  "click": "[data-start=\"lv:C1\"]",
+  "timeout": 15000
+ },
+ {
+  "wait": 800
+ },
+ {
+  "label": "answer all (real clicks)",
+  "clickAll": ".ex-q .ex-opts li > label",
+  "max": 20,
+  "gap": 60
+ },
+ {
+  "label": "count",
+  "eval": "({count:(document.getElementById('exCount')||{}).textContent, probe:window.__EXAM_PROBE})"
+ },
+ {
+  "label": "submit",
+  "click": "#exSubmit",
+  "timeout": 15000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "label": "inline ask",
+  "eval": "({ask:!!document.getElementById('exAsk'), text:(document.querySelector('#exAsk p')||{}).textContent})"
+ },
+ {
+  "label": "confirm in page",
+  "click": "[data-ask=\"yes\"]",
+  "timeout": 15000
+ },
+ {
+  "wait": 900
+ },
+ {
+  "label": "result",
+  "eval": "({pct:(document.querySelector('.ex-score b')||{}).textContent, body:(document.getElementById('main')||{}).textContent.slice(0,300), acts:Array.from(document.querySelectorAll('[data-act]')).map(b=>b.getAttribute('data-act'))})"
+ },
+ {
+  "shot": "/tmp/cur/shots2/walk-result.png"
+ },
+ {
+  "label": "error analysis items",
+  "eval": "({rows:document.querySelectorAll('.ex-wrong-row, .ex-breakdown li, .ex-topic-row').length, sample:Array.from(document.querySelectorAll('#main li')).slice(0,4).map(l=>l.textContent.trim().slice(0,70))})"
+ },
+ {
+  "label": "practice my mistakes",
+  "click": "[data-act=\"wrong\"]",
+  "timeout": 15000
+ },
+ {
+  "wait": 700
+ },
+ {
+  "label": "practice state",
+  "eval": "({cards:document.querySelectorAll('.ex-q').length, chip:(document.querySelector('.ex-practice-chip')||{}).textContent})"
+ },
+ {
+  "label": "answer one (real click)",
+  "click": ".ex-q .ex-opts li > label",
+  "timeout": 15000
+ },
+ {
+  "label": "after practice click",
+  "eval": "({count:(document.getElementById('exCount')||{}).textContent, check:document.querySelectorAll('[data-check]').length, probe:window.__EXAM_PROBE})",
+  "timeout": 8000
+ },
+ {
+  "shot": "/tmp/cur/shots2/walk-practice.png"
+ }
+]

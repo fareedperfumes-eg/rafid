@@ -1,0 +1,161 @@
+[
+ {
+  "wait": 900
+ },
+ {
+  "label": "start",
+  "click": "[data-start=\"ch:flvv110\"]",
+  "timeout": 15000
+ },
+ {
+  "wait": 700
+ },
+ {
+  "label": "paper",
+  "eval": "({cards:document.querySelectorAll('.ex-q').length, ta:document.querySelectorAll('.ex-q textarea').length, num:document.querySelectorAll('.ex-q .ex-num-in').length})"
+ },
+ {
+  "label": "choose options (real clicks)",
+  "clickAll": ".ex-q .ex-opts li > label",
+  "max": 12,
+  "gap": 50
+ },
+ {
+  "label": "type essay 0",
+  "type": {
+   "sel": ".ex-q textarea",
+   "index": 0,
+   "text": "أحسب التدرج الهيدروليكي وأقارنه بالحد المسموح قبل أي تصرف."
+  }
+ },
+ {
+  "label": "type essay 1",
+  "type": {
+   "sel": ".ex-q textarea",
+   "index": 1,
+   "text": "أحسب التدرج الهيدروليكي وأقارنه بالحد المسموح قبل أي تصرف."
+  }
+ },
+ {
+  "label": "type number 0",
+  "type": {
+   "sel": ".ex-q .ex-num-in",
+   "index": 0,
+   "text": "12.5"
+  }
+ },
+ {
+  "label": "type number 1",
+  "type": {
+   "sel": ".ex-q .ex-num-in",
+   "index": 1,
+   "text": "12.5"
+  }
+ },
+ {
+  "label": "type number 2",
+  "type": {
+   "sel": ".ex-q .ex-num-in",
+   "index": 2,
+   "text": "12.5"
+  }
+ },
+ {
+  "label": "count",
+  "eval": "({count:(document.getElementById('exCount')||{}).textContent, taVals:Array.from(document.querySelectorAll('.ex-q textarea')).map(t=>t.value.length), numVals:Array.from(document.querySelectorAll('.ex-q .ex-num-in')).map(t=>t.value)})"
+ },
+ {
+  "label": "submit",
+  "click": "#exSubmit",
+  "timeout": 15000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "label": "ask",
+  "eval": "({ask:!!document.getElementById('exAsk'), text:(document.querySelector('#exAsk p')||{}).textContent})"
+ },
+ {
+  "label": "confirm",
+  "click": "[data-ask=\"yes\"]",
+  "timeout": 15000
+ },
+ {
+  "wait": 800
+ },
+ {
+  "label": "result",
+  "eval": "({verdict:(document.querySelector('.ex-verdict')||{}).textContent, note:(document.querySelector('.ex-pending-note')||{}).textContent, review:!!document.querySelector('[data-review]'), pct:(document.querySelector('.ex-pct')||{}).textContent})"
+ },
+ {
+  "shot": "/tmp/cur/shots2/fix5-pending.png"
+ },
+ {
+  "label": "open queue",
+  "click": "[data-review]",
+  "timeout": 15000
+ },
+ {
+  "wait": 500
+ },
+ {
+  "label": "queue",
+  "eval": "({cards:document.querySelectorAll('.ex-mkcard').length, rows:document.querySelectorAll('.ex-mkrow').length, texts:Array.from(document.querySelectorAll('.ex-mkcard .ex-answer-body')).map(t=>t.textContent.slice(0,30)), maxes:Array.from(document.querySelectorAll('.ex-mkin')).map(i=>i.getAttribute('max'))})"
+ },
+ {
+  "shot": "/tmp/cur/shots2/fix5-queue.png"
+ },
+ {
+  "label": "mark 0",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 0,
+   "text": "1"
+  }
+ },
+ {
+  "label": "mark 1",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 1,
+   "text": "1"
+  }
+ },
+ {
+  "label": "mark 2",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 2,
+   "text": "1"
+  }
+ },
+ {
+  "label": "mark 3",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 3,
+   "text": "1"
+  }
+ },
+ {
+  "label": "mark 4",
+  "type": {
+   "sel": ".ex-mkin",
+   "index": 4,
+   "text": "0.75"
+  }
+ },
+ {
+  "label": "save",
+  "click": "[data-mksave]",
+  "timeout": 15000
+ },
+ {
+  "wait": 700
+ },
+ {
+  "label": "after save",
+  "eval": "({onCatalogue:!!document.querySelector('#exChapters'), rows:document.querySelectorAll('.ex-table tbody tr').length})"
+ }
+]

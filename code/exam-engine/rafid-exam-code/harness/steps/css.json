@@ -1,0 +1,9 @@
+[{"wait":900},
+ {"label":"start","click":"[data-start=\"lv:C1\"]","timeout":15000},
+ {"wait":600},
+ {"label":"click 2","clickAll":".ex-q .ex-opts li > label","max":2,"gap":40},
+ {"label":"submit","click":"#exSubmit","timeout":15000},
+ {"wait":250},
+ {"label":"confirm","click":"[data-ask=\"yes\"]","timeout":15000},
+ {"wait":700},
+ {"label":"computed","eval":"(()=>{var g=s=>{var e=document.querySelector(s);if(!e)return null;var c=getComputedStyle(e),r=e.getBoundingClientRect();return {disp:c.display,dir:c.flexDirection,fs:c.fontSize,x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};};return {vw:innerWidth, card:g('.ex-result-card'), big:g('.ex-score-big'), pct:g('.ex-pct'), frac:g('.ex-frac'), side:g('.ex-result-side'), verdict:g('.ex-verdict'), note:g('.ex-pending-note'), css:Array.from(document.styleSheets).map(s=>String(s.href).split('/').pop())};})()"}]

@@ -1,0 +1,22 @@
+@part sr | سجل المصادر | Source Register
+[[box:warn|حالة كل مصدر]]
+كل صف يقول ما تحقق منه فعلًا. «معرّف مُتحقق» يعني أن <bdi>DOI</bdi> موجود ويطابق العنوان في <bdi>Crossref</bdi>، ولا يعني أن النص قُرئ. ما لم يُقرأ نصه الكامل يُوسم «يتطلب تحقق»، ولا يُبنى عليه ادعاء رقمي في هذا المجلد.
+[[/box]]
+
+## السجل
+
+[[table:sr5|سجل مصادر المجلد الخامس||سجل المصادر]]
+| المعرّف | <bdi>DOI</bdi> | العمل | ما تحقق منه | الحالة |
+|---|---|---|---|---|
+| <bdi>V5-SR-001</bdi> | <bdi>10.1155/2017/6356751</bdi> | Beyer وآخرون، Journal of Engineering، 2017: تلوث الأغشية والتنظيف الكيميائي في ثلاث محطات RO كاملة الحجم لإنتاج مياه منزوعة المعادن | معرّف <bdi>DOI</bdi> مُتحقق؛ النسخة الكاملة محجوبة عند الناشر ولم يُقرأ نصها؛ ما بُني عليها في هذا المجلد: صفر | محجوب |
+| <bdi>V5-SR-002</bdi> | <bdi>10.3390/w16131892</bdi> | Water 16(13):1892، 2024: تقييم أداء طويل الأمد وتوصيف التلوث لمحطة RO للمياه قليلة الملوحة كاملة الحجم | معرّف <bdi>DOI</bdi> مُتحقق؛ النص الكامل لم يُقرأ بعد | يتطلب تحقق |
+| <bdi>V5-SR-006</bdi> | <bdi>PMC9228791</bdi> | Assessment of Processes to Increase the Useful Life and the Reuse of Reverse Osmosis Elements in Cape Verde and Macaronesia | نص كامل قُرئ | مُتحقق |
+| <bdi>V5-SR-007</bdi> | <bdi>—</bdi> | Ludwig، Energy consumption of reverse osmosis seawater desalination — possibilities for its optimisation in design and operation of SWRO plants، Desalination and Water Treatment (2009) | نص كامل قُرئ من نسخة الناشر المفتوحة | مُتحقق |
+| <bdi>V5-SR-009</bdi> | <bdi>—</bdi> | Najeeb وآخرون، Maldives National Journal of Research, Vol. 12, Special Issue (2024), pp. 6-21: فعالية التنظيف وفترة استبدال الأغشية المثلى في محطة SWRO في المالديف | نص كامل قُرئ من نسخة مفتوحة الوصول؛ الحالات الثلاث في الفصل الرابع مبنية عليه | مُتحقق |
+| <bdi>V5-SR-010</bdi> | <bdi>—</bdi> | قرار وزير الصحة والسكان رقم 182 لسنة 2025 بالمواصفات والمعايير اللازمة لاعتبار المياه صالحة للشرب والاستعمال الآدمي، الوقائع المصرية العدد 156، 17 يوليو 2025، ص 3 و5 و11 و12 | النص الرسمي كاملًا في صفحاته المذكورة | مُتحقق |
+| <bdi>V5-SR-008</bdi> | <bdi>PMC13117911</bdi> | Development of Seawater Reverse Osmosis Configurations for Low- and High-Fouling Feedwaters: A Techno-Economic Review of FilmTec Membranes Performance | نص كامل قُرئ، وهو عمل أصحاب المنتج ويُقرأ بهذه الصفة | مُتحقق (مصدر ذو مصلحة) |
+[[/table]]
+
+## ملاحظة عن المصادر المحجوبة
+
+ثلاثة أعمال وُثّق معرّفها ولم يُقرأ نصها، ولا صف لها في السجل لأن السجل لا يضم إلا ما استُند إليه فعلًا: Water Research 2023 عن خصائص التلوث الزمنية والمكانية لأغشية RO في محطة SWRO كاملة الحجم (<bdi>10.1016/j.watres.2023.120914</bdi>)، وDesalination and Water Treatment 2017 عن كلفة التشغيل والصيانة بنموذج شبكة عصبية (<bdi>10.5004/dwt.2017.20807</bdi>)، وEnergies 16(6):2752 عن كلفة المياه من محطات التوليد المشترك (<bdi>10.3390/en16062752</bdi>). لم يُبنَ على أي منها رقم في هذا المجلد. وV5-SR-002 بالمثل: معرّفه مُتحقق ونصه لم يُقرأ بعد، وهو في السجل لأنه يُشار إليه في المتن كقراءة مطلوبة لا كسند.

@@ -1,0 +1,54 @@
+Four commits on top of main 945cc55:
+
+  ef6d88a  Exam engine: written case parts go to review, and the generated data
+           catches up                          final/commit.patch   (handed over)
+  038ef28  Chapter bank: delete the 120 repeated questions at the source, and
+           fail the build when copies return   final/commit-2.patch
+  d44f8ca  Exam item ids: hash the question, not its place in the file
+                                              final/commit-3.patch
+  75b6490  exam-types-selftest: drive the page through the entry points it
+           really has                         final/commit-4.patch
+
+Each applies on top of the one before it. Verified on a fresh clone of main
+945cc55 with all four applied in order (/tmp/verify7, no other state):
+
+  git apply --check                      clean for all four
+  node tools/build-exam-index.js --check -> exit 0
+      question index is current: 991 multiple choice, 3938 open
+  node tools/build-cards.js --check      -> exit 0
+      card deck is current: 5752 cards
+  node tools/dedupe-topics.js            -> "would remove 0 copies from 0
+      chapters", 11 cross-chapter copies listed and left alone
+
+The duplicate guard, tested both ways:
+  clean tree                          --check exit 0
+  one duplicate pushed into dsvv102   --check exit 1
+      "duplicates dropped from the index: 12 (baseline 11)"
+      dsvv102: 1  [bank] also in dsvv102 :: أي العبارات التالية تخص فصل ...
+      "duplicates rose to 12 (baseline 11); every copy is dropped from the
+       index, so clean the chapter files: node tools/dedupe-topics.js --write"
+
+The id hash, tested on a scratch copy: deleting one question from dsvv102
+removes exactly dsvv102:b:qfav0l from data/bank-index.js and adds nothing; the
+other 3,937 ids are byte-identical and data/exam-index.js keeps all 991.
+
+Self-tests, headless Chrome, reading the #out div (same tree, all four applied):
+  tools/exam-engine-selftest.html   27 pass / 0 fail
+  tools/exam-selftest.html          45 pass / 0 fail
+  tools/bank-selftest.html          23 pass / 0 fail
+  tools/exam-types-selftest.html    45 pass / 0 fail, no console exception
+    (before commit-4 it threw TypeError: E(...).mount is not a function and
+     never reached its DONE line; on main alone it is 36 pass / 5 fail)
+
+Real-mouse walk on the finished tree (CDP Input.dispatchMouseEvent):
+  ch:cl-seepage    14 cards, 2 written, 3 number fields
+  submit           "pending manual review", auto 3/12, 8 marks pending
+  all (mock)       34 cards, timer 45:00, 8 kinds, result 1/32, 11 bars,
+                   8 weak chapters
+  practise my mistakes  28 cards, wrong-answer list resolves through the
+                   hashed ids, an option marks the moment it is chosen
+
+Chapter question totals after the dedupe: 5,046 -> 4,926 (120 removed, 45
+chapters). Chapters that fell furthest, and are content work, not a defect:
+  dsvv408 25 -> 14, dsvv409 25 -> 14, dwtv311 26 -> 15
+Next smallest in the site: 19. Median: 30.

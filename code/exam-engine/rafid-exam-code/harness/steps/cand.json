@@ -1,0 +1,2 @@
+[{"wait":900},
+ {"label":"rub chapters","eval":"(()=>{var it=window.EXAM_INDEX.items.filter(i=>i.k==='rub');var byt={};it.forEach(i=>byt[i.t]=(byt[i.t]||0)+1);var specs=window.ExamEngine.specs().filter(s=>s.kind==='chapter');return {rub:it.length, chapters:Object.keys(byt), withSpec:specs.filter(s=>byt[s.key]).map(s=>({id:s.id,n:s.n,rub:byt[s.key]})).slice(0,6)};})()"}]

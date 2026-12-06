@@ -1,0 +1,244 @@
+{
+ "examples_in_volume": 5,
+ "modelled": 5,
+ "matched": 22,
+ "differed": 0,
+ "rounding": 1,
+ "missing": 0,
+ "unmodelled": 0,
+ "notes": [
+  "1-1.annual: rounding carried from a rounded intermediate, computed 1.89216e+06 printed 1.89e+06 (0.11%)"
+ ],
+ "rows": [
+  {
+   "eid": "1-1",
+   "law": "Qloss = Q1 − Q2 ؛ الفاقد لكل كم = Qloss/L ؛ Aw = L·P",
+   "src": "ميزان الكتلة بين مقطعين مقيسين — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، q1=1.2، q2=1.14",
+   "computed": "60",
+   "printed": "60",
+   "answer": "Qloss_L",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "Qloss = Q1 − Q2 ؛ الفاقد لكل كم = Qloss/L ؛ Aw = L·P",
+   "src": "ميزان الكتلة بين مقطعين مقيسين — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، q1=1.2، q2=1.14",
+   "computed": "20",
+   "printed": "20",
+   "answer": "per_km",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "Qloss = Q1 − Q2 ؛ الفاقد لكل كم = Qloss/L ؛ Aw = L·P",
+   "src": "ميزان الكتلة بين مقطعين مقيسين — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، q1=1.2، q2=1.14",
+   "computed": "25,500",
+   "printed": "25,500",
+   "answer": "Aw",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "Qloss = Q1 − Q2 ؛ الفاقد لكل كم = Qloss/L ؛ Aw = L·P",
+   "src": "ميزان الكتلة بين مقطعين مقيسين — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، q1=1.2، q2=1.14",
+   "computed": "2.35294",
+   "printed": "2.35",
+   "answer": "per_1000",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-1",
+   "law": "Qloss = Q1 − Q2 ؛ الفاقد لكل كم = Qloss/L ؛ Aw = L·P",
+   "src": "ميزان الكتلة بين مقطعين مقيسين — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، q1=1.2، q2=1.14",
+   "computed": "1.89216e+06",
+   "printed": "1,890,000",
+   "answer": "annual",
+   "verdict": "تقريب"
+  },
+  {
+   "eid": "1-1",
+   "law": "Qloss = Q1 − Q2 ؛ الفاقد لكل كم = Qloss/L ؛ Aw = L·P",
+   "src": "ميزان الكتلة بين مقطعين مقيسين — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، q1=1.2، q2=1.14",
+   "computed": "0.95",
+   "printed": "0.95",
+   "answer": "eff",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-2",
+   "law": "الجزء القابل للعلاج = (1−حصة غير المتأثر)·الفاقد ؛ الباقي = ×(1−نسبة الخفض)",
+   "src": "ميزان كتلة الفاقد بعد التبطين",
+   "inputs": "loss=60، red=85، share=10",
+   "computed": "54",
+   "printed": "54",
+   "answer": "treatable",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-2",
+   "law": "الجزء القابل للعلاج = (1−حصة غير المتأثر)·الفاقد ؛ الباقي = ×(1−نسبة الخفض)",
+   "src": "ميزان كتلة الفاقد بعد التبطين",
+   "inputs": "loss=60، red=85، share=10",
+   "computed": "8.1",
+   "printed": "8.1",
+   "answer": "after_t",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-2",
+   "law": "الجزء القابل للعلاج = (1−حصة غير المتأثر)·الفاقد ؛ الباقي = ×(1−نسبة الخفض)",
+   "src": "ميزان كتلة الفاقد بعد التبطين",
+   "inputs": "loss=60، red=85، share=10",
+   "computed": "14.1",
+   "printed": "14.1",
+   "answer": "final",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-2",
+   "law": "الجزء القابل للعلاج = (1−حصة غير المتأثر)·الفاقد ؛ الباقي = ×(1−نسبة الخفض)",
+   "src": "ميزان كتلة الفاقد بعد التبطين",
+   "inputs": "loss=60، red=85، share=10",
+   "computed": "45.9",
+   "printed": "45.9",
+   "answer": "saving",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "1-2",
+   "law": "الجزء القابل للعلاج = (1−حصة غير المتأثر)·الفاقد ؛ الباقي = ×(1−نسبة الخفض)",
+   "src": "ميزان كتلة الفاقد بعد التبطين",
+   "inputs": "loss=60، red=85، share=10",
+   "computed": "1.4475",
+   "printed": "1.45",
+   "answer": "annual_MCM",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-1",
+   "law": "Aw = L·P ؛ Vc = Aw·t·(1+هدر) ؛ Am = Aw·معامل التراكب",
+   "src": "هندسة الكميات — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، t=0.1، waste=5، lap=1.15",
+   "computed": "25,500",
+   "printed": "25,500",
+   "answer": "Aw",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-1",
+   "law": "Aw = L·P ؛ Vc = Aw·t·(1+هدر) ؛ Am = Aw·معامل التراكب",
+   "src": "هندسة الكميات — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، t=0.1، waste=5، lap=1.15",
+   "computed": "2,550",
+   "printed": "2,550",
+   "answer": "Vc",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-1",
+   "law": "Aw = L·P ؛ Vc = Aw·t·(1+هدر) ؛ Am = Aw·معامل التراكب",
+   "src": "هندسة الكميات — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، t=0.1، waste=5، lap=1.15",
+   "computed": "2677.5",
+   "printed": "2677.5",
+   "answer": "Vc_waste",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "2-1",
+   "law": "Aw = L·P ؛ Vc = Aw·t·(1+هدر) ؛ Am = Aw·معامل التراكب",
+   "src": "هندسة الكميات — لا معادلة مصدر",
+   "inputs": "L=3، P=8.5، t=0.1، waste=5، lap=1.15",
+   "computed": "29,325",
+   "printed": "29,325",
+   "answer": "Am",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "عدد الألواح = L/عرض اللوح ؛ Ns = (n−1)·P + 2L",
+   "src": "هندسة ألواح التبطين والوصلات",
+   "inputs": "L=3، P=8.5، pw=5.25",
+   "computed": "571.429",
+   "printed": "571.4",
+   "answer": "panels",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "عدد الألواح = L/عرض اللوح ؛ Ns = (n−1)·P + 2L",
+   "src": "هندسة ألواح التبطين والوصلات",
+   "inputs": "L=3، P=8.5، pw=5.25",
+   "computed": "572",
+   "printed": "572",
+   "answer": "n",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "عدد الألواح = L/عرض اللوح ؛ Ns = (n−1)·P + 2L",
+   "src": "هندسة ألواح التبطين والوصلات",
+   "inputs": "L=3، P=8.5، pw=5.25",
+   "computed": "4853.5",
+   "printed": "4853.5",
+   "answer": "trans",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "3-1",
+   "law": "عدد الألواح = L/عرض اللوح ؛ Ns = (n−1)·P + 2L",
+   "src": "هندسة ألواح التبطين والوصلات",
+   "inputs": "L=3، P=8.5، pw=5.25",
+   "computed": "10853.5",
+   "printed": "10853.5",
+   "answer": "Ns",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "K = A·c ؛ V = ΔV·p ؛ T = K/V ؛ تكلفة/m³ = K/(ΔV·20)",
+   "src": "حساب فترة الاسترداد — أرقام السعر افتراضية لا سوقية",
+   "inputs": "A=25500، c=180، saved=1.45، price=0.35",
+   "computed": "4,590,000",
+   "printed": "4,590,000",
+   "answer": "K",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "K = A·c ؛ V = ΔV·p ؛ T = K/V ؛ تكلفة/m³ = K/(ΔV·20)",
+   "src": "حساب فترة الاسترداد — أرقام السعر افتراضية لا سوقية",
+   "inputs": "A=25500، c=180، saved=1.45، price=0.35",
+   "computed": "507,500",
+   "printed": "507,500",
+   "answer": "V",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "K = A·c ؛ V = ΔV·p ؛ T = K/V ؛ تكلفة/m³ = K/(ΔV·20)",
+   "src": "حساب فترة الاسترداد — أرقام السعر افتراضية لا سوقية",
+   "inputs": "A=25500، c=180، saved=1.45، price=0.35",
+   "computed": "9.04433",
+   "printed": "9.04",
+   "answer": "T",
+   "verdict": "طابق"
+  },
+  {
+   "eid": "4-1",
+   "law": "K = A·c ؛ V = ΔV·p ؛ T = K/V ؛ تكلفة/m³ = K/(ΔV·20)",
+   "src": "حساب فترة الاسترداد — أرقام السعر افتراضية لا سوقية",
+   "inputs": "A=25500، c=180، saved=1.45، price=0.35",
+   "computed": "0.158276",
+   "printed": "0.158",
+   "answer": "per_m3",
+   "verdict": "طابق"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+[{"wait":900},
+ {"label":"probe","eval":"(window.__EXAM_PROBE={},1)"},
+ {"label":"start drill","click":"#exDrill","timeout":15000},
+ {"wait":700},
+ {"label":"mark node","eval":"(()=>{var c=document.querySelector('.ex-q');window.__card=c;window.__nodes=document.querySelectorAll('.ex-q').length;return {cards:window.__nodes, id:c.id};})()"},
+ {"label":"t0","eval":"Date.now()"},
+ {"label":"click option (real)","click":".ex-q .ex-opts li > label","timeout":15000},
+ {"label":"t1","eval":"({ms:Date.now(), sameNode: document.querySelector('.ex-q')===window.__card, sel: document.querySelectorAll('.ex-q label.sel').length, count:(document.getElementById('exCount')||{}).textContent, probe:window.__EXAM_PROBE})","timeout":8000},
+ {"label":"check (real)","click":"[data-check]","timeout":15000},
+ {"label":"after check","eval":"({fb:(document.querySelector('.ex-q .q-fb')||{}).className, disabled:!!document.querySelector('.ex-q input:disabled'), probe:window.__EXAM_PROBE})","timeout":8000},
+ {"shot":"/tmp/cur/shots2/walk-practice.png"}]

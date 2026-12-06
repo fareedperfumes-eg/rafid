@@ -1,0 +1,9 @@
+[
+ {"wait": 900},
+ {"label":"catalogue", "eval":"({starts: document.querySelectorAll('[data-start]').length, lv: document.querySelectorAll('[data-start^=\"lv:\"]').length, first: (document.querySelector('[data-start^=\"lv:\"]')||{}).outerHTML?.slice(0,90)})"},
+ {"label":"start level paper", "click":"[data-start^=\"lv:\"]"},
+ {"wait": 700},
+ {"label":"runner state", "eval":"({cards: document.querySelectorAll('.ex-q').length, radios: document.querySelectorAll('#exq0 input[type=radio]').length, probe: window.__EXAM_PROBE||null})"},
+ {"label":"click first option", "click":"#exq0 .ex-opts label", "timeout": 12000},
+ {"label":"after click", "eval":"({count: (document.getElementById('exCount')||{}).textContent, probe: window.__EXAM_PROBE||null})", "timeout": 8000}
+]

@@ -1,0 +1,71 @@
+{
+ "rows": [
+  {
+   "volume": "g0",
+   "logical_lines": 1764,
+   "expressions_flagged": 25,
+   "flagged_triaged_artifact": 25,
+   "flagged_untriaged": 0,
+   "arithmetic_lines_on_page": 102,
+   "order_compared": 71,
+   "order_mismatches": 0,
+   "order_artifacts": 0,
+   "order_real": 0,
+   "examples_checked": 32,
+   "examples_with_error": 1
+  },
+  {
+   "volume": "ir",
+   "logical_lines": 532,
+   "expressions_flagged": 3,
+   "flagged_triaged_artifact": 3,
+   "flagged_untriaged": 0,
+   "arithmetic_lines_on_page": 38,
+   "order_compared": 29,
+   "order_mismatches": 1,
+   "order_artifacts": 1,
+   "order_real": 0,
+   "examples_checked": 4,
+   "examples_with_error": 0
+  },
+  {
+   "volume": "cl",
+   "logical_lines": 435,
+   "expressions_flagged": 1,
+   "flagged_triaged_artifact": 1,
+   "flagged_untriaged": 0,
+   "arithmetic_lines_on_page": 19,
+   "order_compared": 18,
+   "order_mismatches": 0,
+   "order_artifacts": 0,
+   "order_real": 0,
+   "examples_checked": 4,
+   "examples_with_error": 0
+  },
+  {
+   "volume": "dm",
+   "logical_lines": 475,
+   "expressions_flagged": 4,
+   "flagged_triaged_artifact": 4,
+   "flagged_untriaged": 0,
+   "arithmetic_lines_on_page": 13,
+   "order_compared": 11,
+   "order_mismatches": 1,
+   "order_artifacts": 1,
+   "order_real": 0,
+   "examples_checked": 4,
+   "examples_with_error": 0
+  }
+ ],
+ "totals": {
+  "logical_lines": 3206,
+  "expressions_flagged": 33,
+  "flagged_triaged_artifact": 33,
+  "arithmetic_lines_on_page": 172,
+  "order_compared": 129,
+  "order_mismatches": 2,
+  "order_artifacts": 2,
+  "examples_checked": 44,
+  "examples_with_error": 1
+ }
+}

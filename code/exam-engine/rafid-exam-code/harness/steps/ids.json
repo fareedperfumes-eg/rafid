@@ -1,0 +1,1 @@
+[{"wait":900},{"label":"ids","eval":"Array.from(new Set(Array.from(document.querySelectorAll('[data-start]')).map(b=>b.getAttribute('data-start').split(':')[0]))).slice(0,12)"}]

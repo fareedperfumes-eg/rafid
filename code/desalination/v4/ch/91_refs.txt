@@ -1,0 +1,45 @@
+@part refs | قائمة المصادر والمراجع | Consolidated Bibliography
+[[box:obj]]
+قائمة واحدة تجمع المصادر التي استُند إليها في المجلدات الأربعة. الترتيب أبجدي داخل كل مجموعة، والروابط كما ظهرت في المصدر.
+[[/box]]
+
+## مصادر المشروعات ودراسات الحالة
+
+[[table:bib1|دراسات حالة ومصادر مؤسسية||—]]
+| المصدر | ما استُخدم منه | الرابط |
+|---|---|---|---|
+| <bdi>ACWA Power, EWEC — Al Taweelah IWP</bdi> | <bdi>909,200 m³/d</bdi>، والمرحلة الأولى <bdi>454,600 m³/d</bdi>، يونيو <bdi>2022</bdi> | https://acwapower.com/en/media-center/latest-news/acwa-power-and-ewec-announce-the-start-of-operations-for-the-first-phase-of-al-taweelah-iwp-the-world-s-largest-reverse-osmosis-water-desalination-facility/ |
+| <bdi>Carlsbad Desalination Plant</bdi> | <bdi>50 mgd</bdi>، ديسمبر <bdi>2015</bdi>، اتفاقية مياه <bdi>30</bdi> سنة | https://www.carlsbaddesal.com/how-we-do-it.html |
+| <bdi>DuPont — Torrevieja SWRO case study</bdi> | <bdi>240,000 m³/d</bdi>، و<bdi>25,536</bdi> عنصرًا، وتغذية <bdi>38,000 ppm</bdi> | https://www.dupont.com/content/dam/water/amer/us/en/water/public/documents/en/RO-FilmTec-SWRO-Torrevieja-Spain-CS-45-D02262-en.pdf |
+| <bdi>ECO Business Egypt — Ain Sokhna SWRO</bdi> | <bdi>512,000 m³/d</bdi> | https://ecobusinessegypt.com/project/ain-sokhna-swro-desalination-plant-512000-m3d-gulf-of-suze-egypt |
+| <bdi>ECO Business Egypt — Sharm El-Sheikh SWRO</bdi> | من <bdi>30,000</bdi> إلى <bdi>60,000 m³/d</bdi> | https://ecobusinessegypt.com/project/sharm-el-sheikh-swro-desalination-plant-60000-m3d-south-sinai-egypt |
+| <bdi>IDE Technologies — Sorek</bdi> | <bdi>624,000 m³/d</bdi>، عام <bdi>2013</bdi>، عناصر <bdi>16</bdi> بوصة رأسية | https://ide-tech.com/wp-content/uploads/2023/01/Sorek-Desalination-Plant.pdf |
+| <bdi>Presidency of Egypt — El-Yosr Hurghada</bdi> | <bdi>80,000 m³/d</bdi> | https://www.presidency.eg/en/ |
+| <bdi>PUB Singapore — Tuas Desalination Plant</bdi> | <bdi>136,000 m³/d</bdi>، و<bdi>DAF+UF</bdi>، عام <bdi>2018</bdi> | https://www.nas.gov.sg/archivesonline/data/pdfdoc/20180628014/TDP%20Press%20Release_28%20Jun.pdf |
+| <bdi>Saudi Gazette — Ras Al-Khair</bdi> | <bdi>1,025,000 m³/d</bdi>، و<bdi>2,600 MW</bdi>، أبريل <bdi>2014</bdi> | https://saudigazette.com.sa/article/81995 |
+| <bdi>SWA — Shuaiba-5</bdi> | <bdi>664,000 m³/d</bdi>، و<bdi>2.34 kWh/m³</bdi>، مايو <bdi>2025</bdi> | https://www.swa.gov.sa/en/news/73 |
+| <bdi>SUEZ — Perth RO case study</bdi> | <bdi>143,000 m³/d</bdi>، أكتوبر <bdi>2006</bdi> | https://www.suezwaterhandbook.com/Case-studies/Desalination/Perth-reverse-osmosis-desalination-plant-Australia |
+[[/table]]
+
+## أوراق ومعايير ووثائق فنية
+
+[[table:bib2|أوراق ومعايير||—]]
+| المرجع | الموضوع | الرابط |
+|---|---|---|---|
+| <bdi>ASTM D4516</bdi> | تطبيع أداء <bdi>RO</bdi> | https://store.astm.org/d4516-19a.html |
+| <bdi>Bleninger &amp; Jirka (2008)</bdi>، <bdi>Desalination 221</bdi> | نمذجة التصريف | https://doi.org/10.1016/j.desal.2007.02.059 |
+| <bdi>DuPont SW30HRLE-440 datasheet</bdi> | ورقة بيانات عنصر | https://www.dupont.com/content/dam/water/amer/us/en/water/public/documents/en/RO-FilmTec-SW30HRLE-440-PDS-45-D00969-en.pdf |
+| <bdi>DuPont WAVE PRO</bdi> | برنامج تصميم | https://www.dupont.com/water/resources/wave-pro-design-software.html |
+| <bdi>Ghaffour et al. (2013)</bdi>، <bdi>Desalination 309</bdi> | اقتصاد التحلية | https://kh.aquaenergyexpo.com/wp-content/uploads/2022/11/Technical-review-and-evaluation-of-the-economics-of-water-desalination-Current-and-future-challenges-for-better-water-supply-sustainability.pdf |
+| <bdi>Hydranautics IMSDesign</bdi> | برنامج تصميم | https://membranes.com/solutions/software/ |
+| <bdi>ISO 20816-3:2022</bdi> | اهتزاز الآلات | https://plusstd.com/standard/1348066227/iso-20816-3-2022/ |
+| <bdi>Jones et al. (2019)</bdi>، <bdi>STOTEN 657</bdi> | حالة التحلية والمركّز | https://doi.org/10.1016/j.scitotenv.2018.12.076 |
+| <bdi>Lattemann &amp; Höpner (2008)</bdi>، <bdi>Desalination 220</bdi> | الأثر البيئي | https://doi.org/10.1016/j.desal.2007.03.009 |
+| <bdi>OSHA 29 CFR 1910.146</bdi> | الأماكن المحصورة | https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146 |
+| <bdi>OSHA 29 CFR 1910.147</bdi> | عزل الطاقة | https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147 |
+| <bdi>WHO — Desalination for safe water supply</bdi> | صحة المياه المحلاة | https://applications.emro.who.int/docs/WHO_EM_PEH_559_E_en.pdf |
+[[/table]]
+
+[[box:warn]]
+الروابط قد تتغير أو تُنقل. عند الاقتباس في عمل رسمي، تحقق من الوصول إلى الوثيقة نفسها لا إلى صفحة تحويل، وسجّل تاريخ الوصول.
+[[/box]]

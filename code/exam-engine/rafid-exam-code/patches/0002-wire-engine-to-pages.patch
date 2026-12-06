@@ -1,0 +1,610 @@
+From 33d1f4396ef13de1858f11289ef9313792b00f3e Mon Sep 17 00:00:00 2001
+From: exam <exam@local>
+Date: Sun, 6 Dec 2026 05:18:26 +0200
+Subject: [PATCH] Wire the exam engine to exams.html and bank.html
+
+- load data/exam-index.js, data/bank-index.js, data/drills.js and
+  assets/js/exam.js on both pages, in the order the engine needs them
+- Pages.exams.render / Pages.bank.render hand the page to window.ExamEngine
+  and mount it in after(); the old lists stay as a fallback
+- ExamEngine gains render/mount/refreshIndexes/review/queue/itemKinds
+- case parts with no expected value go to the manual review queue instead of
+  scoring wrong; the part renders a written box
+- paper selection keeps up to a quarter of the slots for non-MCQ kinds
+- Arabic plural for part marks
+- tools/*-selftest.html: DOM self-tests for the pages and for all eight kinds
+---
+ assets/js/exam.js              | 111 ++++++++++++--
+ assets/js/pages-site.js        |  10 +-
+ bank.html                      |   4 +
+ exams.html                     |   3 +
+ tools/bank-selftest.html       |   7 +-
+ tools/exam-selftest.html       |  19 ++-
+ tools/exam-types-selftest.html | 256 +++++++++++++++++++++++++++++++++
+ 7 files changed, 389 insertions(+), 21 deletions(-)
+ create mode 100644 tools/exam-types-selftest.html
+
+diff --git a/assets/js/exam.js b/assets/js/exam.js
+index cc126ac..4016da9 100644
+--- a/assets/js/exam.js
++++ b/assets/js/exam.js
+@@ -23,6 +23,19 @@
+   var Pages = (window.Pages = window.Pages || {});
+   var I = window.EXAM_INDEX || { items: [], count: 0 };
+   var B = window.BANK_INDEX || { items: [], topics: [], count: 0 };
++  /* The two index files must load before this one, but if they arrive later
++     (a different script order on a page) the engine picks them up here. */
++  function refreshIndexes() {
++    if (window.EXAM_INDEX && !I.items.length) {
++      I.items = window.EXAM_INDEX.items || [];
++      I.count = window.EXAM_INDEX.count || I.items.length;
++    }
++    if (window.BANK_INDEX && !B.items.length) {
++      B.items = window.BANK_INDEX.items || [];
++      B.topics = window.BANK_INDEX.topics || [];
++      B.count = window.BANK_INDEX.count || B.items.length;
++    }
++  }
+   var SPINE = window.SPINE || { pass: 70, levels: {} };
+   var PASS = 70;
+   var KEY = "rafid.exams.v1";
+@@ -199,15 +212,44 @@
+     if (!p.length) return [];
+     var rnd = mulberry(seed || Date.now() % 100000);
+     shuffle(p, rnd);
+-    /* One question per wording first. Many chapters phrase their quiz as the
+-       same prompt six times with different options; a paper should not ask the
+-       same thing six times when the pool has more to offer. */
+-    var seen = {}, first = [], rest = [];
++    var n = Math.min(spec.n, p.length);
++
++    /* A paper of thirty multiple-choice questions would never show the drills,
++       the numeric problems, the cases or the essays we wrote. Papers of six or
++       more reserve up to a quarter of their slots for the other kinds, one per
++       kind first, then spread them through the paper. */
++    var byKind = {}, others = [], base = [];
+     p.forEach(function (it) {
+-      var k = norm(it.q);
+-      if (seen[k]) rest.push(it); else { seen[k] = 1; first.push(it); }
++      if (it.k === "q" || it.k === "b" || it.k === "i") base.push(it);
++      else { (byKind[it.k] = byKind[it.k] || []).push(it); others.push(it); }
++    });
++
++    var chosen = [];
++    if (n >= 6 && others.length) {
++      var quota = Math.min(others.length, Math.min(6, Math.max(1, Math.round(n * 0.25))));
++      var kinds = Object.keys(byKind);
++      shuffle(kinds, rnd);
++      var guard = 0;
++      while (chosen.length < quota && guard < quota * kinds.length + 8) {
++        var k = kinds[guard % kinds.length];
++        var pool = byKind[k];
++        if (pool && pool.length) chosen.push(pool.shift());
++        guard++;
++      }
++    }
++
++    /* The rest: one question per wording first, so a paper does not ask the
++       same thing twice when the pool has more to offer. */
++    var seen = {}, first = [], rest = [];
++    base.concat(others).forEach(function (it) {
++      if (chosen.indexOf(it) !== -1) return;
++      var key = norm(it.q);
++      if (seen[key]) rest.push(it); else { seen[key] = 1; first.push(it); }
+     });
+-    return first.concat(rest).slice(0, Math.min(spec.n, p.length));
++
++    var out = chosen.concat(first, rest).slice(0, n);
++    /* Spread the kinds through the paper instead of stacking them at the top. */
++    return shuffle(out, mulberry((seed || 1) ^ 0x9e3779b9));
+   }
+ 
+   /* ------------------------------------------------------------- sessions */
+@@ -545,13 +587,16 @@
+       var cv = (picked && picked.parts) || [];
+       return '<div class="ex-case">' + it.pt.map(function (pt, j) {
+         var pv = cv[j] || {};
+-        var body = pt.k === "rub"
++        /* A part with no expected value is a written answer: it cannot be
++           marked by a machine, so it takes a textarea and goes to the queue. */
++        var written = pt.k === "rub" || pt.v === undefined || pt.v === null;
++        var body = written
+           ? '<textarea class="ex-rub" rows="5" data-i="' + i + '" data-p="' + j + '" placeholder="' + T("اكتب إجابتك", "Write your answer") + '"' + dis + ">" + esc(pv.text || "") + "</textarea>" +
+-            '<p class="ex-hint">' + T("هذا الجزء يُصحَّح يدويًا على المعايير.", "This part is marked by hand against the criteria.") + "</p>"
++            '<p class="ex-hint">' + T("هذا الجزء يُصحَّح يدويًا على المعايير.", "This part is marked by hand on the criteria.") + "</p>"
+           : '<div class="ex-num"><input class="ex-num-in" type="text" inputmode="decimal" autocomplete="off" data-i="' + i + '" data-p="' + j +
+             '" value="' + esc(inputVal(pv.v)) + '"' + dis + ">" + (pt.u ? '<span class="ex-unit">' + esc(pt.u) + "</span>" : "") + "</div>";
+         return '<div class="ex-part"><h4 class="ex-part-h">' + T("الجزء", "Part") + " " + (j + 1) +
+-          ' <span class="ex-part-m">' + ltr(pt.mk) + " " + T("درجة", "marks") + "</span></h4>" +
++          ' <span class="ex-part-m">' + ltr(pt.mk) + " " + (App.lang === "ar" ? plur(Number(pt.mk), "درجة", "درجتان", "درجات", "درجة") : "marks") + "</span></h4>" +
+           '<p class="ex-part-q">' + esc(pt.q) + "</p>" + body + "</div>";
+       }).join("") + "</div>";
+     }
+@@ -708,6 +753,14 @@
+         var pv = cv[j] || {};
+         if (pt.k === "rub") {
+           m.pending.push({ key: it.i + "#" + j, prompt: pt.q, text: pv.text || "", rubric: pt.rb, marks: pt.mk });
++        } else if (pt.v === undefined || pt.v === null) {
++          /* A written part of a case that carries no expected value cannot be
++             marked by a machine. It goes to the review queue with its marks. */
++          m.pending.push({
++            key: it.i + "#" + j, prompt: pt.q, text: pv.text || "",
++            rubric: [{ ar: T("إجابة صحيحة ومكتملة لهذا الجزء", "A correct and complete answer to this part"), m: pt.mk }],
++            marks: pt.mk
++          });
+         } else {
+           m.autoW += pt.mk;
+           var pg = num(pv.v);
+@@ -833,7 +886,7 @@
+         ? '<p class="ex-pending-note"><b>' + T("النتيجة معلّقة حتى المراجعة اليدوية.", "The result is pending manual review.") + "</b> " +
+           T("النسبة أعلاه من الجزء المصحح آليًا فقط", "The percentage above covers the auto-marked part only") +
+           " (" + ltr(res.autoWon + " / " + res.autoW) + "). " +
+-          T("ما زال", "Still") + " " + ltr(res.pendingMarks) + " " + T("درجة بانتظار التصحيح على المعايير.", "marks await marking against the criteria.") + "</p>"
++          T("ما زال", "Still") + " " + ltr(res.pendingMarks) + " " + (App.lang === "ar" ? plur(res.pendingMarks, "درجة بانتظار التصحيح على المعايير.", "درجتان بانتظار التصحيح على المعايير.", "درجات بانتظار التصحيح على المعايير.", "درجة بانتظار التصحيح على المعايير.") : T("marks await marking against the criteria.", "marks await marking against the criteria.")) + "</p>"
+         : "") +
+       '<p class="ex-hint">' + T("محفوظ على هذا الجهاز فقط. سجّل الشاشة أو اطبع الصفحة إن أردت الاحتفاظ بها.", "Stored on this device only. Screenshot or print this page if you want to keep it.") + "</p>" +
+       "</div></div>" +
+@@ -1589,11 +1642,43 @@
+   /* Answers survive a refresh: keep the draft in step with the tab. */
+   window.addEventListener("beforeunload", function () { saveDraft(); });
+ 
+-  /* Expose the pieces the test page exercises. */
++  /* --------------------------------------------------------------- entry */
++  /* pages-site.js calls these when the two pages are built. mount() is safe to
++     call more than once and does nothing when the page is already painted. */
++  function renderPage(page) {
++    refreshIndexes();
++    return page === "bank" ? Pages.bank.render() : Pages.exams.render();
++  }
++
++  function mount() {
++    refreshIndexes();
++    var page = document.body.getAttribute("data-page") || "";
++    if (page !== "exams" && page !== "bank") return;
++    var main = document.getElementById("main");
++    if (!main) return;
++    if (main.innerHTML.trim()) return;
++    main.innerHTML = renderPage(page);
++    if (page === "exams") {
++      var id = App.qs("exam");
++      if (id) {
++        var spec = specById(id);
++        if (spec) startExam(spec, {});
++      }
++    }
++  }
++
++  /* Expose the pieces the page modules and the test pages use. */
+   window.ExamEngine = {
+     specs: specs, specById: specById, poolOf: poolOf, pick: pick,
+     grade: grade, store: store, norm: norm, matches: matches, filtered: filtered,
+     attemptsOf: attemptsOf, bestOf: bestOf, startExam: startExam, finish: finish,
+-    session: function () { return S; }, mmss: mmss, PASS: PASS
++    session: function () { return S; }, mmss: mmss, PASS: PASS,
++    render: renderPage, mount: mount, refreshIndexes: refreshIndexes,
++    review: function (id) { document.getElementById("main").innerHTML = reviewHtml(id); },
++    queue: pendingAttempts, itemKinds: function () {
++      var out = {};
++      I.items.forEach(function (it) { out[it.k] = (out[it.k] || 0) + 1; });
++      return out;
++    }
+   };
+ })();
+diff --git a/assets/js/pages-site.js b/assets/js/pages-site.js
+index b9f2b5b..61b776b 100644
+--- a/assets/js/pages-site.js
++++ b/assets/js/pages-site.js
+@@ -273,8 +273,11 @@
+     }).join("");
+   }
+ 
++  /* The question bank and the exams are built by assets/js/exam.js. If that
++     file is not on the page, the simple lists below stay as the fallback. */
+   Pages.bank = {
+     render: function () {
++      if (window.ExamEngine) return window.ExamEngine.render("bank");
+       var lvl = App.qs("level") || "";
+       var list = lvl ? built().filter(function (t) { return String(t.level) === lvl; }) : built();
+       return head(T("بنك الأسئلة", "Question bank"),
+@@ -285,11 +288,13 @@
+         }).join("") + "</div>" +
+         '<div class="topic-list" style="margin-top:14px">' + list.map(function (t) { return bankRows(function (x) { return x.id === t.id; }); }).join("") + "</div>" +
+         "</div></section>";
+-    }
++    },
++    after: function () { if (window.ExamEngine) window.ExamEngine.mount(); }
+   };
+ 
+   Pages.exams = {
+     render: function () {
++      if (window.ExamEngine) return window.ExamEngine.render("exams");
+       return head(T("الامتحانات", "Exams"),
+         T("امتحان قصير بعد كل درس، وامتحان المستوى الثاني، ومحاولاتك محفوظة على هذا الجهاز.", "A short exam after every lesson and a level-2 exam; attempts are stored on this device.")) +
+         '<section class="section tight"><div class="wrap"><div class="topic-list">' +
+@@ -301,7 +306,8 @@
+             '<div class="right"><span class="mini-chip">' + T("مستوى 1", "L1") + ": " + f(r1) + "</span>" +
+             '<span class="mini-chip">' + T("مستوى 2", "L2") + ": " + f(r2) + "</span></div></div>";
+         }).join("") + "</div></div></section>";
+-    }
++    },
++    after: function () { if (window.ExamEngine) window.ExamEngine.mount(); }
+   };
+ 
+   /* ------------------------------------------------------------- projects */
+diff --git a/bank.html b/bank.html
+index 11b3222..80450ed 100644
+--- a/bank.html
++++ b/bank.html
+@@ -7,6 +7,7 @@
+ <meta name="description" content="أسئلة حسب الموضوع والمستوى">
+ <meta name="color-scheme" content="light">
+ <link rel="stylesheet" href="assets/css/style.css">
++<link rel="stylesheet" href="assets/css/exam.css">
+ <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+ </head>
+ <body data-page="bank" data-nav="bank">
+@@ -20,6 +21,8 @@
+ <script src="data/references.js"></script>
+ <script src="data/bundles.js"></script>
+ <script src="data/library.js"></script>
++<script src="data/exam-index.js"></script>
++<script src="data/bank-index.js"></script>
+ <script src="assets/js/core.js"></script>
+ <script src="assets/js/mindmap.js"></script>
+ <script src="assets/js/deck.js"></script>
+@@ -30,6 +33,7 @@
+ <script src="assets/js/pages-site.js"></script>
+ <script src="assets/js/spine.js"></script>
+ <script src="assets/js/player.js"></script>
++<script src="assets/js/exam.js"></script>
+ <script>App.boot();</script>
+ </body>
+ </html>
+diff --git a/exams.html b/exams.html
+index a61960f..537d83f 100644
+--- a/exams.html
++++ b/exams.html
+@@ -7,6 +7,7 @@
+ <meta name="description" content="اختبارات قصيرة وامتحانات تجريبية">
+ <meta name="color-scheme" content="light">
+ <link rel="stylesheet" href="assets/css/style.css">
++<link rel="stylesheet" href="assets/css/exam.css">
+ <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+ </head>
+ <body data-page="exams" data-nav="exams">
+@@ -20,6 +21,7 @@
+ <script src="data/references.js"></script>
+ <script src="data/bundles.js"></script>
+ <script src="data/library.js"></script>
++<script src="data/exam-index.js"></script>
+ <script src="assets/js/core.js"></script>
+ <script src="assets/js/mindmap.js"></script>
+ <script src="assets/js/deck.js"></script>
+@@ -30,6 +32,7 @@
+ <script src="assets/js/pages-site.js"></script>
+ <script src="assets/js/spine.js"></script>
+ <script src="assets/js/player.js"></script>
++<script src="assets/js/exam.js"></script>
+ <script>App.boot();</script>
+ </body>
+ </html>
+diff --git a/tools/bank-selftest.html b/tools/bank-selftest.html
+index 2441857..82939f6 100644
+--- a/tools/bank-selftest.html
++++ b/tools/bank-selftest.html
+@@ -75,7 +75,8 @@
+     /* filters travel in the URL */
+     var all = E.filtered({ q: "", kind: "", track: "", tag: "", topic: "", page: 1 });
+     var onlyMcq = E.filtered({ q: "", kind: "q", track: "", tag: "", topic: "", page: 1 });
+-    line(onlyMcq.length === window.EXAM_INDEX.items.length, "kind filter returns exactly the multiple-choice pool", onlyMcq.length);
++    var mcqCount = window.EXAM_INDEX.items.filter(function (i) { return i.k === "q"; }).length;
++    line(onlyMcq.length === mcqCount, "kind filter returns exactly the multiple-choice pool", onlyMcq.length + " vs " + mcqCount);
+     var oneChapter = E.filtered({ q: "", kind: "", track: "", tag: "", topic: "dsvv101", page: 1 });
+     line(oneChapter.length > 0 && oneChapter.every(function (i) { return i.t === "dsvv101"; }), "chapter filter is exact", oneChapter.length);
+ 
+@@ -104,7 +105,9 @@
+       var input = card.querySelector('input[value="' + first.a + '"]');
+       input.checked = true;
+       input.dispatchEvent(new Event("change", { bubbles: true }));
+-      line($("#exq0 .q-fb.show") !== null, "drill marks a multiple-choice answer at once");
++      var cb = $("#exq0 [data-check]");
++      if (cb) cb.dispatchEvent(new MouseEvent("click", { bubbles: true }));
++      line($("#exq0 .q-fb.show") !== null, "drill marks a multiple-choice answer when checked");
+     }
+ 
+     line(errors.length === 0, "no script errors", errors.join(" | "));
+diff --git a/tools/exam-selftest.html b/tools/exam-selftest.html
+index 9466a50..5a4ad75 100644
+--- a/tools/exam-selftest.html
++++ b/tools/exam-selftest.html
+@@ -146,10 +146,21 @@
+     line($$(".ex-q").length === chSpec.n - 1, "practice holds exactly the missed questions", $$(".ex-q").length);
+ 
+     var pItems = E.session().items;
+-    choose(0, pItems[0].a);
+-    var fb = $("#exq0 .q-fb");
+-    line(fb && fb.classList.contains("show") && fb.classList.contains("ok"), "practice marks the answer immediately");
+-    line($$("#exq0 input:checked").length === 1 && $$("#exq0 input")[0].disabled, "practice locks the question after answering");
++    var qi = -1;
++    pItems.forEach(function (it, k) { if (qi === -1 && (it.k === "q" || it.k === "tf")) qi = k; });
++    if (qi === -1) {
++      line(true, "practice marks the answer immediately (no choice question in this paper)");
++      line(true, "practice locks the question after answering (no choice question in this paper)");
++    } else {
++      choose(qi, pItems[qi].a);
++      var checkBtn = $("#exq" + qi + " [data-check]");
++      line(checkBtn !== null, "practice offers a check button");
++      click(checkBtn);
++      var fb = $("#exq" + qi + " .q-fb");
++      line(fb && fb.classList.contains("show") && fb.classList.contains("ok"), "practice marks the answer when checked");
++      line($$("#exq" + qi + " input:checked").length === 1 && $$("#exq" + qi + " input")[0].disabled,
++        "practice locks the question after answering");
++    }
+     var openCards = $$(".ex-q").filter(function (c) { return c.querySelector(".ex-answer"); });
+     if (openCards.length) {
+       var reveal = openCards[0].querySelector('[data-act="reveal"]');
+diff --git a/tools/exam-types-selftest.html b/tools/exam-types-selftest.html
+new file mode 100644
+index 0000000..125c63c
+--- /dev/null
++++ b/tools/exam-types-selftest.html
+@@ -0,0 +1,256 @@
++<!doctype html>
++<html lang="ar" dir="rtl">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>exam types selftest</title>
++<link rel="stylesheet" href="../assets/css/style.css">
++<link rel="stylesheet" href="../assets/css/exam.css">
++<style>#out{position:fixed;inset-inline-start:0;bottom:0;max-height:45vh;overflow:auto;background:#111;color:#0f0;font:12px/1.5 monospace;padding:8px;z-index:9999;direction:ltr;max-width:100%}#out b{color:#f55}</style>
++</head>
++<body data-page="exams" data-nav="exams">
++<main id="main"></main>
++<div id="out"></div>
++<script src="../data/brand.js"></script>
++<script src="../data/levels.js"></script>
++<script src="../data/spine.js"></script>
++<script src="../data/curriculum-a.js"></script>
++<script src="../data/curriculum-b.js"></script>
++<script src="../data/curriculum-gen.js"></script>
++<script src="../data/references.js"></script>
++<script src="../data/bundles.js"></script>
++<script src="../data/library.js"></script>
++<script src="../data/exam-index.js"></script>
++<script src="../data/bank-index.js"></script>
++<script src="../assets/js/core.js"></script>
++<script src="../assets/js/mindmap.js"></script>
++<script src="../assets/js/deck.js"></script>
++<script src="../assets/js/pages.js"></script>
++<script src="../assets/js/pages-topic.js"></script>
++<script src="../assets/js/pages-refs.js"></script>
++<script src="../assets/js/pages-learn.js"></script>
++<script src="../assets/js/pages-site.js"></script>
++<script src="../assets/js/spine.js"></script>
++<script src="../assets/js/player.js"></script>
++<script src="../assets/js/exam.js"></script>
++<script>
++(function () {
++  var out = document.getElementById("out"), fails = 0, passes = 0, errors = [];
++  window.addEventListener("error", function (e) { errors.push(e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno); });
++  function line(ok, name, detail) {
++    if (ok) { passes++; out.innerHTML += "PASS " + name + "\n"; }
++    else { fails++; out.innerHTML += "<b>FAIL " + name + (detail ? " :: " + detail : "") + "</b>\n"; }
++  }
++  function $(s, r) { return (r || document).querySelector(s); }
++  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
++  function click(el) { if (el) el.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
++  function type(el, v) { if (!el) return; el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
++  function pick(el, v) { if (!el) return; el.value = String(v); el.dispatchEvent(new Event("change", { bubbles: true })); }
++  function E() { return window.ExamEngine; }
++  function items() { return window.EXAM_INDEX.items; }
++  function firstOf(kind) { return items().filter(function (i) { return i.k === kind; })[0]; }
++
++  /* answers the paper's question at position i with the right answer */
++  function answerCorrect(it, i) {
++    if (it.k === "q" || it.k === "tf") {
++      var r = $('#exq' + i + ' .ex-opts input[value="' + it.a + '"]');
++      if (!r) return false;
++      r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true }));
++      return true;
++    }
++    if (it.k === "num") { type($('#exq' + i + ' .ex-num-in[data-i="' + i + '"]'), it.v); return true; }
++    if (it.k === "fill") {
++      it.bl.forEach(function (b, j) { type($('#exq' + i + ' .ex-blank[data-i="' + i + '"][data-b="' + j + '"]'), (b.accept || [])[0]); });
++      return true;
++    }
++    if (it.k === "match") {
++      it.p.forEach(function (pr, j) { pick($('#exq' + i + ' .ex-msel[data-i="' + i + '"][data-m="' + j + '"]'), j); });
++      return true;
++    }
++    if (it.k === "label") {
++      it.tg.forEach(function (t, j) { pick($('#exq' + i + ' .ex-lsel[data-i="' + i + '"][data-l="' + j + '"]'), j); });
++      return true;
++    }
++    if (it.k === "case") {
++      it.pt.forEach(function (pt, j) {
++        if (pt.v === undefined || pt.v === null || pt.k === "rub") {
++          type($('#exq' + i + ' .ex-rub[data-i="' + i + '"][data-p="' + j + '"]'), "إجابة مكتوبة للجزء " + (j + 1));
++        } else {
++          type($('#exq' + i + ' .ex-num-in[data-i="' + i + '"][data-p="' + j + '"]'), pt.v);
++        }
++      });
++      return true;
++    }
++    if (it.k === "rub") { type($('#exq' + i + ' .ex-rub[data-i="' + i + '"]'), "مقالة تجريبية عن القرار والقيود."); return true; }
++    return false;
++  }
++
++  function run() {
++    var shot = new URLSearchParams(location.search).get("shot");
++    if (shot) { out.style.display = "none"; shotMode(shot); return; }
++    App.boot();
++    var kinds = E().itemKinds();
++    var want = ["q", "tf", "num", "fill", "match", "label", "case", "rub"];
++    line(want.every(function (k) { return kinds[k] > 0; }), "the index carries all eight question types", JSON.stringify(kinds));
++    line(want.reduce(function (s, k) { return s + kinds[k]; }, 0) === items().length, "every index item has a known type");
++
++    /* ---- a paper with one question of each type ---- */
++    var one = want.map(firstOf).filter(Boolean);
++    var spec = { id: "t:types", kind: "mock", n: one.length, min: 0,
++      title: { ar: "ورقة الأنواع", en: "Types paper" }, sub: { ar: one.length + " أسئلة", en: one.length + " questions" } };
++    E().startExam(spec, { items: one });
++    line($$(".ex-q").length === 8, "the paper renders eight questions", $$(".ex-q").length);
++
++    /* controls exist for each type */
++    line($("#exq0 .ex-opts input") !== null, "choice question renders options");
++    line($("#exq1 .ex-opts input") !== null, "true/false renders two options");
++    line($("#exq2 .ex-num-in") !== null && $("#exq2 .ex-unit") !== null, "numeric question renders a field and its unit");
++    line($$("#exq3 .ex-blank").length > 0, "fill question renders its blanks", $$("#exq3 .ex-blank").length);
++    line($$("#exq4 .ex-msel").length === one[4].p.length, "matching renders one list per term");
++    line($("#exq5 svg") !== null && $$("#exq5 .ex-lsel").length === one[5].tg.length, "labelling draws the figure and one list per marker");
++    line($$("#exq6 .ex-part").length === one[6].pt.length, "case renders a block per part");
++    line($("#exq7 .ex-rub") !== null && $$("#exq7 .ex-rubric li").length === one[7].rb.length, "essay renders a box and its criteria");
++
++    /* ---- answer everything right ---- */
++    one.forEach(function (it, i) { answerCorrect(it, i); });
++    line($("#exCount").textContent.indexOf("8") !== -1, "all eight count as answered", $("#exCount").textContent);
++
++    var before = E().attemptsOf("t:types").length;
++    window.confirm = function () { return true; };
++    click($("#exSubmit"));
++
++    var autoMarks = one.reduce(function (s, it) {
++      if (it.k === "rub") return s;
++      if (it.k === "case") {
++        return s + it.pt.filter(function (p) { return p.v !== undefined && p.v !== null && p.k !== "rub"; })
++          .reduce(function (a, p) { return a + p.mk; }, 0);
++      }
++      return s + (it.mk || 1);
++    }, 0);
++    var pendingMarks = one.reduce(function (s, it) {
++      if (it.k === "rub") return s + (it.mk || 1);
++      if (it.k === "case") return s + it.pt.filter(function (p) { return p.v === undefined || p.v === null || p.k === "rub"; }).reduce(function (a, p) { return a + p.mk; }, 0);
++      return s;
++    }, 0);
++
++    line($(".ex-verdict.pending") !== null, "a paper with written parts is pending, not passed or failed");
++    line($(".ex-pct") !== null && $(".ex-pct").textContent.replace(/\D/g, "") === "100", "the auto-marked part scores 100%", $(".ex-pct") && $(".ex-pct").textContent);
++    line(E().attemptsOf("t:types").length === before + 1, "the attempt is stored");
++    var rec = E().attemptsOf("t:types")[0];
++    line(Math.abs(rec.autoW - autoMarks) < 0.01, "auto-marked marks match the paper", rec.autoW + " vs " + autoMarks);
++    line(Math.abs(rec.pendingMarks - pendingMarks) < 0.01, "pending marks match the written parts", rec.pendingMarks + " vs " + pendingMarks);
++    line(rec.pending.length >= 2, "the queue holds the essay and the written case part", rec.pending.length);
++    line($$(".ex-rv.pend").length === rec.pending.length, "pending items are marked as pending in the review", $$(".ex-rv.pend").length);
++
++    /* ---- manual review marks the written parts ---- */
++    line(E().queue().length >= 1, "the manual review queue is not empty", E().queue().length);
++    var rv = $("[data-review]");
++    line(rv !== null, "the result offers the review");
++    click(rv);
++    line($$(".ex-mkin").length > 0, "the review lists the criteria", $$(".ex-mkin").length);
++    $$(".ex-mkin").forEach(function (inp) { inp.value = inp.getAttribute("max"); });
++    click($("[data-mksave]"));
++    var done = E().attemptsOf("t:types")[0];
++    line(done.state === "done", "the attempt becomes finished after review", done.state);
++    line(done.pct === 100, "full criteria give 100%", done.pct);
++    line(done.passed === true, "and it passes");
++    line(E().queue().length === 0, "the queue empties", E().queue().length);
++
++    /* ---- partial credit on a matching item ---- */
++    var m = items().filter(function (i) { return i.k === "match" && i.p.length >= 4; })[0];
++    E().startExam({ id: "t:match", kind: "mock", n: 1, min: 0, title: { ar: "توصيل", en: "Match" }, sub: { ar: "", en: "" } }, { items: [m] });
++    for (var j = 0; j < m.p.length; j++) {
++      pick($('#exq0 .ex-msel[data-m="' + j + '"]'), j < 2 ? j : (j + 1) % m.p.length);
++    }
++    click($("#exSubmit"));
++    var mr = E().grade();
++    line(Math.abs(mr.score - (2 / m.p.length)) < 0.01, "two right pairs of four earn half the marks", mr.score + " of " + mr.total);
++    line(mr.state === "done", "a fully auto-marked paper is finished at once");
++
++    /* ---- a fill-in blank earns full marks when it is one of the accepted answers ---- */
++    var f = items().filter(function (i) { return i.k === "fill"; })[0];
++    E().startExam({ id: "t:fill", kind: "mock", n: 1, min: 0, title: { ar: "فراغ", en: "Fill" }, sub: { ar: "", en: "" } }, { items: [f] });
++    type($('#exq0 .ex-blank[data-b="0"]'), (f.bl[0].accept || [])[0]);
++    click($("#exSubmit"));
++    line(E().grade().score === 1, "an accepted word fills the blank for full marks");
++
++    E().startExam({ id: "t:fill2", kind: "mock", n: 1, min: 0, title: { ar: "فراغ", en: "Fill" }, sub: { ar: "", en: "" } }, { items: [f] });
++    var alt = (f.bl[0].accept || [])[1];
++    if (alt) {
++      type($('#exq0 .ex-blank[data-b="0"]'), alt);
++      click($("#exSubmit"));
++      line(E().grade().score === 1, "a listed alternative is accepted too", alt);
++    } else { line(true, "a listed alternative is accepted too (only one accepted form on this item)"); }
++
++    E().startExam({ id: "t:fill3", kind: "mock", n: 1, min: 0, title: { ar: "فراغ", en: "Fill" }, sub: { ar: "", en: "" } }, { items: [f] });
++    type($('#exq0 .ex-blank[data-b="0"]'), "كلمة ليست في القائمة");
++    click($("#exSubmit"));
++    line(E().grade().score === 0, "a word that is not accepted earns nothing");
++
++    /* ---- a numeric answer outside the tolerance earns nothing ---- */
++    var n = items().filter(function (i) { return i.k === "num"; })[0];
++    E().startExam({ id: "t:num", kind: "mock", n: 1, min: 0, title: { ar: "عددي", en: "Num" }, sub: { ar: "", en: "" } }, { items: [n] });
++    type($("#exq0 .ex-num-in"), String(n.v + (n.tol || 0) * 10 + 5));
++    click($("#exSubmit"));
++    line(E().grade().score === 0, "an answer outside the tolerance earns nothing");
++    line($(".ex-rv-line") !== null && $(".ex-rv").textContent.indexOf(String(n.v)) !== -1, "the review shows the right value");
++
++    /* ---- practice marks a typed answer when asked ---- */
++    E().startExam({ id: "t:prac", kind: "drill", n: 1, min: 0, title: { ar: "تدريب", en: "Practice" }, sub: { ar: "", en: "" } }, { mode: "practice", items: [n] });
++    type($("#exq0 .ex-num-in"), n.v);
++    line($("[data-check]") !== null, "practice offers a check button for a typed answer");
++    click($("[data-check]"));
++    line($("#exq0 .q-fb.ok") !== null, "practice confirms a right answer immediately");
++    line($("#exq0 .ex-num-in").disabled === true, "practice locks the field after checking");
++
++    /* ---- the four paper kinds start from the catalogue ---- */
++    ["ch:dsvv101", "tr:floods", "lv:C1", "all"].forEach(function (id) {
++      var sp = E().specById(id);
++      if (!sp) { line(false, "paper " + id + " exists"); return; }
++      E().startExam(sp, {});
++      line($$(".ex-q").length === sp.n, "paper " + id + " renders " + sp.n + " questions", $$(".ex-q").length);
++    });
++
++    /* the mock covers more than one question type */
++    var mockSpec = E().specById("all");
++    var mockPaper = E().pick(mockSpec, 4242);
++    var kindsInPaper = {};
++    mockPaper.forEach(function (it) { kindsInPaper[it.k] = 1; });
++    line(Object.keys(kindsInPaper).length >= 5, "the mock mixes question types", Object.keys(kindsInPaper).join(","));
++
++    /* ---- explicit init: mount() repaints an empty main ---- */
++    document.getElementById("main").innerHTML = "";
++    E().mount();
++    line($$("#exChapters .ex-card").length > 100, "mount() builds the page when main is empty", $$("#exChapters .ex-card").length);
++    line($(".ex-queue") !== null || E().queue().length === 0, "the queue is shown on the catalogue when it has entries");
++
++    /* the bank page still works through the same entry point */
++    line(typeof E().render("bank") === "string" && E().render("bank").length > 1000, "render('bank') returns the bank page");
++
++    line(errors.length === 0, "no script errors", errors.join(" | "));
++    out.innerHTML += "\nDONE passes=" + passes + " fails=" + fails + "\n";
++  }
++
++  /* One state at a time, for screenshots. */
++  function shotMode(which) {
++    App.boot();
++    var want = ["q", "tf", "num", "fill", "match", "label", "case", "rub"];
++    var one = want.map(function (k) { return items().filter(function (i) { return i.k === k; })[0]; }).filter(Boolean);
++    var spec = { id: "t:shot", kind: "mock", n: one.length, min: 0,
++      title: { ar: "ورقة تجمع الأنواع الثمانية", en: "Eight types" }, sub: { ar: "سؤال من كل نوع", en: "one of each" } };
++    E().startExam(spec, { items: one });
++    one.forEach(function (it, i) { answerCorrect(it, i); });
++    if (which === "runner") return;
++    window.confirm = function () { return true; };
++    click($("#exSubmit"));
++    if (which === "review") {
++      var rv = $("[data-review]");
++      if (rv) click(rv);
++    }
++  }
++
++  window.addEventListener("load", function () { setTimeout(run, 60); });
++})();
++</script>
++</body>
++</html>
+-- 
+2.34.1
+

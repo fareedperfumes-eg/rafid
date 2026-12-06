@@ -1,0 +1,6 @@
+[
+ {"wait": 500},
+ {"label":"click B", "click":"#c1 label:nth-child(2)", "timeout": 10000},
+ {"wait": 1500},
+ {"label":"count", "eval":"({count: window.count, first: window.log[0], last: window.log[window.log.length-1]})", "timeout": 8000}
+]

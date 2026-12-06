@@ -1,0 +1,9 @@
+[{"wait":900},
+ {"label":"start","click":"[data-start=\"lv:C1\"]","timeout":15000},
+ {"wait":600},
+ {"label":"click one","click":".ex-q .ex-opts li > label","timeout":15000},
+ {"label":"submit","click":"#exSubmit","timeout":15000},
+ {"wait":300},
+ {"label":"ask text","eval":"({text:(document.querySelector('#exAsk p')||{}).textContent, yes:(document.querySelector('[data-ask=\"yes\"]')||{}).textContent})"},
+ {"label":"back","click":"[data-ask=\"no\"]","timeout":15000},
+ {"label":"closed","eval":"({hidden:(document.getElementById('exAsk')||{}).hidden, stillRunner:!!document.querySelector('.ex-q')})"}]

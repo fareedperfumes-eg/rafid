@@ -1,0 +1,28 @@
+Exam item ids: hash the question, not its place in the file
+
+An item id carried its position in the chapter (dsvv102:b:12). Deleting one
+question therefore moved the id of every question after it, and an attempt saved
+on the device kept pointing at a neighbouring question: "practice my mistakes"
+would drill something the learner never got wrong. The same trap sits in front of
+every future edit to a chapter file.
+
+Ids now come from the question's own text: the chapter, the section letter and a
+32-bit FNV-1a hash of the stem plus its options or its model answer (the same
+material the duplicate check uses, so two items in one chapter can never share an
+id). Adding, deleting or reordering a question leaves every other id untouched.
+
+The bank list keeps the order the chapter was written in through a new `j` field
+(its position in the file), since the id no longer carries it.
+
+Proved on a scratch copy: deleting one question from dsvv102 removes exactly
+dsvv102:b:qfav0l from the bank index and adds nothing; the other 3,937 ids are
+byte-identical, and data/exam-index.js keeps all 991 of its ids.
+
+This resets the link to attempts saved before this commit, once: those attempts
+carry the old positional ids, so their wrong-answer list no longer resolves and
+the learner starts a fresh one. Attempts saved after this commit survive any
+later edit to the chapter files, which is the point.
+
+Generated data rebuilt with the repo's own commands: data/exam-index.js (991),
+data/bank-index.js (3,938), data/flash-cards.js (5,752), data/tutor-index.js and
+data/tutor-meta.js. Counts are unchanged; only the ids and the new field differ.

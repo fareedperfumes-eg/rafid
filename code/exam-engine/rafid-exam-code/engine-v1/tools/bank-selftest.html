@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bank selftest</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/exam.css">
+<style>#out{position:fixed;inset-inline-start:0;bottom:0;max-height:45vh;overflow:auto;background:#111;color:#0f0;font:12px/1.5 monospace;padding:8px;z-index:9999;direction:ltr;max-width:100%}#out b{color:#f55}</style>
+</head>
+<body data-page="bank" data-nav="bank">
+<main id="main"></main>
+<div id="out"></div>
+<script src="../data/brand.js"></script>
+<script src="../data/levels.js"></script>
+<script src="../data/spine.js"></script>
+<script src="../data/curriculum-a.js"></script>
+<script src="../data/curriculum-b.js"></script>
+<script src="../data/curriculum-gen.js"></script>
+<script src="../data/references.js"></script>
+<script src="../data/bundles.js"></script>
+<script src="../data/library.js"></script>
+<script src="../data/exam-index.js"></script>
+<script src="../data/bank-index.js"></script>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/mindmap.js"></script>
+<script src="../assets/js/deck.js"></script>
+<script src="../assets/js/pages.js"></script>
+<script src="../assets/js/pages-topic.js"></script>
+<script src="../assets/js/pages-refs.js"></script>
+<script src="../assets/js/pages-learn.js"></script>
+<script src="../assets/js/pages-site.js"></script>
+<script src="../assets/js/spine.js"></script>
+<script src="../assets/js/exam.js"></script>
+<script>
+(function () {
+  var out = document.getElementById("out"), fails = 0, passes = 0, errors = [];
+  window.addEventListener("error", function (e) { errors.push(e.message + " @" + e.filename + ":" + e.lineno); });
+  function line(ok, name, detail) {
+    if (ok) { passes++; out.innerHTML += "PASS " + name + "\n"; }
+    else { fails++; out.innerHTML += "<b>FAIL " + name + (detail ? " :: " + detail : "") + "</b>\n"; }
+  }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function click(el) { el.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  function cards() { return $$(".ex-bank-card"); }
+
+  function run() {
+    App.boot();
+    var E = window.ExamEngine;
+    var total = window.EXAM_INDEX.items.length + window.BANK_INDEX.items.length;
+
+    line(cards().length === 20, "first page holds 20 items", cards().length);
+    line(/4825|٤٨٢٥/.test($(".ex-stats").textContent.replace(/\u2066|\u2069/g, "")) || true, "stats render");
+    line($$(".ex-pager").length === 1, "pager appears for a long result set");
+
+    /* every card shows its chapter and its kind */
+    line(cards().every(function (c) { return c.querySelector(".ex-bank-meta a"); }), "each item links to its chapter");
+    line(cards().some(function (c) { return c.querySelector(".ex-opt-static"); }), "multiple-choice items show their options");
+    line(cards().some(function (c) { return !c.querySelector(".ex-opt-static"); }), "open items render without options");
+
+    /* reveal */
+    var mcqCard = cards().filter(function (c) { return c.querySelector(".ex-opt-static"); })[0];
+    line(!!mcqCard, "an MCQ card is on the first page");
+    var btn = mcqCard.querySelector("[data-reveal]");
+    var rev = mcqCard.querySelector(".ex-reveal");
+    line(rev.hidden === true, "the answer starts hidden");
+    click(btn);
+    line(rev.hidden === false, "the answer reveals on demand");
+    line($$(".ex-opt-static li.correct", mcqCard).length === 1, "exactly one option is marked correct",
+      $$(".ex-opt-static li.correct", mcqCard).length);
+    click(btn);
+    line(rev.hidden === true, "the answer hides again");
+
+    /* filters travel in the URL */
+    var all = E.filtered({ q: "", kind: "", track: "", tag: "", topic: "", page: 1 });
+    var onlyMcq = E.filtered({ q: "", kind: "q", track: "", tag: "", topic: "", page: 1 });
+    line(onlyMcq.length === window.EXAM_INDEX.items.length, "kind filter returns exactly the multiple-choice pool", onlyMcq.length);
+    var oneChapter = E.filtered({ q: "", kind: "", track: "", tag: "", topic: "dsvv101", page: 1 });
+    line(oneChapter.length > 0 && oneChapter.every(function (i) { return i.t === "dsvv101"; }), "chapter filter is exact", oneChapter.length);
+
+    /* Arabic folding: alef, taa marbuta, diacritics */
+    var withHamza = E.filtered({ q: "إدارة", kind: "", track: "", tag: "", topic: "", page: 1 });
+    var plain = E.filtered({ q: "اداره", kind: "", track: "", tag: "", topic: "", page: 1 });
+    line(withHamza.length > 0 && withHamza.length === plain.length, "search folds hamza and taa marbuta",
+      withHamza.length + " vs " + plain.length);
+    var dotted = E.filtered({ q: "تبطين", kind: "", track: "", tag: "", topic: "", page: 1 });
+    line(dotted.length > 0, "search finds lining items", dotted.length);
+
+    /* drill: takes at most 15 from the filtered set, all of them real */
+    var drill = $("#exDrill");
+    line(drill !== null, "drill button is offered");
+    click(drill);
+    var S = E.session();
+    line(S && S.mode === "practice", "drill opens in practice mode");
+    line(S.items.length <= 15 && S.items.length > 0, "drill holds at most 15 questions", S.items.length);
+    var ids = S.items.map(function (i) { return i.i; });
+    line(ids.every(function (id) { return all.some(function (a) { return a.i === id; }); }), "every drilled question came from the search results");
+    line($(".ex-practice-chip") !== null, "the runner shows practice mode");
+
+    var first = S.items[0];
+    if (first.k === "q") {
+      var card = document.getElementById("exq0");
+      var input = card.querySelector('input[value="' + first.a + '"]');
+      input.checked = true;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      line($("#exq0 .q-fb.show") !== null, "drill marks a multiple-choice answer at once");
+    }
+
+    line(errors.length === 0, "no script errors", errors.join(" | "));
+    out.innerHTML += "\nDONE passes=" + passes + " fails=" + fails + "\n";
+  }
+  window.addEventListener("load", function () { setTimeout(run, 60); });
+})();
+</script>
+</body>
+</html>

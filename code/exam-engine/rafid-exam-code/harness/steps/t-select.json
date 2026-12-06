@@ -1,0 +1,7 @@
+[{"wait":900},
+ {"label":"probe","eval":"(window.__EXAM_PROBE={},1)"},
+ {"label":"start drill","click":"#exDrill","timeout":15000},
+ {"wait":800},
+ {"label":"find select","eval":"(()=>{var s=document.querySelector('.ex-q select');if(!s)return null;var c=s.closest('.ex-q');return {card:c.id, kind:(c.querySelector('.ex-q-meta')||{}).textContent, sels:c.querySelectorAll('select').length};})()"},
+ {"label":"click select","click":".ex-q select","timeout":15000},
+ {"label":"after select","eval":"({alive:true, probe:window.__EXAM_PROBE})","timeout":8000}]

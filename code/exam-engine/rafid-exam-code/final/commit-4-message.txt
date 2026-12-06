@@ -1,0 +1,11 @@
+exam-types-selftest: drive the page through the entry points it really has
+
+The test called ExamEngine.mount() and ExamEngine.render("bank"), two methods my
+first engine exposed and the engine that ships does not. The call threw
+TypeError: E(...).mount is not a function, which killed the rest of the run: the
+last three assertions never executed and the page never printed its DONE line,
+so the file has been reporting a broken console since the engine changed.
+
+It now boots the page the way the site does (App.boot(), which goes through
+Pages.exams) and asks Pages.bank.render() for the bank page. Same assertions, same
+counts: 45 pass / 0 fail, no exception in the console.

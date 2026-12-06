@@ -1,0 +1,34 @@
+Chapter bank: delete the 120 repeated questions at the source, and fail the build when copies return
+
+The question index quietly threw away 131 exact copies: the same stem with the same
+options or the same model answer appeared twice, the generator kept the first and
+dropped the rest without printing a word. 120 of them sat inside a single chapter,
+11 crossed two chapters.
+
+This change deletes the 120 same-chapter copies from the chapter source files: 45
+chapters, 5,046 chapter questions down to 4,926. No question was written to replace
+them, and nothing was moved between chapters.
+
+The loss is now loud. tools/build-exam-index.js prints every dropped copy with its
+chapter, its section and its stem, and `--check` exits 1 when the count rises above
+the recorded baseline of 11. The 11 that remain are cross-chapter moves, one
+question serving two chapters (dwtv105/106/107 -> dwtv104, flvv115/116 -> flvv114,
+flvv116 -> dwtv116); removing either side would take it out of a chapter that uses
+it, so they stay and the baseline records them by number.
+
+tools/dedupe-topics.js is the pass that did the deletion: it loads each chapter,
+finds exact copies inside one chapter, cuts them from the file text, and refuses to
+write a file whose text no longer parses to exactly the old chapter minus those
+entries. `node tools/dedupe-topics.js` reports what it would remove; `--write`
+removes it. It never touches a cross-chapter copy; it lists them instead.
+
+Generated data, rebuilt with the repo's own commands: data/bank-index.js and
+data/flash-cards.js lose nothing but their item numbering (same 3,938 open items,
+same 5,752 cards); data/exam-index.js is byte-identical; data/tutor-index.js and
+data/tutor-meta.js carry the corrected per-chapter bank counts (flvv114 39 -> 34).
+
+One consequence worth knowing: item ids carry their position in the chapter
+(dsvv102:b:12), so in the 45 chapters that lost a copy, every question after the
+cut moves up one id. Attempts saved on this device before the change keep their old
+ids, so "practice my mistakes" on one of those chapters can point at a neighbouring
+question until the next attempt is saved. Content and counts are unaffected.

@@ -329,15 +329,44 @@
     if (!p.length) return [];
     var rnd = mulberry(seed || Date.now() % 100000);
     shuffle(p, rnd);
-    /* One question per wording first. Many chapters phrase their quiz as the
-       same prompt six times with different options; a paper should not ask the
-       same thing six times when the pool has more to offer. */
-    var seen = {}, first = [], rest = [];
+    var n = Math.min(spec.n, p.length);
+
+    /* A paper of thirty multiple-choice questions would never show the numeric
+       problems, the cases or the essays we wrote. Papers of six or more reserve
+       up to a quarter of their slots for the other kinds, one per kind first. */
+    var byKind = {}, others = [], base = [];
     p.forEach(function (it) {
-      var k = norm(it.q);
-      if (seen[k]) rest.push(it); else { seen[k] = 1; first.push(it); }
+      if (it.k === "q" || it.k === "b" || it.k === "i") base.push(it);
+      else { (byKind[it.k] = byKind[it.k] || []).push(it); others.push(it); }
     });
-    return first.concat(rest).slice(0, Math.min(spec.n, p.length));
+
+    var chosen = [];
+    if (n >= 6 && others.length) {
+      var quota = Math.min(others.length, Math.min(6, Math.max(1, Math.round(n * 0.25))));
+      var kinds = Object.keys(byKind);
+      shuffle(kinds, rnd);
+      var guard = 0;
+      while (chosen.length < quota && guard < quota * kinds.length + 8) {
+        var kk = kinds[guard % kinds.length];
+        var pool = byKind[kk];
+        if (pool && pool.length) chosen.push(pool.shift());
+        guard++;
+      }
+    }
+
+    /* The rest: one question per wording first. Many chapters phrase their quiz
+       as the same prompt six times with different options; a paper should not
+       ask the same thing six times when the pool has more to offer. */
+    var seen = {}, first = [], rest = [];
+    base.concat(others).forEach(function (it) {
+      if (chosen.indexOf(it) !== -1) return;
+      var key = norm(it.q);
+      if (seen[key]) rest.push(it); else { seen[key] = 1; first.push(it); }
+    });
+
+    var out = chosen.concat(first, rest).slice(0, n);
+    /* Spread the kinds through the paper instead of stacking them at the top. */
+    return shuffle(out, mulberry((seed || 1) ^ 0x9e3779b9));
   }
 
   /* ------------------------------------------------------------- sessions */
@@ -739,13 +768,16 @@
       var cv = (picked && picked.parts) || [];
       return '<div class="ex-case">' + it.pt.map(function (pt, j) {
         var pv = cv[j] || {};
-        var body = pt.k === "rub"
+        /* A part with no expected value cannot be marked by a machine, so it
+           takes a written box and goes to the review queue. */
+        var written = pt.k === "rub" || pt.v === undefined || pt.v === null;
+        var body = written
           ? '<textarea class="ex-rub" rows="5" data-i="' + i + '" data-p="' + j + '" placeholder="' + T("اكتب إجابتك", "Write your answer") + '"' + dis + ">" + esc(pv.text || "") + "</textarea>" +
-            '<p class="ex-hint">' + T("هذا الجزء يُصحَّح يدويًا على المعايير.", "This part is marked by hand against the criteria.") + "</p>"
+            '<p class="ex-hint">' + T("هذا الجزء يُصحَّح يدويًا على المعايير.", "This part is marked by hand on the criteria.") + "</p>"
           : '<div class="ex-num"><input class="ex-num-in" type="text" inputmode="decimal" autocomplete="off" data-i="' + i + '" data-p="' + j +
             '" value="' + esc(inputVal(pv.v)) + '"' + dis + ">" + (pt.u ? '<span class="ex-unit">' + esc(pt.u) + "</span>" : "") + "</div>";
         return '<div class="ex-part"><h4 class="ex-part-h">' + T("الجزء", "Part") + " " + (j + 1) +
-          ' <span class="ex-part-m">' + ltr(pt.mk) + " " + T("درجة", "marks") + "</span></h4>" +
+          ' <span class="ex-part-m">' + ltr(pt.mk) + " " + (App.lang === "ar" ? plur(Number(pt.mk), "درجة", "درجتان", "درجات", "درجة") : "marks") + "</span></h4>" +
           '<p class="ex-part-q">' + esc(pt.q) + "</p>" + body + "</div>";
       }).join("") + "</div>";
     }
@@ -934,6 +966,14 @@
         var pv = cv[j] || {};
         if (pt.k === "rub") {
           m.pending.push({ key: it.i + "#" + j, prompt: pt.q, text: pv.text || "", rubric: pt.rb, marks: pt.mk });
+        } else if (pt.v === undefined || pt.v === null) {
+          /* No expected value, so no machine can mark it. It joins the review
+             queue with its marks instead of being scored wrong. */
+          m.pending.push({
+            key: it.i + "#" + j, prompt: pt.q, text: pv.text || "",
+            rubric: [{ ar: "إجابة صحيحة ومكتملة لهذا الجزء", en: "A correct and complete answer to this part", m: pt.mk }],
+            marks: pt.mk
+          });
         } else {
           m.autoW += pt.mk;
           var pg = num(pv.v);
@@ -1069,7 +1109,9 @@
         ? '<p class="ex-pending-note"><b>' + T("النتيجة معلّقة حتى المراجعة اليدوية.", "The result is pending manual review.") + "</b> " +
           T("النسبة أعلاه من الجزء المصحح آليًا فقط", "The percentage above covers the auto-marked part only") +
           " (" + ltr(res.autoWon + " / " + res.autoW) + "). " +
-          T("ما زال", "Still") + " " + ltr(res.pendingMarks) + " " + T("درجة بانتظار التصحيح على المعايير.", "marks await marking against the criteria.") + "</p>"
+          T("ما زال", "Still") + " " + ltr(res.pendingMarks) + " " + (App.lang === "ar"
+            ? plur(res.pendingMarks, "درجة بانتظار التصحيح على المعايير.", "درجتان بانتظار التصحيح على المعايير.", "درجات بانتظار التصحيح على المعايير.", "درجة بانتظار التصحيح على المعايير.")
+            : T("marks await marking against the criteria.", "marks await marking against the criteria.")) + "</p>"
         : "") +
       (res.selfW
         ? '<p class="ex-self-note"><b>' + T("الجزء المقالي", "Written part") + ":</b> " + ltr(res.selfWon + " / " + res.selfW) +

@@ -1,0 +1,12 @@
+[{"wait":900},
+ {"label":"probe","eval":"(window.__EXAM_PROBE={},1)"},
+ {"label":"start all","click":"[data-start=\"all\"]","timeout":20000},
+ {"wait":900},
+ {"label":"cards","eval":"({cards:document.querySelectorAll('.ex-q').length, nav:document.querySelectorAll('#exNav button').length})"},
+ {"label":"t0","eval":"Date.now()"},
+ {"label":"click label","click":"#exq0 .ex-opts label","timeout":15000},
+ {"label":"t1","eval":"({ms:Date.now(), count:(document.getElementById('exCount')||{}).textContent, probe:window.__EXAM_PROBE})","timeout":8000},
+ {"label":"click other option","click":"#exq0 .ex-opts label:nth-of-type(3)","timeout":15000},
+ {"label":"t2","eval":"({ms:Date.now(), checked:Array.from(document.querySelectorAll('#exq0 input[type=radio]')).map(r=>r.checked), probe:window.__EXAM_PROBE})","timeout":8000},
+ {"label":"click radio input","click":"#exq1 input[type=radio]","timeout":15000},
+ {"label":"t3","eval":"({ms:Date.now(), count:(document.getElementById('exCount')||{}).textContent, probe:window.__EXAM_PROBE})","timeout":8000}]
