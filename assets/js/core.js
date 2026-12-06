@@ -324,6 +324,7 @@
       ["lab", "lab.html", ar ? "المختبر التفاعلي" : "Lab"],
       ["bank", "bank.html", ar ? "بنك الأسئلة" : "Question bank"],
       ["exams", "exams.html", ar ? "الامتحانات" : "Exams"],
+      ["cards", "flashcards.html", ar ? "البطاقات" : "Flashcards"],
       ["library", "library/", ar ? "المكتبة الهندسية" : "Library"],
       ["projects", "projects.html", ar ? "المشروعات" : "Projects"],
       ["ask", "ask.html", ar ? "اسأل المهندس" : "Ask the engineer"]

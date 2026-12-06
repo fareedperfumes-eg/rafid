@@ -179,3 +179,44 @@ localStorage as the attempt, and nothing is sent anywhere.
 Practice mode checks each new kind as you go: a "تحقق من إجابتي" button under the
 question reveals whether it was right, the correct answer or pairing, the working,
 and the explanation, without waiting for the end of the drill.
+
+
+## البطاقات التعليمية — flashcards
+
+`flashcards.html` turns what the site already has into review cards and schedules
+them with SM-2, the algorithm from Wozniak's 1987 paper. The deck is generated,
+never written by hand:
+
+```
+node tools/build-cards.js          # rebuild data/flash-cards.js
+node tools/build-cards.js --check  # exit 1 if the deck is stale
+```
+
+`data/flash-cards.js` holds 5,686 cards, each one a front, a back, and the
+chapter it came from:
+
+| set | cards | front | back |
+| --- | --- | --- | --- |
+| `bank` | 4,880 | a question from the bank or the exams, as written | its answer, then the explanation |
+| `formula` | 573 | a formula as the lesson writes it | what it says and what the symbols mean |
+| `map` | 215 | a branch of a chapter map | the items under that branch |
+| `terms` | 18 | a term the lesson defines in bold | that definition |
+
+The bank set is one card per question, so a card is only as good as the question
+it came from: this reviews the bank, it does not reword it. Every card keeps its
+chapter id and links back to the chapter that teaches it.
+
+The schedule is SM-2 proper. Every review takes a grade from 0 to 5. A pass
+(3 and above) moves the card out 1 day, then 6, then the previous interval × the
+ease factor. A miss puts the repetitions back to the start, leaves the ease
+factor alone, and shows the card again at the end of the same session. The ease
+factor moves by `0.1 − (5 − q)(0.08 + (5 − q)0.02)` and never drops below 1.3.
+`tools/cards-selftest.html` runs the scheduler against the intervals the paper
+prescribes and prints a pass/fail row per case; open it in a browser.
+
+One sitting stops at 100 cards, and the page says how many are still due, so a
+first visit to a 5,686-card deck is still a review and not a wall. Each card is
+scheduled on its own. The state lives in localStorage on that device only, under
+`rafid.cards.v1`, with the same "وضع محلي" note as the rest of the platform:
+nothing is sent anywhere, it does not follow the learner to another device, and
+there is a button that clears it. Keyboard: space flips, 0 to 5 grades.
