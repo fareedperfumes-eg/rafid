@@ -974,8 +974,30 @@
       "</div></div>";
   }
 
+  /* The counts printed under the question box. The full index is 1.3 MB and
+     loads on demand, so this page reads them from data/tutor-meta.js, which the
+     index build writes from the index's own meta. Before, the page fell back to
+     its zero defaults and printed "الفهرس المحلي: 0 فصلًا" while the search page
+     counted 155 chapters and 465 lessons. */
+  function metaNow() {
+    if (Tutor.data && Tutor.data.meta) return Tutor.data.meta;
+    if (window.TUTOR_META) return window.TUTOR_META;
+    return { chapters: 0, lessons: 0, examples: 0, bank: 0, library: 0 };
+  }
+  function indexLine(m) {
+    return T("الفهرس المحلي: " + App.fmt(m.chapters) + " فصلًا · " + App.fmt(m.lessons) + " درسًا · " + App.fmt(m.examples) +
+      " مثالًا محلولًا · " + App.fmt(m.bank) + " سؤالًا في البنك · " + App.fmt(m.library) + " عنوانًا في المكتبة.",
+      "Local index: " + App.fmt(m.chapters) + " chapters · " + App.fmt(m.lessons) + " lessons · " + App.fmt(m.examples) +
+      " worked examples · " + App.fmt(m.bank) + " bank questions · " + App.fmt(m.library) + " library titles.");
+  }
+  Tutor.paintIndex = function () {
+    var el = document.getElementById("tutorIndex");
+    if (!el) return;
+    el.innerHTML = indexLine(metaNow());
+  };
+
   function noneHTML(res) {
-    var m = Tutor.data.meta;
+    var m = metaNow();
     var nearest = (res.nearest || []).map(function (n) {
       return '<article class="ta-other"><div class="tao-h"><a href="' + esc(n.chapter.href) + '">' +
         esc(App.lang === "ar" ? n.chapter.titleAr : (n.chapter.titleEn || n.chapter.titleAr)) + "</a>" +
@@ -984,7 +1006,7 @@
     }).join("");
     return '<div class="tutor-none">' +
       "<h2>" + T("هذا ليس في المنصة.", "This is not on the platform.") + "</h2>" +
-      "<p>" + T("بحثتُ في " + m.chapters + " فصلًا و" + App.fmt(m.lessons) + " درسًا و" + m.examples +
+      "<p>" + T("بحثتُ في " + App.fmt(m.chapters) + " فصلًا و" + App.fmt(m.lessons) + " درسًا و" + App.fmt(m.examples) +
         " مثالًا محلولًا و" + m.library + " عنوانًا في فهرس المكتبة، ولم أجد مقطعًا يجيب عن هذا السؤال. " +
         "لا أخمّن: لا يوجد نموذج لغوي على هذا الجهاز يكتب إجابة من عنده.",
         "I searched " + m.chapters + " chapters, " + App.fmt(m.lessons) + " lessons, " + m.examples +
@@ -1060,7 +1082,7 @@
 
   Pages.tutor = {
     render: function () {
-      var m = Tutor.data ? Tutor.data.meta : { chapters: 0, lessons: 0, examples: 0, bank: 0, library: 0 };
+      var m = metaNow();
       var q = last ? last.q : "";
       return '<div class="page-head"><div class="wrap">' +
           "<h1>" + T("اسأل المهندس", "Ask the engineer") + "</h1>" +
@@ -1079,10 +1101,7 @@
               return '<button type="button" class="ts-chip" data-i="' + i + '">' + esc(App.lang === "ar" ? s.ar : s.en) + "</button>";
             }).join("") + "</div>" +
           '<div id="tutorOut" class="tutor-out" aria-live="polite">' + resultHTML(last) + "</div>" +
-          '<p class="tutor-index">' + T("الفهرس المحلي: " + m.chapters + " فصلًا · " + App.fmt(m.lessons) + " درسًا · " + m.examples +
-            " مثالًا محلولًا · " + App.fmt(m.bank) + " سؤالًا في البنك · " + m.library + " عنوانًا في المكتبة.",
-            "Local index: " + m.chapters + " chapters · " + App.fmt(m.lessons) + " lessons · " + m.examples +
-            " worked examples · " + App.fmt(m.bank) + " bank questions · " + m.library + " library titles.") + "</p>" +
+          '<p class="tutor-index" id="tutorIndex">' + indexLine(m) + "</p>" +
           '<p class="tutor-index">' + T("إن لم يجد البحث جوابًا فسجّل سؤالك في ", "If the search finds no answer, write the question on ") +
             '<a href="ask.html">' + T("لوحة الأسئلة", "the question board") + "</a>.</p>" +
         "</div></section>";
@@ -1191,7 +1210,7 @@
   Tutor.__loaded = false;
   Tutor.__flush = function () {
     if (!window.TUTOR_INDEX) return false;
-    if (!Tutor.__loaded) { Tutor.load(window.TUTOR_INDEX); Tutor.__loaded = true; }
+    if (!Tutor.__loaded) { Tutor.load(window.TUTOR_INDEX); Tutor.__loaded = true; if (Tutor.paintIndex) Tutor.paintIndex(); }
     if (window.__tutorPending && Tutor.runQuery) {
       var q = window.__tutorPending; window.__tutorPending = null;
       Tutor.runQuery(q);
