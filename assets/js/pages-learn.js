@@ -27,10 +27,10 @@
       var built = window.TOPICS.filter(function (t) { return t.status === "built"; });
 
       var stats = [
-        [st.passed + " / " + (st.builtTotal * 3), T("مستويات متاحة", "levels available")],
+        [App.ltr(st.passed + " / " + (st.builtTotal * 3)), T("مستويات متاحة", "levels available")],
         [st.started, T("موضوعات بدأتها", "topics started")],
         [st.wrong, T("إجابات خاطئة مسجلة", "wrong answers recorded")],
-        [st.builtDone + " / " + st.builtTotal, T("موضوعات مكتملة", "topics completed")]
+        [App.ltr(st.builtDone + " / " + st.builtTotal), T("موضوعات مكتملة", "topics completed")]
       ];
 
       /* next step: the first open level that is not passed */
@@ -81,7 +81,7 @@
         var chip = done
           ? '<span class="chip built dot">' + App.esc(T("مكتمل", "complete")) + "</span>"
           : builtTs.length
-            ? '<span class="chip outline">' + passed + " / " + possible + "</span>"
+            ? '<span class="chip outline">' + App.ltr(passed + " / " + possible) + "</span>"
             : '<span class="chip outline">' + App.esc(T("غير مبني", "not built")) + "</span>";
         return '<div class="track-row"><div><h3><a href="track.html?track=' + tr.id + '">' + App.esc(App.L(tr.title)) + "</a></h3>" +
           '<div class="sub">' + builtTs.length + " " + App.esc(T("موضوعًا مبنيًا من", "built topics of")) + " " + ts.length + "</div></div>" +
@@ -360,7 +360,7 @@
           r.style.display = on ? "" : "none";
           if (on) shown++;
         });
-        countEl.textContent = shown + " / " + rows.length;
+        countEl.textContent = App.ltr(shown + " / " + rows.length);
         empty.style.display = shown ? "none" : "block";
       }
       q.addEventListener("input", apply);

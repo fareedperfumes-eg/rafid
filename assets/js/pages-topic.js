@@ -19,7 +19,11 @@
   /* exam questions carry no tag of their own; tags are editorial, per topic */
   var Q_TAGS = {
     "cl-seepage": ["concept", "calc", "field", "calc", "calc", "decision", "decision", "calc", "decision", "field"],
-    "fl-peak": ["calc", "calc", "concept", "calc", "concept", "field", "concept", "concept", "calc", "decision"]
+    "fl-peak": ["calc", "calc", "concept", "calc", "concept", "field", "concept", "concept", "calc", "decision"],
+    "ir-et": ["calc", "calc", "calc", "calc", "concept", "calc", "concept", "calc", "field", "decision"],
+    "gw-darcy": ["calc", "calc", "calc", "calc", "calc", "concept", "calc", "concept", "concept", "concept"],
+    "dw-loss": ["calc", "calc", "calc", "calc", "calc", "concept", "concept", "concept", "calc", "field"],
+    "dsl-ro": ["calc", "calc", "calc", "calc", "calc", "concept", "calc", "concept", "concept", "field"]
   };
 
   var LEVELS = [
@@ -73,7 +77,7 @@
     function paintBest() {
       var rec = App.levelRec(topicId, n);
       scoreEl.textContent = rec.best === null || rec.best === undefined ? "" :
-        App.t("lvl_best") + ": " + rec.best + " / " + (rec.total || total);
+        App.t("lvl_best") + ": " + App.ltr(rec.best + " / " + (rec.total || total));
     }
     paintBest();
 
@@ -117,7 +121,7 @@
 
       var rec = App.saveScore(topicId, n, score, total, wrong);
       var need = passNeed(lvMeta(n).ratio || 0.7, total);
-      result.innerHTML = '<b>' + score + " / " + total + "</b> · " +
+      result.innerHTML = '<b>' + App.ltr(score + " / " + total) + "</b> · " +
         (rec.passed ? '<span style="color:var(--ok)">' + App.esc(App.t("lvl_passed")) + "</span>"
           : '<span style="color:var(--warn)">' + App.esc(App.t("lvl_need_n").replace("{n}", need).replace("{t}", total)) + "</span>") +
         (unanswered ? " · " + unanswered + " " + App.esc(App.t("exam_unanswered")) : "");
@@ -260,7 +264,7 @@
         "<h3>" + App.esc(App.t(L.key + "_t")) + "</h3>" +
         "<p>" + App.esc(App.t(L.key + "_s")) + "</p>" +
         (rec.best !== null && rec.best !== undefined && L.n !== 3
-          ? '<p style="color:var(--ink-2);font-weight:600">' + App.esc(App.t("lvl_best")) + ": " + rec.best + " / " + (rec.total || "?") + "</p>" : "") +
+          ? '<p style="color:var(--ink-2);font-weight:600">' + App.esc(App.t("lvl_best")) + ": " + App.ltr(rec.best + " / " + (rec.total || "?")) + "</p>" : "") +
         scoreLine + state + "</button>";
     }).join("") + "</div>";
   }

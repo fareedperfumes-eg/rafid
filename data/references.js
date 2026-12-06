@@ -175,7 +175,95 @@ window.REFS = [
       ar: "منشور حكومي أمريكي متاح للجمهور مجانًا. النسخة المؤرشفة هي الثالثة؛ صدرت رابعة في 2024. لا نستضيف الملف.",
       en: "A US government publication, freely available. The archived copy is the third edition; a fourth was issued in 2024. The file is not hosted here."
     }
+  },
+  {
+    id: "fao-56",
+    title: { ar: "تبخر-نتح المحاصيل: إرشادات لحساب احتياجات المحاصيل المائية، ورقة الري والصرف 56", en: "Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements, Irrigation and Drainage Paper 56" },
+    origTitle: "Crop evapotranspiration. Guidelines for computing crop water requirements. FAO Irrigation and Drainage Paper 56",
+    author: { ar: "ر. ألن، ل. بيريرا، د. ريز، م. سميث · منظمة الأغذية والزراعة للأمم المتحدة (FAO)", en: "R. G. Allen, L. S. Pereira, D. Raes and M. Smith · Food and Agriculture Organization of the United Nations (FAO)" },
+    year: "1998",
+    publisher: { ar: "FAO، روما", en: "FAO, Rome" },
+    type: { ar: "ورقة فنية معيارية", en: "Standard technical paper" },
+    lang: "en",
+    covers: {
+      ar: "المرجع الذي تُبنى عليه سلسلة الاحتياج المائي: طريقة بنمان-مونتيث لحساب ETo من بيانات الطقس، وجداول Kc لأكثر من مئة محصول بمراحلها الأربع، وطرق تقدير المطر الفعّال واحتياج الغسل. أي جدول Kc في تقرير هندسي يُستشهد فيه بهذا المرجع أو بجدول محلي مبني عليه.",
+      en: "The reference the water-demand chain rests on: the Penman-Monteith method for ETo from weather data, Kc tables for over a hundred crops across their four stages, and methods for effective rainfall and leaching requirement. Any Kc table in an engineering report cites this paper or a local table derived from it."
+    },
+    links: [
+      { label: { ar: "النص الكامل على موقع FAO", en: "Full text on FAO" }, url: "https://www.fao.org/3/x0490e/x0490e00.htm", host: "fao.org", free: true }
+    ],
+    rightsNote: {
+      ar: "منشور FAO متاح للقراءة على الموقع الرسمي. يُستشهد به هنا، والملف يبقى على موقع المنظمة ولا نستضيفه.",
+      en: "An FAO publication readable on the official site. Cited here; the file stays with the Organization and is not hosted here."
+    }
   }
+,
+  {
+    id: "usgs-wsp2220",
+    title: { ar: "الهيدرولوجيا الجوفية الأساسية، ورقة الإمداد المائي 2220", en: "Basic Ground-Water Hydrology, Water-Supply Paper 2220" },
+    origTitle: "Basic Ground-Water Hydrology. U.S. Geological Survey Water-Supply Paper 2220",
+    author: { ar: "ر. ك. هيث · هيئة المسح الجيولوجي الأمريكية (USGS)", en: "R. C. Heath · U.S. Geological Survey" },
+    year: "1983",
+    publisher: { ar: "هيئة المسح الجيولوجي الأمريكية، واشنطن (إعادة طبع 2004)", en: "U.S. Geological Survey, Washington (2004 reprint)" },
+    type: { ar: "ورقة علمية حكومية", en: "Government scientific paper" },
+    lang: "en",
+    covers: {
+      ar: "مدخل إلى المياه الجوفية بلغة مفهومة وبلا رياضيات ثقيلة: المسامية والتوصيلية الهيدروليكية، قانون دارسي، الطبقات المحصورة وغير المحصورة، الخزانات ومعامل التخزين، والآبار وهيدرولوجيا المناسيب. هو المرجع الذي يُستشهد به هنا لقانون دارسي وحدوده ولرتب التوصيلية.",
+      en: "An introduction to groundwater in plain language without heavy mathematics: porosity and hydraulic conductivity, Darcy's law, confined and unconfined layers, storage and storativity, and wells and water-level hydrology. It is the reference cited here for Darcy's law and its limits, and for conductivity orders of magnitude."
+    },
+    links: [
+      { label: { ar: "ملف PDF على موقع USGS", en: "PDF on the USGS site" }, url: "https://pubs.usgs.gov/wsp/2220_2004/report.pdf", host: "pubs.usgs.gov", free: true }
+    ],
+    rightsNote: {
+      ar: "إصدار حكومي أمريكي متاح للجمهور مجانًا. يُستشهد به، والملف يبقى على موقع الهيئة ولا نستضيفه.",
+      en: "A U.S. government publication, freely available. Cited here; the file stays on the Survey's site and is not hosted here."
+    }
+  }
+,
+  {
+    id: "epa-816",
+    title: { ar: "ضبط فواقد مياه الشرب والتخفيف منها في شبكات التوزيع", en: "Control and Mitigation of Drinking Water Losses in Distribution Systems" },
+    origTitle: "Control and Mitigation of Drinking Water Losses in Distribution Systems. EPA 816-R-10-019",
+    author: { ar: "وكالة حماية البيئة الأمريكية (EPA)، مكتب المياه", en: "U.S. Environmental Protection Agency, Office of Water" },
+    year: "2010",
+    publisher: { ar: "EPA، واشنطن", en: "EPA, Washington" },
+    type: { ar: "دليل حكومي فني", en: "Government technical guidance" },
+    lang: "en",
+    covers: {
+      ar: "دليل في ضبط فواقد شبكات التوزيع: بناء ميزان الماء، والتمييز بين الفواقد الحقيقية والظاهرة، ومؤشرات الأداء، وإدارة الضغط، والكشف النشط عن التسرب، وبرامج الإصلاح والصيانة، وكيف تُبنى خطة قابلة للقياس. هو المرجع الذي يُستشهد به هنا لمنهج الميزان والمؤشرات.",
+      en: "Guidance on controlling distribution losses: building the water balance, separating real from apparent losses, performance indicators, pressure management, active leak detection, repair and maintenance programmes, and how to build a measurable plan. It is the reference cited here for the balance method and the indicators."
+    },
+    links: [
+      { label: { ar: "ملف PDF على موقع EPA", en: "PDF on the EPA site" }, url: "https://www.epa.gov/sites/default/files/2015-05/documents/epa816r10019.pdf", host: "epa.gov", free: true }
+    ],
+    rightsNote: {
+      ar: "إصدار حكومي أمريكي متاح للجمهور مجانًا. يُستشهد به، والملف يبقى على موقع الوكالة ولا نستضيفه.",
+      en: "A U.S. government publication, freely available. Cited here; the file stays on the Agency's site and is not hosted here."
+    }
+  }
+,
+  {
+    id: "usbr-desalting",
+    title: { ar: "دليل التحلية للمخططين، الطبعة الثالثة", en: "Desalting Handbook for Planners, Third Edition" },
+    origTitle: "Desalting Handbook for Planners. Desalination and Water Purification Research and Development Program Report No. 72",
+    author: { ar: "مكتب الاستصلاح الأمريكي (USBR)", en: "U.S. Bureau of Reclamation" },
+    year: "2003",
+    publisher: { ar: "U.S. Bureau of Reclamation، دنفر", en: "U.S. Bureau of Reclamation, Denver" },
+    type: { ar: "دليل تخطيط حكومي", en: "Government planning handbook" },
+    lang: "en",
+    covers: {
+      ar: "دليل تخطيط لمشروعات التحلية: مقارنة التقنيات، والتناضح العكسي وتصميمه، واسترجاع الطاقة، ومعالجة الماء الأولية، وتصريف الرجيع، وتقدير الكلف. هو المرجع الذي يُستشهد به هنا لتصميم التناضح العكسي وطاقته وتصريف الرجيع.",
+      en: "A planning handbook for desalination projects: comparing technologies, reverse osmosis and its design, energy recovery, feed pretreatment, concentrate disposal and cost estimating. It is the reference cited here for RO design, energy and brine disposal."
+    },
+    links: [
+      { label: { ar: "ملف PDF على موقع USBR", en: "PDF on the USBR site" }, url: "https://www.usbr.gov/research/dwpr/reportpdfs/report072.pdf", host: "usbr.gov", free: true }
+    ],
+    rightsNote: {
+      ar: "إصدار حكومي أمريكي متاح للجمهور مجانًا. يُستشهد به، والملف يبقى على موقع الجهة ولا نستضيفه.",
+      en: "A U.S. government publication, freely available. Cited here; the file stays with the agency and is not hosted here."
+    }
+  }
+
 ];
 
 /* Which topic cites which reference. The reverse index is computed at load. */
@@ -193,5 +281,9 @@ window.TOPIC_REFS = {
   "dw-network": ["chow"],
   "fl-peak": ["fhwa-hds2", "fhwa-hec22", "chow"],
   "fl-urban": ["fhwa-hec22"],
-  "fl-hydrograph": ["fhwa-hds2"]
+  "fl-hydrograph": ["fhwa-hds2"],
+  "ir-et": ["fao-56", "usbr-wmm"],
+  "gw-darcy": ["usgs-wsp2220"],
+  "dw-loss": ["epa-816"],
+  "dsl-ro": ["usbr-desalting"]
 };

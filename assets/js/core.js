@@ -9,6 +9,9 @@
   var LANG_KEY = "rafid.lang";
   var PROG_KEY = "rafid.progress.v2";
 
+  /* Wrap a numeric run so surrounding RTL text cannot reorder it. */
+  App.ltr = function (v) { return "\u2066" + v + "\u2069"; };
+
   /* ---------- storage with a memory fallback ---------- */
   var mem = {};
   function sget(k) {

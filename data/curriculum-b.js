@@ -111,7 +111,7 @@ window.TOPICS.push(
       { ar: "قابلية التخزين ومعامل التخزين", en: "Storativity and storage coefficient" },
       { ar: "الخزان المصري: الوادي والدلتا والحجر الرملي", en: "Egyptian aquifers: valley, delta, Nubian sandstone" }
     ] },
-  { id: "gw-darcy", track: "groundwater", level: 1, status: "outline", min: 26,
+  { id: "gw-darcy", track: "groundwater", level: 1, status: "built", min: 26,
     title: { ar: "قانون دارسي والموصلية الهيدروليكية", en: "Darcy's law and hydraulic conductivity" },
     summary: { ar: "المعادلة التي يقوم عليها كل حساب جوفي، وحدود صلاحيتها في التربة والطمي والصخر.", en: "The equation behind every groundwater calculation, and where it stops applying." },
     outline: [
@@ -170,7 +170,7 @@ window.TRACKS.push({
 });
 
 window.TOPICS.push(
-  { id: "ir-et", track: "irrigation", level: 1, status: "outline", min: 26,
+  { id: "ir-et", track: "irrigation", level: 1, status: "built", min: 26,
     title: { ar: "البخر-نتح والاحتياج المائي", en: "Evapotranspiration and crop demand" },
     summary: { ar: "من بيانات الطقس إلى احتياج المحصول، ومن الاحتياج إلى تصرف التصميم.", en: "From weather data to crop demand, and from demand to design discharge." },
     outline: [
@@ -253,7 +253,7 @@ window.TOPICS.push(
       { ar: "الجودة والتحمل ونوع التغذية", en: "Quality, tolerance and feed type" },
       { ar: "الشراكة مع محطات الطاقة", en: "Coupling with power plants" }
     ] },
-  { id: "dsl-ro", track: "desalination", level: 2, status: "outline", min: 30,
+  { id: "dsl-ro", track: "desalination", level: 2, status: "built", min: 30,
     title: { ar: "تصميم منظومة التناضح العكسي", en: "Designing an RO train" },
     summary: { ar: "الضغط والتدفق والغشاء: كيف تُصمم مرحلة واحدة ثم مراحل متعددة.", en: "Pressure, flux and membrane: designing one stage, then arrays." },
     outline: [
@@ -344,7 +344,7 @@ window.TOPICS.push(
       { ar: "خطة الصيانة الوقائية", en: "Preventive maintenance plan" },
       { ar: "التعامل مع توقف المصدر", en: "Responding to source loss" }
     ] },
-  { id: "dw-loss", track: "drinking-water", level: 3, status: "outline", min: 24,
+  { id: "dw-loss", track: "drinking-water", level: 3, status: "built", min: 24,
     title: { ar: "الفاقد المائي في الشبكات", en: "Non-revenue water" },
     summary: { ar: "تسرب الشبكة والقياس والفوترة: كيف يُحسب الفاقد ويُقسَّم قبل أن يُعالج.", en: "Leakage, metering and billing: splitting losses before fixing them." },
     outline: [
