@@ -720,4 +720,7 @@
       paintHead();
     }
   };
+
+  /* The studio previews a chapter with the same markup a learner gets. */
+  App.topicParts = { quizHtml: quizHtml, exampleSlides: exampleSlides, decisionHtml: decisionHtml };
 })();

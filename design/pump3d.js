@@ -457,7 +457,8 @@
     "border:1px solid var(--border,rgba(124,199,242,.16));border-radius:var(--radius-md,10px);backdrop-filter:blur(6px)}",
     ".rh3d-chart svg{display:block;width:100%;height:auto;direction:ltr}",
     ".rh3d-note{position:absolute;inset-block-end:var(--sp-3,.75rem);inset-inline-end:var(--sp-4,1rem);",
-    "font-size:var(--fs-2xs,12px);color:var(--fg-subtle,#8299ac)}",
+
+    ".rh3d.is-compact .rh3d-note{inset-block-end:auto;inset-block-start:var(--sp-2,.5rem);inset-inline-end:var(--sp-3,.75rem);font-size:10px;padding:1px 6px}",    "font-size:var(--fs-2xs,12px);color:var(--fg-subtle,#8299ac)}",
     "@media (max-width:40rem){.rh3d-hud{font-size:11px;padding:.45rem .6rem;line-height:1.5}",
     ".rh3d-chart{inline-size:52%;inset-block-end:.5rem;inset-inline-end:.5rem}}",
     ".rp3d-fb{display:block;width:100%;height:100%;max-block-size:100%}",
@@ -502,7 +503,7 @@
       g.push('<path d="M' + X(q).toFixed(1) + " " + T + "L" + X(q).toFixed(1) + " " + B + '" stroke="rgba(124,199,242,.10)" stroke-width="1"/>');
       g.push('<text class="rp3d-m" x="' + X(q).toFixed(1) + '" y="' + (B + 11) + '" text-anchor="middle" font-size="10">' + q + "</text>");
     }
-    g.push('<text class="rp3d-m" x="' + (R + 1) + '" y="' + (B + 12) + '" font-size="9">m³/h</text>');
+    g.push('<text class="rp3d-m" x="' + R + '" y="' + (B + 23) + '" text-anchor="end" font-size="9">m³/h</text>');
     g.push('<text class="rp3d-m" x="' + L + '" y="' + (T - 6) + '" font-size="9">H m</text>');
     g.push('<path d="' + path(function (qq) { return m.H0 - d.a * qq * qq; }) + '" fill="none" stroke="var(--water-300,#7cc7f2)" stroke-width="1.8"/>');
     g.push('<path d="' + path(function (qq) { return m.Hs + d.R * qq * qq; }) + '" fill="none" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.5" stroke-dasharray="4 3"/>');
@@ -562,8 +563,12 @@
     }
     P.push(lab(X(-0.290), L.cy - sy - 10, "Q* = " + d.Q.toFixed(1) + " m³/h", "is-key"));
     P.push(lab(L.cx + 0.040 * L.sc, dy0 + 4, "H* = " + d.H.toFixed(1) + " m", "is-key"));
-    P.push(lab(L.cx, L.cy + (m.eye * L.sc) + 22, "D2 = 220 mm · n = 1450 rpm", "", "middle"));
-    P.push(lab(L.cx, L.cy + (m.eye * L.sc) + 40, "η = " + (d.eta * 100).toFixed(0) + "% · P = " + (d.Ps / 1000).toFixed(2) + " kW", "", "middle"));
+    /* the two label lines clear the casing wall, not just the eye: in the phone
+       frame the eye radius sits inside the spiral and the text landed on it */
+    var caseR = (Rc(1) + ro(1)) * L.sc;
+    var labY = L.cy + Math.max(m.eye * L.sc, caseR) + (compact ? 30 : 22);
+    P.push(lab(L.cx, labY, "D2 = 220 mm · n = 1450 rpm", "", "middle"));
+    P.push(lab(L.cx, labY + (compact ? 22 : 18), "η = " + (d.eta * 100).toFixed(0) + "% · P = " + (d.Ps / 1000).toFixed(2) + " kW", "", "middle"));
     P.push('<svg x="' + L.chart[0] + '" y="' + L.chart[1] + '" width="' + L.chart[2] + '" height="' + L.chart[3] +
       '" viewBox="0 0 240 128">' + chartSVG(m, d).replace(/^<svg[^>]*>|<\/svg>$/g, "") + "</svg>");
     return '<svg class="rp3d-fb" viewBox="0 0 ' + L.W + " " + L.H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
@@ -592,6 +597,7 @@
     var small = Math.min(global.innerWidth || 1024, global.innerHeight || 768) < 620;
 
     el.classList.add("rh3d");
+    if (small) el.classList.add("is-compact");
     if (!el.style.height && !el.clientHeight) el.style.height = small ? "320px" : "480px";
 
     var canvas = document.createElement("canvas");

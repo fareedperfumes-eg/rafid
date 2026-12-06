@@ -542,6 +542,14 @@
           '<div class="fact"><b>' + st.wrong + "</b><span>" + T("إجابات خاطئة", "wrong answers") + "</span></div>" +
         "</div>" +
         '<div style="margin-top:18px">' + spinePanel + "</div>" +
+        '<div class="panel" style="margin-top:18px"><h3>' + T("أدوات محلية", "Local tools") + "</h3>" +
+          '<p style="color:var(--ink-2);font-size:14px;margin:0 0 12px">' + T("ثلاث واجهات تعمل على سجل هذا الجهاز وحده: تحليلاتك من محاولاتك، وإنجازاتك ومستواك، واستوديو كتابة فصل كامل.",
+            "Three surfaces that run on this device's record alone: your analytics from your attempts, your achievements and level, and the studio for writing a whole chapter.") + "</p>" +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+            '<a class="btn ghost sm" href="analytics.html">' + T("لوحة التحليلات", "Analytics") + "</a>" +
+            '<a class="btn ghost sm" href="achievements.html">' + T("الإنجازات والمستويات", "Achievements") + "</a>" +
+            '<a class="btn ghost sm" href="studio.html">' + T("استوديو المحتوى", "Studio") + "</a>" +
+          "</div></div>" +
         '<div class="two-col" style="margin-top:18px">' +
           '<div class="panel"><h3>' + T("ما أنجزته", "What you finished") + "</h3>" +
             (rows.length ? rows.slice(0, 8).map(function (x) {
@@ -574,6 +582,8 @@
         T("إضافة درس أو سؤال، وإدارة ما أضفته. كل هذا محلي على جهازك، ويُصدَّر ملفًا.", "Add a lesson or a question and manage what you added. All local, exportable as a file.")) +
         '<section class="section tight"><div class="wrap">' +
         localNote(T("لا صلاحيات ولا مستخدمين حقيقيين بعد؛ هذه الواجهة تعمل على تخزين الجهاز.", "No permissions and no real users yet; this works against device storage.")) +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
+          '<a class="btn ghost sm" href="studio.html">' + T("استوديو: اكتب فصلًا كاملًا", "Studio: write a whole chapter") + "</a></div>" +
         '<div class="two-col" style="margin-top:16px">' +
           '<div class="panel"><h3>' + T("أضف درسًا", "Add a lesson") + "</h3>" +
             '<input id="lecT" class="field" placeholder="' + T("عنوان الدرس", "Lesson title") + '">' +

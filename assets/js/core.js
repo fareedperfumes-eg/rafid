@@ -195,6 +195,10 @@
     });
     App.progress.topics[topicId] = t;
     App.saveProgress();
+    /* the local event log keeps the attempt itself, not only the best score */
+    if (window.RafidEvents) {
+      window.RafidEvents.quiz({ topic: topicId, level: n, score: correct, total: total, passed: rec.passed });
+    }
     return rec;
   };
   App.markLevel3 = function (topicId) {

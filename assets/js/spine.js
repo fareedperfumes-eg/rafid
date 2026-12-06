@@ -424,6 +424,9 @@
     r.wrong = wrong;
     store[id] = r;
     save();
+    if (window.RafidEvents) {
+      window.RafidEvents.check({ level: id, pct: pct, correct: correct, total: total, passed: okAll });
+    }
 
     document.getElementById("lvScore").textContent = pct + "%";
     document.getElementById("checkResult").textContent =

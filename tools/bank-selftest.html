@@ -106,7 +106,11 @@
       var input = card.querySelector('input[value="' + first.a + '"]');
       input.checked = true;
       input.dispatchEvent(new Event("change", { bubbles: true }));
-      line($("#exq0 .q-fb.show") !== null, "drill marks a multiple-choice answer at once");
+      /* practice marks on the check button, not on the selection: selecting only
+         records the answer and marks the row (see answerRadio in exam.js) */
+      var chk = card.querySelector("[data-check]");
+      if (chk) chk.click();
+      line($("#exq0 .q-fb.show") !== null, "drill marks a multiple-choice answer when checked");
     }
 
     line(errors.length === 0, "no script errors", errors.join(" | "));
