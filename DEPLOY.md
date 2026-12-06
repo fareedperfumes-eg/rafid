@@ -50,12 +50,19 @@ node tools/build-exam-index.js
 node tools/build-exam-index.js --check   # exits 1 when stale
 ```
 
-**4. Thresholds.** A level check passes at 70%. That is one constant: `pass` in
-`data/spine.js` (`SPINE.pass`). The level page, the gate that locks the next
-level and the level cards all read it, so changing it changes the whole product.
-Per-chapter tests keep their own ratios in `PASS_RATIO` (`assets/js/core.js`),
-and the strings that state them are `lvl1_rule` and `lvl2_rule` in
-`data/brand.js`; change those two when you change `PASS_RATIO`.
+**4. Thresholds.** The pass mark is **not** one constant. It lives in three
+places, and this file said one until 2026-12-06:
+
+| Where | What it holds | Who reads it |
+|---|---|---|
+| `data/spine.js` → `SPINE.pass` | `70` | the level page, the gate that locks the next level, the level cards |
+| `assets/js/core.js` → `PASS_RATIO` | `{1: 0.8, 2: 0.7, 3: null}` | per-chapter tests; `null` means that level has no gate |
+| `assets/js/exam.js` → `PASS` | `70` | the exam engine's verdict on a paper |
+
+The strings that state the ratios to the reader are `lvl1_rule` and `lvl2_rule`
+in `data/brand.js`. Changing a threshold means changing the constant and the
+sentence that states it, in the same commit. The values above are the ones in
+the code today; this table records them, it does not decide them.
 
 ---
 

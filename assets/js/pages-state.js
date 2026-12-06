@@ -80,7 +80,7 @@
         '<div class="facts">' + facts.map(function (f) {
           return '<div class="fact"><b>' + f[0] + "</b><span>" + esc(f[1]) + "</span></div>";
         }).join("") + "</div>" +
-        '<p class="cs-built">' + esc("اتولّد في " + S.built) + "</p>" +
+        '<p class="cs-built">' + esc("اتولّد في ") + (window.App && App.ltr ? App.ltr(S.built) : S.built) + "</p>" +
         tracks + waitingBlock + outside + "</div>";
     }
   };
