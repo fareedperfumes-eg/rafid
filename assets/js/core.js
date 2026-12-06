@@ -450,17 +450,26 @@
         document.addEventListener("DOMContentLoaded", function () { App.render(); });
       } else { App.render(); }
     }
-    /* Topic pages load only their own chapter file, so the index stays light. */
+    /* Topic pages load only their own chapter file, so the index stays light.
+       The gate answers before the file is asked for: a closed chapter is never
+       fetched, so its text cannot be read out of the page or the network. */
     if ((document.body.getAttribute("data-page") || "") === "topic") {
       var id = App.qs("topic") || "cl-seepage";
-      if (!(window.TOPIC_CONTENT && window.TOPIC_CONTENT[id])) {
+      function loadTopic() {
+        if (window.TOPIC_CONTENT && window.TOPIC_CONTENT[id]) return go();
         var sc = document.createElement("script");
         sc.src = "data/topic-" + id + ".js";
         sc.onload = go;
         sc.onerror = go;
         document.head.appendChild(sc);
+      }
+      if (window.RafidContentGate) {
+        window.RafidContentGate.guard(id).then(function (open) { if (open) loadTopic(); else go(); })
+          .catch(function () { loadTopic(); });
         return;
       }
+      loadTopic();
+      return;
     }
     go();
   };

@@ -627,6 +627,8 @@
   /* ================================================================ page */
   Pages.topic = {
     render: function () {
+      var gate = window.__rafidGate;
+      if (gate && gate.allowed === false && window.RafidContentGate) return window.RafidContentGate.lockPage(gate);
       var id = App.qs("topic") || "cl-seepage";
       var t = App.topic(id);
       if (!t) {
@@ -781,6 +783,8 @@
     },
 
     after: function () {
+      var gate = window.__rafidGate;
+      if (gate && gate.allowed === false && window.RafidContentGate) { window.RafidContentGate.wire(gate); return; }
       var id = App.qs("topic") || "cl-seepage";
       var t = App.topic(id);
       var C = content(id);
