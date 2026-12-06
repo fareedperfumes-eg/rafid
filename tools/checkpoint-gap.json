@@ -1132,7 +1132,7 @@
  {
   "topic": "dwtv303",
   "level": 1,
-  "score": 3.3
+  "score": 3.2
  },
  {
   "topic": "dwtv303",
@@ -1142,7 +1142,7 @@
  {
   "topic": "dwtv303",
   "level": 3,
-  "score": 3.3
+  "score": 3.2
  },
  {
   "topic": "dwtv304",
@@ -1513,6 +1513,21 @@
   "topic": "flvv117",
   "level": 3,
   "score": 0
+ },
+ {
+  "topic": "gw-well",
+  "level": 2,
+  "score": 8.4
+ },
+ {
+  "topic": "gw-well",
+  "level": 3,
+  "score": 7.4
+ },
+ {
+  "topic": "gw-wells",
+  "level": 2,
+  "score": 2.7
  },
  {
   "topic": "gwvv101",
