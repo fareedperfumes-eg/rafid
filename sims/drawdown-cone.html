@@ -18,7 +18,15 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Segoe
 .note{margin:10px 0 12px;background:#e8f3f9;border:1px solid #b9d9ea;color:#123c56;border-radius:10px;padding:8px 12px;font-size:13px}
 .stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:12px;align-items:start}
 @media(max-width:820px){.stage{grid-template-columns:1fr}}
-.cvwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;overflow:hidden;box-shadow:0 1px 6px rgba(10,37,64,.06)}
+.cvwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;overflow:hidden;box-shadow:0 1px 6px rgba(10,37,64,.06);display:flex;flex-direction:column;gap:4px}
+.axrow{display:flex;align-items:center;gap:8px;padding:2px 4px 0;flex-wrap:wrap}
+.axrow .lb{font-size:12px;color:var(--mut)}
+.axseg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.axseg button{background:#f8fbfd;color:var(--blue);border:0;border-radius:0;padding:3px 12px;font-size:12px;cursor:pointer;min-height:34px}
+.axseg button+button{border-right:1px solid var(--line)}
+.axseg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:600}
+.axnote{font-size:11.5px;color:var(--mut);margin:0 4px 2px;line-height:1.5}
+@media(max-width:520px){.axseg button{min-height:44px;padding:0 18px;font-size:13px}.axrow{gap:6px}}
 canvas{display:block;width:100%;border-radius:10px;touch-action:manipulation}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 11px;box-shadow:0 1px 6px rgba(10,37,64,.06)}
 .ctrls{display:grid;gap:9px}
@@ -68,7 +76,16 @@ footer{color:var(--mut);font-size:11.5px;margin-top:12px;text-align:center}
   <p class="note" role="note">هذا نموذج تعليمي يوضّح الميكانيزم اعتماداً على المعادلات والافتراضات المذكورة أدناه، وليس أداة تصميم ولا يُعتمد عليه في قرارات تنفيذية. النتائج تقريبية داخل حدود الافتراضات.</p>
 
   <main class="stage">
-    <div class="cvwrap"><canvas id="cv" role="img" aria-label="مخروط الهبوط حول بئر مضخة: حل ثايس غير المستقر - رسم تفاعلي"></canvas></div>
+    <div class="cvwrap">
+      <div class="axrow">
+        <span class="lb">المحور الأفقي r</span>
+        <div class="axseg" role="group" aria-label="مقياس المحور الأفقي">
+          <button type="button" id="axLin" aria-pressed="true">خطي</button>
+          <button type="button" id="axLog" aria-pressed="false">لوغاريتمي</button>
+        </div>
+      </div>
+      <p class="axnote" id="axNote">الشكل الحقيقي: مخروط الهبوط كما هو على مسافة حقيقية.</p>
+      <canvas id="cv" role="img" aria-label="مخروط الهبوط حول بئر مضخة: حل ثايس غير المستقر - رسم تفاعلي"></canvas></div>
     <p class="limit" id="limitCard"><span>حدود النموذج:</span> حل ثايس لا يصلح للأزمنة القصيرة جداً (أقل من يوم) ولا عندما يصبح الهبوط كبيراً بالنسبة لسمك الخزان.</p>
     <div class="card">
       <div class="ctrls" id="ctrls"></div>
@@ -103,6 +120,7 @@ s_w = s(r_w, t)</div></div>
 <script>
 
 (function(){
+var MODE = 'lin';   /* 'lin' | 'log' - same data, two axes */
 var SIM = window.SIM = {
   aspect: 0.60,
   controls: [
@@ -140,13 +158,15 @@ var SIM = window.SIM = {
     var R=1.5*Math.sqrt(T*t/S);
     var rad=R;
     var sw=sAt(P.rw), s100=sAt(100);
-    // profile
-    var pts=[], N=160;
+    // two profiles over the same solve: equal steps in r, and equal steps in log r
+    var pts=[], ptsLog=[], N=160, lr0=Math.log(P.rw), lr1=Math.log(rad);
     for(var i=0;i<=N;i++){
-      var rr=P.rw+(rad-P.rw)*i/N;
-      pts.push({r:rr, s:sAt(rr)});
+      var rl=P.rw+(rad-P.rw)*i/N;
+      pts.push({r:rl, s:sAt(rl)});
+      var rg=Math.exp(lr0+(lr1-lr0)*i/N);
+      ptsLog.push({r:rg, s:sAt(rg)});
     }
-    return {sw:sw, s100:s100, R:R, S:S, u:P.rw*P.rw*S/(4*T*t), Qm:Q*1000/86400, rad:rad, pts:pts};
+    return {sw:sw, s100:s100, R:R, S:S, u:P.rw*P.rw*S/(4*T*t), Qm:Q*1000/86400, rad:rad, pts:pts, ptsLog:ptsLog};
   },
   limitCheck: function(P,R){
     if(P.t<1) return 'زمن الضخ t = '+G.fmt(P.t,2)+' يوم أقل من يوم واحد، وحل تايس غير المستقر بيفترض زمناً كافياً بعد بدء الضخ، والنتيجة في الفترة دي تقريبية.';
@@ -157,11 +177,14 @@ var SIM = window.SIM = {
     ctx.fillStyle='#fbfdfe'; ctx.fillRect(0,0,W,Hh);
     var T=10, B=30, Lp=10, Rp=10;
     var top=T+18, bot=Hh-B;
-    var pts=R.pts, smax=Math.max(R.sw, 1e-6);
+    var pts=(MODE==='log'?R.ptsLog:R.pts), smax=Math.max(R.sw, 1e-6);
     var sy=(bot-top-26)/smax;
     var x0=Lp, plotW=W-Lp-Rp;
     var xw=x0+8;
-    function X(r){ return xw+(r-P.rw)/(R.rad-P.rw)*(plotW-8); }
+    var lx0=Math.log(P.rw), lx1=Math.log(R.rad);
+    function X(r){ return MODE==='log'
+      ? xw+(Math.log(Math.max(P.rw,r))-lx0)/(lx1-lx0)*(plotW-8)
+      : xw+(r-P.rw)/(R.rad-P.rw)*(plotW-8); }
     // ground + aquifer
     ctx.fillStyle='#efe7d8'; ctx.fillRect(0,top,W,bot-top);
     ctx.fillStyle='#e2d6bf'; ctx.fillRect(0,bot,W,Hh-bot);
@@ -203,9 +226,36 @@ var SIM = window.SIM = {
     ctx.setLineDash([]);
     G.tn('R = '+G.fmt(R.R,0)+' m', Math.min(W-6,rx-4), bot+14, {align:'right', color:'#64748b', size:11});
     G.tn('r_w', wx+3, bot+14, {align:'left', color:'#64748b', size:11});
-    G.tx('المسافة الأفقية r من البئر (مقياس خطي)', W-6, top-3, {align:'right', color:'#94a3b8', size:10});
+    // decade ticks on the log axis
+    ctx.strokeStyle='#b9c6cf'; ctx.lineWidth=1;
+    for(var d=1; MODE==='log' && d<=R.rad; d*=10){
+      if(d<P.rw) continue;
+      var dx=X(d);
+      if(dx<wx+14 || dx>rx-78) continue;   /* keep clear of the R label */
+      ctx.beginPath(); ctx.moveTo(dx,bot); ctx.lineTo(dx,bot+5); ctx.stroke();
+      G.tn(d+'', dx, bot+14, {align:'center', color:'#7b8b96', size:10});
+    }
+    G.tx(MODE==='log'?'المسافة الأفقية r من البئر (مقياس لوغاريتمي)':'المسافة الأفقية r من البئر (مقياس خطي)', W-6, top-3, {align:'right', color:'#94a3b8', size:10});
   }
 };
+
+  function setMode(m){
+    MODE = m;
+    var lin=document.getElementById('axLin'), log=document.getElementById('axLog'), note=document.getElementById('axNote');
+    if(lin) lin.setAttribute('aria-pressed', m==='lin'?'true':'false');
+    if(log) log.setAttribute('aria-pressed', m==='log'?'true':'false');
+    if(note) note.textContent = m==='lin'
+      ? 'الشكل الحقيقي: مخروط الهبوط كما هو على مسافة حقيقية.'
+      : 'على مقياس لوغاريتمي منحنى تايس مستقيم تقريباً، وده اللي بيخلي R مقروءاً.';
+    var r=document.querySelector('#ctrls input[type=range]');
+    if(r) r.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t || !t.id) return;
+    if(t.id==='axLin') setMode('lin');
+    else if(t.id==='axLog') setMode('log');
+  });
 })();
 
 </script>
