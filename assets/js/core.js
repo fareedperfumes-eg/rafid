@@ -330,6 +330,7 @@
       ["courses", "courses.html", ar ? "الكورسات" : "Courses"],
       ["lectures", "lectures.html", ar ? "المحاضرات" : "Lectures"],
       ["series", "series.html", ar ? "السلسلة" : "Series"],
+      ["curriculum", "curriculum.html", ar ? "المنهج" : "Curriculum"],
       ["lab", "lab.html", ar ? "المختبر التفاعلي" : "Lab"],
       ["bank", "bank.html", ar ? "بنك الأسئلة" : "Question bank"],
       ["exams", "exams.html", ar ? "الامتحانات" : "Exams"],
