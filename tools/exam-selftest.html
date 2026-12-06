@@ -92,9 +92,9 @@
       "a chapter has no paper only when it has no clean question and no written one");
 
     /* pool sanity: each spec draws only from its own scope */
-    var chSpec = E.specById("ch:dwtv206");
+    var chSpec = E.specById("ch:dsl-ro");
     var pool = E.poolOf(chSpec);
-    line(pool.length === chSpec.n && pool.every(function (i) { return i.t === "dwtv206"; }),
+    line(pool.length === chSpec.n && pool.every(function (i) { return i.t === "dsl-ro"; }),
       "chapter pool is scoped to the chapter", pool.length + "/" + chSpec.n);
     var lvSpec = E.specById(levelSpecs[0].id);
     var lvPool = E.poolOf(lvSpec);
@@ -118,7 +118,7 @@
       "same seed gives the same paper");
 
     /* ---- run a chapter exam through the UI ---- */
-    var startBtn = $("[data-start='ch:dwtv206']");
+    var startBtn = $("[data-start='ch:dsl-ro']");
     click(startBtn);
     line($$(".ex-q").length === chSpec.n, "runner renders every question", $$(".ex-q").length + " vs " + chSpec.n);
     line(/^\u2066?\d\d:\d\d\u2069?$/.test($("#exTimer").textContent.trim()), "timer shows mm:ss", JSON.stringify($("#exTimer").textContent));
@@ -137,7 +137,7 @@
 
     /* answers survive a reload */
     window.dispatchEvent(new Event("beforeunload"));
-    E.startExam(E.specById("ch:dwtv206"), {});
+    E.startExam(E.specById("ch:dsl-ro"), {});
     items = E.session().items;   /* the restore starts a fresh draw: answer identities must come from it */
     line($(".ex-restored") !== null, "answers restored from the device");
     line($$("#exNav .ex-n.done").length === 2, "restored answers show on the map", $$("#exNav .ex-n.done").length);
@@ -170,7 +170,7 @@
     var after = attempts().length;
     line(after === before + 1, "attempt is saved to the device", before + " -> " + after);
     var rec = attempts()[0];
-    line(rec && rec.exam === "ch:dwtv206" && rec.total === chSpec.n && rec.wrongIds.length === chSpec.n - 1,
+    line(rec && rec.exam === "ch:dsl-ro" && rec.total === chSpec.n && rec.wrongIds.length === chSpec.n - 1,
       "saved attempt carries score and wrong ids", JSON.stringify(rec && { s: rec.score, t: rec.total, w: rec.wrongIds.length }));
 
     /* practise the mistakes */
@@ -212,7 +212,7 @@
     document.getElementById("main").innerHTML = P.render();
     line($$("#exChapters .ex-card").length === chapterSpecs.length, "catalogue renders again after a run");
     line($$(".ex-table tbody tr").length >= 1, "attempt history table shows the run", $$(".ex-table tbody tr").length);
-    line($("[data-retry='ch:dwtv206']") !== null, "history row offers a retry");
+    line($("[data-retry='ch:dsl-ro']") !== null, "history row offers a retry");
     line($(".ex-card .mini-chip.go") !== null, "best score shows on the exam card");
 
     /* search and track filter on the chapter list */
@@ -229,7 +229,7 @@
     line(byTrack.length === 40, "track filter keeps only that track's chapters", byTrack.length);
 
     /* timer auto-submit */
-    E.startExam(E.specById("ch:dwtv206"), {});
+    E.startExam(E.specById("ch:dsl-ro"), {});
     E.session().deadline = Date.now() + 300;
     line($("#exTimer") !== null, "a fresh run has a timer");
     setTimeout(function () {
@@ -249,7 +249,7 @@
   function shotMode(which) {
     App.boot();
     var E = window.ExamEngine;
-    var spec = E.specById("ch:dwtv206");
+    var spec = E.specById("ch:dsl-ro");
     E.startExam(spec, {});
     var items = E.session().items;
     function pick(i, oi) {
