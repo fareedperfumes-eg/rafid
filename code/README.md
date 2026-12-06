@@ -23,6 +23,9 @@ because the generators read their own folders by relative path.
 2026-12-06, G0 holds 16 written chapters across 79 pages, and two gates are still
 incomplete: the index gate reports 161 of 162 and the numbers gate 106 of 162.
 
+**Eight projects, 824 files** (plus this README, 825). The counts are the files
+actually tracked under each path, and the table above adds up to the total.
+
 ## Chapter text
 
 Chapter text is the part that is expensive to lose, so it lives in the repository too.
