@@ -111,8 +111,8 @@
       ltr(passed.length + " / " + all.length) + "</b></div>" +
       '<div class="dash-row"><span>' + esc(T("المستوى المفتوح", "Open level")) + "</span><b>" +
       esc(L ? (ar() ? L.ar : L.en) : T("لا شيء", "none")) + "</b></div>" +
-      '<p class="ac-hint">' + esc(T("تقدمك محفوظ على الجهاز ده ومربوط بالتخصص. لو دخلت من جهاز تاني، مش هيظهر.",
-        "Your progress is stored on this device and tied to the specialty. Signing in from another device will not show it.")) + "</p>" +
+      '<p class="ac-hint">' + esc(T("تقدمك محفوظ على الجهاز ده ومربوط بالتخصص. عايزه على جهاز تاني؟ انقله بكود من كارت «نقل التقدم» تحت.",
+        "Your progress is stored on this device and tied to the specialty. Want it on another device? Move it with a code from the transfer card below.")) + "</p>" +
       '<div class="ac-actions">' +
       (nextId ? '<a class="btn sm" href="level.html?lvl=' + nextId + '">' + esc(T("افتح المستوى", "Open the level")) + "</a>" : "") +
       '<button class="btn ghost sm" data-go="profile">' + esc(T("ملفي", "My profile")) + "</button>" +
@@ -245,6 +245,55 @@
       '<p class="ac-msg" id="certMsg" role="status"></p></div>';
   }
 
+  /* ---------------------------------------------------------- transfer
+     A transfer, not a sync: the code is the whole mechanism, there is no server
+     holding the record. Importing replaces what this device had. */
+  var LEVELS_KEY = "rafid.levels.v1";
+  var PROG_KEY = "rafid.progress.v2";
+  var pendingTransfer = null;
+
+  /* Arabic counts the noun differently at 1, 2, 3-10 and 11+, and "2 فصلين" is
+     wrong even when the number is right, so the phrase carries its own number */
+  function phrase(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return n + " " + few;
+    return n + " " + many;
+  }
+  function chaptersPhrase(n) { return phrase(n, "فصل واحد", "فصلين", "فصول", "فصل"); }
+  function levelsPhrase(n) { return phrase(n, "مستوى واحد", "مستويين", "مستويات", "مستوى"); }
+
+  function readStore(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
+  }
+
+  function transferBlock() {
+    if (!window.RafidTransfer) return "";
+    var min = window.RafidTransfer.MIN_KEY;
+    return '<div class="panel ac-card"><h2>' + esc(T("نقل التقدم", "Move your progress")) + "</h2>" +
+      '<p class="ac-hint">' + esc(T("النقل بيستبدل، مش بيدمج. لو حصل تعارض، اللي في الكود هو اللي يفضل.",
+        "A move replaces, it does not merge. If the two disagree, the code wins.")) + "</p>" +
+
+      '<div class="tr-part"><h3>' + esc(T("من الجهاز ده لجهاز تاني", "From this device to another")) + "</h3>" +
+      '<label class="ac-f"><span>' + esc(T("مفتاح الكود (" + min + " حروف أو أرقام على الأقل)", "Code phrase (" + min + " characters or more)")) + "</span>" +
+      '<input id="trKey" class="field" type="text" autocomplete="off" dir="ltr"></label>' +
+      '<div class="ac-actions"><button class="btn sm" id="trMake">' + esc(T("طلّع كود", "Make a code")) + "</button></div>" +
+      '<p class="ac-msg" id="trMakeMsg" role="status"></p>' +
+      '<div id="trOutWrap" hidden><textarea id="trOut" class="field tr-code" rows="4" readonly></textarea>' +
+      '<div class="ac-actions"><button class="btn ghost sm" id="trCopy">' + esc(T("انسخ الكود", "Copy the code")) + "</button></div>" +
+      '<p class="ac-hint">' + esc(T("الكود ده فيه تقدمك واسمك · ابعته لنفسك بس. المفتاح بيمنع قراءته بالعين، ومش حصانة ضد حد بيحاول بجد.",
+        "This code holds your progress and your name, so send it to yourself only. The phrase keeps it from being read at a glance; it is not a defence against someone guessing hard.")) + "</p></div></div>" +
+
+      '<div class="tr-part"><h3>' + esc(T("من جهاز تاني للجهاز ده", "From another device to this one")) + "</h3>" +
+      '<label class="ac-f"><span>' + esc(T("الكود", "Code")) + "</span>" +
+      '<textarea id="trIn" class="field tr-code" rows="3" placeholder="MRD1…"></textarea></label>' +
+      '<label class="ac-f"><span>' + esc(T("المفتاح", "Phrase")) + "</span>" +
+      '<input id="trKeyIn" class="field" type="text" autocomplete="off" dir="ltr"></label>' +
+      '<div class="ac-actions"><button class="btn ghost sm" id="trRead">' + esc(T("اقرأ الكود", "Read the code")) + "</button></div>" +
+      '<p class="ac-msg" id="trInMsg" role="status"></p>' +
+      '<div id="trConfirm" hidden></div></div></div>';
+  }
+
   function formProfile() {
     return '<div class="panel ac-card"><h2>' + esc(T("ملفي", "My profile")) + "</h2>" +
       '<div class="ac-id"><b>' + esc(me.name) + "</b><span>" + ltr(me.email) + verifiedChip() + "</span><span>" +
@@ -326,7 +375,7 @@
       if (!me) body = tab === "register" ? formRegister() : formLogin();
       else if (tab === "profile") body = formProfile();
       else {
-        body = progressBlock() + certBlock();
+        body = progressBlock() + certBlock() + transferBlock();
         var chosen = chosenCert();
         if (chosen && chosen.built.ok) sheet = printSheet(chosen.built.cert);
       }
@@ -394,6 +443,89 @@
           await engine().changePassword(val("cOld"), val("cNew"));
           say("cMsg", T("اتغيّر. استخدم الجديد في الدخول الجاي.", "Changed. Use the new one next time."), true);
         } catch (e) { say("cMsg", e.message, false); }
+      });
+
+      /* ---------------- transfer ---------------- */
+      wire("#trMake", async function () {
+        var key = (document.getElementById("trKey") || {}).value || "";
+        var made = await window.RafidTransfer.make({
+          name: me.name, levels: readStore(LEVELS_KEY) || {}, progress: readStore(PROG_KEY) || { v: 2, topics: {} }
+        }, key);
+        if (!made.ok) {
+          say("trMakeMsg", made.reason === "KEY_SHORT"
+            ? T("المفتاح قصير: " + window.RafidTransfer.MIN_KEY + " حروف أو أرقام على الأقل.", "The phrase is short: at least " + window.RafidTransfer.MIN_KEY + " characters.")
+            : T("مش هينفع أطلّع كود دلوقتي.", "A code cannot be made right now."), false);
+          return;
+        }
+        var wrap = document.getElementById("trOutWrap"), out = document.getElementById("trOut");
+        if (out) { out.value = made.code; }
+        if (wrap) { wrap.hidden = false; }
+        say("trMakeMsg", T("الكود جاهز. انسخه كله وحطه على الجهاز التاني.", "The code is ready. Copy all of it to the other device."), true);
+      });
+
+      wire("#trCopy", async function () {
+        var out = document.getElementById("trOut");
+        if (!out) return;
+        try {
+          await navigator.clipboard.writeText(out.value);
+          say("trMakeMsg", T("اتنسخ.", "Copied."), true);
+        } catch (e) {
+          out.select();
+          say("trMakeMsg", T("اختار الكود وانسخه من الكيبورد.", "Select the code and copy it from the keyboard."), false);
+        }
+      });
+
+      wire("#trRead", async function () {
+        var code = (document.getElementById("trIn") || {}).value || "";
+        var key = (document.getElementById("trKeyIn") || {}).value || "";
+        pendingTransfer = null;
+        var got = await window.RafidTransfer.read(code, key);
+        var box = document.getElementById("trConfirm");
+        if (!got.ok) {
+          var why = got.reason === "EMPTY" ? T("مفيش كود.", "No code there.")
+            : got.reason === "KEY_SHORT" ? T("المفتاح قصير.", "The phrase is short.")
+            : got.reason === "OLD_CODE" ? T("الكود من نسخة قديمة مش بتتقرا.", "The code is from an older version and cannot be read.")
+            : T("الكود مش مقروء. اتأكد إنه كامل وإن المفتاح صح.", "The code does not read. Check that it is complete and the phrase is right.");
+          say("trInMsg", why, false);
+          if (box) { box.hidden = true; box.innerHTML = ""; }
+          return;
+        }
+        pendingTransfer = got.payload;
+        var s = window.RafidTransfer.summary(got.payload);
+        var mine = window.RafidTransfer.summary({ progress: readStore(PROG_KEY) || { topics: {} } });
+        var head = T("الكود ده فيه تقدم " + s.name + ": " + chaptersPhrase(s.chapters) + " و" + levelsPhrase(s.levels) + ".",
+          "This code holds " + s.name + "'s progress: " + s.chapters + " chapters and " + s.levels + " levels.");
+        var effect = mine.chapters > 0
+          ? T("الاستيراد هيلغي تقدمك الحالي على الجهاز ده (" + chaptersPhrase(mine.chapters) + "). النقل بيستبدل، مش بيدمج.",
+              "Importing will replace this device's progress (" + mine.chapters + " chapters). A move replaces, it does not merge.")
+          : T("مفيش تقدم على الجهاز ده، فالتقدم الجاي هيتحط مكانه.", "This device has no progress, so the incoming progress lands here.");
+        say("trInMsg", T("الكود مقروء.", "The code reads."), true);
+        if (box) {
+          box.hidden = false;
+          box.innerHTML = '<p class="ac-msg bad">' + esc(head + " " + effect) + "</p>" +
+            '<div class="ac-actions"><button class="btn sm" id="trApply">' +
+            esc(mine.chapters > 0 ? T("استورد واستبدل", "Import and replace") : T("استورد", "Import")) +
+            '</button><button class="btn ghost sm" id="trCancel">' + esc(T("إلغاء", "Cancel")) + "</button></div>";
+          var apply = document.getElementById("trApply"), cancel = document.getElementById("trCancel");
+          if (apply) apply.addEventListener("click", function () {
+            if (!pendingTransfer) return;
+            try {
+              localStorage.setItem(LEVELS_KEY, JSON.stringify(pendingTransfer.levels || {}));
+              localStorage.setItem(PROG_KEY, JSON.stringify(pendingTransfer.progress || { v: 2, topics: {} }));
+            } catch (e) {
+              say("trInMsg", T("مساحة التخزين على الجهاز مش كفاية.", "This device has no room to store it."), false);
+              return;
+            }
+            pendingTransfer = null;
+            notice = T("اتنقل التقدم. الصفحة هتتحدّث.", "Progress moved. The page will refresh.");
+            if (window.App) App.boot();
+            setTimeout(function () { location.reload(); }, 600);
+          });
+          if (cancel) cancel.addEventListener("click", function () {
+            pendingTransfer = null; box.hidden = true; box.innerHTML = "";
+            say("trInMsg", T("اتلغى. مفيش حاجة اتغيرت.", "Cancelled. Nothing changed."), true);
+          });
+        }
       });
 
       var pickEl = document.getElementById("certPick");

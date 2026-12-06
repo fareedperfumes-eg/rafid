@@ -106,7 +106,7 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   ok(await p.$("#doCert") !== null, "a finished level brings the export button back");
   var rows2 = await p.$$eval(".dash-row", function (els) { return els.map(function (e) { return e.innerText.replace(/\s+/g, " "); }); });
   var j2 = rows2.join(" | ");
-  ok(j2.indexOf("83%") !== -1, "the paper preview carries the recorded score", j2);
+  ok(j2.indexOf("٨٣٪ · ١٠ من ١٢") !== -1, "the paper preview carries the recorded score in Arabic digits", j2);
   ok(/MRD-2026-CL1-[0-9A-F]{6}/.test(j2), "the paper carries a reference built from the record", j2);
   ok(j2.indexOf("٤ ديسمبر ٢٠٢٦") !== -1, "the paper carries the date of the pass, written as a month name", j2);
   ok(j2.indexOf("غير مذكور") === -1, "nothing on the paper reads as missing", j2);

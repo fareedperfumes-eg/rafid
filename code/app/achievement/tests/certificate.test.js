@@ -118,8 +118,9 @@ test("a missing specialty is not a blocker and prints as غير مذكور", fun
 test("the paper carries the real score, not a rounded-up one", function () {
   var r = build({}, level, { passed: true, best: 71, correct: 9, total: 12, at: AT });
   var row = C.lines(r.cert, "ar").filter(function (l) { return l.k === "score"; })[0];
-  assert.ok(row.value.indexOf("71%") === 0, row.value);
-  assert.ok(row.value.indexOf("9/12") !== -1, row.value);
+  assert.equal(row.value, "٧١٪ · ٩ من ١٢");
+  var en = C.lines(r.cert, "en").filter(function (l) { return l.k === "score"; })[0];
+  assert.equal(en.value, "71% · 9/12");
 });
 
 test("the pass date comes from the record, not from the day it is printed", function () {
@@ -128,6 +129,16 @@ test("the pass date comes from the record, not from the day it is printed", func
   assert.equal(r.cert.issuedAt, new Date(NOW).toISOString());
   var row = C.lines(r.cert, "ar").filter(function (l) { return l.k === "date"; })[0];
   assert.equal(row.value, "٤ ديسمبر ٢٠٢٦");
+});
+
+test("the paper writes its numbers in the reader's digits, and keeps the reference Latin", function () {
+  var ar = C.lines(build().cert, "ar");
+  var year = ar.filter(function (l) { return l.k === "year"; })[0];
+  var score = ar.filter(function (l) { return l.k === "score"; })[0];
+  var serial = ar.filter(function (l) { return l.k === "serial"; })[0];
+  assert.equal(year.value, "٤");
+  assert.equal(score.value, "٨٣٪ · ١٠ من ١٢");
+  assert.ok(/^MRD-2026-CL1-[0-9A-F]{6}$/.test(serial.value), serial.value);
 });
 
 test("the date is written as a month name, so no reader takes it for another day", function () {

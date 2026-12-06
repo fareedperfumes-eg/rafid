@@ -159,12 +159,16 @@
       { k: "student", label: ar ? "الطالب" : "Student", value: cert.name },
       { k: "university", label: ar ? "الجامعة" : "University", value: cert.university },
       { k: "faculty", label: ar ? "الكلية" : "Faculty", value: cert.faculty },
-      { k: "year", label: ar ? "الفرقة" : "Study year", value: String(cert.studyYear) },
+      { k: "year", label: ar ? "الفرقة" : "Study year", value: ar ? arDigits(String(cert.studyYear)) : String(cert.studyYear) },
       { k: "specialty", label: ar ? "التخصص" : "Specialty", value: cert.specialty || (ar ? "غير مذكور" : "not stated") },
       { k: "level", label: ar ? "المستوى المجتاز" : "Level passed", value: cert.levelName },
       {
         k: "score", label: ar ? "النتيجة" : "Score",
-        value: cert.best + "%" + (cert.correct !== null && cert.total !== null ? " · " + cert.correct + "/" + cert.total : "")
+        /* the numbers the record holds, written in the reader's digits; the
+           reference below stays Latin because it is a code to copy, not a count */
+        value: ar
+          ? arDigits(cert.best) + "٪" + (cert.correct !== null && cert.total !== null ? " · " + arDigits(cert.correct) + " من " + arDigits(cert.total) : "")
+          : cert.best + "%" + (cert.correct !== null && cert.total !== null ? " · " + cert.correct + "/" + cert.total : "")
       },
       { k: "date", label: ar ? "تاريخ الاجتياز" : "Passed on", value: dayOf(cert.passedAt, ar) },
       { k: "serial", label: ar ? "رقم الشهادة" : "Reference", value: cert.serial }
@@ -238,8 +242,8 @@
     ctx.fillStyle = INK3;
     ctx.font = '400 22px "Plex Arabic", "Noto Sans Arabic", Tahoma, sans-serif';
     var scoreLine = ar
-      ? "بنتيجة " + iso2(cert.best + "%") +
-        (cert.correct !== null && cert.total !== null ? " · " + iso2(String(cert.correct)) + " من " + iso2(String(cert.total)) + " سؤالًا" : "")
+      ? "بنتيجة " + arDigits(cert.best) + "٪" +
+        (cert.correct !== null && cert.total !== null ? " · " + arDigits(cert.correct) + " من " + arDigits(cert.total) + " سؤالًا" : "")
       : "with " + cert.best + "%" + (cert.correct !== null && cert.total !== null ? " · " + cert.correct + " of " + cert.total : "");
     ctx.fillText(scoreLine, cx, 604);
 

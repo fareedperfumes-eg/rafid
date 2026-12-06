@@ -92,3 +92,14 @@ Arabic paper, `4 December 2026` on the English one. `4/12/2026` is 12 April to
 half the world, and the pass date is the fact a reader checks. `dayOf()` is
 exported and the printable HTML sheet uses it too, so the image and the PDF
 cannot write the same date two ways.
+
+## Moving progress between devices (code/app/transfer)
+
+`RafidTransfer` makes a code on one device and reads it on another. It is a
+transfer, not a sync: one direction, at the moment of the move, and an import
+replaces what the other device had (the page shows what will be erased and
+offers Cancel). The payload (name, level records, progress record) is encrypted
+with AES-GCM under a key derived (PBKDF2, 200,000 rounds) from a phrase the
+student types, minimum 6 characters. The phrase keeps the code from being read
+at a glance; it is not a defence against hard guessing, and the page says so.
+A wrong phrase and a damaged code both open nothing.
