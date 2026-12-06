@@ -50,7 +50,13 @@ def build_items(ch, sib, nxt):
     sib_figs = [f for s in sib for f in (s.get("figures") or []) if f.get("what_it_shows_ar")]
     sib_titles = [s["title_ar"] for s in sib]
 
-    for t in terms:
+    term_stems = [
+        "أي العبارات التالية تخص فصل «%s»؟",
+        "أي مما يلي يرد في فصل «%s»؟",
+        "أي العبارات تجدها في فصل «%s» دون غيره؟",
+        "أي مما يلي من مادة فصل «%s»؟",
+    ]
+    for ti, t in enumerate(terms):
         opts = [t]
         for _ in range(12):
             if len(opts) >= 3 or not sib_terms:
@@ -59,8 +65,8 @@ def build_items(ch, sib, nxt):
             if c not in opts:
                 opts.append(c)
         nxt(len(opts))
-        stem = ("أي العبارات التالية تخص فصل «%s»؟" % ch["title_ar"]) if len(t) > 40 else ("أي المصطلحات التالية من مصطلحات فصل «%s»؟" % ch["title_ar"])
-        items.append({"q": L(stem),
+        stem = term_stems[ti % len(term_stems)] % ch["title_ar"]
+        items.append({"kind": "term-in-chapter", "q": L(stem),
                       "options": [L(o) for o in opts], "answer": 0, "tag": "concept",
                       "explain": L("«%s» من مصطلحات هذا الفصل في المجلد." % t)})
 
@@ -74,7 +80,7 @@ def build_items(ch, sib, nxt):
             if len(opts) == 3:
                 break
         nxt(len(opts))
-        items.append({"q": L("المصطلح «%s» يرد في أي فصل؟" % t),
+        items.append({"kind": "term-to-chapter", "q": L("المصطلح «%s» يرد في أي فصل؟" % t),
                       "options": [L(o) for o in opts], "answer": 0, "tag": "concept",
                       "explain": L("«%s» من مصطلحات هذا الفصل في المجلد." % t)})
 
@@ -89,7 +95,7 @@ def build_items(ch, sib, nxt):
                 if len(opts) == 3:
                     break
             nxt(len(opts))
-            items.append({"q": L("أي تعبير يطابق %s؟" % f["name_ar"]),
+            items.append({"kind": "formula-match", "q": L("أي تعبير يطابق %s؟" % f["name_ar"]),
                           "options": [L(o) for o in opts], "answer": 0, "tag": "calc",
                           "explain": L("%s كما وردت في المجلد. %s" % (f["name_ar"], clip(note, 180)))})
         if note:
@@ -102,7 +108,7 @@ def build_items(ch, sib, nxt):
                     break
             if len(opts) >= 2:
                 nxt(len(opts))
-                items.append({"q": L("ماذا يقول الشرح المصاحب لـ%s؟" % f["name_ar"]),
+                items.append({"kind": "formula-note", "q": L("ماذا يقول الشرح المكتوب تحت %s؟" % f["name_ar"]),
                               "options": [L(o) for o in opts], "answer": 0, "tag": "concept",
                               "explain": L("الشرح منقول كما ورد تحت المعادلة في المجلد.")})
 
@@ -118,7 +124,7 @@ def build_items(ch, sib, nxt):
                 if len(opts) == 3:
                     break
             nxt(len(opts))
-            items.append({"q": L("ما الذي توضحه اللوحة «%s»؟" % clip(cap, 80)),
+            items.append({"kind": "figure-what", "q": L("ما الذي توضحه اللوحة «%s»؟" % clip(cap, 80)),
                           "options": [L(o) for o in opts], "answer": 0, "tag": "field",
                           "explain": L("الوصف كما ورد تحت الشكل في المجلد.")})
         if cap and sib_titles:
@@ -143,10 +149,34 @@ def build_items(ch, sib, nxt):
             if len(opts) == 3:
                 break
         nxt(len(opts))
-        items.append({"q": L("المثال المحلول «%s» يرد في أي فصل؟" % clip(ttl, 70)),
+        items.append({"kind": "example-chapter", "q": L("المثال المحلول «%s» يرد في أي فصل؟" % clip(ttl, 70)),
                       "options": [L(o) for o in opts], "answer": 0, "tag": "field",
                       "explain": L("المثال مطبوع في هذا الفصل من المجلد، ونصه في المستوى الثاني.")})
     return items
+
+
+def interleave(items, n):
+    """Pick n items rotating through the question kinds, so a paper never shows
+    the same prompt pattern twice in a row and a six-question quiz covers as many
+    kinds as the chapter supports."""
+    buckets, order = {}, []
+    for it in items:
+        k = it.get("kind") or "concept"
+        if k not in buckets:
+            buckets[k] = []
+            order.append(k)
+        buckets[k].append(it)
+    out, idx = [], 0
+    while len(out) < n and any(buckets[k] for k in order):
+        k = order[idx % len(order)]
+        idx += 1
+        if buckets[k]:
+            out.append(buckets[k].pop(0))
+    j = 0
+    while len(out) < n and items:
+        out.append(items[j % len(items)])
+        j += 1
+    return out
 
 
 def term_map(ch):
@@ -245,17 +275,8 @@ def build_topic(ch, cfg, sib, vol=1):
         items = [{"q": L("ما موضوع فصل «%s»؟" % ch["title_ar"]),
                   "options": [L(ch["title_ar"])], "answer": 0, "tag": "concept",
                   "explain": L("عنوان الفصل من المجلد.")}]
-    quiz = []
-    qi = 0
-    while len(quiz) < 6:
-        quiz.append(items[qi % len(items)])
-        qi += 1
-    exam_q = []
-    pool = items[6:] + items
-    i = 0
-    while len(exam_q) < 10:
-        exam_q.append(pool[i % len(pool)])
-        i += 1
+    quiz = interleave(items, 6)
+    exam_q = interleave(items[6:] + items, 10)
     interview = []
     for f in (ch.get("formulas") or [])[:3]:
         interview.append({"q": L("متى تستخدم %s، وما وحدة كل حد فيها؟" % f["name_ar"]),
