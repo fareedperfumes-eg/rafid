@@ -366,8 +366,8 @@
       water: tok("--water-500", "#1687c9"),
       waterDeep: tok("--water-700", "#085c90"),
       waterLight: tok("--sky-200", "#a8dcf8"),
-      navy: tok("--navy-900", "#071b2e"),
-      navyDeep: tok("--navy-950", "#04101f"),
+      navy: tok("--bg-2", tok("--navy-900", "#071b2e")),
+      navyDeep: tok("--bg", tok("--navy-950", "#04101f")),
       surface: tok("--surface-3", "#0d2a42"),
       accent: tok("--accent", "#2fd3c0"),
       fg: tok("--fg", "#e8f2f8"),
@@ -387,10 +387,7 @@
   /* ------------------------------------------------------------------- css */
   var CSS = [
     ".rh3d{position:relative;overflow:hidden;border-radius:var(--radius-lg,14px);",
-    "background:var(--navy-950,#04101f);isolation:isolate;",
-    /* the panel is always a dark inset, so its ink is pinned light; a light
-       token set would otherwise put dark text on the dark scene */
-    "--fg:#e8f2f8;--fg-muted:#a8bfd1;--fg-subtle:#8299ac;--surface-3:#0d2a42}",
+    "background:var(--navy-950,#04101f);isolation:isolate}",
     ".rh3d-canvas{display:block;width:100%;height:100%}",
     ".rh3d-hud{position:absolute;inset-block-start:var(--sp-4,1rem);inset-inline-start:var(--sp-4,1rem);",
     "display:grid;gap:2px;padding:var(--sp-3,.75rem) var(--sp-4,1rem);",
@@ -410,9 +407,12 @@
     ".rh3d-note{position:absolute;inset-block-end:var(--sp-3,.75rem);inset-inline-end:var(--sp-4,1rem);",
     "font-size:var(--fs-2xs,12px);color:var(--fg-subtle,#8299ac)}",
     "@media (max-width:40rem){.rh3d-hud{font-size:11px;padding:.5rem .6rem;line-height:1.5}}",
-    ".rh3d-fb{display:block;width:100%;height:auto;max-block-size:100%}",
-    ".rh3d[data-rh3d=fallback]{display:grid;place-items:center}",
-    ".rh3d-fb-t{font-family:var(--font-ar,inherit);font-size:12px;fill:var(--fg-subtle,#8299ac)}"
+    ".rh3d-fb{display:block;width:100%;height:100%;max-block-size:100%}",
+    ".rh3d[data-rh3d=fallback]{display:grid;place-items:stretch;padding:var(--sp-3,.75rem)}",
+    ".rh3d-fb-t{font-family:var(--font-ar,inherit);font-size:14px;fill:var(--fg-subtle,#8299ac)}",
+    ".rh3d-fb-m{font-family:var(--font-mono,monospace);font-size:13px;fill:var(--fg-muted,#a8bfd1);",
+    "direction:ltr;unicode-bidi:isolate;letter-spacing:0}",
+    ".rh3d-fb-m.is-key{fill:var(--sky-100,#cfebfb)}"
   ].join("");
 
   function ensureCss() {
@@ -424,27 +424,52 @@
   }
 
   /* ---------------------------------------------------------------- fallback */
-  function fallbackSVG(h, m) {
-    var xt = m.b / 2 + m.z * h.y, top = h.y + 0.45, sc = 46;
-    var W = 520, H = 300, cx = W / 2, by = 232;
-    function X(x) { return cx + x * sc; }
-    function Y(y) { return by - y * sc; }
-    var d = ["M", X(-(m.b / 2 + m.z * top)), Y(top), "L", X(-m.b / 2), Y(0), "L", X(m.b / 2), Y(0),
-             "L", X(m.b / 2 + m.z * top), Y(top)].join(" ");
-    var w = ["M", X(-xt), Y(h.y), "L", X(-m.b / 2), Y(0), "L", X(m.b / 2), Y(0), "L", X(xt), Y(h.y), "Z"].join(" ");
+  function fallbackSVG(h, m, compact) {
+    /* Two layouts: a wide sheet for desktop, a compact one for phones, so the
+       dimension text stays legible instead of shrinking with the viewBox. */
+    var L = compact
+      ? { W: 440, H: 340, sc: 30, cx: 200, by: 250, dyGap: 28, arrowGap: 22, fs: 15 }
+      : { W: 740, H: 376, sc: 62, cx: 380, by: 286, dyGap: 30, arrowGap: 26, fs: 13 };
+    function X(x) { return L.cx + x * L.sc; }
+    function Y(y) { return L.by - y * L.sc; }
+    var hb = m.b / 2, ht = hb + m.z * h.y;
+    var P = [];
+    function txt(x, y, body, cls, anchor, rot) {
+      return '<text class="rh3d-fb-m' + (cls ? " " + cls : "") + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + L.fs + '"' +
+        (anchor ? ' text-anchor="' + anchor + '"' : "") +
+        (rot ? ' transform="rotate(-90 ' + x.toFixed(1) + " " + y.toFixed(1) + ')"' : "") + ">" + body + "</text>";
+    }
+    /* section, water prism, surface, and the ground either side of it */
+    var outline = "M" + X(-ht) + " " + Y(h.y) + "L" + X(-hb) + " " + Y(0) + "L" + X(hb) + " " + Y(0) + "L" + X(ht) + " " + Y(h.y);
+    P.push('<path d="' + outline + '" fill="var(--surface-3,#0d2a42)" stroke="var(--water-300,#7cc7f2)" stroke-width="2.5" stroke-linejoin="round"/>');
+    P.push('<path d="' + outline + 'Z" fill="url(#rh3d-fb-w)" opacity=".92"/>');
+    P.push('<path d="M' + X(-ht) + " " + Y(h.y) + "L" + X(ht) + " " + Y(h.y) + '" stroke="var(--sky-100,#cfebfb)" stroke-width="2.5"/>');
+    P.push('<path d="M' + (X(-ht) - 48) + " " + Y(h.y) + "L" + X(-ht) + " " + Y(h.y) + "M" + X(ht) + " " + Y(h.y) + "L" + (X(ht) + 48) + " " + Y(h.y) + '" stroke="var(--border-strong,#6b8598)" stroke-width="2"/>');
+    /* discharge arrow along the water surface, with its value on the arrow */
+    var ay = Y(h.y) - L.arrowGap, ax0 = X(ht) - 4, ax1 = X(-ht) + 4;
+    P.push('<path d="M' + ax0 + " " + ay + "L" + ax1 + " " + ay + '" stroke="var(--accent,#2fd3c0)" stroke-width="2"/>');
+    P.push('<path d="M' + (ax1 + 12) + " " + ay + 'l12 5.5l-12 5.5z" fill="var(--accent,#2fd3c0)"/>');
+    P.push(txt(X(-ht), ay - 12, "Q = " + m.Q.toFixed(2) + " m\u00b3/s \u00b7 V = " + h.V.toFixed(2) + " m/s", "is-key"));
+    /* bed width, dimensioned under the bed */
+    var bY = L.by + 26;
+    P.push('<path d="M' + X(-hb) + " " + bY + "L" + X(hb) + " " + bY + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
+    P.push('<path d="M' + X(-hb) + " " + (bY - 6) + "L" + X(-hb) + " " + (bY + 6) + "M" + X(hb) + " " + (bY - 6) + "L" + X(hb) + " " + (bY + 6) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
+    P.push(txt(X(0), bY + 22, "b = " + m.b.toFixed(2) + " m", "", "middle"));
+    /* depth, dimensioned clear of the bank; rotated where width is tight */
+    var dy = X(ht) + L.dyGap;
+    P.push('<path d="M' + dy + " " + Y(0) + "L" + dy + " " + Y(h.y) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
+    P.push('<path d="M' + (dy - 6) + " " + Y(0) + "L" + (dy + 6) + " " + Y(0) + "M" + (dy - 6) + " " + Y(h.y) + "L" + (dy + 6) + " " + Y(h.y) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.4"/>');
+    if (compact) P.push(txt(dy + 18, Y(h.y / 2), "y = " + h.y.toFixed(2) + " m", "", "middle", true));
+    else P.push(txt(dy - 9, Y(h.y / 2) + 5, "y = " + h.y.toFixed(2) + " m", "", "end"));
+    /* side slope, off the section so it never sits on the water */
+    P.push(txt(X(hb) + 22, bY + 22, "1 : " + m.z.toFixed(1)));
     return [
-      '<svg class="rh3d-fb" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="مقطع قناة مفتوحة">',
+      '<svg class="rh3d-fb" viewBox="0 0 ' + L.W + " " + L.H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
+        ("مقطع عرضي لقناة مفتوحة: عرض القاع " + m.b.toFixed(2) + " م، العمق " + h.y.toFixed(2) + " م، التصرف " + m.Q.toFixed(2) + " م3/ث") + '">',
       '<defs><linearGradient id="rh3d-fb-w" x1="0" y1="0" x2="0" y2="1">',
       '<stop offset="0" stop-color="var(--water-400,#3fa8e0)"/>',
       '<stop offset="1" stop-color="var(--water-700,#085c90)"/></linearGradient></defs>',
-      '<path d="' + d + 'Z" fill="var(--surface-3,#0d2a42)" stroke="var(--water-300,#7cc7f2)" stroke-width="2" stroke-linejoin="round"/>',
-      '<path d="' + w + '" fill="url(#rh3d-fb-w)" opacity=".9"/>',
-      '<path d="M' + X(-xt) + " " + Y(h.y) + " L" + X(xt) + " " + Y(h.y) + '" stroke="var(--sky-100,#cfebfb)" stroke-width="2"/>',
-      '<path d="M' + X(-m.b / 2) + " " + Y(-0.22) + " L" + X(m.b / 2) + " " + Y(-0.22) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.2"/>',
-      '<path d="M' + X(xt + 0.42) + " " + Y(0) + " L" + X(xt + 0.42) + " " + Y(h.y) + '" stroke="var(--fg-muted,#a8bfd1)" stroke-width="1.2"/>',
-      '<text class="rh3d-fb-t" x="' + cx + '" y="' + (by + 34) + '" text-anchor="middle">b = ' + m.b.toFixed(2) + " m</text>",
-      '<text class="rh3d-fb-t" x="' + X(xt + 0.55) + '" y="' + Y(h.y / 2) + '">y = ' + h.y.toFixed(2) + " m</text>",
-      '<text class="rh3d-fb-t" x="16" y="26" text-anchor="start" style="direction:ltr;unicode-bidi:isolate">Q = ' + m.Q.toFixed(2) + " m³/s · V = " + h.V.toFixed(2) + " m/s</text>",
+      P.join(""),
       "</svg>"
     ].join("");
   }
@@ -479,12 +504,12 @@
 
     if (!gl) {
       canvas.remove();
-      el.insertAdjacentHTML("afterbegin", fallbackSVG(h, model));
+      el.insertAdjacentHTML("afterbegin", fallbackSVG(h, model, small));
       el.insertAdjacentHTML("beforeend", '<span class="rh3d-note">نسخة ثابتة · WebGL غير متاح</span>');
       el.setAttribute("data-rh3d", "fallback");
       return {
         fallback: true, hydraulics: h, stats: { drawCalls: 0, triangles: 0, frames: 0, avgFrameMs: 0 },
-        still: function () { return null; }, destroy: function () { el.innerHTML = ""; }
+        still: function () { return null; }, retint: function () {}, destroy: function () { el.innerHTML = ""; }
       };
     }
 
@@ -517,8 +542,10 @@
     var tris = gLin.tris + gEar.tris + gSide.tris + gTop.tris;
     var calls = 6;
 
-    var T = readTokens(el);
-    var C = {
+    var T, C;
+    function retint() {
+      T = readTokens(el);
+      C = {
       concrete: mixc(rgb(T.surface), rgb(T.fg), 0.22),
       earth: mixc(rgb(T.surface), rgb(T.navyDeep), 0.30),
       waterBody: rgb(T.waterDeep),
@@ -529,7 +556,9 @@
       sun: mixc([1, 1, 1], rgb(T.waterLight), 0.35),
       fog: mixc(rgb(T.navyDeep), rgb(T.waterLight), 0.07),
       line: rgb(T.accent)
-    };
+      };
+      stats.tokens = { water: T.water, navy: T.navy, accent: T.accent, fg: T.fg };
+    }
     var light = (function () { var v = [0.45, 0.78, 0.42], l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; })();
     var sun = (function () { var v = [0.42, 0.52, 0.74], l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; })();
 
@@ -554,15 +583,26 @@
     var proj = mat4(), view = mat4(), vp = mat4();
     var W = 1, H = 1, scale = 1, camPos = [0, 0, 0];
     var st = { yaw: 0.60, pitch: 0.28, tYaw: 0, tPitch: 0, time: 0, frames: 0, sum: 0, avg: 16 };
-    var stats = {
+    var stats0 = {
       drawCalls: calls, triangles: tris, indices: gLin.count + gEar.count + gSide.count + gTop.count,
       frames: 0, avgFrameMs: 0, fps: 0, renderScale: 1, renderer: "",
       hydraulics: { Q: model.Q, b: model.b, z: model.z, y: h.y, V: h.V, Fr: h.Fr, A: h.A, R: h.R, T: h.T }
     };
+    var stats = stats0;
     try {
       var dbg = gl.getExtension("WEBGL_debug_renderer_info");
       stats.renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
     } catch (e) { stats.renderer = "unknown"; }
+    retint();
+    // a theme switch on the host page re-reads the tokens and repaints once
+    var themeObs = null;
+    if (global.MutationObserver) {
+      themeObs = new MutationObserver(function () {
+        retint();
+        frame(st.time);
+      });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+    }
 
     function resize() {
       var r = el.getBoundingClientRect();
@@ -732,6 +772,7 @@
       return {
         fallback: false, hydraulics: h, stats: stats,
         still: function (t) { frame(typeof t === "number" ? t : 0.8); return canvas.toDataURL("image/png"); },
+        retint: retint,
         destroy: function () { document.removeEventListener("visibilitychange", onVis); if (ro) ro.disconnect(); if (io) io.disconnect(); el.innerHTML = ""; }
       };
     }
@@ -744,6 +785,7 @@
     return {
       fallback: false, hydraulics: h, stats: stats,
       still: function (t) { frame(typeof t === "number" ? t : st.time); return canvas.toDataURL("image/png"); },
+      retint: retint,
       pause: function () { running = false; },
       resume: function () { running = true; },
       destroy: function () {
@@ -753,6 +795,7 @@
         el.removeEventListener("pointerleave", onLeave);
         if (ro) ro.disconnect();
         if (io) io.disconnect();
+        if (themeObs) themeObs.disconnect();
         el.innerHTML = "";
       }
     };
