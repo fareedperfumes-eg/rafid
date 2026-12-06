@@ -955,3 +955,57 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
   font-size:13.5px;line-height:1.7;padding:10px 16px;text-align:start}
 .local-only-bar b{font-weight:700;color:#6b4f00}
 @media (min-width:720px){.local-only-bar{padding:10px 24px}}
+
+/* ---- curriculum V1.1: source tags, derived levels, projects, review, release ---- */
+.c-tag{display:inline-block;font-size:11px;line-height:1.6;padding:1px 7px;border-radius:999px;
+  border:1px solid;white-space:nowrap;font-weight:600}
+.c-tag-src{color:#1d5b3a;border-color:#b9d8c6;background:#eef7f1}
+.c-tag-derived{color:#1b4f72;border-color:#b7d3e6;background:#eef5fa}
+.c-tag-proposal{color:#6b4f00;border-color:#e3d29a;background:#fdf7e3}
+.c-tag-review{color:#7a2f2f;border-color:#e4bdbd;background:#fdf0f0}
+.c-legend{margin:18px 0;padding:12px 14px;border:1px solid var(--line,#e3e6e8);border-radius:12px;background:#fafbfb}
+.c-legend-t{font-size:13px;font-weight:700;margin:0 0 8px}
+.c-legend ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.c-v11{margin:18px 0;padding:14px;border:1px solid var(--line,#e3e6e8);border-radius:14px;background:#f6f9fa}
+.c-v11-t{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--ink-3,#6b7a83);margin:0 0 6px}
+.c-v11 p{margin:0 0 10px;font-size:14px;line-height:1.8}
+.c-lv-tag{font-style:normal;font-size:10px;color:#1b4f72;background:#eef5fa;border:1px solid #b7d3e6;
+  border-radius:999px;padding:0 5px;margin-inline-start:4px}
+.c-field.c-derived{border-inline-start:3px solid #b7d3e6;padding-inline-start:12px}
+.c-lvlbig{font-size:22px;font-weight:700;direction:ltr;text-align:start;margin:4px 0 8px;color:#1b4f72}
+.c-basis{margin:8px 0;padding-inline-start:18px;font-size:13.5px;line-height:1.85}
+.c-note-src{font-size:13px;line-height:1.85;color:var(--ink-2,#41535d);background:#f6f9fa;
+  border-radius:10px;padding:8px 10px;margin:8px 0}
+.c-proj{list-style:none;margin:10px 0;padding:0;display:grid;gap:14px}
+.c-pj{border:1px solid var(--line,#e3e6e8);border-radius:14px;padding:12px;background:#fff}
+.c-pj h3{font-size:15.5px;line-height:1.6;margin:0 0 6px;display:flex;gap:8px;align-items:baseline}
+.c-pj-n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#1b4f72;color:#fff;
+  font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.c-pj-goal{font-size:14px;line-height:1.85;margin:0 0 8px;color:var(--ink-2,#41535d)}
+.c-pj-meta{margin:0 0 8px;font-size:13px;line-height:1.8}
+.c-pj-meta dt{font-weight:700;margin-top:8px;color:var(--ink,#17242c)}
+.c-pj-meta dd{margin:2px 0 0}
+.c-pj-meta ul{margin:0;padding-inline-start:16px}
+.c-checks{font-size:13px;line-height:1.9;color:var(--ink-2,#41535d);background:#f6f9fa;border-radius:10px;padding:10px 12px}
+.c-finds,.c-gaps{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}
+.c-finds li,.c-gapitem{font-size:14px;line-height:1.85;border:1px solid var(--line,#e3e6e8);
+  border-radius:12px;padding:10px 12px;background:#fff}
+.c-finds li .c-tag,.c-gapitem .c-tag{margin-inline-end:6px}
+.c-gapitem b{display:block;margin-bottom:4px}
+.c-gapitem span{display:block;margin-top:6px;color:var(--ink-2,#41535d)}
+.c-r24s{list-style:none;margin:10px 0;padding:0;display:grid;gap:10px}
+.c-r24{border:1px solid var(--line,#e3e6e8);border-radius:12px;padding:10px 12px;background:#fff}
+.c-r24 a{display:flex;gap:8px;align-items:baseline;font-size:14.5px;line-height:1.6;text-decoration:none;color:inherit}
+.c-r24-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 6px}
+.c-r24-line{display:grid;gap:2px;font-size:12.5px;line-height:1.8;color:var(--ink-3,#6b7a83);margin:0}
+.c-rel{border:1px solid var(--line,#e3e6e8);border-radius:14px;padding:12px;margin:12px 0;background:#fff}
+.c-rel-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.c-rel-v{font-size:16px;font-weight:700;color:#1b4f72;direction:ltr}
+.c-rel-d{font-size:12.5px;color:var(--ink-3,#6b7a83);direction:ltr}
+.c-rel-t{font-size:13.5px;font-weight:600;margin:6px 0 8px;color:var(--ink-2,#41535d)}
+.c-rel-i{margin:0;padding-inline-start:18px;font-size:14px;line-height:1.9}
+@media (min-width:720px){
+  .c-proj{grid-template-columns:repeat(2,1fr)}
+  .c-r24s{grid-template-columns:repeat(2,1fr)}
+}
+.c-lat{direction:ltr;text-align:left;unicode-bidi:isolate}
