@@ -8,13 +8,13 @@
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- the mode banner ---------- */
-.tutor-mode{background:var(--brand-t);border:1px solid #c8ded9;border-radius:var(--radius);padding:16px 18px;margin-bottom:18px}
+.tutor-mode{background:var(--brand-t);border:1px solid var(--ok-line);border-radius:var(--radius);padding:16px 18px;margin-bottom:18px}
 .tutor-mode p{margin:10px 0 0;font-size:13.5px;line-height:1.85;color:var(--ink-2);max-width:82ch}
-.tm-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid #c8ded9;color:var(--brand);margin-inline-end:6px}
+.tm-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--ok-line);color:var(--brand);margin-inline-end:6px}
 
 /* ---------- the question field ---------- */
 .tutor-form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
-.tutor-form textarea{width:100%;padding:12px 14px;border:1px solid var(--line-2);border-radius:8px;font-family:inherit;font-size:15px;line-height:1.7;background:#fff;color:var(--ink);resize:vertical;min-height:58px}
+.tutor-form textarea{width:100%;padding:12px 14px;border:1px solid var(--line-2);border-radius:8px;font-family:inherit;font-size:15px;line-height:1.7;background:var(--surface);color:var(--ink);resize:vertical;min-height:58px}
 .tutor-form textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
 .tutor-form .btn{align-self:stretch;justify-content:center}
 @media(max-width:640px){.tutor-form{grid-template-columns:1fr}.tutor-form .btn{width:100%}}
@@ -22,7 +22,7 @@
 .tutor-samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
 .ts-l{font-size:12.5px;color:var(--ink-3)}
 .ts-chip{font-family:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink-2);cursor:pointer;text-align:start;line-height:1.5}
-.ts-chip:hover{border-color:var(--brand);color:var(--brand);background:#fff}
+.ts-chip:hover{border-color:var(--brand);color:var(--brand);background:var(--surface)}
 .ts-chip:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 
 .tutor-out{margin-top:22px}
@@ -31,7 +31,7 @@
 .tutor-err{color:var(--warn)}
 
 /* ---------- an answer ---------- */
-.tutor-answer{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 26px}
+.tutor-answer{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px 26px}
 .ta-head{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
 .ta-head h2{font-size:22px;line-height:1.45;margin:6px 0 0;font-weight:700}
 .ta-meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12px;color:var(--ink-3)}
@@ -40,7 +40,7 @@
 .ta-body p{font-size:15.5px;line-height:1.95;color:var(--ink);margin:0 0 14px;max-width:76ch}
 .ta-body p:last-child{margin-bottom:0}
 .ta-src{font-size:12px;color:var(--ink-3);margin:14px 0 0;line-height:1.7}
-.ta-src a{color:var(--brand);text-decoration:none;border-bottom:1px solid rgba(13,92,99,.3)}
+.ta-src a{color:var(--brand);text-decoration:none;border-bottom:1px solid rgba(53,208,228,.3)}
 .ta-src a:hover{border-bottom-color:var(--brand)}
 
 .ta-eq{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
@@ -79,7 +79,7 @@
 .ta-actions .btn{font-size:14px;padding:10px 16px}
 
 /* ---------- "not on the platform" ---------- */
-.tutor-none{background:#fff;border:1px solid var(--accent);border-radius:12px;padding:24px 26px}
+.tutor-none{background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:24px 26px}
 .tutor-none h2{font-size:21px;margin:0 0 10px;color:var(--accent)}
 .tutor-none h3{font-size:14px;margin:18px 0 8px;color:var(--ink-2)}
 .tutor-none p{font-size:15px;line-height:1.9;color:var(--ink-2);max-width:76ch;margin:0 0 10px}
@@ -95,11 +95,11 @@
 .tc-field{display:flex;flex-direction:column;gap:5px}
 .tc-field span{font-size:12.5px;color:var(--ink-2)}
 .tc-field .unit{font-style:normal;color:var(--ink-3);font-size:11.5px;direction:ltr;display:inline-block}
-.tc-field input{width:100%;padding:8px 10px;border:1px solid var(--line-2);border-radius:7px;font-family:inherit;font-size:14px;background:#fff;direction:ltr;text-align:start;color:var(--ink)}
+.tc-field input{width:100%;padding:8px 10px;border:1px solid var(--line-2);border-radius:7px;font-family:inherit;font-size:14px;background:var(--surface);direction:ltr;text-align:start;color:var(--ink)}
 .tc-field input:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
 .tc-form .btn{justify-self:start;padding:9px 18px;font-size:14px}
 .tc-out:empty{display:none}
-.tc-result{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:6px}
+.tc-result{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:6px}
 .tc-out-main{font-size:14px;color:var(--ink-2);margin-bottom:10px}
 .tc-out-main b{font-size:20px;color:var(--brand);margin-inline-start:4px}
 .tc-out-main i{font-style:normal;font-size:12.5px;color:var(--ink-3)}

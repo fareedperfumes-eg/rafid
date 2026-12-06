@@ -116,6 +116,67 @@
     "</div>";
   }
 
+  /* ------------------------------------------------------------- home bits */
+
+  /* The hero photograph: the canal and its weir, the picture the whole identity
+     is read from. It is the first thing a visitor sees, so it is a real
+     engineering subject, not a texture. */
+  function heroShot() {
+    if (!window.MAWRID_COVERS) return "";
+    var ar = App.lang === "ar";
+    var c = window.MAWRID_COVERS;
+    return '<div class="hero-shot ticks">' +
+      c.img("hero-canal-gate", ar
+        ? "صورة جوية لقناة مبطنة وقنطرة تحكم تصرف الماء منها إلى المصب"
+        : "Aerial of a lined canal and the barrage that releases its water downstream", "", "(max-width:1000px) 100vw, 46vw") +
+      '<span class="shot-corner">' + App.esc(ar ? "قناة · قنطرة تحكم" : "canal · barrage") + "</span>" +
+      '<span class="shot-label"><i></i>' + App.esc(ar ? "تبطين القنوات · المنشآت المائية" : "canal lining · hydraulic structures") + "</span>" +
+      "</div>";
+  }
+
+  /* The domain map: every domain the platform teaches, named in Arabic and in
+     English, then the four stages the work passes through. This is the map of
+     the field before it is a list of lessons. */
+  function domainMap() {
+    var ar = App.lang === "ar";
+    var rows = window.TRACKS.map(function (tr, i) {
+      var n = (i + 1 < 10 ? "0" : "") + (i + 1);
+      var cv = window.MAWRID_COVERS && window.MAWRID_COVERS.coverFor(tr.id, App.lang);
+      return '<a class="dom" href="track.html?track=' + tr.id + '">' +
+        '<span class="dom-th">' + (cv ? '<img src="' + window.MAWRID_COVERS.dir + cv.file +
+          '-480.webp" alt="" loading="lazy" decoding="async">' : "") + "</span>" +
+        '<span class="dom-n">' + n + "</span>" +
+        '<span class="dom-t"><span class="dom-ar">' + App.esc(App.L(tr.title)) + "</span>" +
+        '<span class="dom-en">' + App.esc(tr.title.en) + "</span></span>" +
+        '<span class="dom-go" aria-hidden="true">→</span></a>';
+    }).join("");
+    return '<section class="section"><div class="wrap">' +
+      '<div class="sec-head"><div><h2>' + App.esc(ar ? "خريطة المنظومة" : "The system map") + "</h2>" +
+      "<p>" + App.esc(ar
+        ? "المجال كله قبل الدروس: تسعة تخصصات، وكل واحد منها يمر بأربع مراحل."
+        : "The whole field before the lessons: nine domains, each running through four stages.") + "</p></div></div>" +
+      '<div class="dom-grid">' + rows + "</div>" +
+      '<div class="dom-bar"><span>' + App.esc(ar ? "المراحل" : "stages") + "</span><span>" +
+        App.esc(ar ? "التصميم" : "Design") + ' <b>·</b> ' + App.esc(ar ? "التنفيذ" : "Construction") + ' <b>·</b> ' +
+        App.esc(ar ? "التشغيل" : "Operation") + ' <b>·</b> ' + App.esc(ar ? "الصيانة" : "Maintenance") + "</span></div>" +
+      "</div></section>";
+  }
+
+  /* A wide photograph between sections: the field itself, once, at full width. */
+  function fieldBand() {
+    if (!window.MAWRID_COVERS) return "";
+    var ar = App.lang === "ar";
+    return '<section class="section tight"><div class="wrap">' +
+      '<div class="shot r21-9 ticks">' + window.MAWRID_COVERS.img("spillway", ar
+        ? "تصريف مياه الفيضان من سد عبر مفيض خرساني"
+        : "Flood water discharging from a dam over a concrete spillway", "", "100vw") +
+      "</div>" +
+      '<p class="shot-cap">' + App.esc(ar
+        ? "مفيض سد أثناء التصريف · من صور المرجع البصري للمنصة"
+        : "A dam spillway discharging · from the platform's visual reference set") + "</p>" +
+      "</div></section>";
+  }
+
   Pages.home = {
     after: function () {
       var el = document.querySelector("[data-rafid-hero3d]");
@@ -137,12 +198,13 @@
             '<span class="eyebrow">' + App.esc(App.t("hero_eyebrow")) + "</span>" +
             "<h1>" + App.esc(App.t("hero_title")) + ' <span class="thin">' + App.esc(App.t("hero_title_2")) + "</span></h1>" +
             '<p class="lede">' + App.esc(App.t("hero_lede")) + "</p>" +
+            '<p class="lede-sub">' + App.esc(App.t("hero_lede_2")) + "</p>" +
             '<div class="hero-cta">' +
               '<a class="btn" href="topic.html?topic=cl-seepage">' + App.esc(App.t("cta_start")) + App.icon("arrow", "") + "</a>" +
               '<a class="btn ghost" href="tracks.html">' + App.esc(App.t("cta_tracks")) + "</a>" +
             "</div>" +
           "</div>" +
-          '<div class="hero-fig">' + heroIdea() + "</div>" +
+          '<div class="hero-fig">' + heroShot() + heroIdea() + "</div>" +
         "</div>" +
         '<div class="wrap hero3d-wrap"><div class="hero3d" data-rafid-hero3d aria-label="' +
           App.esc(ar2() ? "مقطع القناة ثلاثي الأبعاد" : "The channel section in three dimensions") + '"></div>' +
@@ -158,6 +220,8 @@
           '<p style="font-size:12.5px;color:var(--ink-3);margin:10px 2px 0">' + App.esc(App.t("built_note")) + "</p>" +
         "</div></section>" +
 
+        domainMap() +
+
         '<section class="section"><div class="wrap">' +
           '<div class="sec-head"><div><h2>' + App.esc(App.t("how_title")) + "</h2><p>" + App.esc(App.t("how_sub")) + "</p></div></div>" +
           '<div class="steps">' +
@@ -166,6 +230,29 @@
             }).join("") +
           "</div>" +
         "</div></section>" +
+
+  /* The laboratory: the platform's own interactive work, and the honest line
+     about what a browser can and cannot claim. */
+  function labsBand() {
+    var ar = App.lang === "ar";
+    return '<section class="section"><div class="wrap"><div class="b-labs">' +
+      '<div class="shot r4-3 ticks">' + window.MAWRID_COVERS.img("flume", ar
+        ? "قناة اختبار هيدروليكية في معمل: مقياس تصرف ومانومترات"
+        : "A hydraulic test flume in a laboratory, with a discharge meter and manometers", "", "(max-width:900px) 100vw, 50vw") + "</div>" +
+      '<div class="b-labs-body">' +
+        '<span class="kicker">' + App.esc(ar ? "المختبر" : "laboratory") + "</span>" +
+        "<h2>" + App.esc(ar ? "المختبر التفاعلي: نفس المعادلات، بيدك" : "The interactive lab: the same equations, in your hands") + "</h2>" +
+        "<p>" + App.esc(ar
+          ? "مقاطع قنوات تحسب العمق الطبيعي والتصرف، ومنشآت تُختبر، ومحاكيات تعليمية. الحساب يجري في المتصفح بالمعادلات نفسها المكتوبة في الدروس، وكل رقم على الشاشة يمكنك إعادة حسابه بالقلم."
+          : "Channel sections that solve normal depth and discharge, structures you can test, and teaching simulators. The arithmetic runs in the browser on the same equations written in the lessons, and every number on screen can be re-derived by hand.") + "</p>" +
+        '<div class="lab-acts">' +
+          '<a class="btn sm" href="lab.html">' + App.esc(ar ? "افتح المختبر" : "Open the lab") + "</a>" +
+          '<a class="btn ghost sm" href="sims/">' + App.esc(ar ? "فهرس المحاكيات" : "Simulator index") + "</a>" +
+        "</div>" +
+      "</div></div></div></section>";
+  }
+
+        labsBand() +
 
         '<section class="section" style="background:var(--paper-2);border-block:1px solid var(--line)"><div class="wrap">' +
           '<div class="sec-head"><div><h2>' + App.esc(App.t("tracks_title")) + "</h2><p>" + App.esc(App.t("tracks_sub")) + "</p></div>" +
@@ -196,8 +283,10 @@
           "</div>" +
         "</div></section>" +
 
+        fieldBand() +
+
         '<section class="section tight"><div class="wrap">' +
-          '<div class="panel" style="display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
+          '<div class="panel ticks" style="display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
             '<div style="max-width:64ch"><span class="chip built dot" style="margin-bottom:8px">' + App.esc(App.t("status_built")) + "</span>" +
               "<h3 style=\"margin-top:8px\">" + App.esc(App.L(builtTopic.title)) + "</h3>" +
               '<p style="margin:0;font-size:14.5px;color:var(--ink-2)">' + App.esc(App.L(builtTopic.summary)) + "</p></div>" +
