@@ -297,35 +297,69 @@ window.TOPIC_CONTENT["dwtv212"] = {
      "ar": "جرعة مثالية 30 ملجم/لتر من شبّة سائلة تحتوي 8% مادة فعالة، وجرعة مثالية 22 ملجم/لتر من بولي كلوريد ألومنيوم تحتوي 10% مادة فعالة.",
      "en": ""
     },
-    "given": [],
-    "steps": [
+    "given": [
      {
-      "ar": "alum as Al2O3 equivalent = 30 x 0.08 = 2.4 mg/L",
-      "en": ""
-     },
-     {
-      "ar": "PACl as Al2O3 equivalent = 22 x 0.10 = 2.2 mg/L",
-      "en": ""
-     },
-     {
-      "ar": "dry solids added by alum depend on dose and on alkalinity; the factor is not a constant",
-      "en": ""
-     },
-     {
-      "ar": "PACl adds less dry solids per mg/L of product, and its product dose is lower too",
-      "en": ""
-     },
-     {
-      "ar": "so the sludge side favours PACl in this example, and the chemical invoice alone would not show it",
-      "en": ""
+      "k": {
+       "ar": "المعطيات كما وردت في المجلد",
+       "en": "Given as printed in the volume"
+      },
+      "v": "جرعة مثالية 30 ملجم/لتر من شبّة سائلة تحتوي 8% مادة فعالة، وجرعة مثالية 22 ملجم/لتر من بولي كلوريد ألومنيوم تحتوي 10% مادة فعالة."
      }
     ],
-    "answer": {
-     "ar": "النتيجة أن المقارنة على أساس الكلفة فقط مضللة: الجرعة الأقل تعني حمأة أقل وماء غسيل أقل، وهذا يظهر في بند التخلص من الحمأة لا في فاتورة الكيماويات. وكل الأرقام افتراضية.",
-     "en": ""
-    },
-    "note": {
-     "ar": "المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
+    "steps": [
+     {
+      "h": {
+       "ar": "الخطوة 1",
+       "en": ""
+      },
+      "calc": [
+       "alum as Al2O3 equivalent = 30 x 0.08 = 2.4 mg/L"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 2",
+       "en": ""
+      },
+      "calc": [
+       "PACl as Al2O3 equivalent = 22 x 0.10 = 2.2 mg/L"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 3",
+       "en": ""
+      },
+      "calc": [
+       "dry solids added by alum depend on dose and on alkalinity; the factor is not a constant"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 4",
+       "en": ""
+      },
+      "calc": [
+       "PACl adds less dry solids per mg/L of product, and its product dose is lower too"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 5",
+       "en": ""
+      },
+      "calc": [
+       "so the sludge side favours PACl in this example, and the chemical invoice alone would not show it"
+      ],
+      "note": ""
+     }
+    ],
+    "verdict": {
+     "ar": "النتيجة أن المقارنة على أساس الكلفة فقط مضللة: الجرعة الأقل تعني حمأة أقل وماء غسيل أقل، وهذا يظهر في بند التخلص من الحمأة لا في فاتورة الكيماويات. وكل الأرقام افتراضية. · المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
      "en": ""
     }
    },
@@ -957,5 +991,10 @@ window.TOPIC_CONTENT["dwtv212"] = {
   }
  ],
  "related": [],
- "volume": 2
+ "volume": 2,
+ "source": {
+  "file": "syllabus-water-treatment-80fdc78a.json",
+  "hash": "25064cb15c0a",
+  "kind": "syllabus bundle"
+ }
 };

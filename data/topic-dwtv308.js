@@ -288,27 +288,49 @@ window.TOPIC_CONTENT["dwtv308"] = {
      "ar": "عدد الخلايا 50,000 خلية/مل، وتصرف 2,292 م3/ساعة.",
      "en": ""
     },
-    "given": [],
-    "steps": [
+    "given": [
      {
-      "ar": "cells per hour = 50,000 x 1,000 x 2,292 = 1.15e11 cells/h",
-      "en": ""
-     },
-     {
-      "ar": "if the average cell mass is taken as 20 pg (hypothetical): mass = 1.15e11 x 20e-12 = 2.3 kg/h",
-      "en": ""
-     },
-     {
-      "ar": "daily = 55 kg of cell mass to be removed as sludge",
-      "en": ""
+      "k": {
+       "ar": "المعطيات كما وردت في المجلد",
+       "en": "Given as printed in the volume"
+      },
+      "v": "عدد الخلايا 50,000 خلية/مل، وتصرف 2,292 م3/ساعة."
      }
     ],
-    "answer": {
-     "ar": "الرقم 55 كجم/يوم يفسر لماذا تظهر الحمأة الطحلبية الخفيفة التي لا تُسحب جيداً في أحواض الترسيب. وكتلة الخلية قيمة افتراضية للتوضيح. وكل الأرقام افتراضية.",
-     "en": ""
-    },
-    "note": {
-     "ar": "المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
+    "steps": [
+     {
+      "h": {
+       "ar": "الخطوة 1",
+       "en": ""
+      },
+      "calc": [
+       "cells per hour = 50,000 x 1,000 x 2,292 = 1.15e11 cells/h"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 2",
+       "en": ""
+      },
+      "calc": [
+       "if the average cell mass is taken as 20 pg (hypothetical): mass = 1.15e11 x 20e-12 = 2.3 kg/h"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 3",
+       "en": ""
+      },
+      "calc": [
+       "daily = 55 kg of cell mass to be removed as sludge"
+      ],
+      "note": ""
+     }
+    ],
+    "verdict": {
+     "ar": "الرقم 55 كجم/يوم يفسر لماذا تظهر الحمأة الطحلبية الخفيفة التي لا تُسحب جيداً في أحواض الترسيب. وكتلة الخلية قيمة افتراضية للتوضيح. وكل الأرقام افتراضية. · المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
      "en": ""
     }
    },
@@ -940,5 +962,10 @@ window.TOPIC_CONTENT["dwtv308"] = {
   }
  ],
  "related": [],
- "volume": 3
+ "volume": 3,
+ "source": {
+  "file": "syllabus-water-treatment-80fdc78a.json",
+  "hash": "25064cb15c0a",
+  "kind": "syllabus bundle"
+ }
 };

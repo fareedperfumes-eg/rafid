@@ -1,4 +1,4 @@
-/* التحلية - استكشاف الأعطال, volume 3, chapter 6. Generated from syllabus-desalination-5266f3b5.json */
+/* التحلية - استكشاف الأعطال, volume 3, chapter 6. Generated from syllabus-desalination-c38b766d.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv306"] = {
@@ -839,5 +839,10 @@ window.TOPIC_CONTENT["dsvv306"] = {
   }
  ],
  "related": [],
- "volume": 3
+ "volume": 3,
+ "source": {
+  "file": "syllabus-desalination-c38b766d.json",
+  "hash": "5de4d57957e5",
+  "kind": "syllabus bundle"
+ }
 };

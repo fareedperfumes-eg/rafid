@@ -1,4 +1,4 @@
-/* علوم المياه والهيدروليكا - كيمياء المياه, volume 1, chapter 14. Generated from syllabus-water-science-hydraulics-2f7b324d.json */
+/* علوم المياه والهيدروليكا - كيمياء المياه, volume 1, chapter 14. Generated from syllabus-water-science-hydraulics-5500a93d.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["wsgv114"] = {
@@ -354,19 +354,59 @@ window.TOPIC_CONTENT["wsgv114"] = {
      "ar": "المعطيات (افتراضية): تركيز الكالسيوم 200 mg/L معبَّر عنه كـ CaCO₃.",
      "en": ""
     },
-    "given": [],
-    "steps": [
+    "given": [
      {
-      "ar": "الوزن المكافئ لكربونات الكالسيوم: 50.",
-      "en": ""
+      "k": {
+       "ar": "المعطيات كما وردت في المجلد",
+       "en": "Given as printed in the volume"
+      },
+      "v": "المعطيات (افتراضية): تركيز الكالسيوم 200 mg/L معبَّر عنه كـ CaCO₃."
      }
     ],
-    "answer": {
-     "ar": "التحويل: 200/50 = 4.0 meq/L.",
-     "en": ""
-    },
-    "note": {
-     "ar": "المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
+    "steps": [
+     {
+      "h": {
+       "ar": "مثال 1",
+       "en": ""
+      },
+      "calc": [
+       "تحويل تركيز إلى مكافئات"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 1",
+       "en": ""
+      },
+      "calc": [
+       "الوزن المكافئ لكربونات الكالسيوم: 50."
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "مثال 2",
+       "en": ""
+      },
+      "calc": [
+       "نسبة امتصاص الصوديوم"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 1",
+       "en": ""
+      },
+      "calc": [
+       "نسبة الامتصاص: SAR = 8.0/√((4.0+2.0)/2) = 8.0/1.732 = 4.62."
+      ],
+      "note": ""
+     }
+    ],
+    "verdict": {
+     "ar": "التحويل: 200/50 = 4.0 meq/L. · المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
      "en": ""
     }
    },
@@ -1037,5 +1077,10 @@ window.TOPIC_CONTENT["wsgv114"] = {
   }
  ],
  "related": [],
- "volume": 1
+ "volume": 1,
+ "source": {
+  "file": "syllabus-water-science-hydraulics-5500a93d.json",
+  "hash": "18c3cd84087a",
+  "kind": "syllabus bundle"
+ }
 };

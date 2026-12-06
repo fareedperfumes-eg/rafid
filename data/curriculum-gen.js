@@ -231,6 +231,58 @@
   ]
  }
 ]); }
+  var tr_groundwater = window.TRACKS.filter(function(x){return x.id==="groundwater";})[0];
+  if (tr_groundwater) { tr_groundwater.levels = tr_groundwater.levels.concat([
+ {
+  "id": "groundwater-v1",
+  "title": {
+   "ar": "المجلد الأول: علوم الأرض والهيدروجيولوجيا",
+   "en": ""
+  },
+  "topics": [
+   "gwvv101",
+   "gwvv102",
+   "gwvv103",
+   "gwvv104",
+   "gwvv105",
+   "gwvv106",
+   "gwvv107",
+   "gwvv108",
+   "gwvv109",
+   "gwvv110",
+   "gwvv111",
+   "gwvv112",
+   "gwvv113",
+   "gwvv114",
+   "gwvv115",
+   "gwvv116"
+  ]
+ },
+ {
+  "id": "groundwater-v2",
+  "title": {
+   "ar": "المجلد الثاني: الاستكشاف والجيوفيزياء والتحقيقات الحقلية",
+   "en": ""
+  },
+  "topics": [
+   "gwvv201",
+   "gwvv202",
+   "gwvv203",
+   "gwvv204",
+   "gwvv205",
+   "gwvv206",
+   "gwvv207",
+   "gwvv208",
+   "gwvv209",
+   "gwvv210",
+   "gwvv211",
+   "gwvv212",
+   "gwvv213",
+   "gwvv214",
+   "gwvv215"
+  ]
+ }
+]); }
   window.TOPICS.push.apply(window.TOPICS, [
  {
   "id": "wsgv101",
@@ -2059,6 +2111,471 @@
   },
   "summary": {
    "ar": "فصل من المجلد: خطة سلامة المياه والخاتمة",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv101",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "مدخل إلى هندسة المياه الجوفية",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: مدخل إلى هندسة المياه الجوفية",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv102",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الصخور والمعادن وأصل المسامية",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الصخور والمعادن وأصل المسامية",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv103",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "التراكيب الجيولوجية والطبقات والخرائط",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: التراكيب الجيولوجية والطبقات والخرائط",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv104",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "جيولوجيا مصر الإقليمية والخزانات الجوفية",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: جيولوجيا مصر الإقليمية والخزانات الجوفية",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv105",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الدورة الهيدرولوجية والميزان المائي",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الدورة الهيدرولوجية والميزان المائي",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv106",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "النطاق غير المشبع والمنطقة المشبعة",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: النطاق غير المشبع والمنطقة المشبعة",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv107",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "المسامية وأنواعها",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: المسامية وأنواعها",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv108",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "النفاذية والتوصيل الهيدروليكي",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: النفاذية والتوصيل الهيدروليكي",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv109",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الناقلية ومعاملات التخزين",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الناقلية ومعاملات التخزين",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv110",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "أنواع الخزانات الجوفية",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: أنواع الخزانات الجوفية",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv111",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الهيد والضاغط والسطح البيزومتري",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الهيد والضاغط والسطح البيزومتري",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv112",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "السريان: دارسي، السرعة الفعلية، وشبكات السريان",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: السريان: دارسي، السرعة الفعلية، وشبكات السريان",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv113",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "معادلات السريان والظروف الحدية",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: معادلات السريان والظروف الحدية",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv114",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "التغذية والتفريغ والينابيع والأنهار",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: التغذية والتفريغ والينابيع والأنهار",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv115",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "قراءة السجلات والخرائط وقواعد البيانات",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: قراءة السجلات والخرائط وقواعد البيانات",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv116",
+  "track": "groundwater",
+  "level": 1,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الرياضيات والوحدات والتحليل الإحصائي اللازم",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الرياضيات والوحدات والتحليل الإحصائي اللازم",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv201",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "منهجية الاستكشاف ودراسة المكتب",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: منهجية الاستكشاف ودراسة المكتب",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv202",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الاستشعار عن بعد وGIS في الاستكشاف",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الاستشعار عن بعد وGIS في الاستكشاف",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv203",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "مبادئ الجيوفيزياء وحدود التفسير",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: مبادئ الجيوفيزياء وحدود التفسير",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv204",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "المقاومة الكهربائية والجس الكهربائي VES",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: المقاومة الكهربائية والجس الكهربائي VES",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv205",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "التصوير المقاومي ERT والاستقطاب المستحث IP",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: التصوير المقاومي ERT والاستقطاب المستحث IP",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv206",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الكهرومغناطيسي TEM/EM وVLF",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الكهرومغناطيسي TEM/EM وVLF",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv207",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "السيزمي والجاذبية والمغناطيسية",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: السيزمي والجاذبية والمغناطيسية",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv208",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الرادار الأرضي GPR",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الرادار الأرضي GPR",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv209",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الجس في الآبار (Borehole Logging)",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الجس في الآبار (Borehole Logging)",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv210",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الأعمال الحقلية والمساحة والتوثيق",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الأعمال الحقلية والمساحة والتوثيق",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv211",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "أخذ العينات وتحليل المياه في الموقع",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: أخذ العينات وتحليل المياه في الموقع",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv212",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "الاختبارات الحقلية التمهيدية",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: الاختبارات الحقلية التمهيدية",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv213",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "تقرير التحقيق واختيار موقع الحفر",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: تقرير التحقيق واختيار موقع الحفر",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv214",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "تمارين تفسير محلولة",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: تمارين تفسير محلولة",
+   "en": ""
+  }
+ },
+ {
+  "id": "gwvv215",
+  "track": "groundwater",
+  "level": 2,
+  "status": "built",
+  "min": 30,
+  "title": {
+   "ar": "حالة الفن وفجوات البحث",
+   "en": ""
+  },
+  "summary": {
+   "ar": "فصل من المجلد: حالة الفن وفجوات البحث",
    "en": ""
   }
  }

@@ -120,6 +120,37 @@
     "flvv115": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "concept", "calc", "concept"],
     "flvv116": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "concept", "calc", "concept"],
     "flvv117": ["concept", "concept", "concept", "concept", "concept", "concept", "field", "concept", "concept", "concept"],
+    "gwvv101": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "field", "concept", "field"],
+    "gwvv102": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv103": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "field", "concept"],
+    "gwvv104": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "field", "concept", "field"],
+    "gwvv105": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "field", "concept"],
+    "gwvv106": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv107": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv108": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv109": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv110": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "field", "concept"],
+    "gwvv111": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv112": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv113": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv114": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv115": ["concept", "concept", "concept", "concept", "concept", "concept", "field", "concept", "field", "concept"],
+    "gwvv116": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "calc", "calc", "field"],
+    "gwvv201": ["concept", "concept", "concept", "concept", "field", "concept", "field", "field", "concept", "concept"],
+    "gwvv202": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "field", "concept", "field"],
+    "gwvv203": ["concept", "concept", "concept", "concept", "field", "concept", "concept", "concept", "concept", "concept"],
+    "gwvv204": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "field", "concept", "field"],
+    "gwvv205": ["concept", "concept", "concept", "concept", "calc", "calc", "field", "field", "field", "concept"],
+    "gwvv206": ["concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept"],
+    "gwvv207": ["concept", "concept", "concept", "concept", "calc", "field", "field", "concept", "concept", "concept"],
+    "gwvv208": ["field", "concept", "concept", "concept", "concept", "concept", "concept", "field", "field", "concept"],
+    "gwvv209": ["concept", "concept", "concept", "concept", "concept", "concept", "field", "field", "concept", "concept"],
+    "gwvv210": ["concept", "concept", "field", "concept", "concept", "concept", "concept", "concept", "concept", "concept"],
+    "gwvv211": ["concept", "concept", "concept", "concept", "calc", "calc", "field", "field", "field", "concept"],
+    "gwvv212": ["concept", "concept", "field", "field", "concept", "concept", "concept", "concept", "concept", "concept"],
+    "gwvv213": ["concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept"],
+    "gwvv214": ["concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept"],
+    "gwvv215": ["concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept", "concept"],
     "wsgv101": ["concept", "concept", "concept", "concept", "concept", "concept", "calc", "concept", "calc", "concept"],
     "wsgv102": ["concept", "concept", "concept", "concept", "calc", "concept", "calc", "concept", "calc", "concept"],
     "wsgv103": ["concept", "concept", "concept", "concept", "calc", "concept", "calc", "concept", "calc", "concept"],
@@ -426,6 +457,9 @@
         '<div style="font-size:12.5px;font-weight:600;color:var(--brand);margin-bottom:6px">' + App.esc(App.L(tr.title)) + "</div>" +
         "<h1>" + App.esc(App.L(t.title)) + "</h1>" +
         '<p class="lede">' + App.esc(App.L(t.summary)) + "</p>" +
+        (C && C.source ? '<p class="src-stamp">' + App.esc(
+          (App.lang === "ar" ? "المحتوى من الحزمة " : "Content from bundle ") + C.source.file +
+          (App.lang === "ar" ? " · نسخة " : " · version ") + C.source.hash) + "</p>" : "") +
         '<div class="head-meta">' +
           (t.status === "built"
             ? '<span class="chip built dot">' + App.esc(App.t("status_built")) + "</span>"

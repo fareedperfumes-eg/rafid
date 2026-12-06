@@ -1,4 +1,4 @@
-/* التحلية - دراسات حالة صناعية حقيقية, volume 4, chapter 3. Generated from syllabus-desalination-5266f3b5.json */
+/* التحلية - دراسات حالة صناعية حقيقية, volume 4, chapter 3. Generated from syllabus-desalination-c38b766d.json */
 window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};
 
 window.TOPIC_CONTENT["dsvv403"] = {
@@ -850,5 +850,10 @@ window.TOPIC_CONTENT["dsvv403"] = {
   }
  ],
  "related": [],
- "volume": 4
+ "volume": 4,
+ "source": {
+  "file": "syllabus-desalination-c38b766d.json",
+  "hash": "5de4d57957e5",
+  "kind": "syllabus bundle"
+ }
 };

@@ -297,31 +297,59 @@ window.TOPIC_CONTENT["dwtv306"] = {
      "ar": "ماء بـ DOC = 4.0 ملجم/لتر، وجرعة كلور 2.5 ملجم/لتر، وتخفيض DOC بنسبة 40% بالتنديف المحسّن.",
      "en": ""
     },
-    "given": [],
-    "steps": [
+    "given": [
      {
-      "ar": "DOC after = 4.0 x 0.60 = 2.4 mg/L",
-      "en": ""
-     },
-     {
-      "ar": "reduction in precursor mass = 40 percent",
-      "en": ""
-     },
-     {
-      "ar": "expected DBP reduction is roughly proportional to precursor removal, not exactly",
-      "en": ""
-     },
-     {
-      "ar": "if measured THM was 80 ug/L, the expected value after treatment is around 48 to 55 ug/L",
-      "en": ""
+      "k": {
+       "ar": "المعطيات كما وردت في المجلد",
+       "en": "Given as printed in the volume"
+      },
+      "v": "ماء بـ DOC = 4.0 ملجم/لتر، وجرعة كلور 2.5 ملجم/لتر، وتخفيض DOC بنسبة 40% بالتنديف المحسّن."
      }
     ],
-    "answer": {
-     "ar": "النطاق 48 إلى 55 مقصود: العلاقة ليست خطية، ويجب تأكيدها بقياس على الماء الفعلي. والرقم 80 افتراضي للتوضيح. وكل الأرقام افتراضية.",
-     "en": ""
-    },
-    "note": {
-     "ar": "المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
+    "steps": [
+     {
+      "h": {
+       "ar": "الخطوة 1",
+       "en": ""
+      },
+      "calc": [
+       "DOC after = 4.0 x 0.60 = 2.4 mg/L"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 2",
+       "en": ""
+      },
+      "calc": [
+       "reduction in precursor mass = 40 percent"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 3",
+       "en": ""
+      },
+      "calc": [
+       "expected DBP reduction is roughly proportional to precursor removal, not exactly"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 4",
+       "en": ""
+      },
+      "calc": [
+       "if measured THM was 80 ug/L, the expected value after treatment is around 48 to 55 ug/L"
+      ],
+      "note": ""
+     }
+    ],
+    "verdict": {
+     "ar": "النطاق 48 إلى 55 مقصود: العلاقة ليست خطية، ويجب تأكيدها بقياس على الماء الفعلي. والرقم 80 افتراضي للتوضيح. وكل الأرقام افتراضية. · المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
      "en": ""
     }
    },
@@ -953,5 +981,10 @@ window.TOPIC_CONTENT["dwtv306"] = {
   }
  ],
  "related": [],
- "volume": 3
+ "volume": 3,
+ "source": {
+  "file": "syllabus-water-treatment-80fdc78a.json",
+  "hash": "25064cb15c0a",
+  "kind": "syllabus bundle"
+ }
 };

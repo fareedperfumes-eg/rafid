@@ -305,27 +305,49 @@ window.TOPIC_CONTENT["dwtv210"] = {
      "ar": "مرشح يعطي عكارة 0.08 وحدة نفاذية بدل 0.15 بعد الغسيل مباشرة، ثم ترتفع إلى 0.3 بعد ساعتين.",
      "en": ""
     },
-    "given": [],
-    "steps": [
+    "given": [
      {
-      "ar": "first reading suggests excellent performance",
-      "en": ""
-     },
-     {
-      "ar": "the rise afterwards suggests the bed was disturbed and is re-stabilising",
-      "en": ""
-     },
-     {
-      "ar": "a filter that starts very clear and deteriorates quickly is not better; it is unsettled",
-      "en": ""
+      "k": {
+       "ar": "المعطيات كما وردت في المجلد",
+       "en": "Given as printed in the volume"
+      },
+      "v": "مرشح يعطي عكارة 0.08 وحدة نفاذية بدل 0.15 بعد الغسيل مباشرة، ثم ترتفع إلى 0.3 بعد ساعتين."
      }
     ],
-    "answer": {
-     "ar": "القراءة المنخفضة جداً في أول الدورة ليست دائماً خبراً جيداً: قد تعني أن الطبقة ما زالت مضطربة وأن الجسيمات الدقيقة لم تُحتجز بعد. والأفضل متابعة المنحنى لا قراءة واحدة. وكل الأرقام افتراضية.",
-     "en": ""
-    },
-    "note": {
-     "ar": "المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
+    "steps": [
+     {
+      "h": {
+       "ar": "الخطوة 1",
+       "en": ""
+      },
+      "calc": [
+       "first reading suggests excellent performance"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 2",
+       "en": ""
+      },
+      "calc": [
+       "the rise afterwards suggests the bed was disturbed and is re-stabilising"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 3",
+       "en": ""
+      },
+      "calc": [
+       "a filter that starts very clear and deteriorates quickly is not better; it is unsettled"
+      ],
+      "note": ""
+     }
+    ],
+    "verdict": {
+     "ar": "القراءة المنخفضة جداً في أول الدورة ليست دائماً خبراً جيداً: قد تعني أن الطبقة ما زالت مضطربة وأن الجسيمات الدقيقة لم تُحتجز بعد. والأفضل متابعة المنحنى لا قراءة واحدة. وكل الأرقام افتراضية. · المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
      "en": ""
     }
    },
@@ -957,5 +979,10 @@ window.TOPIC_CONTENT["dwtv210"] = {
   }
  ],
  "related": [],
- "volume": 2
+ "volume": 2,
+ "source": {
+  "file": "syllabus-water-treatment-80fdc78a.json",
+  "hash": "25064cb15c0a",
+  "kind": "syllabus bundle"
+ }
 };

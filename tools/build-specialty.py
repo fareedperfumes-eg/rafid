@@ -172,16 +172,27 @@ def lesson_blocks(ch, want):
 
 
 def example_block(ch):
-    ex = ch.get("worked_examples") or []
-    if not ex:
+    exs = ch.get("worked_examples") or []
+    if not exs:
         return None
-    e = ex[0]
-    return {"title": L(e.get("title_ar") or ""),
-            "lead": L(e.get("given") or ""),
-            "given": [],
-            "steps": [{"ar": s, "en": ""} for s in (e.get("steps_ar") or [])],
-            "answer": L(e.get("answer_ar") or ""),
-            "note": L("المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.")}
+    first = exs[0]
+    given = " ".join((first.get("given") or "").split())
+    steps = []
+    for idx, e in enumerate(exs):
+        if len(exs) > 1:
+            steps.append({"h": L("\u0645\u062b\u0627\u0644 %d" % (idx + 1)),
+                          "calc": [e.get("title_ar") or ""], "note": ""})
+        for i, st in enumerate(e.get("steps_ar") or [], 1):
+            head, sep, rest = st.partition("\u2014")
+            label = head.strip() if sep and len(head.strip()) <= 40 else ("\u0627\u0644\u062e\u0637\u0648\u0629 %d" % i)
+            steps.append({"h": L(label), "calc": [st.strip()], "note": ""})
+    verdict = (first.get("answer_ar") or "").strip()
+    verdict = (verdict + " \u00b7 " if verdict else "") + "\u0627\u0644\u0645\u0639\u0637\u064a\u0627\u062a \u0648\u0627\u0644\u062e\u0637\u0648\u0627\u062a \u0648\u0627\u0644\u062c\u0648\u0627\u0628 \u0645\u0646\u0642\u0648\u0644\u0629 \u0643\u0645\u0627 \u0648\u0631\u062f\u062a \u0641\u064a \u0627\u0644\u0645\u062c\u0644\u062f\u060c \u0628\u0644\u0627 \u0625\u0639\u0627\u062f\u0629 \u062d\u0633\u0627\u0628 \u0648\u0644\u0627 \u062a\u062f\u0648\u064a\u0631."
+    return {"title": L(first.get("title_ar") or ""),
+            "lead": L(given),
+            "given": [{"k": L("\u0627\u0644\u0645\u0639\u0637\u064a\u0627\u062a \u0643\u0645\u0627 \u0648\u0631\u062f\u062a \u0641\u064a \u0627\u0644\u0645\u062c\u0644\u062f", "Given as printed in the volume"), "v": given}],
+            "steps": steps,
+            "verdict": L(verdict)}
 
 
 def decision_block(ch, spec_title):
@@ -291,9 +302,16 @@ def build_topic(ch, cfg, sib, vol=1):
     return t
 
 
+def sha8(path):
+    h = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    return h[:12]
+
+
 def main():
     cfg = json.load(open(sys.argv[1]))
     bundle = json.load(open(cfg["bundle"]))
+    src_hash = sha8(cfg["bundle"])
+    src_file = os.path.basename(cfg["bundle"])
     out_dir = cfg["out_dir"]
     os.makedirs(out_dir, exist_ok=True)
     chapters = []
@@ -311,6 +329,7 @@ def main():
         sib = [c for c in allch if c is not ch]
         t = build_topic(ch, cfg, sib, v["volume"])
         t["volume"] = v["volume"]
+        t["source"] = {"file": src_file, "hash": src_hash, "kind": "syllabus bundle"}
         path = os.path.join(out_dir, "topic-%s.js" % t["id"])
         with open(path, "w") as fh:
             fh.write("/* %s - %s, volume %s, chapter %s. Generated from %s */\n" % (
@@ -318,11 +337,13 @@ def main():
             fh.write("window.TOPIC_CONTENT = window.TOPIC_CONTENT || {};\n\n")
             fh.write("window.TOPIC_CONTENT[%s] = %s;\n" % (json.dumps(t["id"]), json.dumps(t, ensure_ascii=False, indent=1)))
         manifest.append({"id": t["id"], "volume": v["volume"], "n": ch["n"], "title": ch["title_ar"],
+                         "source": src_file, "hash": src_hash,
                          "path": path, "quiz": len(t["levels"][0]["quiz"]),
                          "exam": len(t["levels"][1]["exam"]["questions"]),
                          "interview": len(t["levels"][2]["interview"]),
                          "bank": len(t["bank"])})
-    json.dump({"topics": manifest, "skipped": skipped}, open(cfg["manifest"], "w"), ensure_ascii=False, indent=1)
+    json.dump({"bundle": src_file, "hash": src_hash, "built": __import__("datetime").date.today().isoformat(),
+               "topics": manifest, "skipped": skipped}, open(cfg["manifest"], "w"), ensure_ascii=False, indent=1)
     print("built %d topics" % len(manifest))
     for m in manifest:
         print(" ", m["id"], "|", m["title"][:50], "| quiz", m["quiz"], "exam", m["exam"], "bank", m["bank"])

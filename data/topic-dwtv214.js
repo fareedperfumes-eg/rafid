@@ -288,55 +288,119 @@ window.TOPIC_CONTENT["dwtv214"] = {
      "ar": "منسوب الماء عند المدخل 12.0 م فوق سطح البحر المرجعي للمحطة، والمنسوب المطلوب عند الخزان 4.0 م.",
      "en": ""
     },
-    "given": [],
-    "steps": [
+    "given": [
      {
-      "ar": "screen loss = 0.15 m",
-      "en": ""
-     },
-     {
-      "ar": "pipe and fittings to flash mix = 0.35 m",
-      "en": ""
-     },
-     {
-      "ar": "flash mix to flocculation = 0.20 m",
-      "en": ""
-     },
-     {
-      "ar": "flocculation to sedimentation = 0.25 m",
-      "en": ""
-     },
-     {
-      "ar": "sedimentation outlet weir to filter inlet = 0.45 m",
-      "en": ""
-     },
-     {
-      "ar": "filter bed and underdrain (dirty, terminal) = 1.80 m",
-      "en": ""
-     },
-     {
-      "ar": "filter to clearwell = 0.35 m",
-      "en": ""
-     },
-     {
-      "ar": "total = 3.55 m",
-      "en": ""
-     },
-     {
-      "ar": "available = 12.0 - 4.0 = 8.0 m",
-      "en": ""
-     },
-     {
-      "ar": "margin = 8.0 - 3.55 = 4.45 m",
-      "en": ""
+      "k": {
+       "ar": "المعطيات كما وردت في المجلد",
+       "en": "Given as printed in the volume"
+      },
+      "v": "منسوب الماء عند المدخل 12.0 م فوق سطح البحر المرجعي للمحطة، والمنسوب المطلوب عند الخزان 4.0 م."
      }
     ],
-    "answer": {
-     "ar": "الهامش 4.45 م يبدو مريحاً، لكنه يجب أن يستوعب الفقد المتزايد في المرشح قبل الغسيل وأي تغيير في المستقبل. والبروفيل يُرسم عند أقصى تصرف وأسوأ حالة تشغيل، لا عند المتوسط. وكل الأرقام افتراضية.",
-     "en": ""
-    },
-    "note": {
-     "ar": "المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
+    "steps": [
+     {
+      "h": {
+       "ar": "الخطوة 1",
+       "en": ""
+      },
+      "calc": [
+       "screen loss = 0.15 m"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 2",
+       "en": ""
+      },
+      "calc": [
+       "pipe and fittings to flash mix = 0.35 m"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 3",
+       "en": ""
+      },
+      "calc": [
+       "flash mix to flocculation = 0.20 m"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 4",
+       "en": ""
+      },
+      "calc": [
+       "flocculation to sedimentation = 0.25 m"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 5",
+       "en": ""
+      },
+      "calc": [
+       "sedimentation outlet weir to filter inlet = 0.45 m"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 6",
+       "en": ""
+      },
+      "calc": [
+       "filter bed and underdrain (dirty, terminal) = 1.80 m"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 7",
+       "en": ""
+      },
+      "calc": [
+       "filter to clearwell = 0.35 m"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 8",
+       "en": ""
+      },
+      "calc": [
+       "total = 3.55 m"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 9",
+       "en": ""
+      },
+      "calc": [
+       "available = 12.0 - 4.0 = 8.0 m"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 10",
+       "en": ""
+      },
+      "calc": [
+       "margin = 8.0 - 3.55 = 4.45 m"
+      ],
+      "note": ""
+     }
+    ],
+    "verdict": {
+     "ar": "الهامش 4.45 م يبدو مريحاً، لكنه يجب أن يستوعب الفقد المتزايد في المرشح قبل الغسيل وأي تغيير في المستقبل. والبروفيل يُرسم عند أقصى تصرف وأسوأ حالة تشغيل، لا عند المتوسط. وكل الأرقام افتراضية. · المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
      "en": ""
     }
    },
@@ -968,5 +1032,10 @@ window.TOPIC_CONTENT["dwtv214"] = {
   }
  ],
  "related": [],
- "volume": 2
+ "volume": 2,
+ "source": {
+  "file": "syllabus-water-treatment-80fdc78a.json",
+  "hash": "25064cb15c0a",
+  "kind": "syllabus bundle"
+ }
 };

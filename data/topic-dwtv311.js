@@ -864,5 +864,10 @@ window.TOPIC_CONTENT["dwtv311"] = {
   }
  ],
  "related": [],
- "volume": 3
+ "volume": 3,
+ "source": {
+  "file": "syllabus-water-treatment-80fdc78a.json",
+  "hash": "25064cb15c0a",
+  "kind": "syllabus bundle"
+ }
 };

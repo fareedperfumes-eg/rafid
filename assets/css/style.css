@@ -578,3 +578,5 @@ html[dir="ltr"] .slide-formula .cap{direction:ltr}
 .slide-formula .cap-src.vol{opacity:.75}
 html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 @media(max-width:560px){.slide-formula .fx{font-size:15px;line-height:2.1}.slide-formula .fx sup,.slide-formula .fx sub{font-size:.6em}}
+
+.src-stamp{font-size:11.5px;color:var(--ink-3);margin:2px 0 0;font-family:var(--sans);letter-spacing:.01em}

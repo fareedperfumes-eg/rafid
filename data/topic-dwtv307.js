@@ -288,31 +288,59 @@ window.TOPIC_CONTENT["dwtv307"] = {
      "ar": "ماء حموضته المقاسة 7.2، وحموضة التشبع المحسوبة من تركيبه 7.6.",
      "en": ""
     },
-    "given": [],
-    "steps": [
+    "given": [
      {
-      "ar": "LSI = 7.2 - 7.6 = -0.4",
-      "en": ""
-     },
-     {
-      "ar": "negative index means the water tends to dissolve calcium carbonate",
-      "en": ""
-     },
-     {
-      "ar": "practical reading: aggressive water, risk of corrosion and of red water in old mains",
-      "en": ""
-     },
-     {
-      "ar": "remedy: raise pH slightly or raise alkalinity, then re-measure",
-      "en": ""
+      "k": {
+       "ar": "المعطيات كما وردت في المجلد",
+       "en": "Given as printed in the volume"
+      },
+      "v": "ماء حموضته المقاسة 7.2، وحموضة التشبع المحسوبة من تركيبه 7.6."
      }
     ],
-    "answer": {
-     "ar": "الرقم -0.4 لا يعني أن الماء خطر بذاته: أثره يعتمد على نوع الأنبوب وعمر الشبكة. والقراءة الصحيحة تجمع المؤشر مع قياس فعلي للتآكل. وكل الأرقام افتراضية.",
-     "en": ""
-    },
-    "note": {
-     "ar": "المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
+    "steps": [
+     {
+      "h": {
+       "ar": "الخطوة 1",
+       "en": ""
+      },
+      "calc": [
+       "LSI = 7.2 - 7.6 = -0.4"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 2",
+       "en": ""
+      },
+      "calc": [
+       "negative index means the water tends to dissolve calcium carbonate"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 3",
+       "en": ""
+      },
+      "calc": [
+       "practical reading: aggressive water, risk of corrosion and of red water in old mains"
+      ],
+      "note": ""
+     },
+     {
+      "h": {
+       "ar": "الخطوة 4",
+       "en": ""
+      },
+      "calc": [
+       "remedy: raise pH slightly or raise alkalinity, then re-measure"
+      ],
+      "note": ""
+     }
+    ],
+    "verdict": {
+     "ar": "الرقم -0.4 لا يعني أن الماء خطر بذاته: أثره يعتمد على نوع الأنبوب وعمر الشبكة. والقراءة الصحيحة تجمع المؤشر مع قياس فعلي للتآكل. وكل الأرقام افتراضية. · المعطيات والخطوات والجواب منقولة كما وردت في المجلد، بلا إعادة حساب ولا تدوير.",
      "en": ""
     }
    },
@@ -944,5 +972,10 @@ window.TOPIC_CONTENT["dwtv307"] = {
   }
  ],
  "related": [],
- "volume": 3
+ "volume": 3,
+ "source": {
+  "file": "syllabus-water-treatment-80fdc78a.json",
+  "hash": "25064cb15c0a",
+  "kind": "syllabus bundle"
+ }
 };
