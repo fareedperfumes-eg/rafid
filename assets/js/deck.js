@@ -75,7 +75,10 @@
       push({ title: title, kicker: kicker || "", body: [], visual: null, kind: "text" });
     }
 
-    if (lesson && lesson.intro) {
+    /* An intro object with no text used to open the deck with a blank slide:
+       an episode whose placeholder paragraph was removed showed an empty first
+       page. Only start a lead slide when there is something on it. */
+    if (lesson && lesson.intro && String(App.L(lesson.intro) || "").trim()) {
       start("", opts.kicker || "");
       cur.body.push(App.L(lesson.intro));
       cur.kind = "lead";
