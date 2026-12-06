@@ -234,7 +234,7 @@
     render: function () {
       var v = App.volume(App.qs("id"));
       if (!v) {
-        return '<div class="page-head"><div class="wrap"><h1>404</h1><p class="lede"><a href="library.html">' +
+        return '<div class="page-head"><div class="wrap"><h1>404</h1><p class="lede"><a href="library/">' +
           App.esc(T("المكتبة", "Library")) + "</a></p></div></div>";
       }
       var tr = v.track ? App.track(v.track) : null;
@@ -249,7 +249,7 @@
       ];
 
       return '<div class="wrap"><nav class="crumbs"><a href="index.html">' + App.esc(App.t("crumbs_home")) + "</a>" +
-        '<span class="sep">/</span><a href="library.html">' + App.esc(T("المكتبة", "Library")) + "</a>" +
+        '<span class="sep">/</span><a href="library/">' + App.esc(T("المكتبة", "Library")) + "</a>" +
         '<span class="sep">/</span><span class="here">' + App.esc(App.L(v.title)) + "</span></nav></div>" +
         '<div class="wrap" style="max-width:860px;padding-bottom:70px">' +
           '<div class="page-head" style="border-bottom:0;padding-bottom:6px">' +

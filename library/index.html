@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المكتبة الهندسية | رافد</title>
+<meta name="description" content="فهرس المكتبة الهندسية: كتب ومراجع وأكواد ومواصفات وشيتات ورسومات ومشروعات وبرامج، ببحث عربي وإنجليزي وتصفية بالتخصص والنوع والحقوق. بيانات الكتب لا ملفاتها.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="library.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../index.html">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 23c3-2 5-2 8 0s5 2 8 0 5-2 8 0"/>
+        <path d="M3 17c3-2 5-2 8 0s5 2 8 0 5-2 8 0"/>
+        <path d="M16 4v9M12 8l4-4 4 4"/>
+      </svg>
+      <span class="brand-txt">
+        <span class="brand-name">رافد</span>
+        <span class="brand-sub" data-ui="brand_sub">شعبة الري والهيدروليكا</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="التنقل">
+      <a href="../index.html" data-ui="nav_home">الرئيسية</a>
+      <a href="../tracks.html" data-ui="nav_tracks">المسارات</a>
+      <a href="./" aria-current="page" data-ui="nav_library">المكتبة الهندسية</a>
+      <a href="../search.html" data-ui="nav_search">البحث</a>
+    </nav>
+    <button class="lang-btn" id="langBtn" type="button">
+      <span class="dot"></span><span id="langTxt">English</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <h1 data-ui="h1">المكتبة الهندسية</h1>
+      <p class="lede" data-ui="lede">كل ما في المكتبة في مكان واحد: كتب ومراجع وأكواد ومواصفات وشيتات ورسومات ومشروعات وبرامج. ابحث بالعربية أو الإنجليزية، وصفِّ بالتخصص والنوع والحقوق. الفهرس بيانات الكتب، لا ملفاتها.</p>
+    </div>
+  </div>
+
+  <div class="wrap lib-body">
+    <div class="facts" id="facts"></div>
+
+    <div class="notice" id="notice" data-ui="notice">
+      <b>لا ملفات على الموقع.</b> هذا فهرس: عنوان، وتخصص، ونوع، وعدد صفحات، ورابط صفحة العمل عند مصدره. الكتب نفسها في مكتبتك الشخصية ولا يستضيفها الموقع ولا يشير إلى نسخة منها. حيث الحقوق غير واضحة، مكتوب ذلك على الصف نفسه.
+    </div>
+
+    <div class="lib-tools">
+      <div class="search-box">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+        </svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false"
+               placeholder="ابحث: الكود المصري للخرسانة، سيول، شيتات، water, pump"
+               aria-label="ابحث في المكتبة" data-ui-ph="search_ph">
+        <button id="clearQ" class="clear-q" type="button" hidden aria-label="مسح البحث">×</button>
+      </div>
+
+      <div class="lib-selects">
+        <label class="sel">
+          <span data-ui="lbl_spec">التخصص</span>
+          <select id="sp"></select>
+        </label>
+        <label class="sel">
+          <span data-ui="lbl_lic">الحقوق</span>
+          <select id="lic"></select>
+        </label>
+        <label class="sel">
+          <span data-ui="lbl_sort">الترتيب</span>
+          <select id="sort">
+            <option value="az" data-ui="sort_az">أبجدي</option>
+            <option value="sp" data-ui="sort_sp">التخصص</option>
+            <option value="mb" data-ui="sort_mb">الأكبر حجمًا</option>
+            <option value="p" data-ui="sort_p">الأكثر صفحات</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="bank-tools" id="typeChips" role="group" aria-label="النوع"></div>
+
+    <div class="res-head">
+      <span id="count" class="res-count" aria-live="polite"></span>
+      <button id="reset" class="reset" type="button" hidden data-ui="reset">مسح الفلاتر</button>
+    </div>
+
+    <div id="list" class="lib-list"></div>
+
+    <div id="empty" class="empty" hidden>
+      <p data-ui="empty_p">لا نتيجة بهذا البحث.</p>
+      <p class="empty-hint" data-ui="empty_hint">جرّب كلمة أقصر، أو امسح التصفية، أو ابحث باسم المؤلف أو الكود مثل «101» أو «ECP».</p>
+    </div>
+
+    <div class="more-wrap">
+      <button class="btn ghost" id="more" type="button" hidden data-ui="more">المزيد</button>
+    </div>
+
+    <p class="lib-foot-note" data-ui="foot_note">
+      الفهرس مولَّد من فهرس مكتبتك نفسه ومن قائمة ملفات مجلد Drive، ويُعاد توليده بأمر واحد عند إضافة ملفات (انظر README).
+    </p>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div>
+      <div class="brand-name">رافد</div>
+      <p class="foot-p" data-ui="foot_p">شعبة الري والهيدروليكا. المحتوى المكتوب لهذه المنصة، والكتب تُذكر كمراجع لا تُنسخ.</p>
+    </div>
+    <div class="foot-right">
+      <span data-ui="foot_rights">الفهرس بيانات لا ملفات · الحقوق محفوظة لأصحابها</span>
+    </div>
+  </div>
+</footer>
+
+<script src="library-index.js"></script>
+<script src="library.js"></script>
+</body>
+</html>

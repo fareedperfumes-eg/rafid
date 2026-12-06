@@ -40,9 +40,22 @@ rather than editing by hand, and check that the output contains no link at all:
 grep -c "http" data/shelf.js     # must print 0
 ```
 
-**4. Thresholds.** Level 1 passes at 80%, level 2 at 70%, level 3 on a written
-decision note. To change them, edit `PASS_RATIO` in `assets/js/core.js` and the
-matching strings `lvl1_rule` and `lvl2_rule` in `data/brand.js`.
+**3b. The question indexes.** `bank.html` and `exams.html` read
+`data/exam-index.js` and `data/bank-index.js`, both generated from the chapter
+files. After adding or editing a chapter, rebuild them, and check before
+pushing:
+
+```
+node tools/build-exam-index.js
+node tools/build-exam-index.js --check   # exits 1 when stale
+```
+
+**4. Thresholds.** A level check passes at 70%. That is one constant: `pass` in
+`data/spine.js` (`SPINE.pass`). The level page, the gate that locks the next
+level and the level cards all read it, so changing it changes the whole product.
+Per-chapter tests keep their own ratios in `PASS_RATIO` (`assets/js/core.js`),
+and the strings that state them are `lvl1_rule` and `lvl2_rule` in
+`data/brand.js`; change those two when you change `PASS_RATIO`.
 
 ---
 

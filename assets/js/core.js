@@ -324,7 +324,7 @@
       ["lab", "lab.html", ar ? "المختبر التفاعلي" : "Lab"],
       ["bank", "bank.html", ar ? "بنك الأسئلة" : "Question bank"],
       ["exams", "exams.html", ar ? "الامتحانات" : "Exams"],
-      ["library", "library.html", ar ? "المكتبة الهندسية" : "Library"],
+      ["library", "library/", ar ? "المكتبة الهندسية" : "Library"],
       ["projects", "projects.html", ar ? "المشروعات" : "Projects"],
       ["ask", "ask.html", ar ? "اسأل المهندس" : "Ask the engineer"]
     ];
@@ -368,7 +368,7 @@
           "</ul></div>" +
           "<div><h4>" + App.esc(App.t("foot_docs")) + "</h4><ul>" +
             '<li><a href="approach.html">' + App.esc(App.t("doc_approach")) + "</a></li>" +
-            '<li><a href="library.html">' + App.esc(App.t("doc_refs")) + "</a></li>" +
+            '<li><a href="library/">' + App.esc(App.t("doc_refs")) + "</a></li>" +
             '<li><a href="references.html">' + App.esc(App.t("nav_refs_ext")) + "</a></li>" +
             '<li><a href="DEPLOY.md">' + App.esc(App.t("doc_deploy")) + "</a></li>" +
           "</ul></div>" +

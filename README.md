@@ -23,6 +23,8 @@ approach.html         content model and rights policy
 DEPLOY.md             how to publish, and what to check afterwards
 tools/build-shelf.py  regenerates data/shelf.js from the catalogue CSV
 
+data/exam-index.js            every multiple-choice question (generated)
+data/bank-index.js            every open question and interview item (generated)
 data/brand.js                 name and interface strings (ar + en)
 data/curriculum-a.js          tracks 1-4 and their topics
 data/curriculum-b.js          tracks 5-9 and their topics
@@ -39,6 +41,12 @@ assets/js/pages.js       home, tracks, track, approach
 assets/js/pages-topic.js the three-level topic page and its interactions
 assets/js/pages-learn.js assessment board, library, volume, shelf
 assets/js/pages-refs.js  references and search
+assets/js/exam.js        the question bank, the exam runner, marking, analysis
+assets/css/exam.css      styles for those two pages only
+tools/build-exam-index.js  regenerates the two question indexes
+tools/exam-selftest.html   browser self-test: a whole exam, end to end
+tools/bank-selftest.html   browser self-test: search, filters, drill
+
 assets/js/mindmap.js     SVG mind map renderer
 assets/fonts/            IBM Plex Sans Arabic + Noto Naskh Arabic (OFL)
 screenshots/             renders of the key pages
@@ -109,3 +117,33 @@ No book file is in this folder. Not one. External references are cited as
 metadata with a link to the publisher or agency that issues them. The personal
 library is indexed, never hosted. If a book file is ever added here, the site
 stops being publishable.
+
+
+## The question bank and the exams
+
+`bank.html` and `exams.html` do not read the chapter files directly. They read
+two indexes built from them:
+
+```
+node tools/build-exam-index.js          # rebuild after editing any chapter
+node tools/build-exam-index.js --check  # exit 1 if the indexes are stale
+```
+
+`data/exam-index.js` holds every multiple-choice question (the level 1 quiz of
+each chapter). `data/bank-index.js` holds every open question from the chapter
+bank and every interview item. Each record keeps its chapter id, its tag and its
+explanation, so a marked exam can point back at the chapter that teaches it.
+Nothing is invented by the generator; it copies what the chapter file says.
+
+What the two pages do:
+
+- **بنك الأسئلة** — search (Arabic folding: hamza, taa marbuta, diacritics),
+  filter by track, chapter, question type and skill, reveal the answer with its
+  explanation, then drill up to 15 questions from the current result set.
+- **الامتحانات** — chapter exams (all of a chapter's questions), track exams
+  (20), level exams (15, from the level's own chapters) and a 30-question mock,
+  each with a timer. Answers survive a refresh, questions can be flagged, and
+  marking is automatic at 70%. The result page names the chapters to revisit,
+  breaks the mistakes down by question type, reviews every question with its
+  explanation, and offers "practise my mistakes". Attempts are kept in
+  localStorage on that device only, and the page says so.
