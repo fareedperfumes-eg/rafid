@@ -177,7 +177,7 @@
   /* ------------------------------------------------------------------ lab */
   Pages.lab = {
     after: function () {
-      var pairs = [["[data-rafid-hero3d]", window.RafidHero3D], ["[data-rafid-pump3d]", window.RafidPump3D]];
+      var pairs = [["[data-rafid-hero3d]", window.RafidHero3D], ["[data-rafid-pump3d]", window.RafidPump3D], ["[data-rafid-dam3d]", window.RafidDam3D]];
       pairs.forEach(function (pair) {
         var el = document.querySelector(pair[0]);
         if (!el || !pair[1] || el.getAttribute("data-mounted")) return;
@@ -238,6 +238,11 @@
             '<p class="hero3d-cap">' + App.esc(ar()
               ? "نقطة تشغيل الطلمبة من تقاطع منحنى الطلمبة ومنحنى المنظومة، والرسم من الدالتين نفسيهما."
               : "The duty point where the pump curve meets the system curve, drawn from the same two functions.") + "</p></div>" +
+          '<div class="lab3d-item"><div class="lab3d-scene" data-rafid-dam3d role="img" aria-label="' +
+            App.esc(ar() ? "مقطع سد ثقالي ومفيضه" : "A gravity dam section and its spillway") + '"></div>' +
+            '<p class="hero3d-cap">' + App.esc(ar()
+              ? "مقطع سد ثقالي: الوش، وعتبة المفيض، والمنحدر الأوجي، والمأخذ، وحوض التهويل."
+              : "A gravity dam section: face, spillway crest, ogee profile, outlet and stilling basin.") + "</p></div>" +
         "</div></div></section>";
       return head(T("المختبر التفاعلي", "Interactive lab"),
         T("محاكاة تُغيّر مدخلاتها وترى الأثر فورًا، بوحدات صريحة وافتراضات مكتوبة. كل واحدة ملف مستقل يعمل بلا خادم.", "Simulations you can change and watch. Explicit units, stated assumptions, each a standalone file with no server.")) +

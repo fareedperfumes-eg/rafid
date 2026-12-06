@@ -787,6 +787,7 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 .hero3d{height:clamp(20rem,52vh,34rem);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 .hero3d-cap{margin:10px 2px 0;font-size:12.5px;color:var(--ink-3)}
 @media (max-width:640px){.hero3d{height:20rem}}
-.lab3d{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lab3d{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .lab3d-scene{height:clamp(16rem,34vh,24rem);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+@media (max-width:1020px){.lab3d{grid-template-columns:1fr 1fr}}
 @media (max-width:820px){.lab3d{grid-template-columns:1fr}.lab3d-scene{height:18rem}}
