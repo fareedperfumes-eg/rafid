@@ -63,6 +63,58 @@
   }
 
   /* ---------------------------------------------------------------- home */
+
+  /* The first screen teaches one idea from the material, worked, before any catalogue. */
+  function ideaBlock() {
+    var ar = App.lang === "ar";
+    return '<section class="section tight"><div class="wrap">' +
+      '<div class="idea">' +
+        '<div class="idea-head">' +
+          '<span class="eyebrow">' + App.esc(ar ? "فكرة واحدة من المادة، محلولة" : "One idea from the material, worked") + "</span>" +
+          "<h2>" + App.esc(ar ? "الماء لا يختار سرعته. المقطع هو الذي يختارها." : "Water does not choose its speed. The section does.") + "</h2>" +
+        "</div>" +
+        '<div class="idea-grid">' +
+          '<div class="idea-math">' +
+            '<div class="slide-formula" style="margin:0">' +
+              '<div class="fx">' + App.math("Q = (1/n) · A · R^(2/3) · S^(1/2)") + "</div>" +
+              '<span class="cap">' + App.esc(ar ? "معادلة مانينغ، من المجلد G0، الفصل السادس" : "Manning, from volume G0, chapter 6") + "</span>" +
+            "</div>" + scaleLine +
+            '<ol class="idea-steps">' +
+              "<li>" + App.esc(ar ? "ترعة عرضها 5 أمتار وميلها الجانبي 1.5، والماء فيها بعمق 1.8 متر." : "A channel 5 m wide, side slope 1.5, water 1.8 m deep.") + "</li>" +
+              "<li>" + App.esc(ar ? "المقطع المبلل A = 13.86 مترًا مربعًا، والمحيط المبلل P = 11.49 مترًا، ونصف القطر الهيدروليكي R = 1.206 متر." : "Wetted area 13.86 m², wetted perimeter 11.49 m, hydraulic radius 1.206 m.") + "</li>" +
+              "<li>" + App.esc(ar ? "بخشونة n = 0.022 وميل S = 0.0002، يخرج التصرف Q = 10.10 متر مكعب في الثانية." : "With n = 0.022 and S = 0.0002, the discharge is 10.10 m³/s.") + "</li>" +
+            "</ol>" +
+          "</div>" +
+          '<div class="idea-side">' +
+            "<h3>" + App.esc(ar ? "لماذا تبدأ من هنا؟" : "Why start here?") + "</h3>" +
+            "<p>" + App.esc(ar ? "لأن كل حد في المعادلة يقيس شيئًا مختلفًا: الخشونة تقاوم، والمقطع يمرر، والميل يدفع. من يفهم الثلاثة يحسب ترعة، ومن يحفظ الرقم لا يحسب شيئًا." : "Each term measures something different: roughness resists, the section passes, the slope drives.") + "</p>" +
+            "<p>" + App.esc(ar ? "هذه هي طريقة رافد في كل فصل: فكرة واحدة، ثم مثال محلول من المجلد بخطواته، ثم امتحان، ثم قرار مكتوب." : "That is how every Rafid chapter works: one idea, the volume's worked example step by step, an exam, then a written decision.") + "</p>" +
+            '<a class="btn" href="topic.html?topic=wsgv106">' + App.esc(ar ? "افتح الفصل كاملًا" : "Open the chapter") + App.icon("arrow", "") + "</a>" +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+    "</div></section>";
+  }
+
+
+  /* The hero teaches one idea from the material: equation, three real numbers, result. */
+  function heroIdea() {
+    var ar = App.lang === "ar";
+    return '<div class="hero-idea">' +
+      '<div class="slide-formula" style="margin:0 0 12px">' +
+        '<div class="fx">' + App.math("Q = (1/n) \u00b7 A \u00b7 R^(2/3) \u00b7 S^(1/2)") + "</div>" +
+        '<span class="cap">' + App.esc(ar ? "\u0645\u0639\u0627\u062f\u0644\u0629 \u0645\u0627\u0646\u064a\u0646\u063a \u00b7 \u0627\u0644\u0645\u062c\u0644\u062f G0\u060c \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0633\u0627\u062f\u0633" : "Manning \u00b7 volume G0, chapter 6") + "</span>" +
+      "</div>" +
+      '<ul class="hero-nums">' +
+        "<li>" + App.esc(ar ? "\u062a\u0631\u0639\u0629 \u0639\u0631\u0636\u0647\u0627 " : "width ") + App.ltr("5 m") + App.esc(ar ? "\u060c \u0648\u0645\u064a\u0644 \u062c\u0627\u0646\u0628\u064a " : ", side slope ") + App.ltr("1.5") + App.esc(ar ? "\u060c \u0648\u0639\u0645\u0642 \u0645\u0627\u0621 " : ", depth ") + App.ltr("1.8 m") + "</li>" +
+        "<li>" + App.esc(ar ? "\u0627\u0644\u0645\u0642\u0637\u0639 " : "area ") + App.ltr("A = 13.86 m\u00b2") + App.esc(ar ? "\u060c \u0648\u0627\u0644\u0645\u062d\u064a\u0637 " : ", perimeter ") + App.ltr("P = 11.49 m") + App.esc(ar ? "\u060c \u0648\u0646\u0635\u0641 \u0627\u0644\u0642\u0637\u0631 " : ", radius ") + App.ltr("R = 1.206 m") + "</li>" +
+        "<li>" + App.esc(ar ? "\u0628\u062e\u0634\u0648\u0646\u0629 " : "roughness ") + App.ltr("n = 0.022") + App.esc(ar ? " \u0648\u0645\u064a\u0644 " : ", slope ") + App.ltr("S = 0.0002") + "</li>" +
+      "</ul>" +
+      '<div class="hero-result"><span>' + App.esc(ar ? "\u0627\u0644\u062a\u0635\u0631\u0641" : "discharge") + "</span><b>" + App.ltr("Q = 10.10 m\u00b3/s") + "</b></div>" +
+      '<a class="link" href="topic.html?topic=wsgv106">' + App.esc(ar ? "\u0627\u0641\u062a\u062d \u0627\u0644\u0641\u0635\u0644 \u0643\u0627\u0645\u0644\u064b\u0627 \u2190" : "Open the chapter \u2192") + "</a>" +
+    "</div>";
+  }
+
   Pages.home = {
     render: function () {
       var builtTopic = App.topic("cl-seepage");
@@ -84,7 +136,7 @@
               '<a class="btn ghost" href="tracks.html">' + App.esc(App.t("cta_tracks")) + "</a>" +
             "</div>" +
           "</div>" +
-          '<div class="hero-fig">' + heroFigure() + "</div>" +
+          '<div class="hero-fig">' + heroIdea() + "</div>" +
         "</div></section>" +
 
         '<section class="section tight"><div class="wrap">' +
@@ -183,10 +235,35 @@
             return '<div class="topic-row' + (t.status === "built" ? "" : " stub") + '">' +
               '<span class="idx">' + (idx < 10 ? "0" : "") + idx + "</span>" +
               "<div><h3><a href=\"topic.html?topic=" + t.id + '">' + App.esc(App.L(t.title)) + "</a></h3><p>" + App.esc(App.L(t.summary)) + "</p></div>" +
-              '<div class="right">' + chip + '<span class="dots" title="' + App.esc(App.t("topic_progress")) + '">' + dots + "</span></div>" +
+              '<div class="right">' +
+                (function () {
+                  var c = t.counts || (window.TOPIC_CONTENT && window.TOPIC_CONTENT[t.id] && window.TOPIC_CONTENT[t.id].counts) || null;
+                  var bits = [];
+                  if (c && c.examples) bits.push(App.lang === "ar" ? "مثال محلول" : "worked example");
+                  if (c && c.formulas) bits.push(App.lang === "ar" ? "معادلات" : "equations");
+                  bits.push(App.lang === "ar" ? "امتحان" : "exam");
+                  return bits.map(function (b) { return '<span class="mini-chip">' + App.esc(b) + "</span>"; }).join("");
+                })() +
+                chip + '<span class="dots" title="' + App.esc(App.t("topic_progress")) + '">' + dots + "</span></div>" +
             "</div>";
           }).join("") + "</div></section>";
       }).join("");
+
+      var C = window.TOPIC_CONTENT || {};
+      var sums = { examples: 0, formulas: 0, figures: 0 };
+      ts.forEach(function (t) {
+        var c = t.counts || (C[t.id] && C[t.id].counts);
+        if (!c) return;
+        sums.examples += c.examples || 0;
+        sums.formulas += c.formulas || 0;
+        sums.figures += c.figures || 0;
+      });
+      var scaleLine = '<p class="scale-line">' + [
+        [built, App.lang === "ar" ? "فصلًا مبنيًا" : "built chapters"],
+        [sums.examples, App.lang === "ar" ? "مثالًا محلولًا" : "worked examples"],
+        [sums.formulas, App.lang === "ar" ? "معادلة مرقّمة" : "numbered equations"],
+        [sums.figures, App.lang === "ar" ? "لوحة من المجلد" : "plates from the volume"]
+      ].map(function (x) { return "<span><b>" + x[0] + "</b> " + App.esc(x[1]) + "</span>"; }).join("") + "</p>";
 
       return crumbs([{ label: App.t("crumbs_tracks"), href: "tracks.html" }, { label: App.L(tr.title) }]) +
         '<div class="page-head" style="border-bottom:0"><div class="wrap">' +

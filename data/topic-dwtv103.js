@@ -1022,6 +1022,12 @@ window.TOPIC_CONTENT["dwtv103"] = {
    ]
   }
  ],
+ "counts": {
+  "terms": 8,
+  "formulas": 3,
+  "examples": 3,
+  "figures": 2
+ },
  "bank": [
   {
    "tag": "concept",

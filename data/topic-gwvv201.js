@@ -837,6 +837,12 @@ window.TOPIC_CONTENT["gwvv201"] = {
    ]
   }
  ],
+ "counts": {
+  "terms": 5,
+  "formulas": 0,
+  "examples": 2,
+  "figures": 1
+ },
  "bank": [
   {
    "tag": "concept",

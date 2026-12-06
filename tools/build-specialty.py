@@ -311,6 +311,8 @@ def build_topic(ch, cfg, sib, vol=1):
                          "blocks": lesson_blocks(ch, "figures")},
               "decision": decision_block(ch, cfg["spec_title"]),
               "interview": interview[:5]}],
+         "counts": {"terms": len(terms_all), "formulas": len(ch.get("formulas") or []),
+                    "examples": len(ch.get("worked_examples") or []), "figures": len(ch.get("figures") or [])},
          "bank": bank, "related": []}
     return t
 
@@ -354,7 +356,7 @@ def main():
                          "path": path, "quiz": len(t["levels"][0]["quiz"]),
                          "exam": len(t["levels"][1]["exam"]["questions"]),
                          "interview": len(t["levels"][2]["interview"]),
-                         "bank": len(t["bank"])})
+                         "bank": len(t["bank"]), "counts": t.get("counts", {})})
     json.dump({"bundle": src_file, "hash": src_hash, "built": __import__("datetime").date.today().isoformat(),
                "topics": manifest, "skipped": skipped}, open(cfg["manifest"], "w"), ensure_ascii=False, indent=1)
     print("built %d topics" % len(manifest))

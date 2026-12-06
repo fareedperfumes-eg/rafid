@@ -14,7 +14,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 19
+   "bank": 19,
+   "counts": {
+    "terms": 6,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "flvv102",
@@ -27,7 +33,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 22
+   "bank": 22,
+   "counts": {
+    "terms": 6,
+    "formulas": 2,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "flvv103",
@@ -40,7 +52,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 19
+   "bank": 19,
+   "counts": {
+    "terms": 6,
+    "formulas": 0,
+    "examples": 1,
+    "figures": 2
+   }
   },
   {
    "id": "flvv104",
@@ -53,7 +71,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 20
+   "bank": 20,
+   "counts": {
+    "terms": 6,
+    "formulas": 1,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "flvv105",
@@ -66,7 +90,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 24
+   "bank": 24,
+   "counts": {
+    "terms": 6,
+    "formulas": 2,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "flvv106",
@@ -79,7 +109,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 33
+   "bank": 33,
+   "counts": {
+    "terms": 6,
+    "formulas": 4,
+    "examples": 3,
+    "figures": 2
+   }
   },
   {
    "id": "flvv107",
@@ -92,7 +128,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 39
+   "bank": 39,
+   "counts": {
+    "terms": 6,
+    "formulas": 6,
+    "examples": 3,
+    "figures": 2
+   }
   },
   {
    "id": "flvv108",
@@ -105,7 +147,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 18
+   "bank": 18,
+   "counts": {
+    "terms": 6,
+    "formulas": 0,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "flvv109",
@@ -118,7 +166,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 42
+   "bank": 42,
+   "counts": {
+    "terms": 6,
+    "formulas": 8,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "flvv110",
@@ -131,7 +185,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 27
+   "bank": 27,
+   "counts": {
+    "terms": 6,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "flvv111",
@@ -144,7 +204,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 36
+   "bank": 36,
+   "counts": {
+    "terms": 6,
+    "formulas": 5,
+    "examples": 3,
+    "figures": 2
+   }
   },
   {
    "id": "flvv112",
@@ -157,7 +223,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 23
+   "bank": 23,
+   "counts": {
+    "terms": 6,
+    "formulas": 2,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "flvv113",
@@ -170,7 +242,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 18
+   "bank": 18,
+   "counts": {
+    "terms": 6,
+    "formulas": 0,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "flvv114",
@@ -183,7 +261,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 39
+   "bank": 39,
+   "counts": {
+    "terms": 6,
+    "formulas": 6,
+    "examples": 3,
+    "figures": 2
+   }
   },
   {
    "id": "flvv115",
@@ -196,7 +280,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 23
+   "bank": 23,
+   "counts": {
+    "terms": 6,
+    "formulas": 3,
+    "examples": 2,
+    "figures": 0
+   }
   },
   {
    "id": "flvv116",
@@ -209,7 +299,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 29
+   "bank": 29,
+   "counts": {
+    "terms": 6,
+    "formulas": 4,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "flvv117",
@@ -222,7 +318,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 15
+   "bank": 15,
+   "counts": {
+    "terms": 6,
+    "formulas": 0,
+    "examples": 0,
+    "figures": 1
+   }
   }
  ],
  "skipped": []

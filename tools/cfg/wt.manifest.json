@@ -14,7 +14,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 27
+   "bank": 27,
+   "counts": {
+    "terms": 4,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 5
+   }
   },
   {
    "id": "dwtv102",
@@ -27,7 +33,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 36
+   "bank": 36,
+   "counts": {
+    "terms": 8,
+    "formulas": 3,
+    "examples": 2,
+    "figures": 3
+   }
   },
   {
    "id": "dwtv103",
@@ -40,7 +52,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 34
+   "bank": 34,
+   "counts": {
+    "terms": 8,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 2
+   }
   },
   {
    "id": "dwtv104",
@@ -53,7 +71,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 34
+   "bank": 34,
+   "counts": {
+    "terms": 8,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 2
+   }
   },
   {
    "id": "dwtv105",
@@ -66,7 +90,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 31
+   "bank": 31,
+   "counts": {
+    "terms": 8,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv106",
@@ -79,7 +109,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 32
+   "bank": 32,
+   "counts": {
+    "terms": 7,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 2
+   }
   },
   {
    "id": "dwtv107",
@@ -92,7 +128,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 20
+   "bank": 20,
+   "counts": {
+    "terms": 7,
+    "formulas": 1,
+    "examples": 0,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv108",
@@ -105,7 +147,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 22
+   "bank": 22,
+   "counts": {
+    "terms": 8,
+    "formulas": 0,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv109",
@@ -118,7 +166,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 23
+   "bank": 23,
+   "counts": {
+    "terms": 8,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv110",
@@ -131,7 +185,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 23
+   "bank": 23,
+   "counts": {
+    "terms": 4,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv111",
@@ -144,7 +204,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 14
+   "bank": 14,
+   "counts": {
+    "terms": 5,
+    "formulas": 0,
+    "examples": 2,
+    "figures": 0
+   }
   },
   {
    "id": "dwtv112",
@@ -157,7 +223,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 23
+   "bank": 23,
+   "counts": {
+    "terms": 6,
+    "formulas": 2,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv113",
@@ -170,7 +242,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 29
+   "bank": 29,
+   "counts": {
+    "terms": 7,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv114",
@@ -183,7 +261,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 25
+   "bank": 25,
+   "counts": {
+    "terms": 5,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv115",
@@ -196,7 +280,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 20
+   "bank": 20,
+   "counts": {
+    "terms": 6,
+    "formulas": 1,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv116",
@@ -209,7 +299,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 21
+   "bank": 21,
+   "counts": {
+    "terms": 6,
+    "formulas": 2,
+    "examples": 3,
+    "figures": 0
+   }
   },
   {
    "id": "dwtv117",
@@ -222,7 +318,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 14
+   "bank": 14,
+   "counts": {
+    "terms": 5,
+    "formulas": 0,
+    "examples": 1,
+    "figures": 0
+   }
   },
   {
    "id": "dwtv201",
@@ -235,7 +337,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 31
+   "bank": 31,
+   "counts": {
+    "terms": 8,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv202",
@@ -248,7 +356,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 29
+   "bank": 29,
+   "counts": {
+    "terms": 7,
+    "formulas": 3,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv203",
@@ -261,7 +375,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 22
+   "bank": 22,
+   "counts": {
+    "terms": 5,
+    "formulas": 2,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv204",
@@ -274,7 +394,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 22
+   "bank": 22,
+   "counts": {
+    "terms": 5,
+    "formulas": 2,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv205",
@@ -287,7 +413,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 21
+   "bank": 21,
+   "counts": {
+    "terms": 5,
+    "formulas": 2,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv206",
@@ -300,7 +432,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 22
+   "bank": 22,
+   "counts": {
+    "terms": 5,
+    "formulas": 2,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv207",
@@ -313,7 +451,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 17
+   "bank": 17,
+   "counts": {
+    "terms": 3,
+    "formulas": 2,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv208",
@@ -326,7 +470,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 17
+   "bank": 17,
+   "counts": {
+    "terms": 2,
+    "formulas": 2,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv209",
@@ -339,7 +489,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 18
+   "bank": 18,
+   "counts": {
+    "terms": 3,
+    "formulas": 2,
+    "examples": 3,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv210",
@@ -352,7 +508,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 3,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv211",
@@ -365,7 +527,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 3,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv212",
@@ -378,7 +546,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 2,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv213",
@@ -391,7 +565,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 3,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv214",
@@ -404,7 +584,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 1,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv215",
@@ -417,7 +603,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 2,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv216",
@@ -430,7 +622,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 15
+   "bank": 15,
+   "counts": {
+    "terms": 2,
+    "formulas": 0,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv217",
@@ -443,7 +641,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 1,
+    "formulas": 1,
+    "examples": 0,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv218",
@@ -456,7 +660,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 15
+   "bank": 15,
+   "counts": {
+    "terms": 2,
+    "formulas": 0,
+    "examples": 0,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv301",
@@ -469,7 +679,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 17
+   "bank": 17,
+   "counts": {
+    "terms": 3,
+    "formulas": 2,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv302",
@@ -482,7 +698,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 3,
+    "formulas": 1,
+    "examples": 2,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv303",
@@ -495,7 +717,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 17
+   "bank": 17,
+   "counts": {
+    "terms": 2,
+    "formulas": 2,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv304",
@@ -508,7 +736,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 17
+   "bank": 17,
+   "counts": {
+    "terms": 2,
+    "formulas": 2,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv305",
@@ -521,7 +755,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 1,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv306",
@@ -534,7 +774,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 2,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv307",
@@ -547,7 +793,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 1,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv308",
@@ -560,7 +812,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 1,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv309",
@@ -573,7 +831,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 1,
+    "formulas": 1,
+    "examples": 0,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv310",
@@ -586,7 +850,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 16
+   "bank": 16,
+   "counts": {
+    "terms": 1,
+    "formulas": 1,
+    "examples": 1,
+    "figures": 1
+   }
   },
   {
    "id": "dwtv311",
@@ -599,7 +869,13 @@
    "quiz": 6,
    "exam": 10,
    "interview": 5,
-   "bank": 15
+   "bank": 15,
+   "counts": {
+    "terms": 1,
+    "formulas": 0,
+    "examples": 0,
+    "figures": 1
+   }
   }
  ],
  "skipped": []

@@ -870,6 +870,12 @@ window.TOPIC_CONTENT["flvv102"] = {
    ]
   }
  ],
+ "counts": {
+  "terms": 6,
+  "formulas": 2,
+  "examples": 1,
+  "figures": 1
+ },
  "bank": [
   {
    "tag": "concept",

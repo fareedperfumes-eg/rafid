@@ -843,6 +843,12 @@ window.TOPIC_CONTENT["wsgv114"] = {
    ]
   }
  ],
+ "counts": {
+  "terms": 5,
+  "formulas": 3,
+  "examples": 2,
+  "figures": 0
+ },
  "bank": [
   {
    "tag": "concept",

@@ -289,6 +289,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 4,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الماء في الطبيعة والدورة الهيدرولوجية",
@@ -304,6 +310,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 3,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "خصائص الماء والوحدات الهندسية",
@@ -319,6 +331,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 4,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الهيدروستاتيكا",
@@ -334,6 +352,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 2,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "معادلة الطاقة والاستمرارية",
@@ -349,6 +373,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 5,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "التدفق في الأنابيب",
@@ -364,6 +394,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 9,
+   "examples": 2,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "التدفق في القنوات المفتوحة",
@@ -379,6 +415,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 2,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "التدفق عبر المنشآت",
@@ -394,6 +436,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 7,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "التدفق في الوسط المسامي",
@@ -409,6 +457,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 7,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الهيدرولوجيا الإحصائية",
@@ -424,6 +478,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 6,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "المطر والجريان",
@@ -439,6 +499,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 6,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "نقل الرواسب",
@@ -454,6 +520,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 7,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "ميكانيكا التربة",
@@ -469,6 +541,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الجيوتكنيك والجيوسينثيتيك",
@@ -484,6 +562,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 3,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "كيمياء المياه",
@@ -499,6 +583,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "القياس وعدم اليقين",
@@ -514,6 +604,12 @@
   "track": "water-science",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 1,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الاقتصاد والكميات والبرمجيات",
@@ -529,6 +625,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "مدخل إلى هندسة السيول",
@@ -544,6 +646,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 2,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الدورة الهيدرولوجية ومكوناتها",
@@ -559,6 +667,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "تكوّن الأمطار وأنواعها وخصائصها في المناطق الجافة",
@@ -574,6 +688,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 1,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "قياس الأمطار: الشبكات والأجهزة والبدائل",
@@ -589,6 +709,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "مراقبة الجودة ومعالجة البيانات الناقصة",
@@ -604,6 +730,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 4,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "المتوسط المساحي للأمطار ومعامل التخفيض",
@@ -619,6 +751,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 6,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "تحليل التكرار ومنحنيات الشدة والمدة والتكرار",
@@ -634,6 +772,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 0,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "العواصف التصميمية والتوزيع الزمني",
@@ -649,6 +793,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 8,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الفواقد والتسلل ونماذجها",
@@ -664,6 +814,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "توليد الجريان وزمن التركيز والتأخر",
@@ -679,6 +835,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 5,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "نظرية وحدة الهيدروغراف",
@@ -694,6 +856,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 2,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "التوجيه والموازنة المائية",
@@ -709,6 +877,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 0,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "أنواع الفيضانات وتصنيفها",
@@ -724,6 +898,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 6,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "فيضانات موثقة في مصر والإقليم ودروسها",
@@ -739,6 +919,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "المناخ والتباين وعدم السكون",
@@ -754,6 +940,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 4,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "عدم اليقين في الهيدرولوجيا",
@@ -769,6 +961,12 @@
   "track": "floods",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "حالة العلم والفجوات البحثية",
@@ -844,6 +1042,12 @@
   "track": "desalination",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 3
+  },
   "min": 30,
   "title": {
    "ar": "مدخل إلى تحلية المياه",
@@ -859,6 +1063,12 @@
   "track": "desalination",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 5,
+   "examples": 3,
+   "figures": 3
+  },
   "min": 30,
   "title": {
    "ar": "أساسيات علوم المياه",
@@ -874,6 +1084,12 @@
   "track": "desalination",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 1,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "كيمياء مياه البحر",
@@ -889,6 +1105,12 @@
   "track": "desalination",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 4,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "معايير جودة المياه وتحليلها",
@@ -904,6 +1126,12 @@
   "track": "desalination",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 5,
+   "examples": 3,
+   "figures": 3
+  },
   "min": 30,
   "title": {
    "ar": "أساسيات معالجة المياه",
@@ -919,6 +1147,12 @@
   "track": "desalination",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 0,
+   "examples": 3,
+   "figures": 6
+  },
   "min": 30,
   "title": {
    "ar": "نظرة عامة على تكنولوجيات التحلية",
@@ -934,6 +1168,12 @@
   "track": "desalination",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 4
+  },
   "min": 30,
   "title": {
    "ar": "الأسس العلمية للتناضح العكسي",
@@ -949,6 +1189,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 2,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "نظرة شاملة على عملية التناضح العكسي لمياه البحر",
@@ -964,6 +1210,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "هندسة مآخذ مياه البحر",
@@ -979,6 +1231,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "هندسة المعالجة الأولية",
@@ -994,6 +1252,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "منظومات الجرعات الكيميائية",
@@ -1009,6 +1273,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 1,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "هندسة الأغشية",
@@ -1024,6 +1294,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 1,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "تشكيلات أنظمة SWRO",
@@ -1039,6 +1315,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "المضخات عالية الضغط والهيدروليكا",
@@ -1054,6 +1336,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "أجهزة استرجاع الطاقة",
@@ -1069,6 +1357,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "هندسة المعالجة اللاحقة",
@@ -1084,6 +1378,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "المعدات الميكانيكية والكهربائية",
@@ -1099,6 +1399,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "منهجية التصميم الكاملة",
@@ -1114,6 +1420,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "برامج الهندسة وأدوات التصميم",
@@ -1129,6 +1441,12 @@
   "track": "desalination",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الطاقة والاقتصاد",
@@ -1144,6 +1462,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "تشغيل المحطة",
@@ -1159,6 +1483,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "مراقبة أداء التناضح العكسي",
@@ -1174,6 +1504,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "تلوث الأغشية والترسبات",
@@ -1189,6 +1525,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "التنظيف الكيميائي في الموقع",
@@ -1204,6 +1546,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "حفظ الأغشية وفحصها بعد الاستخدام",
@@ -1219,6 +1567,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "استكشاف الأعطال",
@@ -1234,6 +1588,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 1,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "القياس والتحكم",
@@ -1249,6 +1609,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "مخططات PFD وP&ID",
@@ -1264,6 +1630,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "هندسة الصيانة",
@@ -1279,6 +1651,12 @@
   "track": "desalination",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 2,
+   "examples": 2,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "إدارة البيئة والصحة والسلامة",
@@ -1294,6 +1672,12 @@
   "track": "desalination",
   "level": 4,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 2,
+   "figures": 4
+  },
   "min": 30,
   "title": {
    "ar": "التحلية الحرارية بالتفصيل",
@@ -1309,6 +1693,12 @@
   "track": "desalination",
   "level": 4,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 1,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "إدارة المحلول المركّز والهندسة البيئية",
@@ -1324,6 +1714,12 @@
   "track": "desalination",
   "level": 4,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "دراسات حالة صناعية حقيقية",
@@ -1339,6 +1735,12 @@
   "track": "desalination",
   "level": 4,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "مشروع تصميم SWRO تعليمي كامل",
@@ -1354,6 +1756,12 @@
   "track": "desalination",
   "level": 4,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "أحدث الابتكارات والتقنيات المستقبلية",
@@ -1369,6 +1777,12 @@
   "track": "desalination",
   "level": 4,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "التطوير المهني للمهندس",
@@ -1384,6 +1798,12 @@
   "track": "desalination",
   "level": 4,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الإعداد للمقابلات الفنية",
@@ -1399,6 +1819,12 @@
   "track": "desalination",
   "level": 4,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "المعجم العربي الإنجليزي الشامل",
@@ -1414,6 +1840,12 @@
   "track": "desalination",
   "level": 4,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "مكتبة المراجع الموحدة",
@@ -1429,6 +1861,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 5
+  },
   "min": 30,
   "title": {
    "ar": "منظومة مياه الشرب كنظام صحة عامة",
@@ -1444,6 +1882,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 8,
+   "formulas": 3,
+   "examples": 2,
+   "figures": 3
+  },
   "min": 30,
   "title": {
    "ar": "دورة المياه والمصادر",
@@ -1459,6 +1903,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 8,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "الخصائص الفيزيائية للمياه",
@@ -1474,6 +1924,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 8,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "الخصائص الكيميائية للمياه",
@@ -1489,6 +1945,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 8,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "كيمياء أساسية للمهندس",
@@ -1504,6 +1966,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 7,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "الأحياء الدقيقة في مياه الشرب",
@@ -1519,6 +1987,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 7,
+   "formulas": 1,
+   "examples": 0,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الأمراض المنقولة بالمياه",
@@ -1534,6 +2008,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 8,
+   "formulas": 0,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "معايير جودة مياه الشرب",
@@ -1549,6 +2029,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 8,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "أخذ العينات والرصد",
@@ -1564,6 +2050,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "توصيف المياه الخام واختيار قيم التصميم",
@@ -1579,6 +2071,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 0,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الحواجز المتعددة واعتمادات الإزالة",
@@ -1594,6 +2092,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 2,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "اختيار قطار المعالجة",
@@ -1609,6 +2113,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 7,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الرياضيات والوحدات والاتزان الكتلي",
@@ -1624,6 +2134,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "نظرية المفاعلات وزمن التلامس",
@@ -1639,6 +2155,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 1,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "حماية المصدر",
@@ -1654,6 +2176,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "البيانات وعدم اليقين",
@@ -1669,6 +2197,12 @@
   "track": "drinking-water",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "حالة الفن وفجوات البحث والقراءات المقترحة",
@@ -1684,6 +2218,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 8,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "المآخذ والمصافي وحجز الشوائب",
@@ -1699,6 +2239,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 7,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "المعالجة الأولية والأكسدة المسبقة",
@@ -1714,6 +2260,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "كيمياء التخثير",
@@ -1729,6 +2281,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الخلط السريع",
@@ -1744,6 +2302,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 2,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "التلبيد",
@@ -1759,6 +2323,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الترسيب",
@@ -1774,6 +2344,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 2,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "المروّقات المتقدمة",
@@ -1789,6 +2365,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 2,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "التعويم بالهواء المذاب",
@@ -1804,6 +2386,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الترشيح السريع بالجاذبية",
@@ -1819,6 +2407,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الغسيل وتشغيل المرشحات",
@@ -1834,6 +2428,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الترشيح البطيء والبدائل",
@@ -1849,6 +2449,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "اختبار الجرة وتحديد الجرعة",
@@ -1864,6 +2470,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "أنظمة جرعات الكيماويات",
@@ -1879,6 +2491,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 1,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "البروفيل الهيدروليكي للمحطة",
@@ -1894,6 +2512,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "خزان الماء النقي وتخطيط الموقع",
@@ -1909,6 +2533,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 0,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "تصميم متكامل لمحطة 50,000 م3/يوم",
@@ -1924,6 +2554,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 1,
+   "formulas": 1,
+   "examples": 0,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "أنماط الفشل وتشخيص الأعطال",
@@ -1939,6 +2575,12 @@
   "track": "drinking-water",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "حالة الفن وما لا يزال مفتوحاً",
@@ -1954,6 +2596,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 2,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "أساسيات التطهير",
@@ -1969,6 +2617,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 1,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "كيمياء الكلور",
@@ -1984,6 +2638,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 2,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "CT والتعطيل وأحواض التماس",
@@ -1999,6 +2659,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 2,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الأوزون والأشعة فوق البنفسجية",
@@ -2014,6 +2680,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 1,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الكلورامين والمتبقي في الشبكة",
@@ -2029,6 +2701,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 2,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "المنتجات الثانوية للتطهير",
@@ -2044,6 +2722,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 1,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الاستقرار الكيميائي والتحكم في التآكل",
@@ -2059,6 +2743,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 1,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الطحالب والسموم السيانوبكتيرية",
@@ -2074,6 +2764,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 1,
+   "formulas": 1,
+   "examples": 0,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الطعم والرائحة",
@@ -2089,6 +2785,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 1,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الملوثات الناشئة",
@@ -2104,6 +2806,12 @@
   "track": "drinking-water",
   "level": 3,
   "status": "built",
+  "counts": {
+   "terms": 1,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "خطة سلامة المياه والخاتمة",
@@ -2119,6 +2827,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 1,
+   "examples": 1,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "مدخل إلى هندسة المياه الجوفية",
@@ -2134,6 +2848,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الصخور والمعادن وأصل المسامية",
@@ -2149,6 +2869,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "التراكيب الجيولوجية والطبقات والخرائط",
@@ -2164,6 +2890,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 1,
+   "examples": 3,
+   "figures": 3
+  },
   "min": 30,
   "title": {
    "ar": "جيولوجيا مصر الإقليمية والخزانات الجوفية",
@@ -2179,6 +2911,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "الدورة الهيدرولوجية والميزان المائي",
@@ -2194,6 +2932,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "النطاق غير المشبع والمنطقة المشبعة",
@@ -2209,6 +2953,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 3
+  },
   "min": 30,
   "title": {
    "ar": "المسامية وأنواعها",
@@ -2224,6 +2974,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "النفاذية والتوصيل الهيدروليكي",
@@ -2239,6 +2995,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "الناقلية ومعاملات التخزين",
@@ -2254,6 +3016,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "أنواع الخزانات الجوفية",
@@ -2269,6 +3037,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "الهيد والضاغط والسطح البيزومتري",
@@ -2284,6 +3058,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 3
+  },
   "min": 30,
   "title": {
    "ar": "السريان: دارسي، السرعة الفعلية، وشبكات السريان",
@@ -2299,6 +3079,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "معادلات السريان والظروف الحدية",
@@ -2314,6 +3100,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "التغذية والتفريغ والينابيع والأنهار",
@@ -2329,6 +3121,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 0,
+   "examples": 2,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "قراءة السجلات والخرائط وقواعد البيانات",
@@ -2344,6 +3142,12 @@
   "track": "groundwater",
   "level": 1,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 3,
+   "examples": 3,
+   "figures": 2
+  },
   "min": 30,
   "title": {
    "ar": "الرياضيات والوحدات والتحليل الإحصائي اللازم",
@@ -2359,6 +3163,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 0,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "منهجية الاستكشاف ودراسة المكتب",
@@ -2374,6 +3184,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 1,
+   "examples": 3,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "الاستشعار عن بعد وGIS في الاستكشاف",
@@ -2389,6 +3205,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "مبادئ الجيوفيزياء وحدود التفسير",
@@ -2404,6 +3226,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 1,
+   "examples": 2,
+   "figures": 1
+  },
   "min": 30,
   "title": {
    "ar": "المقاومة الكهربائية والجس الكهربائي VES",
@@ -2419,6 +3247,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "التصوير المقاومي ERT والاستقطاب المستحث IP",
@@ -2434,6 +3268,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الكهرومغناطيسي TEM/EM وVLF",
@@ -2449,6 +3289,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 1,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "السيزمي والجاذبية والمغناطيسية",
@@ -2464,6 +3310,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 3,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الرادار الأرضي GPR",
@@ -2479,6 +3331,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 6,
+   "formulas": 0,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الجس في الآبار (Borehole Logging)",
@@ -2494,6 +3352,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 1,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الأعمال الحقلية والمساحة والتوثيق",
@@ -2509,6 +3373,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 2,
+   "examples": 3,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "أخذ العينات وتحليل المياه في الموقع",
@@ -2524,6 +3394,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 4,
+   "formulas": 0,
+   "examples": 2,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "الاختبارات الحقلية التمهيدية",
@@ -2539,6 +3415,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "تقرير التحقيق واختيار موقع الحفر",
@@ -2554,6 +3436,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "تمارين تفسير محلولة",
@@ -2569,6 +3457,12 @@
   "track": "groundwater",
   "level": 2,
   "status": "built",
+  "counts": {
+   "terms": 5,
+   "formulas": 0,
+   "examples": 0,
+   "figures": 0
+  },
   "min": 30,
   "title": {
    "ar": "حالة الفن وفجوات البحث",

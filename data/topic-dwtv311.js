@@ -696,6 +696,12 @@ window.TOPIC_CONTENT["dwtv311"] = {
    ]
   }
  ],
+ "counts": {
+  "terms": 1,
+  "formulas": 0,
+  "examples": 0,
+  "figures": 1
+ },
  "bank": [
   {
    "tag": "concept",

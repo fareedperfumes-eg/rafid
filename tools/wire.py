@@ -63,6 +63,7 @@ def main():
                               "_outline": True})
         for t in topics:
             topics_js.append({"id": t["id"], "track": track, "level": t["volume"], "status": "built",
+                              "counts": t.get("counts", {}),
                               "min": 30, "title": {"ar": t["title"], "en": ""},
                               "summary": {"ar": "فصل من المجلد: %s" % t["title"], "en": ""},
                               "_src": os.path.basename(t["path"])})

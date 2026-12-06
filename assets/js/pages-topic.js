@@ -392,6 +392,7 @@
       var rec = App.levelRec(topicId, L.n);
       var passed = rec.passed;
       var cls = "lvl" + (L.n === active ? " on" : "") + (!open ? " locked" : "");
+      var freeChip = (L.n === 1) ? '<span class="st free">' + App.esc(ar ? "مفتوح للجميع" : "Open to all") + "</span>" : "";
       var state = passed ? '<span class="st pass">✓ ' + App.esc(App.t("lvl_done")) + "</span>"
         : open ? '<span class="st open">' + App.esc(App.t("lvl_open")) + "</span>"
           : '<span class="st lock">🔒 ' + App.esc(App.t("lvl_locked")) + "</span>";
@@ -408,7 +409,7 @@
         "<p>" + App.esc(App.t(L.key + "_s")) + "</p>" +
         (rec.best !== null && rec.best !== undefined && L.n !== 3
           ? '<p style="color:var(--ink-2);font-weight:600">' + App.esc(App.t("lvl_best")) + ": " + App.ltr(rec.best + " / " + (rec.total || "?")) + "</p>" : "") +
-        scoreLine + state + "</button>";
+        scoreLine + state + freeChip + "</button>";
     }).join("") + "</div>";
   }
 

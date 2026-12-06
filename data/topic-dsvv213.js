@@ -921,6 +921,12 @@ window.TOPIC_CONTENT["dsvv213"] = {
    ]
   }
  ],
+ "counts": {
+  "terms": 3,
+  "formulas": 2,
+  "examples": 3,
+  "figures": 0
+ },
  "bank": [
   {
    "tag": "concept",
