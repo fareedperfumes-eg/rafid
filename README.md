@@ -23,7 +23,8 @@ approach.html         content model and rights policy
 DEPLOY.md             how to publish, and what to check afterwards
 tools/build-shelf.py  regenerates data/shelf.js from the catalogue CSV
 
-data/exam-index.js            every multiple-choice question (generated)
+data/exam-index.js            every exam item (generated from the chapters and drills.js)
+data/drills.js                authored drill items in eight question kinds
 data/bank-index.js            every open question and interview item (generated)
 data/brand.js                 name and interface strings (ar + en)
 data/curriculum-a.js          tracks 1-4 and their topics
@@ -129,9 +130,9 @@ node tools/build-exam-index.js          # rebuild after editing any chapter
 node tools/build-exam-index.js --check  # exit 1 if the indexes are stale
 ```
 
-`data/exam-index.js` holds every multiple-choice question (the level 1 quiz of
-each chapter). `data/bank-index.js` holds every open question from the chapter
-bank and every interview item. Each record keeps its chapter id, its tag and its
+`data/exam-index.js` holds every exam item: the multiple-choice quiz of each
+chapter plus the authored drills in `data/drills.js`. `data/bank-index.js` holds
+every open question from the chapter bank and every interview item. Each record keeps its chapter id, its tag and its
 explanation, so a marked exam can point back at the chapter that teaches it.
 Nothing is invented by the generator; it copies what the chapter file says.
 
@@ -147,3 +148,34 @@ What the two pages do:
   breaks the mistakes down by question type, reviews every question with its
   explanation, and offers "practise my mistakes". Attempts are kept in
   localStorage on that device only, and the page says so.
+
+### Beyond multiple choice: seven more kinds, and a manual queue
+
+`data/drills.js` holds authored items in the same bilingual shape as the chapter
+files (`q`, `options`, `answer`, `explain`, plus the fields each kind needs).
+`tools/build-exam-index.js` merges them into `data/exam-index.js`, so they sit in
+the same bank and the same exams as the chapter questions; each one names a real
+chapter id, so it still links back to the chapter that teaches it.
+
+| kind | what it is | how it is marked |
+| --- | --- | --- |
+| `q` | multiple choice | in the browser |
+| `tf` | true / false | in the browser |
+| `num` | a number, accepted inside a tolerance | in the browser |
+| `fill` | blanks, each with its accepted answers | in the browser, per blank |
+| `match` | pair each term with its definition (right-hand list shuffled) | in the browser, per pair |
+| `label` | name the numbered parts of a drawing (three SVG figures) | in the browser, per part |
+| `case` | an engineering case in parts, numeric and written | the numeric parts, in the browser |
+| `rub` | an essay with its criteria | **never automatically** |
+
+A `rub` item, and any written part of a `case`, is never guessed at. The attempt
+is stored as `state: "pending"`, its percentage covers the auto-marked part only,
+and the result page says exactly that in a box above the score. `exams.html` then
+lists the attempt under **المراجعة اليدوية**: every criterion gets a mark, and
+only when each criterion has one does the attempt become a finished result with
+a final percentage and a pass/fail verdict. The marks live in the same per-device
+localStorage as the attempt, and nothing is sent anywhere.
+
+Practice mode checks each new kind as you go: a "تحقق من إجابتي" button under the
+question reveals whether it was right, the correct answer or pairing, the working,
+and the explanation, without waiting for the end of the drill.

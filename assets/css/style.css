@@ -704,3 +704,58 @@ html[dir="ltr"] .slide-formula .cap-src{direction:ltr}
 .ch-links a{color:var(--brand);text-decoration:none;border-bottom:1px solid rgba(13,92,99,.25)}
 .obj-list{margin:8px 0 10px;padding-inline-start:1.15em;font-size:14px;line-height:1.9;color:var(--ink-2)}
 .obj-list b{color:var(--ink);font-weight:600}
+
+/* ==========================================================================
+   Exam engine: the kinds beyond multiple choice
+   Number entry, blanks, pairing, diagram labelling, engineering cases and
+   essays marked against criteria. Same tokens as the rest of the site.
+   ========================================================================== */
+.ex-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
+.ex-num-l{display:inline-flex;align-items:center;gap:8px}
+.ex-num-in{width:160px;padding:9px 12px;border:1px solid var(--line-2);border-radius:var(--radius-s);background:#fff;font:inherit;font-size:15px;color:var(--ink);direction:ltr;text-align:start}
+.ex-num-in:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+.ex-num-in:disabled{background:var(--paper-2);color:var(--ink-2)}
+.ex-unit{font-size:13.5px;color:var(--ink-3);direction:ltr}
+.ex-fill{display:grid;gap:10px;margin:12px 0 2px}
+.ex-fill-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2)}
+.ex-fill-row>span{min-width:64px;color:var(--ink-3)}
+.ex-blank{width:180px;padding:6px 10px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:var(--radius-s);background:#fff;font:inherit;font-size:14.5px;color:var(--ink);display:inline-block;vertical-align:baseline;margin:0 4px}
+.ex-blank:focus{outline:2px solid var(--brand);outline-offset:1px}
+.ex-match{display:grid;gap:9px;margin:12px 0 2px}
+.ex-mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:var(--radius-s);background:#fff}
+.ex-ml{font-size:14px;color:var(--ink)}
+.ex-msel,.ex-lsel{width:100%;padding:8px 10px;border:1px solid var(--line-2);border-radius:var(--radius-s);background:#fff;font:inherit;font-size:13.5px;color:var(--ink)}
+.ex-msel:focus,.ex-lsel:focus{outline:2px solid var(--brand);outline-offset:1px}
+.ex-fig{margin:12px 0 6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+.ex-fig svg{display:block;width:100%;height:auto}
+.ex-labels{display:grid;gap:8px;margin:10px 0 2px}
+.ex-lrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.ex-lnum{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.ex-case{display:grid;gap:14px;margin:12px 0 2px}
+.ex-part{border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px;background:var(--paper)}
+.ex-part-h{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--brand);display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ex-part-m{font-weight:400;color:var(--ink-3);font-size:12.5px}
+.ex-part-q{margin:0 0 8px;font-size:14.5px;line-height:1.85;color:var(--ink)}
+.ex-rub{width:100%;padding:11px 12px;border:1px solid var(--line-2);border-radius:var(--radius-s);background:#fff;font:inherit;font-size:14.5px;line-height:1.9;color:var(--ink);resize:vertical}
+.ex-rub:focus{outline:2px solid var(--brand);outline-offset:1px}
+.ex-rubric{margin-top:12px;border:1px dashed var(--line-2);border-radius:var(--radius-s);padding:10px 14px;background:var(--paper-2)}
+.ex-rubric h4{margin:0 0 6px;font-size:13px;color:var(--ink-2)}
+.ex-rubric ul{margin:0;padding-inline-start:1.1em;font-size:13.5px;line-height:1.9;color:var(--ink-2)}
+.ex-rm{color:var(--ink-3);font-size:12.5px;font-variant-numeric:tabular-nums}
+.ex-checkrow{margin:12px 0 2px}
+.ex-verdict.pending{background:var(--accent-t);color:var(--accent)}
+.ex-pending-note{margin:10px 0 0;padding:10px 12px;border:1px solid #e6c8bd;border-radius:var(--radius-s);background:var(--warn-t);color:#7d2f1a;font-size:13.5px;line-height:1.85}
+.ex-rv.pend{border-color:#e6c8bd;background:#fffaf7}
+.ex-rv.pend .ex-rv-mark{color:var(--accent)}
+.ex-queue{display:grid;gap:10px;margin-top:12px}
+.ex-qcard{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px;background:#fff}
+.ex-mkcard{margin-top:14px}
+.ex-mkrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:center;margin-top:8px;font-size:13.5px;color:var(--ink-2)}
+.ex-mkin{width:90px;padding:7px 9px;border:1px solid var(--line-2);border-radius:var(--radius-s);font:inherit;font-size:14px;direction:ltr;text-align:center}
+.ex-mkin:focus{outline:2px solid var(--brand);outline-offset:1px}
+@media (max-width:620px){
+  .ex-mrow{grid-template-columns:1fr}
+  .ex-num-in,.ex-blank{width:100%}
+  .ex-num-l{width:100%}
+  .ex-mkrow{grid-template-columns:minmax(0,1fr) 70px auto}
+}

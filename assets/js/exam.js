@@ -251,7 +251,7 @@
       seed: seed,
       startedAt: Date.now(),
       deadline: (opts.mode === "practice" || !spec.min) ? 0 : Date.now() + spec.min * 60000,
-      timer: null, finished: false, restored: false, wrongOnly: !!opts.wrongOnly
+      timer: null, finished: false, restored: false, wrongOnly: !!opts.wrongOnly, checked: {}
     };
 
     if (S.mode !== "practice") {
@@ -274,9 +274,19 @@
   }
 
   function kindLabel(item) {
-    if (item.k === "q") return T("اختيار من متعدد", "Multiple choice");
-    if (item.k === "b") return T("سؤال مفتوح", "Open question");
-    return T("مقابلة", "Interview");
+    var map = {
+      q: T("اختيار من متعدد", "Multiple choice"),
+      tf: T("صح / خطأ", "True / false"),
+      num: T("مسألة عددية", "Numerical"),
+      fill: T("أكمل الفراغ", "Fill in the blanks"),
+      match: T("توصيل", "Matching"),
+      label: T("تسمية رسم", "Diagram labelling"),
+      case: T("حالة هندسية", "Engineering case"),
+      rub: T("مقالي يُراجع يدويًا", "Essay, marked by hand"),
+      b: T("سؤال مفتوح", "Open question"),
+      i: T("مقابلة", "Interview")
+    };
+    return map[item.k] || item.k;
   }
   function tagLabel(tag) {
     var map = {
@@ -290,7 +300,7 @@
   }
 
   function answeredCount() {
-    return S.items.filter(function (it, i) { return S.answers[it.i] !== undefined; }).length;
+    return S.items.filter(function (it) { return answered(it, S.answers[it.i]); }).length;
   }
 
   function runnerHtml() {
@@ -326,50 +336,258 @@
     return head + nav + body;
   }
 
+  /* --------------------------------------------- kinds beyond multiple choice
+     tf, num, fill, match, label and case are marked in the browser. rub — an
+     essay marked against criteria — and the rubric parts of a case are never
+     auto-marked: the attempt stays pending until each criterion is marked, and
+     its percentage comes from the auto-marked part only until then. */
+  function weightOf(it) { return it.mk || 1; }
+
+  function plur(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return few;
+    return many || one;
+  }
+
+  function num(s) {
+    return String(s == null ? "" : s).trim()
+      .replace(/[٠-٩]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0x660 + 48); })
+      .replace(/[۰-۹]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0x6f0 + 48); })
+      .replace(/[,\s]/g, "").replace(/[−–]/g, "-");
+  }
+  function isNum(v) { return v !== "" && isFinite(parseFloat(v)); }
+
+  function seedOf(s) {
+    var h = 7;
+    s = String(s || "");
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003;
+    return h;
+  }
+  /* The right-hand list of a matching item and the label list of a diagram are
+     shown shuffled, but from a seed taken from the item id: a repaint, a
+     practice check or a restored draft never reshuffles under the learner. */
+  function order(n, seed) {
+    var idx = [], i;
+    for (i = 0; i < n; i++) idx.push(i);
+    var rnd = mulberry(seed);
+    for (i = n - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+    return idx;
+  }
+
+  function answered(it, v) {
+    if (v === undefined || v === null) return false;
+    if (it.k === "q" || it.k === "tf") return typeof v === "number";
+    if (it.k === "num") return num(v) !== "";
+    if (it.k === "fill") return (v || []).some(function (x) { return String(x == null ? "" : x).trim() !== ""; });
+    if (it.k === "match" || it.k === "label") return (v || []).some(function (x) { return x !== undefined && x !== null && x !== ""; });
+    if (it.k === "rub") return String((v && v.text) || "").trim() !== "";
+    if (it.k === "case") {
+      return ((v && v.parts) || []).some(function (x) {
+        if (!x) return false;
+        return String(x.v == null ? "" : x.v).trim() !== "" || String(x.text || "").trim() !== "";
+      });
+    }
+    return true;                       /* b / i: the self-mark is the answer */
+  }
+
+  /* --------------------------------------------------------- the drawings */
+  /* Each figure is drawn here and the numbered markers are placed from the
+     item's own target coordinates, so a label in the data can never drift from
+     the point it names. */
+  var FIG = {
+    trapezoid: function () {
+      var s = '<svg viewBox="0 0 600 280" role="img" aria-label="' + T("مقطع قناة شبه منحرفة", "Trapezoidal channel section") + '">';
+      s += '<rect width="600" height="280" fill="#fcfbf8"/>';
+      s += '<path d="M140 70 L230 240 L370 240 L460 70 Z" fill="#dfeef0" stroke="#0d5c63" stroke-width="2"/>';
+      s += '<path d="M120 70 H480" stroke="#0d5c63" stroke-width="1.2" stroke-dasharray="6 4"/>';
+      s += '<path d="M60 240 H540" stroke="#c9c1af" stroke-width="1"/>';
+      s += '<path d="M214 70 V240" stroke="#41535d" stroke-width="1" marker-start="url(#ah)" marker-end="url(#ah)"/>';
+      s += '<path d="M140 48 H460" stroke="#41535d" stroke-width="1" marker-start="url(#ah)" marker-end="url(#ah)"/>';
+      s += '<path d="M408 96 L446 96" stroke="#41535d" stroke-width="1"/>';
+      s += '<text x="128" y="62" font-size="12" fill="#6b7a83">' + T("سطح الماء", "water surface") + "</text>";
+      return s + "</svg>";
+    },
+    pump: function () {
+      var s = '<svg viewBox="0 0 600 280" role="img" aria-label="' + T("منحنى المضخة ومنحنى المنظومة", "Pump curve and system curve") + '">';
+      s += '<rect width="600" height="280" fill="#fcfbf8"/>';
+      s += '<path d="M60 240 V30" stroke="#c9c1af" stroke-width="1"/><path d="M60 240 H560" stroke="#c9c1af" stroke-width="1"/>';
+      s += '<text x="40" y="36" font-size="11" fill="#6b7a83">H</text><text x="548" y="258" font-size="11" fill="#6b7a83">Q</text>';
+      var px = [], sx = [], x, u;
+      for (x = 90; x <= 430; x += 10) { px.push([x, 60 + 0.35 * (x - 90)]); u = x - 90; sx.push([x, 214 - 0.0014235 * u * u]); }
+      s += '<path d="' + px.map(function (q, i) { return (i ? "L" : "M") + q[0] + " " + q[1].toFixed(1); }).join("") + '" fill="none" stroke="#0d5c63" stroke-width="2"/>';
+      s += '<path d="' + sx.map(function (q, i) { return (i ? "L" : "M") + q[0] + " " + q[1].toFixed(1); }).join("") + '" fill="none" stroke="#a95a2b" stroke-width="2"/>';
+      s += '<path d="M62 214 H92" stroke="#41535d" stroke-width="1.5"/>';
+      var ix = 291.8, iy = 60 + 0.35 * (ix - 90);
+      s += '<circle cx="' + ix + '" cy="' + iy.toFixed(1) + '" r="5" fill="#17242c"/>';
+      return s + "</svg>";
+    },
+    filter: function () {
+      var s = '<svg viewBox="0 0 600 280" role="img" aria-label="' + T("مقطع مرشح سريع بالجاذبية", "Rapid gravity filter section") + '">';
+      s += '<rect width="600" height="280" fill="#fcfbf8"/>';
+      s += '<rect x="150" y="30" width="300" height="215" fill="none" stroke="#41535d" stroke-width="2"/>';
+      s += '<rect x="150" y="30" width="300" height="42" fill="#e8f1f4"/>';
+      s += '<rect x="150" y="72" width="300" height="52" fill="#3d3d3d"/>';
+      s += '<rect x="150" y="124" width="300" height="62" fill="#d9c08a"/>';
+      s += '<rect x="150" y="186" width="300" height="40" fill="#b9b3a5"/>';
+      s += '<rect x="150" y="226" width="300" height="19" fill="#7c8b91"/>';
+      s += '<path d="M120 30 H150" stroke="#0d5c63" stroke-width="1"/><text x="36" y="34" font-size="11" fill="#6b7a83">' + T("الماء", "water") + "</text>";
+      return s + "</svg>";
+    }
+  };
+
+  function figureHtml(it) {
+    var draw = FIG[it.dg] || FIG.trapezoid;
+    var svg = draw();
+    var marks = (it.tg || []).map(function (t, j) {
+      return '<g><circle cx="' + t.x + '" cy="' + t.y + '" r="15" fill="#0d5c63"/>' +
+        '<text x="' + t.x + '" y="' + (t.y + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">' + (j + 1) + "</text></g>";
+    }).join("");
+    return svg.replace("</svg>", '<defs><marker id="ah" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#41535d"/></marker></defs>' + marks + "</svg>");
+  }
+
+  /* ------------------------------------------------------------ rendering */
+  function inputVal(v) { return v === undefined || v === null ? "" : String(v); }
+
+  function inlineBlanks(it) { return it.k === "fill" && Q(it).split(/_{3,}/).length > 1; }
+
+  function promptHtml(it, i, picked) {
+    var text = Q(it);
+    if (it.k !== "fill") return esc(text);
+    var parts = text.split(/_{3,}/);
+    if (parts.length < 2) return esc(text);          /* no marker: the fields go below */
+    var vals = picked || [], out = "";
+    for (var j = 0; j < parts.length; j++) {
+      out += esc(parts[j]);
+      if (j < parts.length - 1) {
+        out += '<input class="ex-blank" type="text" autocomplete="off" data-i="' + i + '" data-b="' + j +
+          '" value="' + esc(inputVal(vals[j])) + '" aria-label="' + T("فراغ", "Blank") + " " + (j + 1) + '">';
+      }
+    }
+    return out;
+  }
+
+  function innerHtml(it, i, picked) {
+    var locked = S.mode === "practice" && S.checked && S.checked[it.i];
+    var dis = locked ? " disabled" : "";
+
+    if (it.k === "q" || it.k === "tf") {
+      return '<ul class="opts ex-opts">' + it.o.map(function (o, oi) {
+        var cls = picked === oi ? " sel" : "";
+        if (locked) cls = oi === it.a ? " correct" : (picked === oi ? " wrong" : "");
+        return '<li><label class="' + cls.trim() + '" data-oi="' + oi + '">' +
+          '<input type="radio" name="q' + i + '" value="' + oi + '"' + (picked === oi ? " checked" : "") + dis + "><span>" + esc(o) + "</span></label></li>";
+      }).join("") + "</ul>";
+    }
+
+    if (it.k === "num") {
+      return '<div class="ex-num"><label class="ex-num-l"><input class="ex-num-in" type="text" inputmode="decimal" autocomplete="off" data-i="' + i +
+        '" value="' + esc(inputVal(picked)) + '" aria-label="' + T("إجابتك", "Your answer") + '"' + dis + ">" +
+        (it.u ? '<span class="ex-unit">' + esc(it.u) + "</span>" : "") + "</label>" +
+        '<span class="ex-hint">' + T("اكتب الرقم فقط؛ الوحدة مكتوبة بجانب الحقل.", "Write the number only; the unit is beside the field.") + "</span></div>";
+    }
+
+    if (it.k === "fill") {
+      if (inlineBlanks(it)) return "";                /* the fields sit inside the question itself */
+      var vals = picked || [];
+      return '<div class="ex-fill">' + it.bl.map(function (b, j) {
+        return '<label class="ex-fill-row"><span>' + T("الفراغ", "Blank") + " " + (j + 1) + "</span>" +
+          '<input class="ex-blank" type="text" autocomplete="off" data-i="' + i + '" data-b="' + j + '" value="' + esc(inputVal(vals[j])) + '"' + dis + ">" +
+          (b.h ? '<em class="ex-hint">' + esc(b.h) + "</em>" : "") + "</label>";
+      }).join("") + "</div>";
+    }
+
+    if (it.k === "match") {
+      var ord = order(it.p.length, seedOf(it.i)), mv = picked || [];
+      return '<div class="ex-match">' + it.p.map(function (pr, j) {
+        return '<div class="ex-mrow"><span class="ex-ml">' + esc(pr[0]) + "</span>" +
+          '<select class="ex-msel" data-i="' + i + '" data-m="' + j + '" aria-label="' + T("اختر المقابل", "Choose the match") + '"' + dis + ">" +
+          '<option value="">' + T("اختر", "Choose") + "</option>" +
+          ord.map(function (oi) { return '<option value="' + oi + '"' + (mv[j] === oi ? " selected" : "") + ">" + esc(it.p[oi][1]) + "</option>"; }).join("") +
+          "</select></div>";
+      }).join("") + "</div>";
+    }
+
+    if (it.k === "label") {
+      var ord2 = order(it.tg.length, seedOf(it.i)), lv = picked || [];
+      return '<div class="ex-fig">' + figureHtml(it) + "</div>" +
+        '<div class="ex-labels">' + it.tg.map(function (t, j) {
+          return '<div class="ex-lrow"><span class="ex-lnum">' + (j + 1) + "</span>" +
+            '<select class="ex-lsel" data-i="' + i + '" data-l="' + j + '" aria-label="' + T("اختر التسمية", "Choose the label") + '"' + dis + ">" +
+            '<option value="">' + T("اختر التسمية", "Choose the label") + "</option>" +
+            ord2.map(function (oi) { return '<option value="' + oi + '"' + (lv[j] === oi ? " selected" : "") + ">" + esc(it.tg[oi].l) + "</option>"; }).join("") +
+            "</select></div>";
+        }).join("") + "</div>";
+    }
+
+    if (it.k === "case") {
+      var cv = (picked && picked.parts) || [];
+      return '<div class="ex-case">' + it.pt.map(function (pt, j) {
+        var pv = cv[j] || {};
+        var body = pt.k === "rub"
+          ? '<textarea class="ex-rub" rows="5" data-i="' + i + '" data-p="' + j + '" placeholder="' + T("اكتب إجابتك", "Write your answer") + '"' + dis + ">" + esc(pv.text || "") + "</textarea>" +
+            '<p class="ex-hint">' + T("هذا الجزء يُصحَّح يدويًا على المعايير.", "This part is marked by hand against the criteria.") + "</p>"
+          : '<div class="ex-num"><input class="ex-num-in" type="text" inputmode="decimal" autocomplete="off" data-i="' + i + '" data-p="' + j +
+            '" value="' + esc(inputVal(pv.v)) + '"' + dis + ">" + (pt.u ? '<span class="ex-unit">' + esc(pt.u) + "</span>" : "") + "</div>";
+        return '<div class="ex-part"><h4 class="ex-part-h">' + T("الجزء", "Part") + " " + (j + 1) +
+          ' <span class="ex-part-m">' + ltr(pt.mk) + " " + T("درجة", "marks") + "</span></h4>" +
+          '<p class="ex-part-q">' + esc(pt.q) + "</p>" + body + "</div>";
+      }).join("") + "</div>";
+    }
+
+    if (it.k === "rub") {
+      return '<div class="ex-rubwrap"><textarea class="ex-rub" rows="7" data-i="' + i + '" placeholder="' +
+        T("اكتب إجابتك هنا", "Write your answer here") + '"' + dis + ">" + esc((picked && picked.text) || "") + "</textarea>" +
+        '<div class="ex-rubric"><h4>' + T("ما تُقيَّم عليه الإجابة", "What the answer is marked against") + "</h4><ul>" +
+        it.rb.map(function (r) { return "<li>" + esc(r.ar) + ' <span class="ex-rm">' + ltr(r.m) + "</span></li>"; }).join("") + "</ul>" +
+        '<p class="ex-hint">' + T("المقالة لا تُصحَّح آليًا: تبقى النتيجة معلّقة حتى تُراجع على المعايير.", "An essay is not marked automatically: the result stays pending until it is marked against the criteria.") + "</p></div></div>";
+    }
+
+    /* b / i: the chapter bank and interview items, self-marked after the reveal */
+    return '<div class="ex-open"><button class="mini-btn" data-act="reveal" data-i="' + i + '">' +
+      T("اعرض الإجابة النموذجية", "Show the model answer") + "</button>" +
+      '<div class="ex-answer" hidden><div class="ex-answer-body">' + esc(A(it)) + "</div>" +
+      (it.h ? '<p class="ex-hint-line"><b>' + T("ما يبحث عنه المصحح", "What the marker looks for") + ":</b> " + esc(it.h) + "</p>" : "") +
+      '<div class="ex-self" data-i="' + i + '">' + T("قيّم إجابتك", "Mark yourself") + ": " +
+      '<button class="mini-btn ok" data-self="1" data-i="' + i + '">' + T("أجبت صحيحًا", "I answered it") + "</button>" +
+      '<button class="mini-btn no" data-self="0" data-i="' + i + '">' + T("أخطأت", "I missed it") + "</button>" +
+      "</div></div></div>";
+  }
+
+  function feedbackHtml(it, i, picked) {
+    if (S.mode !== "practice" || !S.checked || !S.checked[it.i]) return "";
+    var m = markItem(it, picked);
+    if (m.pending.length) {
+      return '<div class="q-fb show"><b>' + T("بانتظار مراجعة يدوية", "Pending manual review") + ".</b> " + esc(X(it)) + "</div>";
+    }
+    var head = m.ok ? '<b>' + T("صحيح", "Correct") + ".</b> " : '<b>' + T("غير صحيح", "Not correct") + ".</b> ";
+    var right = "";
+    if (it.k === "num") right = T("الإجابة", "Answer") + ": " + ltr(it.v) + (it.u ? " " + esc(it.u) : "") + ". ";
+    else if (it.k === "fill") right = T("المقبول", "Accepted") + ": " + it.bl.map(function (b) { return esc((b.accept || [])[0] || ""); }).join(" / ") + ". ";
+    else if (it.k === "match") right = T("التوصيل الصحيح مبيّن أعلى السؤال.", "The correct pairing is shown above the question.");
+    else if (it.k === "label") right = T("التسميات الصحيحة: ", "Correct labels: ") + it.tg.map(function (t) { return esc(t.l); }).join(" · ") + ". ";
+    return '<div class="q-fb show ' + (m.ok ? "ok" : "no") + '">' + head + right + esc(X(it)) +
+      ' <a href="' + topicHref(it.t) + '">' + T("الفصل", "Chapter") + ": " + esc(it.tt) + "</a></div>";
+  }
+
   function questionHtml(it, i) {
     var picked = S.answers[it.i];
     var practice = S.mode === "practice";
-    var open = it.k !== "q";
-    var inner;
-
-    if (!open) {
-      inner = '<ul class="opts ex-opts">' + it.o.map(function (o, oi) {
-        var cls = picked === oi ? " sel" : "";
-        if (practice && picked !== undefined) {
-          cls = oi === it.a ? " correct" : (picked === oi ? " wrong" : "");
-        }
-        return '<li><label class="' + cls.trim() + '" data-oi="' + oi + '">' +
-          '<input type="radio" name="q' + i + '" value="' + oi + '"' + (picked === oi ? " checked" : "") +
-          (practice && picked !== undefined ? " disabled" : "") + "><span>" + esc(o) + "</span></label></li>";
-      }).join("") + "</ul>";
-    } else {
-      inner = '<div class="ex-open"><button class="mini-btn" data-act="reveal" data-i="' + i + '">' +
-        T("اعرض الإجابة النموذجية", "Show the model answer") + "</button>" +
-        '<div class="ex-answer" hidden><div class="ex-answer-body">' + esc(A(it)) + "</div>" +
-        (it.h ? '<p class="ex-hint-line"><b>' + T("ما يبحث عنه المصحح", "What the marker looks for") + ":</b> " + esc(it.h) + "</p>" : "") +
-        '<div class="ex-self" data-i="' + i + '">' + T("قيّم إجابتك", "Mark yourself") + ": " +
-        '<button class="mini-btn ok" data-self="1" data-i="' + i + '">' + T("أجبت صحيحًا", "I answered it") + "</button>" +
-        '<button class="mini-btn no" data-self="0" data-i="' + i + '">' + T("أخطأت", "I missed it") + "</button>" +
-        "</div></div></div>";
-    }
-
-    var fb = "";
-    if (practice && !open && picked !== undefined) {
-      var ok = picked === it.a;
-      fb = '<div class="q-fb show ' + (ok ? "ok" : "no") + '"><b>' +
-        (ok ? T("صحيح", "Correct") : T("خطأ", "Not correct")) + ".</b> " + esc(X(it)) +
-        ' <a href="' + topicHref(it.t) + '">' + T("الفصل", "Chapter") + ": " + esc(it.tt) + "</a></div>";
-    }
+    var selfMark = it.k !== "q" && it.k !== "tf" && it.k !== "num" && it.k !== "fill" && it.k !== "match" && it.k !== "label" && it.k !== "case" && it.k !== "rub";
+    var checkable = practice && !selfMark && !(S.checked && S.checked[it.i]);
 
     return '<article class="ex-q" id="exq' + i + '" data-i="' + i + '">' +
       '<div class="ex-q-head"><span class="q-num">' + (i + 1) + "</span>" +
       '<div><div class="ex-q-meta"><a href="' + topicHref(it.t) + '">' + esc(it.tt) + "</a>" +
       '<span class="ex-dot">·</span><span>' + esc(tagLabel(it.g)) + "</span>" +
       '<span class="ex-dot">·</span><span>' + esc(kindLabel(it)) + "</span></div>" +
-      '<p class="q-text">' + esc(Q(it)) + "</p></div>" +
+      '<p class="q-text">' + promptHtml(it, i, picked) + "</p></div>" +
       '<button class="ex-flag" data-flag="' + i + '" aria-pressed="' + (S.flags[it.i] ? "true" : "false") + '" title="' +
       T("علّم للمراجعة", "Flag for review") + '">⚑</button></div>' +
-      inner + fb + "</article>";
+      innerHtml(it, i, picked) +
+      (checkable ? '<div class="ex-checkrow"><button class="btn sm" data-check="' + i + '">' +
+        T("تحقق من إجابتي", "Check my answer") + "</button></div>" : "") +
+      feedbackHtml(it, i, picked) + "</article>";
   }
 
   function paintRunner() {
@@ -415,41 +633,129 @@
   }
 
   /* -------------------------------------------------------------- marking */
+  /* -------------------------------------------------------------- marking */
+  /* One marker for every kind. Auto-marked kinds return their own score; a
+     rubric item (or a rubric part of a case) returns a pending entry instead,
+     carrying the text and the criteria so the review queue can mark it later. */
+  function markItem(it, v) {
+    var w = weightOf(it);
+    var m = { w: w, autoW: 0, won: 0, ok: false, pending: [], detail: [] };
+
+    if (it.k === "q" || it.k === "tf") {
+      m.autoW = w;
+      m.ok = v === it.a;
+      m.won = m.ok ? w : 0;
+    } else if (it.k === "num") {
+      m.autoW = w;
+      var g = num(v);
+      m.ok = isNum(g) && Math.abs(parseFloat(g) - it.v) <= (it.tol || 0) + 1e-9;
+      m.won = m.ok ? w : 0;
+      m.detail = [{ ok: m.ok, given: g, right: it.v }];
+    } else if (it.k === "fill") {
+      m.autoW = w;
+      var fv = v || [], per = w / it.bl.length;
+      it.bl.forEach(function (b, j) {
+        var given = String(fv[j] == null ? "" : fv[j]);
+        var ok = given.trim() !== "" && (b.accept || []).some(function (a) { return norm(a) === norm(given); });
+        if (ok) m.won += per;
+        m.detail.push({ ok: ok, given: given, right: (b.accept || [])[0] || "" });
+      });
+      m.ok = m.detail.every(function (d) { return d.ok; });
+    } else if (it.k === "match") {
+      m.autoW = w;
+      var mv = v || [], perm = w / it.p.length;
+      it.p.forEach(function (pr, j) {
+        var ok = mv[j] === j;              /* the right list is shown shuffled; the index is the identity */
+        if (ok) m.won += perm;
+        m.detail.push({ ok: ok, given: mv[j], right: j });
+      });
+      m.ok = m.detail.every(function (d) { return d.ok; });
+    } else if (it.k === "label") {
+      m.autoW = w;
+      var lv = v || [], perl = w / it.tg.length;
+      it.tg.forEach(function (t, j) {
+        var ok = lv[j] === j;
+        if (ok) m.won += perl;
+        m.detail.push({ ok: ok, given: lv[j], right: j });
+      });
+      m.ok = m.detail.every(function (d) { return d.ok; });
+    } else if (it.k === "rub") {
+      m.pending.push({ key: it.i, prompt: Q(it), text: (v && v.text) || "", rubric: it.rb, marks: w });
+    } else if (it.k === "case") {
+      var cv = (v && v.parts) || [];
+      it.pt.forEach(function (pt, j) {
+        var pv = cv[j] || {};
+        if (pt.k === "rub") {
+          m.pending.push({ key: it.i + "#" + j, prompt: pt.q, text: pv.text || "", rubric: pt.rb, marks: pt.mk });
+        } else {
+          m.autoW += pt.mk;
+          var pg = num(pv.v);
+          var ok2 = isNum(pg) && Math.abs(parseFloat(pg) - pt.v) <= (pt.tol || 0) + 1e-9;
+          if (ok2) m.won += pt.mk;
+          m.detail.push({ part: j, ok: ok2, given: pg, right: pt.v });
+        }
+      });
+      m.ok = !m.pending.length && m.detail.every(function (d) { return d.ok; });
+    } else {
+      m.autoW = 1;                       /* b / i: the learner's own mark */
+      m.ok = v === "ok";
+      m.won = m.ok ? 1 : 0;
+    }
+    m.won = Math.round(m.won * 100) / 100;
+    m.autoW = Math.round(m.autoW * 100) / 100;
+    return m;
+  }
+
   function grade() {
-    var rows = [], correct = 0, byTag = {}, byTopic = {};
+    var rows = [], won = 0, autoW = 0, pending = [], byTag = {}, byTopic = {};
     S.items.forEach(function (it) {
-      var picked = S.answers[it.i];
-      var ok;
-      if (it.k === "q") ok = picked === it.a;
-      else ok = picked === "ok";
-      var answered = picked !== undefined;
-      if (ok) correct++;
-      rows.push({ item: it, picked: picked, ok: ok, answered: answered });
-      var tg = it.g || "concept";
-      byTag[tg] = byTag[tg] || { total: 0, wrong: 0 };
-      byTag[tg].total++;
-      if (!ok) byTag[tg].wrong++;
-      byTopic[it.t] = byTopic[it.t] || { total: 0, wrong: 0, title: it.tt };
-      byTopic[it.t].total++;
-      if (!ok) byTopic[it.t].wrong++;
+      var v = S.answers[it.i];
+      var m = markItem(it, v);
+      rows.push({
+        item: it, picked: v, ok: m.ok, answered: answered(it, v),
+        weight: m.w, won: m.won, autoW: m.autoW, detail: m.detail, pending: m.pending.length > 0
+      });
+      if (m.pending.length) pending = pending.concat(m.pending);
+      won += m.won;
+      autoW += m.autoW;
+
+      /* A pending part is never counted as a weakness: it has not been marked
+         yet, so the analysis covers the auto-marked part only. */
+      if (m.autoW > 0) {
+        var tg = it.g || "concept";
+        byTag[tg] = byTag[tg] || { total: 0, wrong: 0 };
+        byTag[tg].total++;
+        if (m.won < m.autoW) byTag[tg].wrong++;
+        byTopic[it.t] = byTopic[it.t] || { total: 0, wrong: 0, title: it.tt };
+        byTopic[it.t].total++;
+        if (m.won < m.autoW) byTopic[it.t].wrong++;
+      }
     });
-    var total = S.items.length;
-    var pct = total ? Math.round((correct / total) * 100) : 0;
+
+    var pct = autoW ? Math.round((won / autoW) * 100) : 0;
+    var pendingMarks = pending.reduce(function (s, p) { return s + p.marks; }, 0);
     return {
       exam: S.spec.id, title: S.spec.title, kind: S.spec.kind,
       at: Date.now(), ms: Date.now() - S.startedAt,
-      score: correct, total: total, pct: pct, passed: pct >= PASS,
+      score: Math.round(won * 100) / 100, total: Math.round(autoW * 100) / 100, pct: pct,
+      passed: pending.length ? null : pct >= PASS,
+      state: pending.length ? "pending" : "done",
       mode: S.mode,
       rows: rows, byTag: byTag, byTopic: byTopic,
-      wrongIds: rows.filter(function (r) { return !r.ok; }).map(function (r) { return r.item.i; })
+      pending: pending, pendingMarks: Math.round(pendingMarks * 100) / 100,
+      autoWon: Math.round(won * 100) / 100, autoW: Math.round(autoW * 100) / 100,
+      wrongIds: rows.filter(function (r) { return !r.ok && !r.pending; }).map(function (r) { return r.item.i; })
     };
   }
 
   function recordAttempt(res) {
     var rec = {
+      id: "at" + res.at.toString(36) + Math.floor(Math.random() * 1000).toString(36),
       exam: res.exam, title: res.title, at: res.at, ms: res.ms,
       score: res.score, total: res.total, pct: res.pct, passed: res.passed,
-      mode: res.mode, wrongIds: res.wrongIds
+      mode: res.mode, wrongIds: res.wrongIds,
+      state: res.state, pending: res.pending, pendingMarks: res.pendingMarks,
+      autoWon: res.autoWon, autoW: res.autoW
     };
     store.attempts.unshift(rec);
     saveStore();
@@ -463,7 +769,7 @@
     stopTimer();
     var res = grade();
     LAST = res;
-    if (S.mode !== "practice") recordAttempt(res);
+    if (S.mode !== "practice") res.recId = recordAttempt(res).id;
     var main = document.getElementById("main");
     main.innerHTML = resultHtml(res, auto);
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -495,11 +801,19 @@
       '<div class="ex-score-big"><span class="ex-pct">' + ltr(res.pct) + "%</span>" +
       '<span class="ex-frac">' + ltr(res.score + " / " + res.total) + "</span></div>" +
       '<div class="ex-result-side">' +
-      '<span class="ex-verdict ' + (res.passed ? "pass" : "fail") + '">' +
-      (res.passed ? T("ناجح", "Passed") : T("لم تصل إلى ٧٠٪", "Below 70%")) + "</span>" +
+      (res.state === "pending"
+        ? '<span class="ex-verdict pending">' + T("بانتظار المراجعة اليدوية", "Pending manual review") + "</span>"
+        : '<span class="ex-verdict ' + (res.passed ? "pass" : "fail") + '">' +
+          (res.passed ? T("ناجح", "Passed") : T("لم تصل إلى ٧٠٪", "Below 70%")) + "</span>") +
       "<p>" + T("الوقت المستغرق", "Time taken") + ": <b>" + ltr(mmss(res.ms / 1000)) + "</b>" +
       (best ? " · " + T("أفضل نتيجة", "Best") + ": <b>" + ltr(best.pct + "%") + "</b>" : "") +
       (auto ? " · " + T("سُلّم تلقائيًا لانتهاء الوقت", "submitted automatically when time ran out") : "") + "</p>" +
+      (res.state === "pending"
+        ? '<p class="ex-pending-note"><b>' + T("النتيجة معلّقة حتى المراجعة اليدوية.", "The result is pending manual review.") + "</b> " +
+          T("النسبة أعلاه من الجزء المصحح آليًا فقط", "The percentage above covers the auto-marked part only") +
+          " (" + ltr(res.autoWon + " / " + res.autoW) + "). " +
+          T("ما زال", "Still") + " " + ltr(res.pendingMarks) + " " + T("درجة بانتظار التصحيح على المعايير.", "marks await marking against the criteria.") + "</p>"
+        : "") +
       '<p class="ex-hint">' + T("محفوظ على هذا الجهاز فقط. سجّل الشاشة أو اطبع الصفحة إن أردت الاحتفاظ بها.", "Stored on this device only. Screenshot or print this page if you want to keep it.") + "</p>" +
       "</div></div>" +
 
@@ -512,7 +826,7 @@
           }).join("") + "</div>" +
           "<p>" + T("هذه هي الفصول التي تحتاج إعادتها قبل المحاولة التالية.", "These are the chapters to revisit before the next attempt.") + "</p>" +
           '<h2 style="margin-top:26px">' + T("حسب نوع السؤال", "By question type") + "</h2>" + bars(res.byTag, "tag") + "</div>"
-        : '<div class="ex-analyse ex-allright"><h2>' + T("لا أخطاء", "No mistakes") + "</h2><p>" +
+        : '<div class="ex-analyse ex-allright"><h2>' + (res.state === "pending" ? T("لا أخطاء في الجزء المصحح آليًا", "No mistakes in the auto-marked part") : T("لا أخطاء", "No mistakes")) + "</h2><p>" +
           T("كل سؤال صحيح. ارفع الصعوبة: امتحان مسار أو الامتحان الشامل.", "Every answer was right. Raise the bar: a track exam or the full mock.") + "</p></div>") +
       "</div></section>";
 
@@ -520,6 +834,9 @@
       '<button class="btn" data-act="again">' + T("أعد الامتحان", "Retake the exam") + "</button>" +
       (res.wrongIds.length ? '<button class="btn ghost" data-act="wrong">' +
         T("تدرّب على أخطائي", "Practise my mistakes") + " (" + ltr(res.wrongIds.length) + ")" + "</button>" : "") +
+      (res.state === "pending" && res.recId
+        ? '<button class="btn" data-review="' + esc(res.recId) + '">' + T("صحّح الأجزاء المكتوبة", "Mark the written parts") + "</button>"
+        : "") +
       '<a class="btn ghost" href="exams.html">' + T("كل الامتحانات", "All exams") + "</a>" +
       '<a class="btn ghost" href="board.html">' + T("لوحة التقدم", "Progress board") + "</a>" +
       "</div></div></section>";
@@ -527,19 +844,13 @@
     var review = '<section class="section tight"><div class="wrap"><h2>' + T("مراجعة الأسئلة", "Question review") + "</h2>" +
       '<div class="ex-review">' + res.rows.map(function (r, i) {
         var it = r.item;
-        var yourAns = r.picked === undefined
-          ? T("لم تجب", "not answered")
-          : (it.k === "q" ? opt(it, r.picked) : (r.picked === "ok" ? T("أجبت صحيحًا", "marked as answered") : T("أخطأت", "marked as missed")));
-        return '<details class="ex-rv' + (r.ok ? " ok" : " no") + '"' + (r.ok ? "" : " open") + ">" +
-          "<summary><span class=\"q-num\">" + (i + 1) + "</span>" +
+        var mark = r.pending ? "⋯" : (r.ok ? "✓" : "✕");
+        var cls = r.pending ? " pend" : (r.ok ? " ok" : " no");
+        return '<details class="ex-rv' + cls + '"' + (r.ok || r.pending ? "" : " open") + ">" +
+          '<summary><span class="q-num">' + (i + 1) + "</span>" +
           '<span class="ex-rv-q">' + esc(Q(it)) + "</span>" +
-          '<span class="ex-rv-mark">' + (r.ok ? "✓" : "✕") + "</span></summary>" +
-          '<div class="ex-rv-body">' +
-          (it.k === "q"
-            ? '<p class="ex-rv-line"><b>' + T("إجابتك", "Your answer") + ":</b> " + esc(yourAns) + "</p>" +
-              '<p class="ex-rv-line"><b>' + T("الصحيحة", "Correct") + ":</b> " + esc(opt(it, it.a)) + "</p>"
-            : '<p class="ex-rv-line"><b>' + T("إجابتك", "Your answer") + ":</b> " + esc(yourAns) + "</p>") +
-          (it.k === "q" ? '<p class="ex-rv-exp">' + esc(X(it)) + "</p>" : '<div class="ex-rv-exp">' + esc(A(it)) + "</div>") +
+          '<span class="ex-rv-mark">' + mark + "</span></summary>" +
+          '<div class="ex-rv-body">' + rvLines(it, r) +
           '<p class="ex-rv-src"><a href="' + topicHref(it.t) + '">' + T("الفصل", "Chapter") + ": " + esc(it.tt) + "</a></p>" +
           "</div></details>";
       }).join("") + "</div></div></section>";
@@ -600,7 +911,7 @@
       ) + "</p></div></div>";
 
     var stats = '<div class="wrap"><div class="ex-stats">' +
-      '<div class="ex-stat"><b>' + ltr(App.fmt(mcq)) + "</b><span>" + T("سؤال اختيار من متعدد", "multiple-choice questions") + "</span></div>" +
+      '<div class="ex-stat"><b>' + ltr(App.fmt(mcq)) + "</b><span>" + T("سؤالًا في بنك الامتحانات", "questions in the exam bank") + "</span></div>" +
       '<div class="ex-stat"><b>' + ltr(App.fmt(chaptersWith)) + "</b><span>" + T("فصل عليه امتحان", "chapters with an exam") + "</span></div>" +
       '<div class="ex-stat"><b>' + ltr(App.fmt(store.attempts.length)) + "</b><span>" + T("محاولة مسجّلة على هذا الجهاز", "attempts on this device") + "</span></div>" +
       "</div></div>";
@@ -612,15 +923,16 @@
         T("التاريخ", "Date") + "</th><th>" + T("النتيجة", "Score") + "</th><th>" + T("الوقت", "Time") + "</th><th></th></tr></thead><tbody>" +
         store.attempts.slice(0, 12).map(function (a) {
           return "<tr><td>" + esc(App.L(a.title)) + "</td><td>" + ltr(fmtDate(a.at)) + "</td><td>" +
-            ltr(a.pct + "%") + " <span class=\"ex-mini " + (a.passed ? "pass" : "fail") + '">' +
-            (a.passed ? T("ناجح", "pass") : T("راسب", "fail")) + "</span></td><td>" + ltr(mmss(a.ms / 1000)) + "</td><td>" +
+            ltr(a.pct + "%") + " " + (a.state === "pending"
+              ? '<span class="ex-mini pend">' + T("بانتظار المراجعة", "pending review") + "</span>"
+              : '<span class="ex-mini ' + (a.passed ? "pass" : "fail") + '">' + (a.passed ? T("ناجح", "pass") : T("راسب", "fail")) + "</span>") + "</td><td>" + ltr(mmss(a.ms / 1000)) + "</td><td>" +
             '<button class="mini-btn" data-retry="' + esc(a.exam) + '">' + T("أعد", "retry") + "</button></td></tr>";
         }).join("") + "</tbody></table></div>" +
         '<button class="mini-btn" id="exClear">' + T("امسح السجل على هذا الجهاز", "Clear this device's history") + "</button>" +
         "</div></section>";
     }
 
-    var mockSec = '<section class="section tight"><div class="wrap"><h2>' + T("الامتحان الشامل", "Full mock") + "</h2>" +
+    var mockSec = queueHtml() + '<section class="section tight"><div class="wrap"><h2>' + T("الامتحان الشامل", "Full mock") + "</h2>" +
       '<div class="ex-grid">' + mock.map(examCard).join("") + "</div></div></section>";
 
     var levelSec = levels.length ? '<section class="section tight"><div class="wrap"><h2>' + T("امتحانات المستويات", "Level exams") + "</h2>" +
@@ -690,6 +1002,63 @@
     if (S.mode === "practice") card.outerHTML = questionHtml(it, i);
   }
 
+  /* One place where a typed answer or a chosen pair lands in the session, so a
+     draft restore, the answered count and the question map stay in step. */
+  function sessionItem(el) {
+    var card = el.closest(".ex-q");
+    if (!card || !S) return null;
+    var i = parseInt(card.getAttribute("data-i"), 10);
+    return { i: i, it: S.items[i] };
+  }
+
+  function bindText(el) {
+    var h = sessionItem(el);
+    if (!h || !h.it) return;
+    var it = h.it, pi = el.getAttribute("data-p");
+
+    if (el.classList.contains("ex-num-in")) {
+      if (it.k === "case") {
+        var cv = S.answers[it.i] || { parts: [] };
+        if (!cv.parts) cv.parts = [];
+        var pj = parseInt(pi, 10);
+        cv.parts[pj] = cv.parts[pj] || {};
+        cv.parts[pj].v = el.value;
+        S.answers[it.i] = cv;
+      } else {
+        S.answers[it.i] = el.value;
+      }
+    } else if (el.classList.contains("ex-blank")) {
+      var arr = S.answers[it.i] || [];
+      arr[parseInt(el.getAttribute("data-b"), 10)] = el.value;
+      S.answers[it.i] = arr;
+    } else if (el.classList.contains("ex-rub")) {
+      if (it.k === "case") {
+        var cv2 = S.answers[it.i] || { parts: [] };
+        if (!cv2.parts) cv2.parts = [];
+        var pj2 = parseInt(pi, 10);
+        cv2.parts[pj2] = cv2.parts[pj2] || {};
+        cv2.parts[pj2].text = el.value;
+        S.answers[it.i] = cv2;
+      } else {
+        S.answers[it.i] = { text: el.value };
+      }
+    } else return;
+
+    paintCount(); paintNav(); saveDraft();
+  }
+
+  function bindSelect(el) {
+    var h = sessionItem(el);
+    if (!h || !h.it) return;
+    var it = h.it;
+    var key = el.classList.contains("ex-msel") ? "data-m" : "data-l";
+    var j = parseInt(el.getAttribute(key), 10);
+    var arr = S.answers[it.i] || [];
+    arr[j] = el.value === "" ? undefined : parseInt(el.value, 10);
+    S.answers[it.i] = arr;
+    paintCount(); paintNav(); saveDraft();
+  }
+
   function findBankItem(id) {
     var list = bankItems();
     for (var i = 0; i < list.length; i++) if (list[i].i === id) return list[i];
@@ -697,11 +1066,17 @@
   }
 
   document.addEventListener("change", function (e) {
-    if (e.target && e.target.type === "radio" && e.target.closest(".ex-q")) answerRadio(e.target);
+    if (!e.target) return;
+    if (e.target.type === "radio" && e.target.closest(".ex-q")) { answerRadio(e.target); return; }
+    if (e.target.closest(".ex-q") && (e.target.classList.contains("ex-msel") || e.target.classList.contains("ex-lsel"))) {
+      bindSelect(e.target);
+    }
   });
 
   document.addEventListener("input", function (e) {
-    if (e.target && e.target.id === "exSearch") filterChapters();
+    if (!e.target) return;
+    if (e.target.id === "exSearch") { filterChapters(); return; }
+    if (e.target.closest(".ex-q")) bindText(e.target);
   });
 
   document.addEventListener("click", function (e) {
@@ -730,6 +1105,22 @@
 
     /* runner */
     if (b.id === "exSubmit" || b.id === "exSubmit2") { askSubmit(); return; }
+    if (b.hasAttribute("data-check")) {
+      var ci = parseInt(b.getAttribute("data-check"), 10);
+      var cit = S.items[ci];
+      if (cit) {
+        S.checked[cit.i] = 1;
+        var ccard = document.getElementById("exq" + ci);
+        if (ccard) ccard.outerHTML = questionHtml(cit, ci);
+      }
+      return;
+    }
+    if (b.hasAttribute("data-review")) {
+      document.getElementById("main").innerHTML = reviewHtml(b.getAttribute("data-review"));
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    if (b.hasAttribute("data-mksave")) { applyMarks(b.getAttribute("data-mksave")); return; }
     if (b.hasAttribute("data-go")) {
       var idx = parseInt(b.getAttribute("data-go"), 10);
       var card = document.getElementById("exq" + idx);
@@ -797,7 +1188,10 @@
     }
     if (b.id === "exDrill") {
       var f = filtersFromUrl();
-      var list = filtered(f).filter(function (it) { return it.k === "q" || it.n; });
+      var list = filtered(f).filter(function (it) {
+        return it.k === "q" || it.k === "tf" || it.k === "num" || it.k === "fill" ||
+          it.k === "match" || it.k === "label" || it.k === "rub" || it.k === "case" || it.n;
+      });
       if (!list.length) return;
       var items = shuffle(list.slice(), mulberry(Date.now() % 100000)).slice(0, 15);
       startExam({ id: "drill", kind: "drill", n: items.length, min: 0,
@@ -807,6 +1201,162 @@
       return;
     }
   });
+
+  /* ------------------------------------------------------- manual review */
+  /* An attempt with an essay or a written case part is stored as pending. The
+     queue below marks each criterion, and only when every criterion has a mark
+     does the attempt become a finished result. Nothing here is ever guessed:
+     until it is marked the score shows the auto-marked part and says so. */
+  function attemptId(a) { return a.id || "at" + a.at.toString(36); }
+
+  function pendingAttempts() {
+    return store.attempts.filter(function (a) { return a.state === "pending"; });
+  }
+
+  function queueHtml() {
+    var list = pendingAttempts();
+    if (!list.length) return "";
+    return '<section class="section tight"><div class="wrap"><h2>' + T("المراجعة اليدوية", "Manual review") + "</h2>" +
+      '<p class="ex-hint">' + T(
+        "الامتحانات التي فيها مقال أو جزء مكتوب تبقى معلّقة حتى تُعطى درجة على كل معيار. النسبة قبل ذلك محسوبة من الجزء المصحح آليًا فقط.",
+        "An attempt with an essay or a written part stays pending until each criterion is marked. Until then its percentage covers the auto-marked part only."
+      ) + "</p>" +
+      '<div class="ex-queue">' + list.map(function (a) {
+        return '<div class="ex-qcard"><div><b>' + esc(App.L(a.title)) + "</b>" +
+          '<span class="ex-hint"> · ' + ltr(fmtDate(a.at)) + " · " + ltr(a.pending.length) + " " +
+          T("عنصرًا", "items") + " · " + ltr(a.pendingMarks) + " " +
+          (App.lang === "ar" ? plur(a.pendingMarks, "درجة معلّقة", "درجتان معلّقتان", "درجات معلّقة", "درجة معلّقة") : T("marks pending", "marks pending")) + "</span></div>" +
+          '<button class="btn sm" data-review="' + esc(attemptId(a)) + '">' + T("راجع الآن", "Review now") + "</button></div>";
+      }).join("") + "</div></div></section>";
+  }
+
+  function reviewHtml(id) {
+    var a = null;
+    store.attempts.forEach(function (x) { if (attemptId(x) === id) a = x; });
+    if (!a) {
+      return '<div class="page-head"><div class="wrap"><h1>404</h1><p class="lede"><a href="exams.html">' +
+        T("كل الامتحانات", "All exams") + "</a></p></div></div>";
+    }
+    var got = a.manual || {};
+    var head = '<div class="ex-run-head"><div class="wrap"><h1>' + esc(App.L(a.title)) + "</h1>" +
+      '<p class="ex-run-sub">' + T("المراجعة اليدوية", "Manual review") + " · " + ltr(fmtDate(a.at)) + "</p></div></div>";
+
+    var body = '<section class="section tight"><div class="wrap">' +
+      '<p class="ex-hint">' + T("الجزء المصحح آليًا", "Auto-marked part") + ": <b>" + ltr(a.autoWon + " / " + a.autoW) + "</b>" +
+      " · " + T("معلّق", "pending") + ": <b>" + ltr(a.pendingMarks) + "</b> " +
+      (App.lang === "ar" ? plur(a.pendingMarks, "درجة", "درجتان", "درجات", "درجة") : T("marks", "marks")) + "</p>" +
+      a.pending.map(function (p, n) {
+        var marks = got[n] || [];
+        return '<div class="ex-q ex-mkcard"><div class="ex-q-head"><span class="q-num">' + (n + 1) + "</span><div>" +
+          '<p class="q-text">' + esc(p.prompt) + "</p></div></div>" +
+          '<div class="ex-answer-body">' + esc(p.text || T("لم يكتب إجابة.", "No answer was written.")) + "</div>" +
+          '<div class="ex-rubric"><h4>' + T("المعايير", "Criteria") + "</h4>" +
+          p.rubric.map(function (r, j) {
+            return '<label class="ex-mkrow"><span>' + esc(r.ar) + "</span>" +
+              '<input class="ex-mkin" type="number" min="0" max="' + r.m + '" step="0.25" data-mk="' + n + ":" + j + '" value="' +
+              (marks[j] === undefined ? "" : marks[j]) + '">' +
+              "<em>" + T("من", "of") + " " + ltr(r.m) + "</em></label>";
+          }).join("") + "</div></div>";
+      }).join("") +
+      '<div class="ex-actions"><button class="btn" data-mksave="' + esc(attemptId(a)) + '">' + T("احفظ الدرجات", "Save the marks") + "</button>" +
+      '<a class="btn ghost" href="exams.html">' + T("رجوع", "Back") + "</a>" +
+      '<span class="ex-hint">' + T("تُحفظ على هذا الجهاز فقط.", "Saved on this device only.") + "</span></div></div></section>";
+    return head + body;
+  }
+
+  function applyMarks(id) {
+    var a = null;
+    store.attempts.forEach(function (x) { if (attemptId(x) === id) a = x; });
+    if (!a) return;
+    var got = a.manual || {};
+    var complete = true;
+    Array.prototype.forEach.call(document.querySelectorAll(".ex-mkin"), function (inp) {
+      var parts = inp.getAttribute("data-mk").split(":");
+      var n = parseInt(parts[0], 10), j = parseInt(parts[1], 10);
+      got[n] = got[n] || [];
+      if (String(inp.value).trim() === "") { got[n][j] = undefined; complete = false; return; }
+      var v = parseFloat(inp.value);
+      if (!isFinite(v)) { got[n][j] = undefined; complete = false; return; }
+      got[n][j] = v;
+    });
+    a.manual = got;
+
+    /* A criterion left blank keeps the attempt pending; the marks that were
+       given are kept, so a half-finished review loses nothing. */
+    a.pending.forEach(function (p, n) {
+      var crit = got[n] || [];
+      for (var j = 0; j < p.rubric.length; j++) if (crit[j] === undefined) complete = false;
+    });
+
+    if (complete) {
+      var manual = 0;
+      a.pending.forEach(function (p, n) {
+        var crit = got[n] || [], sum = 0;
+        p.rubric.forEach(function (r, j) { sum += (crit[j] || 0); });
+        manual += Math.min(sum, p.marks);
+      });
+      a.manualMarks = Math.round(manual * 100) / 100;
+      a.score = Math.round((a.autoWon + a.manualMarks) * 100) / 100;
+      a.total = Math.round((a.autoW + a.pendingMarks) * 100) / 100;
+      a.pct = a.total ? Math.round((a.score / a.total) * 100) : 0;
+      a.passed = a.pct >= PASS;
+      a.state = "done";
+      a.reviewedAt = Date.now();
+    }
+    saveStore();
+    document.getElementById("main").innerHTML = complete ? catalogueHtml() : reviewHtml(id);
+  }
+
+  /* ----------------------------------------------------- answer text back */
+  function givenText(it, r) {
+    var v = r.picked;
+    if (v === undefined || v === null) return T("لم تجب", "not answered");
+    if (it.k === "q" || it.k === "tf") return typeof v === "number" ? opt(it, v) : T("لم تجب", "not answered");
+    if (it.k === "num") return String(v);
+    if (it.k === "fill") return (v || []).map(function (x) { return x || "—"; }).join(" · ");
+    if (it.k === "match") return (v || []).map(function (x) { return x === undefined ? "—" : it.p[x][1]; }).join(" · ");
+    if (it.k === "label") return (v || []).map(function (x) { return x === undefined ? "—" : it.tg[x].l; }).join(" · ");
+    if (it.k === "rub") return (v && v.text) || T("لم يكتب إجابة", "no answer written");
+    if (it.k === "case") {
+      return ((v && v.parts) || []).map(function (x) {
+        if (!x) return "—";
+        return x.v !== undefined ? String(x.v) : String(x.text || "");
+      }).join(" · ");
+    }
+    return v === "ok" ? T("أجبت صحيحًا", "marked as answered") : T("أخطأت", "marked as missed");
+  }
+
+  function rightText(it) {
+    if (it.k === "q" || it.k === "tf") return opt(it, it.a);
+    if (it.k === "num") return ltr(it.v) + (it.u ? " " + it.u : "");
+    if (it.k === "fill") return it.bl.map(function (b) { return (b.accept || [])[0] || ""; }).join(" · ");
+    if (it.k === "match") return it.p.map(function (pr) { return pr[0] + " ← " + pr[1]; }).join(" · ");
+    if (it.k === "label") return it.tg.map(function (t, j) { return (j + 1) + ". " + t.l; }).join(" · ");
+    if (it.k === "case") {
+      return it.pt.map(function (p, j) {
+        return T("الجزء", "Part") + " " + (j + 1) + ": " +
+          (p.k === "rub" ? T("يُصحّح يدويًا", "marked by hand") : ltr(p.v) + (p.u ? " " + p.u : ""));
+      }).join(" · ");
+    }
+    return "";
+  }
+
+  function rvLines(it, r) {
+    var out = '<p class="ex-rv-line"><b>' + T("إجابتك", "Your answer") + ":</b> " + esc(givenText(it, r)) + "</p>";
+    if (it.k !== "rub" && it.k !== "b" && it.k !== "i") {
+      out += '<p class="ex-rv-line"><b>' + T("الصحيحة", "Correct") + ":</b> " + esc(rightText(it)) + "</p>";
+    }
+    if (r.pending) {
+      out += '<p class="ex-rv-line"><b>' + T("بانتظار مراجعة يدوية", "Pending manual review") + ":</b> " +
+        T("تُعطى الدرجة على المعايير من صفحة الامتحانات.", "The mark is given against the criteria from the exams page.") + "</p>";
+    }
+    if (it.s && it.s.length && !r.ok) {
+      out += '<div class="ex-rv-exp"><b>' + T("خطوات الحل", "Working") + ":</b> " +
+        it.s.map(function (x) { return "<div>" + esc(x) + "</div>"; }).join("") + "</div>";
+    }
+    out += '<p class="ex-rv-exp">' + esc(X(it)) + "</p>";
+    return out;
+  }
 
   /* ---------------------------------------------------------------- pages */
   Pages.exams = {
@@ -882,19 +1432,54 @@
 
   var PER_PAGE = 20;
 
+  function bankAnswer(it) {
+    var out = "";
+    if (it.n) out += '<div class="ex-answer-body">' + esc(A(it)) + "</div>";
+    if (it.h) out += '<p class="ex-hint-line"><b>' + T("ما يبحث عنه المصحح", "What the marker looks for") + ":</b> " + esc(it.h) + "</p>";
+    if (it.k === "num") {
+      out += '<p class="ex-rv-line"><b>' + T("الإجابة", "Answer") + ":</b> " + ltr(it.v) + (it.u ? " " + esc(it.u) : "") + "</p>";
+    } else if (it.k === "fill") {
+      out += '<p class="ex-rv-line"><b>' + T("المقبول", "Accepted") + ":</b> " +
+        it.bl.map(function (b) { return esc((b.accept || [])[0] || ""); }).join(" · ") + "</p>";
+    } else if (it.k === "match") {
+      out += it.p.map(function (pr) {
+        return '<p class="ex-rv-line">' + esc(pr[0]) + " ← " + esc(pr[1]) + "</p>";
+      }).join("");
+    } else if (it.k === "label") {
+      out += '<div class="ex-fig">' + figureHtml(it) + "</div>" +
+        '<p class="ex-rv-line">' + it.tg.map(function (t, j) { return (j + 1) + ". " + esc(t.l); }).join(" · ") + "</p>";
+    } else if (it.k === "case") {
+      out += it.pt.map(function (p, j) {
+        return '<p class="ex-rv-line"><b>' + T("الجزء", "Part") + " " + (j + 1) + ":</b> " +
+          (p.k === "rub" ? esc(p.q) : ltr(p.v) + (p.u ? " " + esc(p.u) : "")) + "</p>";
+      }).join("");
+    }
+    if (it.k === "rub" || it.k === "case") {
+      var rb = it.rb || (it.pt || []).reduce(function (acc, p) { return acc.concat(p.rb || []); }, []);
+      if (rb.length) {
+        out += '<div class="ex-rubric"><h4>' + T("المعايير", "Criteria") + "</h4><ul>" +
+          rb.map(function (r) { return "<li>" + esc(r.ar) + ' <span class="ex-rm">' + ltr(r.m) + "</span></li>"; }).join("") + "</ul></div>";
+      }
+    }
+    if (it.s && it.s.length) {
+      out += '<div class="ex-rv-exp"><b>' + T("خطوات الحل", "Working") + ":</b>" +
+        it.s.map(function (x) { return "<div>" + esc(x) + "</div>"; }).join("") + "</div>";
+    }
+    if (X(it)) out += '<p class="ex-rv-exp">' + esc(X(it)) + "</p>";
+    return out;
+  }
+
   function bankCard(it) {
-    var isMcq = it.k === "q";
+    var hasOpts = it.k === "q" || it.k === "tf";
     var body;
-    if (isMcq) {
+    if (hasOpts) {
       body = '<ul class="ex-opt-static">' + it.o.map(function (o, oi) {
         return '<li data-oi="' + oi + '">' + esc(o) + "</li>";
       }).join("") + "</ul>" +
         '<div class="ex-reveal" hidden><p class="ex-rv-line"><b>' + T("الإجابة", "Answer") + ":</b> " + esc(opt(it, it.a)) + "</p>" +
         (X(it) ? '<p class="ex-rv-exp">' + esc(X(it)) + "</p>" : "") + "</div>";
     } else {
-      body = '<div class="ex-reveal" hidden>' +
-        (it.h ? '<p class="ex-hint-line"><b>' + T("ما يبحث عنه المصحح", "What the marker looks for") + ":</b> " + esc(it.h) + "</p>" : "") +
-        '<div class="ex-answer-body">' + esc(A(it)) + "</div></div>";
+      body = '<div class="ex-reveal" hidden>' + bankAnswer(it) + "</div>";
     }
     return '<article class="ex-bank-card" data-i="' + esc(it.i) + '">' +
       '<div class="ex-bank-meta"><a href="' + topicHref(it.t) + '">' + esc(it.tt) + "</a>" +
@@ -902,9 +1487,10 @@
       '<span class="ex-dot">·</span><span>' + esc(kindLabel(it)) + "</span></div>" +
       '<p class="ex-bank-q">' + esc(Q(it)) + "</p>" + body +
       '<button class="mini-btn" data-reveal="' + esc(it.i) + '">' +
-      (isMcq ? T("اعرض الإجابة والشرح", "Show the answer and explanation") : T("اعرض الإجابة النموذجية", "Show the model answer")) + "</button>" +
+      (hasOpts ? T("اعرض الإجابة والشرح", "Show the answer and explanation") : T("اعرض الإجابة", "Show the answer")) + "</button>" +
       "</article>";
   }
+
 
   Pages.bank = {
     render: function () {
@@ -927,7 +1513,7 @@
         ) + "</p></div></div>";
 
       var stats = '<div class="wrap"><div class="ex-stats">' +
-        '<div class="ex-stat"><b>' + ltr(App.fmt(mcq)) + "</b><span>" + T("اختيار من متعدد", "multiple choice") + "</span></div>" +
+        '<div class="ex-stat"><b>' + ltr(App.fmt(mcq)) + "</b><span>" + T("سؤالًا في بنك الامتحانات", "questions in the exam bank") + "</span></div>" +
         '<div class="ex-stat"><b>' + ltr(App.fmt(open)) + "</b><span>" + T("سؤال مفتوح ومقابلة", "open and interview") + "</span></div>" +
         '<div class="ex-stat"><b>' + ltr(App.fmt(topics.length)) + "</b><span>" + T("فصل", "chapters") + "</span></div>" +
         "</div></div>";
@@ -935,7 +1521,10 @@
       var form = '<form class="ex-bank-form" action="bank.html" method="get">' +
         '<input type="search" name="q" value="' + esc(f.q) + '" placeholder="' + T("ابحث في الأسئلة والإجابات", "Search questions and answers") + '" aria-label="' + T("بحث", "Search") + '">' +
         '<select name="kind" aria-label="' + T("نوع السؤال", "Question type") + '">' +
-        [["", T("كل الأنواع", "All types")], ["q", T("اختيار من متعدد", "Multiple choice")], ["b", T("سؤال مفتوح", "Open question")], ["i", T("مقابلة", "Interview")]].map(function (o) {
+        [["", T("كل الأنواع", "All types")], ["q", T("اختيار من متعدد", "Multiple choice")], ["tf", T("صح / خطأ", "True / false")],
+         ["num", T("مسألة عددية", "Numerical")], ["fill", T("أكمل الفراغ", "Fill in the blanks")], ["match", T("توصيل", "Matching")],
+         ["label", T("تسمية رسم", "Diagram labelling")], ["case", T("حالة هندسية", "Engineering case")],
+         ["rub", T("مقالي", "Essay")], ["b", T("سؤال مفتوح", "Open question")], ["i", T("مقابلة", "Interview")]].map(function (o) {
           return '<option value="' + o[0] + '"' + (f.kind === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>";
         }).join("") + "</select>" +
         '<select name="track" aria-label="' + T("المسار", "Track") + '">' +

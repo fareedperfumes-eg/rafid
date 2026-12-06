@@ -3,7 +3,7 @@
 
      node tools/build-exam-index.js
 
-   Reads every data/topic-*.js, and writes:
+   Reads every data/topic-*.js and data/drills.js, and writes:
 
      data/exam-index.js   every multiple-choice question (level 1 quizzes)
      data/bank-index.js   every open question (the chapter bank) and every
@@ -49,6 +49,23 @@ function loadTopics() {
   return sandbox.window.TOPIC_CONTENT || {};
 }
 
+/* Authored drill items (data/drills.js) are written in the same bilingual
+   shape as the chapter files but with the extra kinds the exam engine marks
+   itself: num, fill, match, label, rub (essay with criteria) and case. */
+function loadDrills() {
+  var file = path.join(DATA, "drills.js");
+  if (!fs.existsSync(file)) return [];
+  var sandbox = { window: {} };
+  vm.createContext(sandbox);
+  try {
+    vm.runInContext(fs.readFileSync(file, "utf8"), sandbox, { filename: "drills.js" });
+  } catch (e) {
+    console.error("skipped drills.js: " + e.message);
+    return [];
+  }
+  return sandbox.window.DRILLS || [];
+}
+
 function ar(v) {
   if (!v) return "";
   if (typeof v === "string") return v;
@@ -69,7 +86,7 @@ function build() {
   var mcq = [];
   var open = [];
   var seen = {};
-  var stats = { topics: 0, mcq: 0, bank: 0, interview: 0, noAnswer: 0, duplicate: 0 };
+  var stats = { topics: 0, mcq: 0, bank: 0, interview: 0, drill: 0, drillSkipped: 0, noAnswer: 0, duplicate: 0 };
 
   function topicRecord(t) {
     return {
@@ -140,6 +157,72 @@ function build() {
     });
   });
 
+  /* Authored drills join the multiple-choice index so they sit in the same
+     bank and the same exams. Each one names a real chapter id, so `t`/`tt`
+     still point at the chapter that teaches it. */
+  var drills = loadDrills();
+  drills.forEach(function (q, qi) {
+    var id = q.topic;
+    var t = T[id];
+    if (!t) { stats.drillSkipped++; return; }
+    var stem = ar(q.q);
+    if (!stem) { stats.drillSkipped++; return; }
+    var tr = topicRecord(t);
+    var kind = q.kind || "quiz";
+    var rec = { i: id + ":d:" + qi, t: id, k: kind === "quiz" ? "q" : kind, g: q.tag || "concept", q: stem };
+    put(rec, "e", en(q.q));
+    put(rec, "x", ar(q.explain));
+    put(rec, "y", en(q.explain));
+    put(rec, "d", q.d);
+    rec.tr = tr.track;
+    rec.tt = tr.title.ar;
+
+    if (kind === "quiz") {
+      if (!Array.isArray(q.options) || typeof q.answer !== "number") { stats.drillSkipped++; return; }
+      rec.o = q.options.map(ar);
+      rec.a = q.answer;
+    } else if (kind === "tf") {
+      rec.o = ["صح", "خطأ"];
+      rec.a = q.answer ? 0 : 1;
+    } else if (kind === "num") {
+      rec.v = q.value;
+      put(rec, "tol", q.tol);
+      put(rec, "u", ar(q.unit));
+      if (Array.isArray(q.solution) && q.solution.length) rec.s = q.solution.map(ar);
+    } else if (kind === "fill") {
+      rec.bl = (q.blanks || []).map(function (b) {
+        var o = { accept: (b.accept || []).map(ar) };
+        put(o, "h", ar(b.hint));
+        return o;
+      });
+      if (!rec.bl.length) { stats.drillSkipped++; return; }
+    } else if (kind === "match") {
+      rec.p = (q.pairs || []).map(function (pr) { return [ar(pr[0]), ar(pr[1])]; });
+      if (rec.p.length < 2) { stats.drillSkipped++; return; }
+    } else if (kind === "label") {
+      rec.dg = q.diagram;
+      rec.tg = (q.targets || []).map(function (x) { return { x: x.x, y: x.y, l: ar(x.label) }; });
+      if (rec.tg.length < 2) { stats.drillSkipped++; return; }
+    } else if (kind === "rub") {
+      rec.mk = q.marks || 5;
+      rec.rb = (q.rubric || []).map(function (r) { var o = { ar: ar(r), m: r.marks }; put(o, "en", en(r)); return o; });
+      if (!rec.rb.length) { stats.drillSkipped++; return; }
+    } else if (kind === "case") {
+      rec.mk = q.marks || 6;
+      rec.pt = (q.parts || []).map(function (pt) {
+        var o = { k: pt.kind === "rub" ? "rub" : "num", mk: pt.marks, q: ar(pt.prompt) };
+        put(o, "e", en(pt.prompt));
+        if (o.k === "rub") o.rb = (pt.rubric || []).map(function (r) { return { ar: ar(r), m: r.marks }; });
+        else { o.v = pt.value; put(o, "tol", pt.tol); put(o, "u", ar(pt.unit)); if (pt.solution) o.s = pt.solution.map(ar); }
+        return o;
+      });
+      if (rec.pt.length < 2) { stats.drillSkipped++; return; }
+    } else { stats.drillSkipped++; return; }
+
+    mcq.push(rec);
+    stats.drill++;
+  });
+
   return { mcq: mcq, open: open, stats: stats, topics: ids.map(function (id) { return topicRecord(T[id]); }) };
 }
 
@@ -190,7 +273,8 @@ write("exam-index.js", {
     count: built.mcq.length,
     items: built.mcq
   }
-}, built.mcq.length + " multiple-choice questions from " + built.stats.topics + " chapters.");
+}, built.mcq.length + " exam items from " + built.stats.topics + " chapters (" + built.stats.mcq +
+  " chapter questions, " + built.stats.drill + " authored drills).");
 
 write("bank-index.js", {
   name: "BANK_INDEX",
