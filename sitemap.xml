@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- majra (rafid/main): the public pages that ship as static files at the repo root.
+     Excluded on purpose: admin.html, admin-requests.html, studio.html, track-gate.html (private/gated, noindex)
+     and library.html (a redirect stub to library/).
+     The base assumes this branch is served at /rafid/; until Pages serves main, these URLs are not live yet. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/account.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/achievements.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/analytics.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/approach.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/ask.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/bank-source.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/bank.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/board.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/courses.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/curriculum-levels.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/curriculum-maps.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/curriculum-paths.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/curriculum-release.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/curriculum-review.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/curriculum-series.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/curriculum-standard.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/curriculum-state.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/curriculum.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/dashboard.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/episode.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/exams.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/flashcards.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/lab.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/lectures.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/level.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/player.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/projects.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/reference.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/references.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/search.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/series.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/shelf.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/start.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/synthetic.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/topic.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/track.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/tracks.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/tutor.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://fareedperfumes-eg.github.io/rafid/volume.html</loc><lastmod>2026-12-06</lastmod></url>
+</urlset>
