@@ -118,5 +118,6 @@ if command -v node >/dev/null 2>&1; then
   fi
 fi
 
+echo "البناء الوحيد المعتمد: bash tools/video/gen/build-all.sh  (gen/autoscenes.py متحلّلة — بتكسر الـlayout)"
 echo "PASS — كل ملفات القفل مطابقة ($n ملف)."
 exit 0

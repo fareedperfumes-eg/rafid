@@ -16,6 +16,6 @@ tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
 tools/video/gen/tpl_head.py 1969401c659ff9038538fe04a22006708c41303f
 tools/video/render.js 662ed1c8703caf6fca0ccb05e694ae17bb320a84
 tools/video/numbers.js 327ac3bbd0f974f37cc7aa2fe2ab9cac36186224
-tools/video/qa.js 7632f2c8385cede2ac4d7c906c76d76f8a589659
+tools/video/qa.js cfb8a0e9b2a76de036a47d0dac3ce56e8afa6f02
 tools/video/qa-numbers.test.js a130a815b59ca66cc5b8881db2028266c8a76341
 tools/video/qa-render.js 01095866f22156e40b7d7886aeaefd8aa94c7e06

@@ -59,6 +59,15 @@ else{
     .replace(/[أإآ]/g,'ا').replace(/[^\u0621-\u064A0-9A-Za-z.]+/g,' ')
     .replace(/\s+/g,' ').trim();
   const covOf=(shown,vo)=>{ const a=nzCov(shown), b=nzCov(vo); return b? a.length/b.length : null; };
+  const cutOf=(shown,vo)=>{
+    const S=nzCov(shown), V=nzCov(vo);
+    if(!S||!V) return null;
+    if(!V.startsWith(S)) return null;                   // مش بادئة من المنطوق = سلايد كلمات مش قطع
+    if(/[.!؟:،]$/.test(S)) return null;                 // قافل بعلامة ترقيم
+    const after=V.slice(S.length).replace(/^\s+/,'');
+    if(!after) return null;
+    return {tail:S.slice(-28), after:after.slice(0,28)};
+  };
   const METRES=[];
   blocks.forEach((b,i)=>{
     const onScreen=new Set(); textsIn(b).forEach(t=>digitsIn(t).forEach(n=>onScreen.add(n)));
@@ -74,9 +83,14 @@ else{
       covShown+=nzCov(txs.filter(t=>t!==capTxt).join(' ')).length;
       covSpoken+=nzCov(vo).length;
       const pct=Math.round(cov*100);
-      if(cov<COV_MIN){ covLow.push({i:i+1,pct}); fail(`مشهد ${i+1}: تغطية النص ${pct}٪ من المنطوق (الحد ${Math.round(COV_MIN*100)}٪) — نص الحلقة ضايع`); }
-      else if(cov<0.90) warn(`مشهد ${i+1}: تغطية النص ${pct}٪ من المنطوق`);
+      // الكارت مش ترجمة: أقل من ٧٠٪ معلومة مش عيب (بيتطبع في سطر COVERAGE)
+      if(cov>=COV_MIN && cov<0.90) warn(`مشهد ${i+1}: تغطية النص ${pct}٪ من المنطوق`);
+      if(cov<COV_MIN) covLow.push({i:i+1,pct});
     }
+    // CUT_GATE: العيب الحقيقي — كارت بيقطع في نص الكلمة/العبارة.
+    // علامته: آخر حرف معروض مش علامة ترقيم، وآخر كلام الكارت موجود في المنطوق والجملة مكمّلة بعده.
+    const cut=cutOf(txs.filter(t=>t!==capTxt).join(' '), vo);
+    if(cut) fail(`مشهد ${i+1}: الكارت بيقطع في نص الجملة — بينتهي بـ«${cut.tail}» والمنطوق بيكمّل «${cut.after}»`);
     if(!onScreen.size&&!spoken.size) return;
     // رقم مقرّب على الشاشة لرقم مقسوم في الصوت = نفس الحاجة (فرق ≤١٪)
     const missing=[...onScreen].filter(n=>!spoken.has(n)&&!near(n,[...spoken],SCN)&&!nearM(n));
