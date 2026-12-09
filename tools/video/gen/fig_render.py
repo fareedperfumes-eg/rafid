@@ -32,6 +32,9 @@ PAD = 26
 VAL_COL = 150          # عرض عمود القيمة في الجدول
 SRC_STRIP = 54          # شريط المرجع في آخر الكارت
 TYPES = ('table', 'curve', 'bars', 'diagram')
+# مقفول في الباس ده بقرار: bars/curve بيرسموا علاقة بين أرقام، والعلاقة قرار
+# تحريري. الكود موجود ومتقفل، وبيتفتح بسطر واحد لما حد يختار الأرقام بإيده.
+OPEN_TYPES = ('table',)
 _NUM = re.compile(r'^-?\d+(?:\.\d+)?$')
 
 
@@ -99,6 +102,9 @@ def _resolve(fig, numbers, where):
         raise SystemExit('%s — نوع fig «%s» مش من: %s' % (where, t, ' · '.join(TYPES)))
     if t == 'diagram':
         raise SystemExit('%s — diagram مش من الراسم ده (شغل تاني، شوف SCHEMA-fig.md)' % where)
+    if t not in OPEN_TYPES:
+        raise SystemExit('%s — النوع «%s» مقفول في الباس ده (%s بس)'
+                         % (where, t, ' · '.join(OPEN_TYPES)))
     by_id = {}
     for n in numbers:
         if n.get('id'):

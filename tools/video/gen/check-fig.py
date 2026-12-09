@@ -30,6 +30,10 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
 TYPES = ('table', 'curve', 'bars', 'diagram')
+# الباس ده جدول بس. bars/curve بيرسموا علاقة، والعلاقة قرار تحريري — مش حاجة
+# تتولّد أوتوماتيك من أرقام الحلقة (جرّبناها: طلعت بتقارن ٣٠٪ بنسبة ٦٠٪ بحاجة
+# تالتة مالهاش علاقة). القفل بيتفتح بإضافة النوع هنا بقرار.
+OPEN_TYPES = ('table',)
 KEYS = {'type', 'ids', 'src', 'page'}   # src/page للـdiagram بس
 ISO = re.compile('[\u2066\u2067\u2068\u2069\u200e\u200f]')
 NUMWORDS = {
@@ -201,6 +205,9 @@ def main():
                 errors.append('%s — type «%s» مش من: %s' % (where, t, ' · '.join(TYPES)))
             else:
                 types_seen[t] = types_seen.get(t, 0) + 1
+                if t not in OPEN_TYPES:
+                    errors.append('%s — النوع «%s» مقفول: الباس ده %s بس'
+                                  % (where, t, ' · '.join(OPEN_TYPES)))
             if t != 'diagram' and ({'src', 'page'} & set(fig)):
                 errors.append('%s — src/page للـdiagram بس؛ %s بيتثبّت برقم' % (where, t))
             ids = fig.get('ids') or []

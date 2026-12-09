@@ -8,7 +8,7 @@
 # الصيغة: <مسار الملف من جذر الريبو> <git blob sha1>
 # ملاحظة: __pycache__ و *.pyc مش متتبّعين خلاص — لو لقيتهم في شجرتك امسحهم، check-pin.sh بيمسحهم بنفسه.
 tools/video/gen/build_ep.py bfeb32d58b667da014cc771ebf6cfd023ad4c670
-tools/video/gen/fig_render.py 0e48bb94727a263d299468920fea004c17b819da
+tools/video/gen/fig_render.py 356f084cec1c996de46011e1ec06931232c707a1
 tools/video/layout.js a88e88ce95e79c2997c25bf0c6161ff87e14a37f
 tools/video/engine.js 4a569f644813169e9f67a2a1dd485cb6a6d69f7f
 tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
