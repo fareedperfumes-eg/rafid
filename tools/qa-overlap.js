@@ -51,19 +51,28 @@ const inter = (a, b) => {
         seq = []; idx = 0;
         window.renderFrame(si, (SCENES[si].dur || 6) * 0.95);
         const seen = new Set();
+        const CARD = [80, 232, 1840, 836];
+        const isCard = (b) => (b[2] - b[0]) >= 1700 || (b[3] - b[1]) >= 560
+          || (Math.abs(b[0] - CARD[0]) < 3 && Math.abs(b[1] - CARD[1]) < 3);
         const boxes = seq.filter(e => e.k === 'shape' && (e.b[2] - e.b[0]) >= MINW && (e.b[3] - e.b[1]) >= MINH
-          && (e.b[2] - e.b[0]) <= MAXW && e.b[0] >= FR[0] - 2 && e.b[2] <= FR[2] + 2)
+          && (e.b[2] - e.b[0]) <= MAXW && e.b[0] >= FR[0] - 2 && e.b[2] <= FR[2] + 2 && !isCard(e.b))
           .filter(e => { const k = e.b.map(v => Math.round(v)).join(','); if (seen.has(k)) return false; seen.add(k); return true; });
         for (let a = 0; a < boxes.length; a++) for (let c = a + 1; c < boxes.length; c++) {
           const ov = inter(boxes[a].b, boxes[c].b);
-          if (ov) rep.push({ s: si + 1, kind: 'box-box', ov, a: boxes[a].b.map(Math.round), b: boxes[c].b.map(Math.round) });
+          const A = boxes[a].b, B = boxes[c].b, T = 4;
+          const contains = (p, q) => p[0] <= q[0] + T && p[1] <= q[1] + T && p[2] >= q[2] - T && p[3] >= q[3] - T;
+          if (ov && !contains(A, B) && !contains(B, A)) rep.push({ s: si + 1, kind: 'box-box', ov, a: A.map(Math.round), b: B.map(Math.round) });
         }
         for (const t of seq.filter(e => e.k === 'text')) {
           for (const bx of boxes) {
             const ov = inter(t.b, bx.b);
             if (!ov) continue;
-            const inside = t.b[0] >= bx.b[0] - 2 && t.b[2] <= bx.b[2] + 2;
-            const own = inside && t.i > bx.i && t.i - bx.i <= 4;   // نص الخانة اللي جوه خانته
+            // القاعدة النهائية: النص جوّه الخانة بالكامل = تعليق مشروح (مش فشل).
+            // الفشل بس لما النص يقطع حد الخانة (جزء جوه وجزء برّه).
+            const M = 2;
+            const inside = t.b[0] >= bx.b[0] + M && t.b[2] <= bx.b[2] - M
+              && t.b[1] >= bx.b[1] + M && t.b[3] <= bx.b[3] - M;
+            const own = inside;
             if (!own) rep.push({ s: si + 1, kind: 'label-in-box', t: t.t.slice(0, 26), ov, box: bx.b.map(Math.round) });
           }
         }

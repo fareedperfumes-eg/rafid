@@ -113,8 +113,6 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 }
 const SCENES=[
  {caption:'منحنى التخزين مش بالمسطرة على الصورة — بيتحسب من مساحات', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.ellipse(300,600,150,110,0,0,Math.PI*2);ctx.lineWidth=4;ctx.strokeStyle='#4FC3C0';ctx.stroke();
 ctx.beginPath();ctx.ellipse(300,600,100,72,0,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle='#4FC3C0';ctx.stroke();
@@ -129,8 +127,6 @@ lbl('منحنى السعة',710,760,GOLD,22);
    row(1790,630,'عند مناسيب مختلفة',WH,seg(p,0.144,0.264),28);
  }},
  {caption:'منحنيين بيتفرقوا: المساحة والسعة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 line2(180,760,880,760,WH,4);
 line2(180,760,180,450,WH,4);
@@ -146,8 +142,6 @@ lbl('نفس المحور الرأسي',530,820,SOFT,22);
    row(1790,630,'بيدي الحجم المتجمع تحت المنسوب',WH,seg(p,0.144,0.264),24);
  }},
  {caption:'هدف دليل ACAP: جداول من مجموعة مساحات', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 box(160,500,240,120,'منسوب · مساحة',TQ,a,22);
 arw(420,560,520,560,GOLD,5,16);
@@ -162,8 +156,6 @@ lbl('اتستخدم لحد 1975',700,745,SOFT,20);
    row(1790,710,'فاعتُمل CARCAP',WH,seg(p,0.170,0.290),28);
  }},
  {caption:'وتعديل 1975 غيّر حاجتين بس', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 box(160,500,220,110,'دفعات',SOFT,a,26);
 arw(400,555,500,555,GOLD,5,16);
@@ -180,8 +172,6 @@ lbl('الاتنين شغالين',450,790,SOFT,22);
    row(1790,710,'وحافظ على least squares',WH,seg(p,0.170,0.290),26);
  }},
  {caption:'least squares بيقارن المحسوب بالمستكمل', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 line2(180,740,880,740,SOFT,4);
 ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(200,700);ctx.quadraticCurveTo(500,480,860,560);ctx.lineWidth=5;ctx.strokeStyle='#D6A756';ctx.stroke();ctx.restore();
@@ -195,8 +185,6 @@ lbl('المحسوب',700,520,GOLD,22);
    row(1790,630,'بالمستكملة عند كل منسوب',WH,seg(p,0.144,0.264),26);
  }},
  {caption:'والخطأ نسبة، ولو زاد بنشيل آخر فترة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 box(170,470,300,110,'محسوبة − مستكملة',TQ,a,20);
 line2(200,610,440,610,WH,4);
@@ -213,8 +201,6 @@ lbl('وإعادة التحليل',760,700,SOFT,22);
    row(1790,710,'بيسقط آخر فترة بيانات',WH,seg(p,0.170,0.290),24);
  }},
  {caption:'وcubic spline دالة تكعيبية بين كل زوج نقاط', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 line2(180,700,880,700,SOFT,3);
 for(let i=0;i<5;i++){ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.arc(230+i*160,620-i*20,8,0,Math.PI*2);ctx.fillStyle='#D6A756';ctx.fill();ctx.restore();}
@@ -227,8 +213,6 @@ lbl('استمرارية المشتقة الأولى والتانية',520,780,WH
    row(1790,630,'الأولى والتانية',TQ,seg(p,0.144,0.264),30);
  }},
  {caption:'والدليل بيحذر: من غير الضوابط ممكن يطلع ميول سالبة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 line2(180,600,880,600,SOFT,3);
 ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(200,560);ctx.bezierCurveTo(360,640,520,760,860,700);ctx.lineWidth=5;ctx.strokeStyle='#B8533A';ctx.stroke();ctx.restore();
@@ -243,8 +227,6 @@ lbl('مش في least squares',760,480,WH,18);
    row(1790,720,'التوصية: حذر شديد',GOLD,seg(p,0.170,0.290),28);
  }},
  {caption:'وعيب تاني: معاملات الدوال مش بتظهر', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(180,700);ctx.quadraticCurveTo(400,520,620,660);ctx.lineWidth=5;ctx.strokeStyle='#4FC3C0';ctx.stroke();ctx.restore();
 line2(680,470,880,470,GOLD,3);
@@ -259,8 +241,6 @@ lbl('معاملات؟',780,520,GOLD,24);
    row(1790,720,'من غير ما يشوف معادلته',TQ,seg(p,0.170,0.290),26);
  }},
  {caption:'ومعادلة السعة تلات معاملات بأبعاد مختلفة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 txt(ctx,'V = A1 + A2 (y − yb) + A3 (y − yb)²',520,470,{size:36,weight:700,family:LA,color:WH});
 box(160,560,200,90,'A1 · طول تكعيب',TQ,a,20);
@@ -272,8 +252,6 @@ lbl('كل معادلة من قاعدتها لفوق',520,730,SOFT,22);
    row(1790,760,'بين كل منسوب واللي فوقه',WH,seg(p,0.092,0.212),22);
  }},
  {caption:'والمخرجات بزيادات مناسيب مختلفة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 box(150,470,170,90,'1.0 قدم',TQ,a,20);
 box(340,470,170,90,'0.1 قدم',TQ,a,20);
@@ -287,8 +265,6 @@ lbl('جدول مساحات وجدول سعات لكل زيادة',520,660,WH,20)
    row(1790,760,'وجدول سعات',WH,seg(p,0.144,0.264),28);
  }},
  {caption:'اللي الحلقة ما بتحلوش واضح كمان', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 card(110,590,860,170,seg(p,0.30,0.55),TQ);
 txt(ctx,'الحلقة الجاية',540,638,{size:22,weight:600,family:ARB,color:TQ});

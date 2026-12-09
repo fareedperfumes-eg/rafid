@@ -2,8 +2,8 @@
 """يحوّل أي html قديم لقالب layout.js: كارد بيحضن المحتوى + محتوى متقاس على المساحة."""
 import re, sys, io
 
-CARD = re.compile(r'^[ \t]*card\(\d+,\d+,\d+,\d+,seg\(p,0,0\.24\),GOLD\);[ \t]*\n', re.M)
-DIV  = re.compile(r'^[ \t]*divider\(seg\(p,0\.08,0\.30\)\);[ \t]*\n', re.M)
+CARD = re.compile(r'^[ \t]*card\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*seg\(p,0,0\.\d+\)\s*,\s*\w+\s*\);[ \t]*\n', re.M)
+DIV  = re.compile(r'^[ \t]*divider\(\s*seg\(p,0\.\d+,0\.\d+\)\s*\);[ \t]*\n', re.M)
 
 def patch(path):
     s = io.open(path, encoding='utf-8').read()

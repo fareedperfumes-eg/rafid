@@ -1,0 +1,137 @@
+# -*- coding: utf-8 -*-
+"""مولّد المشاهد: نص الحلقة + numbers + dur → مشاهد بالقالب، بلا موديول رسم يدوي.
+
+قواعد الشكل (مواصفة صاحب المنتج):
+  فجوة رسم → رسمة + عمود · أرقام ومقارنة → عمودين · تصريح ≤٦ث و≤٢ صف → تصريح · غير كده نص كبير بلا لوحة
+والرسومات متتخترعش: المشهد اللي محتاج رسمة يطلع نص ويتعلّم «محتاج رسمة».
+وكل مشهد لازم محتواه يكفي منطوقه، وإلا يتعلّم «محتاج محتوى».
+"""
+import os, re, sys, json, importlib.util
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build_ep as B
+
+VISUAL = ('رسم', 'شكل', 'مخطط', 'مقارنة', 'خط بياني', 'منحنى', 'خريطة', 'جدول', 'سهم', 'بيان')
+WPS = 2.4  # كلمة/ثانية كلام عربي عادي
+
+
+def _digits(s):
+    s = str(s)
+    s = re.sub(r'[\u0660-\u0669]', lambda m: str(ord(m.group()) - 0x0660), s)
+    return re.findall(r'\d+(?:\.\d+)?', s)
+
+
+def _clean(s):
+    return re.sub(r'\s+', ' ', str(s or '')).strip(' ،.')
+
+
+def nums_in(vo, numbers):
+    """أرقام الحلقة اللي منطوقة في المشهد ده (بالأرقام، مش بالكلمات)."""
+    vd = set(_digits(vo))
+    out = []
+    for n in numbers or []:
+        d = _digits(n.get('v'))
+        if d and all(x in vd for x in d):
+            out.append(n)
+    return out
+
+
+def _row_text(n):
+    lab = _clean(n.get('what')).replace('،', ' ·').replace(',', ' ·')
+    lab = re.sub(r'\s*·\s*', ' · ', lab)
+    return '%s · %s' % (lab, _clean(n.get('v')))
+
+
+def _left_lines(vo, n=4, width=34):
+    sents = [s.strip() for s in re.split(r'(?<=[.!؟])\s+', vo) if s.strip()]
+    txt = ' '.join(sents)
+    return B.wrap(txt, width)[:n]
+
+
+def _draw_js(spec, lines):
+    """رسمة في العمود الشمال + النص في اليمين."""
+    js = ["DRAW.%s(ctx,%s,{a});" % (spec['shape'], json.dumps(spec['spec'], ensure_ascii=False))]
+    for k, line in enumerate(lines):
+        js.append("txt(ctx,'%s',1800,%d,{size:34,weight:600,family:AR,color:SOFT,align:'right',alpha:{a}});"
+                  % (line.replace("'", '’'), 340 + 74 * k))
+    return js
+
+
+def build_scenes(doc, specs=None):
+    """يرجّع (scenes, report) — report فيه عدّادات وملاحظات لكل مشهد."""
+    numbers = doc.get('numbers') or []
+    scenes, rep = [], {'scenes': 0, 'needs_drawing': [], 'needs_content': [], 'shapes': {}, 'notes': []}
+    for sc in B.json_scenes(doc):
+        i = sc.get('n') or len(scenes) + 1
+        vo = _clean(sc.get('vo'))
+        dur = float(sc.get('dur') or 0) or (len(vo.split()) / WPS)
+        screen = _clean(sc.get('screen'))
+        hit = nums_in(vo, numbers)
+        cap = screen or (vo[:60] + '…' if len(vo) > 60 else vo)
+        rows, subs, js = [], [], []
+        sp = (specs or {}).get(str(i))
+        if sp:
+            shape = 'draw'
+            js = _draw_js(sp, _left_lines(vo, 3))
+        elif len(hit) >= 2:
+            shape = 'columns'
+            ys = [340 + 96 * k for k in range(min(4, len(hit)))]
+            for y, n in zip(ys, hit[:4]):
+                rows.append((y, _row_text(n), 'WH', 40))
+            for k, line in enumerate(_left_lines(vo)):
+                js.append("txt(ctx,'%s',930,%d,{size:34,weight:600,family:AR,color:SOFT,align:'right',alpha:{a}});"
+                          % (line.replace("'", '’'), 360 + 74 * k))
+        elif len(hit) == 1:
+            shape = 'row'
+            rows.append((430, _row_text(hit[0]), 'WH', 44))
+            for k, line in enumerate(_left_lines(vo, 3)):
+                subs.append((430 + 62 * k, line.replace("'", '’')))
+        else:
+            lines = _left_lines(vo, 4)
+            drawn_words = len(cap.split()) + sum(len(l.split()) for l in lines)
+            if dur <= 6 and len(vo.split()) <= 12 and not any(w in screen for w in VISUAL):
+                shape = 'statement'
+                rows = [(440, lines[0] if lines else cap, 'WH', 56)]
+                for k, line in enumerate(lines[1:2]):
+                    subs.append((620, line))
+            else:
+                shape = 'text'
+                for k, line in enumerate(lines):
+                    js.append("txt(ctx,'%s',960,%d,{size:44,weight:700,family:AR,color:WH,align:'center',alpha:{a}});"
+                              % (line.replace("'", '’'), 380 + 84 * k))
+                if any(w in screen for w in VISUAL):
+                    rep['needs_drawing'].append(i)
+                if drawn_words < 0.35 * len(vo.split()):
+                    rep['needs_content'].append(i)
+        rep['shapes'][shape] = rep['shapes'].get(shape, 0) + 1
+        scenes.append({'cap': cap, 'rows': rows, 'subs': subs, 'js': js,
+                       'dur': dur, 'shape': shape})
+    rep['scenes'] = len(scenes)
+    return scenes, rep
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('series'); ap.add_argument('ep', type=int)
+    ap.add_argument('--out', default=None, help='اسم ملف html بديل (مش يغطي اليدوي)')
+    ap.add_argument('--json', action='store_true')
+    a = ap.parse_args(argv)
+    doc = B.load_episode(a.series, a.ep)
+    import annotate
+    specs, _miss = annotate.annotate(doc, a.series, a.ep)
+    scenes, rep = build_scenes(doc, specs)
+    meta = B.meta_of(doc, a.series, a.ep)
+    p = B.build_ep(a.series, a.ep, meta, scenes, out_name=a.out)
+    if a.json:
+        print(json.dumps({'html': os.path.relpath(p, B.ROOT), **rep}, ensure_ascii=False))
+    else:
+        print('MOLAD: %d مشهد · أشكال %s' % (rep['scenes'], rep['shapes']))
+        print('محتاج رسمة: %d %s' % (len(rep['needs_drawing']), rep['needs_drawing']))
+        print('محتاج محتوى: %d %s' % (len(rep['needs_content']), rep['needs_content']))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
