@@ -73,7 +73,12 @@ while(t<total-0.01){
 }
 const rsec=(Date.now()-tRender)/1000;
 console.log(`template: ${TH} · episode: ${EH} · drawn: ${nDrawn} · reused: ${nReused} · expected: ${i}`);
-if(rsec < total*0.5) console.log(`⚠ SPEED-SUSPECT: ${rsec.toFixed(1)}s لـ${total.toFixed(1)}s مدة — أسرع من نص المدة، راجع الشرائح`);
+// الإنذار بيقيس زمن الرسم لكل شريحة مرسومة — مش الزمن الكلي.
+// نداء قصير بيرسم شريحة واحدة والباقي reused مش عيب، فمفيش إشارة لما drawn=0.
+if(nDrawn>0){
+  const per=rsec/nDrawn;
+  if(per < 15) console.log(`⚠ SPEED-SUSPECT: ${per.toFixed(1)}s للشريحة (${nDrawn} مرسومة من ${i} · ${rsec.toFixed(1)}s إجمالي) — تحذير، مش رفض`);
+}
 fs.writeFileSync(`/tmp/${ep}_concat.txt`, parts.map(p=>`file '${p}'`).join('\n'));
 let r=spawnSync('ffmpeg',['-v','error','-f','concat','-safe','0','-i',`/tmp/${ep}_concat.txt`,'-c','copy','-y',`/tmp/${ep}_silent.mp4`],{encoding:'utf8'});
 if(r.status!==0){console.error('concat failed',r.stderr);process.exit(1);}
