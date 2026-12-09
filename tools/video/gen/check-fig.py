@@ -14,7 +14,7 @@
   ٢) `codes` مش لستة، أو فيها أقل من رقمين، أو فيها تكرار أو قيمة مش نصية
   ٣) `code` مش موجود في `numbers[].code` بتاع نفس الحلقة
   ٤) رقم مشار إليه من غير `src` أو من غير `page`
-  ٥) الرقم نفسه مش مذكور في نص المشهد ولا في نص الحلقة
+  ٥) ولا رقم واحد من `codes` مذكور في نص المشهد نفسه (التثبيت)
   ٦) أي مفتاح زيادة جوه `fig`
 
 الاستخدام:
@@ -139,8 +139,11 @@ def main():
                         errors.append('%s — code «%s» من غير src' % (where, c))
                     if entry.get('page') in (None, ''):
                         errors.append('%s — code «%s» من غير page' % (where, c))
-                if not any(mentioned(e.get('v'), scene_text + episode_text) for e in by_code[c]):
-                    errors.append('%s — code «%s» مش مذكور في نص المشهد ولا في نص الحلقة' % (where, c))
+            anchored = [c for c in codes if c in by_code and
+                        any(mentioned(e.get('v'), scene_text) for e in by_code[c])]
+            if codes and not anchored:
+                errors.append('%s — ولا code من (%s) مذكور في نص المشهد نفسه — مفيش تثبيت'
+                              % (where, ' · '.join(codes)))
 
     print('check-fig: %d حلقة · %d مشهد فيه fig · الأنواع: %s'
           % (len(eps), scenes_with_fig,
