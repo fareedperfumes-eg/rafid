@@ -16,8 +16,11 @@ for (const [s, exp] of cases) {
 }
 // جملة حقيقية من co-s1/e15: تلات أرقام مركبة في جملة واحدة
 const sent = wordsToNumbers('وبحلول 2100 الأرقام أكبر: مية تلاتة وستين، وتلات مية وخمسة وعشرين، وخمس مية اتنين وتلاتين.');
-if (JSON.stringify(sent) !== JSON.stringify([2100, 163, 325, 532])) { bad++; console.log('FAIL  sentence -> ' + JSON.stringify(sent)); }
-else console.log('PASS  sentence -> [2100,163,325,532]');
+if (JSON.stringify(sent) !== JSON.stringify([163, 325, 532])) { bad++; console.log('FAIL  sentence -> ' + JSON.stringify(sent)); }
+else console.log('PASS  sentence (words) -> [163,325,532]');
+const sentVo = [...voNumbers('وبحلول 2100 الأرقام أكبر: مية تلاتة وستين، وتلات مية وخمسة وعشرين، وخمس مية اتنين وتلاتين.').spoken];
+if (JSON.stringify(sentVo) !== JSON.stringify([2100, 163, 325, 532])) { bad++; console.log('FAIL  sentence (vo) -> ' + JSON.stringify(sentVo)); }
+else console.log('PASS  sentence (vo) -> [2100,163,325,532]');
 // قايمة أرقام مستقلة مش رقم واحد
 if (JSON.stringify(wordsToNumbers('خمسين وأربعين')) !== JSON.stringify([50, 40])) { bad++; console.log('FAIL  list'); }
 else console.log('PASS  list -> [50,40]');
