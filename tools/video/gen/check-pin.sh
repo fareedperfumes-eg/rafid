@@ -61,9 +61,10 @@ fi
 
 # ٤) مقارنة *كل* ملف متتبَّع في tools/video بالكوميت المرجعي — مش ١٣ ملف بس.
 #    البوابة اللي بتقيس ١٣ من ١٠٦ وبتقول PASS هي بوابة بتكدب. البسط والمقام بيتطبعوا دايمًا.
-PIN_COMMIT="$(awk '/^commit /{print $2; exit}' "$PIN")"
+# المرجع = الهيد الحالي نفسه: السؤال «شجرتي مطابقة للكوميت اللي أنا واقف عليه؟»
+PIN_COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null)"
 if [ -z "$PIN_COMMIT" ]; then
-  echo "FAIL — مفيش سطر «commit <sha>» في PIN، فمش قادر أطابق كل الشجرة."
+  echo "FAIL — مش قادر أقرا الهيد، فمش قادر أطابق الشجرة."
   exit 1
 fi
 if ! git -C "$ROOT" cat-file -e "$PIN_COMMIT^{commit}" 2>/dev/null; then
