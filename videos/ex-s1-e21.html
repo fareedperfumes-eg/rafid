@@ -1,0 +1,323 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e21',
+ title:'التكلفة وإدارة الموارد: تقدير بيعرف حدود نفسه',en:'COST AND RESOURCES: AN ESTIMATE THAT KNOWS ITS OWN ERROR BAND',
+ src:'AACE International Recommended Practice · FHWA Cost Estimating Guide',src2:'نموذج صوت — الحلقة 21',
+ next:{label:'الحلقة الجاية',title:'إدارة الوقت والتأخير'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'أول سؤال في التقدير: وكم ممكن يغلط؟', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,570,620,210,CARD,SOFT,1);
+lbl('كام؟',300,660,WH,24);
+dash(560,660,760,660,SOFT,3,1);
+lbl('وكم ممكن يغلط؟',660,660,GOLD,19);
+lbl('السؤال التاني هو المهم',480,545,TQ,18);
+lbl('سلم الطرق ونطاق دقة كل واحدة',480,700,WH,17);
+   }
+   row(1790,330,'أول سؤال مش كام',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'هو وكم ممكن يغلط',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'الحلقة عن سلم طرق التقدير',WH,seg(p,0.23,0.45),18);
+   row(1790,590,'ونطاق الدقة اللي كل طريقة بتعترف بيه',TQ,seg(p,0.28,0.50),15);
+ }},
+ {caption:'الطرق مرتبة حسب المعلومات المتاحة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,600,600,40,CARD,SOFT,1);
+rectFill(240,660,560,40,CARD,SOFT,1);
+rectFill(280,720,520,40,CARD,SOFT,1);
+rectFill(320,780,480,40,CARD,GOLD,1);
+lbl('مقارنة المشروعات',500,625,WH,17);
+lbl('تقدير المساحة',520,685,WH,17);
+lbl('التقدير البارامتري',540,745,WH,17);
+lbl('حصر الكميات',560,805,WH,17);
+lbl('معلومات أكتر ← دقة أضيق',300,540,GOLD,16);
+   }
+   row(1790,330,'المصدر بيرتب الطرق حسب المعلومات',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'أولها مقارنة المشروعات',WH,seg(p,0.17,0.39),20);
+   row(1790,500,'بتستخدم في أول التخطيط',WH,seg(p,0.23,0.45),20);
+   row(1790,590,'لما مايكونش معروف غير معاملات عامة',TQ,seg(p,0.28,0.50),16);
+ }},
+ {caption:'مقارنة المشروعات: مدى واسع بقصد', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(220,660,820,660,SOFT,4,1);
+rectFill(300,650,340,20,CARD,GOLD,1);
+lbl('⁦-25%⁩',300,700,GOLD,19);
+lbl('⁦+40%⁩',640,700,GOLD,19);
+lbl('65 نقطة بين الطرفين',480,760,WH,17);
+lbl('طريقة تمهيدية',480,540,TQ,18);
+lbl('محدش يبني قرار شراء على الرقم لوحده',480,810,WH,15);
+   }
+   row(1790,330,'ودقتها من سالب 25% لزائد 40%',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'المدى واسع بقصد',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'الفرق بين الطرفين 65 نقطة',WH,seg(p,0.23,0.45),17);
+   row(1790,590,'مش قرار شراء لوحده',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'تقدير المساحة: مساحة في سعر وحدة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,580,280,120,CARD,SOFT,1);
+lbl('مساحة',340,640,WH,19);
+arw(500,640,580,640,GOLD,5,13);
+rectFill(600,580,240,120,CARD,SOFT,1);
+lbl('سعر وحدة تاريخي',720,640,WH,15);
+lbl('تعديل منطقة · تصعيد · حجم',480,740,TQ,16);
+lbl('⁦-15%⁩ إلى ⁦+25%⁩',480,800,GOLD,20);
+   }
+   row(1790,330,'وتاني طريقة: تقدير المساحة',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'مساحة في سعر وحدة تاريخي',WH,seg(p,0.17,0.39),17);
+   row(1790,500,'بعد تعديلات المنطقة والتصعيد والحجم',WH,seg(p,0.23,0.45),15);
+   row(1790,590,'والدقة من سالب 15% لزائد 25%',TQ,seg(p,0.28,0.50),18);
+ }},
+ {caption:'البارامتري: رسومات مكتملة من ⁦10%⁩ لـ⁦35%⁩', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,570,600,60,CARD,SOFT,1);
+lbl('رسومات مكتملة',500,600,WH,17);
+rectFill(200,660,240,60,CARD,TQ,1);
+lbl('⁦10%⁩',320,690,TQ,19);
+rectFill(460,660,340,60,CARD,GOLD,1);
+lbl('⁦35%⁩',630,690,GOLD,19);
+lbl('البند بيتجمع من كذا تخصص',480,770,WH,17);
+lbl('حفر · شدات · حديد · خرسانة',480,815,TQ,16);
+   }
+   row(1790,330,'وتالت طريقة: التقدير البارامتري',WH,seg(p,0.11,0.34),17);
+   row(1790,410,'بيتعمل لما الرسومات تبقى 10% إلى 35%',WH,seg(p,0.17,0.39),15);
+   row(1790,500,'البند بيتجمع من كذا تخصص',WH,seg(p,0.23,0.45),17);
+   row(1790,590,'في وحدة واحدة',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'البارامتري: من ⁦-10%⁩ لـ⁦+15%⁩', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(220,660,820,660,SOFT,4,1);
+rectFill(340,650,320,20,CARD,GOLD,1);
+lbl('⁦-10%⁩',340,700,GOLD,19);
+lbl('⁦+15%⁩',660,700,GOLD,19);
+lbl('قيم مهندسة في قواعد بيانات',480,760,WH,16);
+lbl('مش متوسطات عامة',480,805,TQ,17);
+   }
+   row(1790,330,'ودقته من سالب 10% لزائد 15%',WH,seg(p,0.11,0.34),20);
+   row(1790,410,'اللي بيخليه معقول',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'قيم مهندسة متطورة في قواعد بيانات',WH,seg(p,0.23,0.45),15);
+   row(1790,590,'مش متوسطات عامة',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'حصر الكميات: أضيق مدى في السلسلة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,570,180,70,CARD,SOFT,1);
+rectFill(400,570,180,70,CARD,SOFT,1);
+rectFill(600,570,180,70,CARD,GOLD,1);
+lbl('كمية',290,605,WH,17);
+lbl('سعر وحدة',490,605,WH,17);
+lbl('تكلفة',690,605,GOLD,17);
+line2(220,700,800,700,SOFT,4,1);
+rectFill(380,690,260,20,CARD,GOLD,1);
+lbl('⁦-7.5%⁩',380,740,GOLD,19);
+lbl('⁦+10%⁩',640,740,GOLD,19);
+lbl('العمل لأصغر وحدات',480,800,TQ,17);
+   }
+   row(1790,330,'ورابع طريقة: حصر الكميات',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'العمل لأصغر وحدات وسعر لكل وحدة',WH,seg(p,0.17,0.39),15);
+   row(1790,500,'الكمية في السعر والمجموع تكلفة',WH,seg(p,0.23,0.45),16);
+   row(1790,590,'الدقة من سالب 7.5% لزائد 10%',TQ,seg(p,0.28,0.50),18);
+ }},
+ {caption:'حتى الأدق مش حصانة من السوق', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,580,620,200,CARD,SOFT,1);
+rectFill(240,620,180,40,CARD,TQ,1);
+lbl('عرض',330,640,WH,17);
+rectFill(240,690,420,40,CARD,GOLD,1);
+lbl('طلب',450,710,GOLD,17);
+lbl('قوى السوق بتحرك الدقة',480,540,WH,18);
+lbl('الطريقة الأدق بتوضح مصدر الانحراف',480,800,TQ,15);
+   }
+   row(1790,330,'لكن حتى دي مش حصانة',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'الدقة بتتأثر بقوى العرض والطلب',WH,seg(p,0.17,0.39),17);
+   row(1790,500,'الأدق بتوضح مصدر الانحراف',WH,seg(p,0.23,0.45),18);
+   row(1790,590,'بدل ما تخبيه',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'اختيار الطريقة قرار عن المعلومات مش الكفاءة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,580,280,160,CARD,SOFT,1);
+rectFill(540,580,280,160,CARD,GOLD,1);
+lbl('⁦10%⁩',340,660,WH,22);
+lbl('⁦90%⁩',680,660,GOLD,22);
+lbl('حصر كميات على رسومات ⁦10%⁩',480,540,WH,16);
+lbl('شغل كتير بدقة مش موجودة',480,780,TQ,17);
+lbl('مقارنة على ⁦90%⁩ بتضيع معلومات',480,810,WH,15);
+   }
+   row(1790,330,'اختيار الطريقة عن مستوى المعلومات',WH,seg(p,0.11,0.34),16);
+   row(1790,410,'مش عن الكفاءة',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'حصر كميات على رسومات 10%',WH,seg(p,0.23,0.45),17);
+   row(1790,590,'ومقارنة مشروعات على رسومات 90%',TQ,seg(p,0.28,0.50),16);
+ }},
+ {caption:'⁦80%⁩ من التكلفة في ⁦20%⁩ من البنود', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,570,240,200,CARD,GOLD,1);
+lbl('⁦80%⁩',320,690,GOLD,26);
+lbl('من التكلفة',320,610,WH,16);
+rectFill(520,570,240,200,CARD,SOFT,1);
+lbl('⁦20%⁩',640,690,TQ,26);
+lbl('من البنود',640,610,WH,16);
+lbl('المراجعة المتساوية بتوزع الجهد',480,800,WH,15);
+   }
+   row(1790,330,'في المراجعة: 80% من التكلفة',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'في 20% من البنود',WH,seg(p,0.17,0.39),20);
+   row(1790,500,'مراجعة الجزء ده بتمسك أغلب الفلوس',WH,seg(p,0.23,0.45),15);
+   row(1790,590,'والتساوي على الكل بيضيع الجهد',TQ,seg(p,0.28,0.50),17);
+ }},
+ {caption:'الاحتياطي مش تصعيد', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,580,260,180,CARD,SOFT,1);
+rectFill(520,580,260,180,CARD,GOLD,1);
+lbl('تصعيد',330,620,WH,19);
+lbl('سعر متوقع وقت الشراء',330,690,WH,14);
+lbl('احتياطي',650,620,GOLD,19);
+lbl('بند منفصل',650,690,WH,15);
+dash(470,670,510,670,TQ,3,1);
+lbl('لو مدفون محدش يعرف بيمثل كام',480,800,TQ,16);
+   }
+   row(1790,330,'والاحتياطي مش تصعيد',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'التصعيد بيعدّل سعر حالي لمتوقع',WH,seg(p,0.17,0.39),16);
+   row(1790,500,'وبيتسجل منفصل',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'لو مدفون محدش يعرف الفرق راح فين',TQ,seg(p,0.28,0.50),16);
+ }},
+ {caption:'اللي تاخده: نطاق كل طريقة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,560,220,90,CARD,SOFT,1);
+rectFill(430,560,220,90,CARD,SOFT,1);
+rectFill(680,560,220,90,CARD,GOLD,1);
+rectFill(180,670,220,90,CARD,SOFT,1);
+rectFill(430,670,220,90,CARD,SOFT,1);
+rectFill(680,670,220,90,CARD,SOFT,1);
+lbl('مقارنة سالب 25% لزائد 40%',290,605,WH,12);
+lbl('مساحة سالب 15% لزائد 25%',540,605,WH,12);
+lbl('بارامتري سالب 10% لزائد 15%',790,605,GOLD,12);
+lbl('حصر سالب 7.5% لزائد 10%',290,715,WH,12);
+lbl('80% من التكلفة',540,715,WH,15);
+lbl('20% من البنود',790,715,TQ,15);
+lbl('تصعيد منفصل عن الاحتياطي',480,520,TQ,16);
+lbl('الطريقة على قد المعلومات',480,810,GOLD,18);
+   }
+   row(1790,330,'الطريقة على قد المعلومات',WH,seg(p,0.11,0.34),20);
+   row(1790,410,'مقارنة سالب 25% لزائد 40% والمساحة سالب 15% لزائد 25%',WH,seg(p,0.17,0.39),12);
+   row(1790,500,'والبارامتري سالب 10% لزائد 15% والحصر سالب 7.5% لزائد 10%',WH,seg(p,0.23,0.45),12);
+   row(1790,590,'و80% من التكلفة في 20% من البنود',TQ,seg(p,0.28,0.50),15);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

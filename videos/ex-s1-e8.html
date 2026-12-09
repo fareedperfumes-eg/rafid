@@ -1,0 +1,308 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e8',
+ title:'تنفيذ المنشآت المائية: الحفر والردم والتحكم في الرشح',en:'WATER STRUCTURES: EXCAVATION, FILL AND SEEPAGE CONTROL',
+ src:'UFGS 31 00 00 Earthwork (USACE 2023) · USBR Design of Small Dams',src2:'نموذج صوت — الحلقة 8',
+ next:{label:'الحلقة الجاية',title:'الخرسانة في المنشآت المائية'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'عمر المنشأ المائي بيتحدد بالحفر والردم والرشح، مش بالخرسانة بس', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(160,560,720,200,CARD,SOFT,1);
+line2(160,620,880,620,SOFT,2,1);
+line2(160,680,880,680,SOFT,2,1);
+lbl('سد ترابي',300,520,GOLD,24);
+lbl('طبقات ردم ودمك',420,655,WH,20);
+lbl('خندق قطع تحت الأساس',420,810,TQ,20);
+   }
+   row(1790,330,'الحفر بيتقاس بالأبعاد والمناسيب',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'الردم بنسبة الدمك وسماكة الطبقة',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'والرشح بكفاءة القطع',TQ,seg(p,0.23,0.45),28);
+   row(1790,590,'تلات مقاييس، مش مقياس واحد',SOFT,seg(p,0.28,0.50),24);
+ }},
+ {caption:'قاع الخندق بيتنضف من الحجر الكبير قبل الفرشة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,560,640,230,CARD,SOFT,1);
+rectFill(280,610,260,80,CARD,GOLD,1);
+rectFill(760,700,70,60,CARD,TQ,1);
+lbl('ماسورة',410,600,GOLD,20);
+lbl('حجر أكبر من 75 mm',650,805,TQ,20);
+lbl('قاع الخندق',300,820,SOFT,18);
+   }
+   row(1790,330,'الحفر للمناسيب والأبعاد المرسومة',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'والحفر الزيادة بيتعالج',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'حجر أكبر من 75 mm بيتشال',TQ,seg(p,0.23,0.45),26);
+   row(1790,580,'عشان الماسورة ما ترتكزش على نقطة',SOFT,seg(p,0.28,0.50),22);
+ }},
+ {caption:'فرشة الماسورة: مقاس الركام بيتحدد بقطر الماسورة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,660,640,90,CARD,SOFT,1);
+rectFill(260,600,520,70,CARD,GOLD,1);
+lbl('ماسورة',520,565,GOLD,22);
+lbl('ركام أقصى 25 mm',380,790,TQ,20);
+lbl('لكل 300 mm من القطر',720,790,WH,20);
+   }
+   row(1790,330,'الركام أقصاه 25 mm',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'لكل 300 mm من قطر الماسورة',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'والردم الأولي بيتدمك',TQ,seg(p,0.23,0.45),26);
+   row(1790,580,'ده اللي بيمنع الترسيب الموضعي',SOFT,seg(p,0.28,0.50),22);
+ }},
+ {caption:'تحت الأساسات: خلخلة السطح ودمك 95 percent وانحراف 15 mm', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,640,900,640,GOLD,6,1);
+line2(180,690,900,690,SOFT,4,1);
+arw(540,690,540,652,TQ,3,12);
+lbl('مسطرة 4 m',780,600,GOLD,20);
+lbl('15 mm',620,745,TQ,20);
+lbl('سطح الفرشة',330,745,WH,20);
+   }
+   row(1790,330,'السطح بيتخلخل 100 mm',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'ولو جزء ردم وجزء طبيعي 200 mm',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'والدمك 95 percent',TQ,seg(p,0.23,0.45),28);
+   row(1790,580,'والانحراف 15 mm تحت مسطرة 4 m',SOFT,seg(p,0.28,0.50),24);
+ }},
+ {caption:'الردم طبقات: الطبقة المفكوكة 150 mm والدمك قبل اللي بعدها', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,620,700,60,CARD,TQ,1);
+rectFill(180,690,700,60,CARD,SOFT,1);
+rectFill(180,760,700,60,CARD,SOFT,1);
+lbl('طبقة مفكوكة 150 mm',430,655,WH,20);
+lbl('دمك ثم فحص',430,725,TQ,20);
+lbl('قبل الطبقة اللي بعدها',430,795,GOLD,20);
+   }
+   row(1790,330,'سماكة الطبقة المفكوكة 150 mm',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'وكل طبقة بتتدمك وتتفحص',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'فرشة السكة 90 percent',TQ,seg(p,0.23,0.45),26);
+   row(1790,580,'والطبقة العليا 300 mm بـ 95 percent',SOFT,seg(p,0.28,0.50),22);
+ }},
+ {caption:'قماش الفلتر: تراكب 1 m وسطح نضيف من الحجر', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,600,420,70,CARD,TQ,1);
+rectFill(480,600,420,70,CARD,SOFT,1);
+lbl('تراكب 1 m',600,555,GOLD,22);
+lbl('قماش فلتر',300,730,WH,22);
+lbl('حجر أكبر من 50 mm بيتشال',560,800,TQ,18);
+   }
+   row(1790,330,'السطح بيتنضف من الحجر',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'حجر أكبر من 50 mm بيتشال',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'التراكب 1 m على الأقل',TQ,seg(p,0.23,0.45),28);
+   row(1790,580,'في كل الاتجاهات وعند الوصلات',SOFT,seg(p,0.28,0.50),22);
+ }},
+ {caption:'اختبار الضغط مش على ماسورة مدفونة بالكامل', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,560,640,120,CARD,SOFT,1);
+rectFill(260,700,520,80,CARD,GOLD,1);
+lbl('ردم 600 mm فوق الماسورة',420,625,WH,20);
+lbl('الوصلة مكشوفة',880,740,TQ,18);
+line2(790,700,790,780,GOLD,4,1);
+   }
+   row(1790,330,'الردم يوصل 600 mm فوق الماسورة',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'والوصلات بتفضل مكشوفة',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'وقت الاختبار',TQ,seg(p,0.23,0.45),26);
+   row(1790,580,'وبعد النجاح الردم بيكمل',SOFT,seg(p,0.28,0.50),24);
+ }},
+ {caption:'خندق القطع: عرض القاع 20 feet وبيتوسع بفرق المنسوب', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(160,520,900,520,WH,4,1);
+rectFill(160,520,740,110,CARD,SOFT,1);
+rectFill(520,630,90,200,CARD,TQ,1);
+lbl('سد ترابي',240,580,WH,22);
+lbl('خندق القطع',565,665,WH,18);
+lbl('20 feet',720,700,TQ,24);
+lbl('أقل عرض للقاع',780,745,SOFT,18);
+   }
+   row(1790,330,'التحكم في الرشح يبدأ من خندق القطع',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'أقل عرض لقاعه 20 feet',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'والقاع بيتوسع بفرق المنسوب',TQ,seg(p,0.23,0.45),26);
+   row(1790,580,'والعمق مرتبط بفرق المنسوب',SOFT,seg(p,0.28,0.50),22);
+ }},
+ {caption:'الكفاءة مش خطية: نص الامتداد بيدي ربع النتيجة', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(200,760,880,760,SOFT,4,1);
+line2(200,760,200,470,SOFT,4,1);
+line2(200,760,420,715,TQ,4,1);
+line2(420,715,700,480,TQ,4,1);
+rectFill(410,705,20,20,CARD,TQ,1);
+rectFill(690,470,20,20,CARD,GOLD,1);
+lbl('0.25',372,752,TQ,22);
+lbl('0.5',420,810,SOFT,18);
+lbl('امتداد القطع',620,810,SOFT,18);
+lbl('الرشح',120,600,SOFT,18);
+   }
+   row(1790,330,'امتداد نص المسافة بيقلل الرشح 25 percent',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'وعشان الرشح يقل للنصف',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'الاختراق لازم يوصل 80 percent',TQ,seg(p,0.23,0.45),24);
+   row(1790,580,'نص الشغل بيدي ربع النتيجة',SOFT,seg(p,0.28,0.50),22);
+ }},
+ {caption:'بدائل الخندق: ستارة شدات وخلط في الموقع وستارة طينية', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(150,600,230,140,CARD,TQ,1);
+rectFill(420,600,230,140,CARD,SOFT,1);
+rectFill(690,600,230,140,CARD,GOLD,1);
+lbl('ستارة شدات',265,560,TQ,18);
+lbl('خلط في الموقع',535,560,WH,18);
+lbl('ستارة طينية',805,560,GOLD,18);
+lbl('80 إلى 90 percent',265,690,TQ,18);
+lbl('58 feet',535,690,WH,20);
+lbl('من 3 إلى 10 feet',805,690,GOLD,17);
+   }
+   row(1790,330,'الشدات المعدنية كفاءتها 80 إلى 90 percent',WH,seg(p,0.11,0.34),22);
+   row(1790,420,'والخلط في الموقع وصل 58 feet',WH,seg(p,0.17,0.39),24);
+   row(1790,510,'والستارة الطينية عرضها من 3 إلى 10 feet',WH,seg(p,0.23,0.45),22);
+   row(1790,600,'كلها نفس منطق القطع',TQ,seg(p,0.28,0.50),26);
+ }},
+ {caption:'اللي الحلقة ما بتحلوش: شبكة الرشح وعوامل الأمان ورطوبة الردم', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(200,560,880,560,SOFT,3,1);
+line2(200,760,880,760,SOFT,3,1);
+line2(300,560,240,760,TQ,3,1);
+line2(460,560,420,760,TQ,3,1);
+line2(620,560,600,760,TQ,3,1);
+lbl('شبكة الرشح',300,520,WH,22);
+lbl('؟',850,670,GOLD,60);
+lbl('عوامل الأمان مش في الحلقة',540,805,SOFT,18);
+   }
+   row(1790,330,'تصميم شبكة الرشح مش في الحلقة',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'وحساب عوامل الأمان ضد الأنبوبية',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'وحدود رطوبة الردم',TQ,seg(p,0.23,0.45),26);
+   row(1790,580,'الوثيقة بتحيل للفحص المعملي',SOFT,seg(p,0.28,0.50),22);
+ }},
+ {caption:'تلات مقاييس، وكل واحد له رقم منشور', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(150,560,230,150,CARD,TQ,1);
+rectFill(420,560,230,150,CARD,SOFT,1);
+rectFill(690,560,230,150,CARD,GOLD,1);
+lbl('حفر',265,625,TQ,28);
+lbl('ردم',535,625,WH,28);
+lbl('رشح',805,625,GOLD,28);
+lbl('أبعاد ومناسيب',265,745,SOFT,17);
+lbl('دمك وسماكة طبقة',535,745,SOFT,17);
+lbl('كفاءة القطع',805,745,SOFT,17);
+   }
+   row(1790,330,'الحفر بيتقاس بالأبعاد',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'والردم بنسبة الدمك وسماكة الطبقة',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'والرشح بكفاءة القطع',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'وكل مقياس له رقم في المواصفة',TQ,seg(p,0.28,0.50),24);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

@@ -1,0 +1,269 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e1',
+ title:'دورة حياة المشروع: من الورق للموقع، ومين مسؤول في كل مرحلة',en:'PROJECT LIFE CYCLE: WHO OWNS EACH STAGE',
+ src:'FHWA Construction Program Management and Inspection Guide (2004) — الفصل 1 و3',src2:'نموذج صوت — الحلقة 1',
+ next:{label:'الحلقة الجاية',title:'قراءة وفهم مستندات المشروع'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'الرحلة تلات محطات: ورق، ترسية، موقع', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(170,690,980,690,SOFT,4);
+rectFill(215,600,80,80,CARD,TQ,1);
+lbl('ورق',255,565,TQ,22);
+rectFill(545,600,80,80,CARD,GOLD,1);
+lbl('ترسية',585,565,GOLD,22);
+rectFill(875,600,80,80,CARD,WH,1);
+lbl('موقع',915,565,WH,22);
+arw(300,700,540,700,SOFT,3,12);
+arw(630,700,870,700,SOFT,3,12);
+   }
+   row(1790,330,'تلات محطات في رحلة المشروع',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'ورق ← ترسية ← موقع',WH,seg(p,0.17,0.39),28);
+   row(1790,500,'القرارات الكبيرة بتتاخد قبل الحفر',SOFT,seg(p,0.23,0.45),26);
+ }},
+ {caption:'ثلاث مراحل، والمرجع بيسمي اللي بعد الترسية «إنشاء»', draw(p){
+   box(190,330,360,120,'Pre-award',TQ,seg(p,0.06,0.28),26);
+   box(610,330,360,120,'Award',GOLD,seg(p,0.11,0.34),26);
+   box(190,470,360,120,'Construction',TQ,seg(p,0.17,0.39),26);
+   row(1790,340,'1. ما قبل الترسية',WH,seg(p,0.23,0.45),28);
+   row(1790,420,'2. الترسية',WH,seg(p,0.28,0.50),28);
+   row(1790,500,'3. الإنشاء بعد الترسية',WH,seg(p,0.34,0.56),28);
+   row(1790,580,'«تنفيذ» جزء من الرحلة مش كلها',TQ,seg(p,0.39,0.61),26);
+ }},
+ {caption:'الخطط والمواصفات والتقديرات بتوصل للموقع في حزمة واحدة', draw(p){
+   box(190,330,360,110,'خطط',TQ,seg(p,0.06,0.28),28);
+   box(610,330,360,110,'مواصفات',TQ,seg(p,0.11,0.34),28);
+   box(190,470,360,110,'تقديرات',GOLD,seg(p,0.17,0.39),28);
+   row(1790,340,'الحزمة بتتكوّن قبل الترسية',WH,seg(p,0.23,0.45),28);
+   row(1790,420,'خطط ومواصفات وتقديرات',WH,seg(p,0.28,0.50),28);
+   row(1790,500,'ومعاها إجراءات التخفيف',WH,seg(p,0.34,0.56),28);
+   row(1790,580,'والحزمة بتحكم كل حاجة بعدين',TQ,seg(p,0.39,0.61),26);
+ }},
+ {caption:'معرفة مرحلة ما قبل الترسية مش ترف، هي اللي بتفسّر البند', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(230,540,240,200,CARD,GOLD,1);
+lbl('مستند التصميم',350,780,GOLD,20);
+arw(510,640,690,640,TQ,4,16);
+rectFill(730,560,160,180,CARD,TQ,1);
+lbl('الموقع',810,780,TQ,20);
+   }
+   row(1790,330,'معرفة ما قبل الترسية ضرورية',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'مش ترف ثقافي',SOFT,seg(p,0.17,0.39),26);
+   row(1790,500,'بتعرف ليه البند مكتوب كده',WH,seg(p,0.23,0.45),28);
+   row(1790,580,'وإمتى تسأل قبل ما تنفذ',TQ,seg(p,0.28,0.50),28);
+ }},
+ {caption:'إدارة العقد: الحزمة موجودة والمنتج مطلوب واللي بينهم إدارة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,540,240,180,CARD,TQ,1);
+lbl('الحزمة',320,770,TQ,20);
+arw(470,630,700,630,GOLD,5,18);
+lbl('إدارة العقد',585,590,GOLD,22);
+rectFill(720,540,240,180,CARD,WH,1);
+lbl('منتج نهائي',840,770,WH,18);
+   }
+   row(1790,330,'إدارة العقد: من حزمة لمنتج',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'الحزمة موجودة',WH,seg(p,0.17,0.39),28);
+   row(1790,500,'والمنتج مطلوب',WH,seg(p,0.23,0.45),28);
+   row(1790,580,'واللي بينهم هو الإدارة',TQ,seg(p,0.28,0.50),30);
+ }},
+ {caption:'أمر التغيير بيقيس فرق عن الحزمة، مش مجهود زيادة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,540,220,180,CARD,SOFT,1);
+lbl('اللي في الحزمة',310,770,SOFT,18);
+arw(450,630,690,630,TQ,4,16);
+lbl('الفرق',570,590,TQ,22);
+rectFill(720,540,220,180,CARD,GOLD,1);
+lbl('اللي اتطلب',830,770,GOLD,18);
+   }
+   row(1790,330,'أمر التغيير بيقيس فرق',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'مش مجهود زيادة',SOFT,seg(p,0.17,0.39),26);
+   row(1790,500,'من غير الحزمة مفيش مرجع',WH,seg(p,0.23,0.45),28);
+   row(1790,580,'والخلاف يبقى رأي مقابل رأي',TQ,seg(p,0.28,0.50),26);
+ }},
+ {caption:'توكيد الجودة نظام بخمسة مكوّنات، مش زيارات', draw(p){
+   box(190,330,360,100,'ضبط الجودة',TQ,seg(p,0.06,0.28),26);
+   box(610,330,360,100,'القبول',TQ,seg(p,0.11,0.34),26);
+   box(190,450,360,100,'توكيد مستقل',GOLD,seg(p,0.17,0.39),26);
+   box(610,450,360,100,'معامل مؤهلة',GOLD,seg(p,0.23,0.45),26);
+   box(190,570,360,100,'أفراد مؤهلين',TQ,seg(p,0.28,0.50),26);
+   row(1790,340,'خمسة مكوّنات في نظام واحد',WH,seg(p,0.34,0.56),30);
+   row(1790,420,'وتسوية الخلافات جزء منه',WH,seg(p,0.39,0.61),28);
+   row(1790,500,'ده نظام مش زيارات',TQ,seg(p,0.45,0.67),30);
+ }},
+ {caption:'ضبط الجودة شغل المنفذ، وتوكيد الجودة نظرة مستقلة عليه', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(240,560,170,200,CARD,TQ,1);
+lbl('المنفذ بيقيس',325,790,TQ,18);
+arw(430,660,640,660,SOFT,4,14);
+rectFill(660,560,170,200,CARD,GOLD,1);
+lbl('مراجع مستقل',745,790,GOLD,18);
+   }
+   row(1790,330,'ضبط الجودة على شغل المنفذ',WH,seg(p,0.11,0.34),28);
+   row(1790,430,'توكيد الجودة نظرة مستقلة',WH,seg(p,0.17,0.39),28);
+   row(1790,530,'لو الاتنين نفس الشخص',SOFT,seg(p,0.23,0.45),26);
+   row(1790,600,'النظام بيفحص نفسه',TQ,seg(p,0.28,0.50),30);
+ }},
+ {caption:'عناصر البرنامج خمسة، وكل عنصر ليه مخرج مكتوب', draw(p){
+   box(190,330,360,100,'كثافة التغطية',TQ,seg(p,0.06,0.28),24);
+   box(610,330,360,100,'تفتيش ومراجعات',TQ,seg(p,0.11,0.34),24);
+   box(190,450,360,100,'تقارير وتوزيعها',GOLD,seg(p,0.17,0.39),24);
+   box(610,450,360,100,'متابعة النتائج',GOLD,seg(p,0.23,0.45),24);
+   box(190,570,360,100,'تقارير خاصة',TQ,seg(p,0.28,0.50),24);
+   row(1790,340,'عناصر البرنامج خمسة',WH,seg(p,0.34,0.56),30);
+   row(1790,420,'وكل عنصر ليه مخرج مكتوب',WH,seg(p,0.39,0.61),28);
+   row(1790,500,'مش نشاط شفهي',TQ,seg(p,0.45,0.67),28);
+ }},
+ {caption:'كثافة التفتيش مش رقم ثابت، أربع عوامل بتحركها', draw(p){
+   box(190,330,360,110,'كفاءة الجهة',TQ,seg(p,0.06,0.28),26);
+   box(610,330,360,110,'فريق المشروع',TQ,seg(p,0.11,0.34),26);
+   box(190,470,360,110,'مناطق فيها مشاكل',GOLD,seg(p,0.17,0.39),24);
+   box(610,470,360,110,'ظروف المشروع',GOLD,seg(p,0.23,0.45),26);
+   row(1790,340,'كثافة التفتيش مش رقم ثابت',WH,seg(p,0.28,0.50),30);
+   row(1790,420,'بتتوقف على أربع عوامل',WH,seg(p,0.34,0.56),28);
+   row(1790,500,'ومنها إجراءات الجهة الداخلية',SOFT,seg(p,0.39,0.61),26);
+ }},
+ {caption:'التوثيق بينقل معرفة بين المشاريع، مش بس بيسجل', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(220,560,220,180,CARD,TQ,1);
+lbl('تقرير',330,770,TQ,20);
+arw(470,650,700,650,GOLD,5,18);
+rectFill(720,560,220,180,CARD,WH,1);
+lbl('مشروع تاني',830,770,WH,18);
+   }
+   row(1790,330,'التوثيق مش إثبات بس',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'بيعرف التقدم والجودة',WH,seg(p,0.17,0.39),28);
+   row(1790,490,'وبيوثق حل المخاوف',WH,seg(p,0.23,0.45),28);
+   row(1790,570,'وبينقل معرفة',TQ,seg(p,0.28,0.50),30);
+ }},
+ {caption:'اللي تاخده معاك من الحلقة', draw(p){
+   box(190,330,360,110,'المراحل 3',TQ,seg(p,0.06,0.28),26);
+   box(610,330,360,110,'العناصر 5',GOLD,seg(p,0.11,0.34),26);
+   row(1790,320,'تلات مراحل والإنشاء بعد الترسية',WH,seg(p,0.17,0.39),28);
+   row(1790,400,'إدارة العقد: حزمة ← منتج',WH,seg(p,0.23,0.45),28);
+   row(1790,480,'توكيد الجودة نظام مش تفتيش',WH,seg(p,0.28,0.50),28);
+   row(1790,560,'العناصر خمسة بمخرجات مكتوبة',WH,seg(p,0.34,0.56),28);
+   row(1790,640,'والتوثيق بينقل المعرفة',TQ,seg(p,0.39,0.61),28);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

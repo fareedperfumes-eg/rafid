@@ -1,0 +1,423 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e4',
+ title:'الحفر والإحلال والردم والدمك: التربة اللي بتشيل المنشأة',en:'EXCAVATION, REPLACEMENT, BACKFILL AND COMPACTION',
+ src:'USACE TM 5-818-4 / AFM 88-5 — الردم للمنشآت المدفونة (1983)',src2:'نموذج صوت — الحلقة 4',
+ next:{label:'الحلقة الجاية',title:'نزح المياه والتدعيم: تنزّل المية قبل ما تحفر'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'المنشآت المدفونة بتفشل من اللي وراها، مش من الخرسانة', draw(p){
+   {const a=seg(p,0.06,0.28);
+dash(140,545,930,545,SOFT,3,a);
+lbl('سطح الأرض',740,524,SOFT,18,a);
+rectFill(140,545,600,230,CARD,SOFT,a*0.75);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(300,650,230,100,CARD,GOLD,a);
+lbl('منشأة مدفونة',415,712,GOLD,18,a);
+rectFill(300,600,230,45,'rgba(79,195,192,0.10)',TQ,a);
+lbl('ردم',415,632,TQ,16,a);
+   }
+   {const a=seg(p,0.17,0.39);
+arw(180,700,290,700,TQ,5,14,a);
+lbl('اللي وراها',200,665,TQ,16,a);
+dash(760,600,760,760,GOLD,3,a);
+lbl('ضغط جانبي',840,680,GOLD,16,a);
+   }
+   box(190,300,350,90,'1 مصدر',TQ,seg(p,0.23,0.45),22);
+   box(540,300,350,90,'2 حفر',TQ,seg(p,0.28,0.50),22);
+   box(190,400,350,90,'3 طبقة',GOLD,seg(p,0.34,0.56),22);
+   box(540,400,350,90,'4 درجة',GOLD,seg(p,0.39,0.61),22);
+   row(1790,340,'المنشآت المدفونة بتفشل من اللي وراها',WH,seg(p,0.45,0.67),24);
+   row(1790,420,'مش من الخرسانة',SOFT,seg(p,0.50,0.72),24);
+   row(1790,510,'الترتيب: مصدر · حفر · طبقة · درجة',TQ,seg(p,0.55,0.78),26);
+ }},
+ {caption:'الردم مادة إنشائية بتتختار وبتتختبر زي الخرسانة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(160,340,230,90,CARD,TQ,a);
+lbl('كثافة جافة',275,395,TQ,18,a);
+rectFill(420,340,230,90,CARD,TQ,a);
+lbl('محتوى مائي',535,395,TQ,18,a);
+rectFill(680,340,230,90,CARD,SOFT,a);
+lbl('نفاذية',795,395,SOFT,18,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(160,450,230,90,CARD,GOLD,a);
+lbl('مقاومة',275,505,GOLD,18,a);
+rectFill(420,450,230,90,CARD,SOFT,a);
+lbl('CBR',535,505,SOFT,18,a);
+   }
+   {const a=seg(p,0.17,0.39);
+rectFill(330,610,180,150,CARD,GOLD,a);
+lbl('عينة',420,690,GOLD,18,a);
+arw(420,560,420,600,GOLD,5,14,a);
+lbl('اختبار',540,580,SOFT,16,a);
+line2(280,770,660,770,SOFT,3,a);
+   }
+   row(1790,330,'الردم مادة إنشائية',WH,seg(p,0.23,0.45),28);
+   row(1790,410,'بتتختار وبتتختبر زي الخرسانة',WH,seg(p,0.28,0.50),26);
+   row(1790,500,'مش بقايا حفر بتتكدس',SOFT,seg(p,0.34,0.56),24);
+   row(1790,580,'جدول 3-1: كثافة · محتوى مائي · مقاومة · نفاذية · CBR',TQ,seg(p,0.39,0.61),22);
+ }},
+ {caption:'مدى الكثافة الجافة لكل تصنيف، والمقاومة عند إجهادين', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(280,700,880,700,SOFT,3,a);
+line2(322,700,322,712,SOFT,3,a);
+lbl('75',322,738,SOFT,15,a);
+line2(577,700,577,712,SOFT,3,a);
+lbl('105',577,738,SOFT,15,a);
+line2(832,700,832,712,SOFT,3,a);
+lbl('135',832,738,SOFT,15,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(150,350,120,48,CARD,SOFT,a);
+lbl('GW',210,382,WH,18,a);
+rectFill(747,350,85,48,CARD,TQ,TQ,a);
+   }
+   {const a=seg(p,0.17,0.39);
+rectFill(150,440,120,48,CARD,SOFT,a);
+lbl('CL',210,472,WH,18,a);
+rectFill(492,440,213,48,CARD,TQ,TQ,a);
+   }
+   {const a=seg(p,0.23,0.45);
+rectFill(150,530,120,48,CARD,SOFT,a);
+lbl('CH',210,562,WH,18,a);
+rectFill(365,530,212,48,CARD,GOLD,GOLD,a);
+   }
+   {const a=seg(p,0.28,0.50);
+rectFill(150,620,120,48,CARD,SOFT,a);
+lbl('OH',210,652,WH,18,a);
+rectFill(322,620,213,48,CARD,GOLD,GOLD,a);
+   }
+   row(1790,320,'GW · 125–135 pcf',WH,seg(p,0.34,0.56),26);
+   row(1790,390,'CL · 95–120 pcf',WH,seg(p,0.39,0.61),26);
+   row(1790,460,'CH · 80–105 pcf',WH,seg(p,0.45,0.67),26);
+   row(1790,530,'OH · 75–100 pcf',WH,seg(p,0.50,0.72),26);
+   row(1790,600,'المقاومة عند 20 psi و50 psi',TQ,seg(p,0.55,0.78),26);
+ }},
+ {caption:'قبل اعتماد المصدر: التدرج واللدونة والمتانة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(300,350,340,90,CARD,GOLD,a);
+lbl('أقصى مقاس 1 بوصة',470,404,GOLD,20,a);
+   }
+   {const a=seg(p,0.11,0.34);
+line2(240,620,860,620,SOFT,3,a);
+lbl('0',240,655,SOFT,15,a);
+lbl('100',860,655,SOFT,15,a);
+   }
+   {const a=seg(p,0.17,0.39);
+line2(271,580,271,650,GOLD,6,a);
+lbl('5% يعدي No.200',360,545,GOLD,18,a);
+   }
+   {const a=seg(p,0.23,0.45);
+line2(829,580,829,650,TQ,6,a);
+lbl('95% يعدي No.4',740,545,TQ,18,a);
+line2(240,690,860,690,TQ,3,a);
+lbl('حبيبية نظيفة متدرجة',550,720,TQ,18,a);
+   }
+   row(1790,330,'أقصى مقاس 1 بوصة',WH,seg(p,0.28,0.50),26);
+   row(1790,410,'95% يعدي منخل No.4',WH,seg(p,0.34,0.56),26);
+   row(1790,490,'5% أو أقل يعدي No.200',WH,seg(p,0.39,0.61),26);
+   row(1790,570,'حبيبية نظيفة متدرجة',TQ,seg(p,0.45,0.67),26);
+ }},
+ {caption:'الجار-سليك 6 درجات بعد نقع 24 ساعة، والمتانة نسبة بالوزن', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(190,400,190,260,CARD,SOFT,a);
+rectFill(205,470,160,175,'rgba(79,195,192,0.14)',TQ,a);
+lbl('ماء الصنبور',285,700,SOFT,16,a);
+lbl('نقع 24 ساعة',285,370,WH,18,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(450,410,60,60,CARD,TQ,TQ,a);
+rectFill(520,410,60,60,CARD,TQ,TQ,a);
+rectFill(590,410,60,60,CARD,TQ,TQ,a);
+   }
+   {const a=seg(p,0.17,0.39);
+rectFill(660,410,60,60,CARD,SOFT,SOFT,a);
+rectFill(730,410,60,60,CARD,SOFT,SOFT,a);
+rectFill(800,410,60,60,CARD,SOFT,SOFT,a);
+   }
+   {const a=seg(p,0.23,0.45);
+lbl('1',480,455,WH,18,a);
+lbl('2',550,455,WH,18,a);
+lbl('3',620,455,WH,18,a);
+lbl('4',690,455,SOFT,18,a);
+lbl('5',760,455,SOFT,18,a);
+lbl('6',830,455,SOFT,18,a);
+   }
+   {const a=seg(p,0.28,0.50);
+lbl('1 لـ 3 بتتعالج أو تتغطى',600,530,TQ,18,a);
+line2(450,560,860,560,TQ,3,a);
+lbl('4 لـ 6 مقبولة كده',600,600,SOFT,18,a);
+rectFill(450,650,410,70,CARD,GOLD,a);
+lbl('المتانة: نسبة بالوزن',655,692,GOLD,17,a);
+   }
+   row(1790,330,'جار-سليك: 6 درجات وصفية',WH,seg(p,0.34,0.56),26);
+   row(1790,410,'نقع 24 ساعة في ماء الصنبور',WH,seg(p,0.39,0.61),26);
+   row(1790,490,'من 1 لـ 3 بتتعالج أو تتغطى',WH,seg(p,0.45,0.67),26);
+   row(1790,570,'والمتانة نسبة مئوية بالوزن',TQ,seg(p,0.50,0.72),26);
+ }},
+ {caption:'الفلتر بيحمي الصرف: فتحات أقل من 4% وأقصى فتحة No.100', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(160,360,280,90,CARD,GOLD,a);
+lbl('فتحات أقل من 4%',300,415,GOLD,18,a);
+rectFill(470,360,370,90,CARD,SOFT,a);
+lbl('No.100 = 0.0059 بوصة',655,415,SOFT,17,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(300,620,340,90,CARD,SOFT,a);
+lbl('ماسورة المرافق',470,672,SOFT,18,a);
+   }
+   {const a=seg(p,0.17,0.39);
+rectFill(270,540,400,55,CARD,TQ,TQ,a);
+lbl('فلتر',470,577,TQ,18,a);
+   }
+   {const a=seg(p,0.23,0.45);
+arw(730,545,730,615,WH,4,12,a);
+lbl('2 قدم',790,580,WH,18,a);
+arw(230,620,230,710,SOFT,4,12,a);
+lbl('6 بوصة',180,665,SOFT,17,a);
+   }
+   row(1790,320,'مساحة الفتحات أقل من 4%',WH,seg(p,0.28,0.50),26);
+   row(1790,390,'أقصى فتحة No.100 = 0.0059 بوصة',WH,seg(p,0.34,0.56),22);
+   row(1790,460,'غطاء 2 قدم فوق مواسير المرافق',WH,seg(p,0.39,0.61),24);
+   row(1790,530,'والحد الأدنى 6 بوصة',WH,seg(p,0.45,0.67),24);
+ }},
+ {caption:'الصقيع والموقع: الحفر جاف والنزح شغال والمعدات بعيدة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(160,430,150,340,CARD,GOLD,a);
+lbl('حائط',235,400,GOLD,18,a);
+line2(310,430,930,430,SOFT,3,a);
+   }
+   {const a=seg(p,0.11,0.34);
+dash(160,610,930,610,TQ,3,a);
+lbl('منسوب المياه',850,585,TQ,18,a);
+   }
+   {const a=seg(p,0.17,0.39);
+arw(430,690,430,620,TQ,5,14,a);
+lbl('نزح شغال',560,690,TQ,18,a);
+rectFill(430,720,420,60,'rgba(79,195,192,0.10)',TQ,a);
+lbl('الحفر يتم جاف',640,760,TQ,17,a);
+   }
+   {const a=seg(p,0.23,0.45);
+rectFill(720,320,190,80,CARD,WH,a);
+lbl('معدة الدمك',815,370,WH,17,a);
+arw(320,300,720,300,SOFT,3,12,a);
+lbl('5 قدم',520,280,SOFT,18,a);
+   }
+   row(1790,330,'متأثرة بالصقيع: 3% أو أكتر أدق من 0.02 مم',WH,seg(p,0.28,0.50),22);
+   row(1790,410,'الحفر يتم جاف',WH,seg(p,0.34,0.56),26);
+   row(1790,490,'والنزح شغال طول مدة العمل',WH,seg(p,0.39,0.61),26);
+   row(1790,570,'والمعدات على 5 قدم من الحائط',TQ,seg(p,0.45,0.67),24);
+ }},
+ {caption:'درجة الدمك بحسب المكان، والسماكة بحسب المعدة', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,720,900,720,SOFT,3,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(220,486,110,234,CARD,TQ,TQ,a);
+lbl('90%',275,462,TQ,18,a);
+lbl('مفتوحة',275,758,SOFT,16,a);
+   }
+   {const a=seg(p,0.17,0.39);
+rectFill(390,473,110,247,CARD,TQ,TQ,a);
+lbl('95%',445,449,TQ,18,a);
+lbl('تحت المنشآت',445,758,SOFT,16,a);
+   }
+   {const a=seg(p,0.23,0.45);
+rectFill(560,473,110,247,CARD,GOLD,GOLD,a);
+lbl('95%',615,449,GOLD,18,a);
+lbl('متماسكة',615,758,SOFT,16,a);
+   }
+   {const a=seg(p,0.28,0.50);
+rectFill(730,460,110,260,CARD,GOLD,GOLD,a);
+lbl('100%',785,436,GOLD,18,a);
+lbl('فرشات وفلاتر',785,758,SOFT,16,a);
+   }
+   row(1790,320,'مفتوحة: 90% من CE 55',WH,seg(p,0.34,0.56),24);
+   row(1790,390,'تحت المنشآت: 95–100% حبيبية · 95% متماسكة',WH,seg(p,0.39,0.61),20);
+   row(1790,460,'فرشات الصرف والفلاتر: 95–100%',WH,seg(p,0.45,0.67),24);
+   row(1790,530,'السماكة: 10 بوصة لـ 6 · 8 لـ 6 · 12–15',WH,seg(p,0.50,0.72),22);
+ }},
+ {caption:'جدول 5-1 بيربط المعدة بالتغطيات والسماكة والوزن', draw(p){
+   {const a=seg(p,0.06,0.28);
+lbl('هراس مطاطي',160,382,WH,18,a,'left');
+rectFill(430,352,50,44,CARD,TQ,TQ,a);
+rectFill(490,352,50,44,CARD,TQ,TQ,a);
+rectFill(550,352,50,44,CARD,TQ,TQ,a);
+rectFill(610,352,50,44,CARD,TQ,TQ,a);
+rectFill(670,352,50,44,CARD,TQ,TQ,a);
+rectFill(760,352,120,44,'rgba(214,167,86,0.25)',GOLD,a);
+
+   }
+   {const a=seg(p,0.11,0.34);
+lbl('حافر غنمي',160,502,WH,18,a,'left');
+rectFill(430,472,50,44,CARD,TQ,TQ,a);
+rectFill(490,472,50,44,CARD,TQ,TQ,a);
+rectFill(550,472,50,44,CARD,TQ,TQ,a);
+rectFill(610,472,50,44,CARD,TQ,TQ,a);
+rectFill(760,472,60,44,'rgba(214,167,86,0.25)',GOLD,a);
+
+   }
+   {const a=seg(p,0.17,0.39);
+lbl('مكبس يدوي',160,622,WH,18,a,'left');
+rectFill(430,592,50,44,CARD,SOFT,SOFT,a);
+rectFill(760,592,40,44,'rgba(214,167,86,0.25)',GOLD,a);
+lbl('سماكة الطبقة',820,330,SOFT,16,a);
+   }
+   {const a=seg(p,0.23,0.45);
+lbl('الوزن على العجلة والقدم هو اللي بيحدد المعدة',430,720,SOFT,17,a);
+   }
+   row(1790,320,'جدول 5-1',TQ,seg(p,0.28,0.50),28);
+   row(1790,390,'هراس مطاطي: 2–5 تغطيات · 12 بوصة',WH,seg(p,0.34,0.56),22);
+   row(1790,460,'حافر غنمي: 4–8 تمريرات · 6 بوصة',WH,seg(p,0.39,0.61),22);
+   row(1790,530,'مكبس يدوي: 4 بوصة',WH,seg(p,0.45,0.67),22);
+   row(1790,600,'عجلة 18,000–25,000 رطل · إطار 80–100 psi · قدم 250–500 psi',WH,seg(p,0.50,0.72),18);
+ }},
+ {caption:'المحصور والصخر: معدة أصغر وطبقة أرفع', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,400,90,340,CARD,SOFT,a);
+rectFill(700,400,90,340,CARD,SOFT,a);
+lbl('مكان محصور',485,378,SOFT,18,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(360,480,250,60,CARD,GOLD,GOLD,a);
+lbl('بلاطة اهتزازية',485,517,GOLD,17,a);
+arw(485,552,485,585,GOLD,4,12,a);
+   }
+   {const a=seg(p,0.17,0.39);
+rectFill(300,600,370,80,CARD,TQ,TQ,a);
+lbl('طبقة 4 بوصة',485,647,TQ,18,a);
+   }
+   {const a=seg(p,0.23,0.45);
+rectFill(300,710,370,60,CARD,'rgba(154,176,194,0.55)',a);
+lbl('صخر',485,745,SOFT,16,a);
+lbl('6 بوصة تحت قاع المنشأة',485,800,WH,16,a);
+   }
+   row(1790,330,'محصور: حبيبية نظيفة 4 بوصة + بلاطة اهتزازية',WH,seg(p,0.28,0.50),22);
+   row(1790,410,'أو متماسكة بمكابس · 4 بوصة كحد أقصى',WH,seg(p,0.34,0.56),22);
+   row(1790,490,'الصخر يتشال 6 بوصة تحت قاع المنشأة',WH,seg(p,0.39,0.61),24);
+   row(1790,570,'اللي ما اتغطاش متسجل بالاسم في الترانسكريبت',TQ,seg(p,0.45,0.67),22);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

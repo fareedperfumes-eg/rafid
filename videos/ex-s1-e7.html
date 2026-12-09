@@ -1,0 +1,345 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e7',
+ title:'المعالجة والعزل والفواصل: المسافة اللي تقطع بيها، والمدة اللي تحافظ بيها',en:'CURING, WATERPROOFING AND JOINTS',
+ src:'USBR Joint Spacing for Concrete Structures (2016) · USBR Concrete Manual',src2:'نموذج صوت — الحلقة 7',
+ next:{label:'الحلقة الجاية',title:'تنفيذ المنشآت المائية: الحفر والردم والتحكم في الرشح'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'تلات قرارات بتتاخد على الورق وبتنفذ في الموقع', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(170,340,220,90,CARD,TQ,TQ,a);
+lbl('مسافة الفاصل',280,395,TQ,17,a);
+rectFill(410,340,220,90,CARD,TQ,TQ,a);
+lbl('مدة المعالجة',520,395,TQ,17,a);
+rectFill(650,340,220,90,CARD,GOLD,GOLD,a);
+lbl('تفصيلة العزل',760,395,GOLD,17,a);
+   }
+   {const a=seg(p,0.11,0.34);
+line2(180,690,900,690,SOFT,5,a);
+line2(520,690,545,590,GOLD,4,a);
+lbl('الشرخ بيقرر مكانه لو انت ماقررتش',540,560,SOFT,17,a);
+   }
+   row(1790,330,'الخرسانة بتقرر مكان شرخها لو انت ماقررتش',WH,seg(p,0.17,0.39),23);
+   row(1790,410,'3 قرارات بتتاخد على الورق',WH,seg(p,0.23,0.45),24);
+   row(1790,490,'مسافة الفاصل · مدة المعالجة · تفصيلة العزل',TQ,seg(p,0.28,0.50),21);
+   row(1790,570,'وكلها بتتنفذ في الموقع',SOFT,seg(p,0.34,0.56),22);
+ }},
+ {caption:'خمس فواصل، كل واحد ليه وظيفة مختلفة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(160,360,130,70,CARD,TQ,TQ,a);
+lbl('صب',225,400,TQ,17,a);
+rectFill(310,360,130,70,CARD,TQ,TQ,a);
+lbl('انكماش',375,400,TQ,17,a);
+rectFill(460,360,130,70,CARD,GOLD,GOLD,a);
+lbl('تحكم',525,400,GOLD,17,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(610,360,130,70,CARD,GOLD,GOLD,a);
+lbl('تمدد',675,400,GOLD,17,a);
+rectFill(760,360,130,70,CARD,SOFT,SOFT,a);
+lbl('عزل',825,400,SOFT,17,a);
+   }
+   {const a=seg(p,0.17,0.39);
+line2(180,520,880,520,SOFT,4,a);
+line2(225,520,225,580,TQ,3,a);
+line2(375,520,375,580,TQ,3,a);
+line2(525,520,525,580,GOLD,3,a);
+line2(675,520,675,580,GOLD,3,a);
+line2(825,520,825,580,SOFT,3,a);
+lbl('كل واحد بيفصل بسبب مختلف',525,640,WH,17,a);
+   }
+   row(1790,330,'5 فواصل بيشتغلوا وظايف مختلفة',WH,seg(p,0.23,0.45),24);
+   row(1790,410,'صب · انكماش · تحكم · تمدد · عزل',TQ,seg(p,0.28,0.50),22);
+   row(1790,490,'التحكم بيوجه الشرخ بمستوى ضعيف',WH,seg(p,0.34,0.56),22);
+   row(1790,570,'والتمدد بيفصل الأجزاء اللي بتتحرك',WH,seg(p,0.39,0.61),21);
+ }},
+ {caption:'الحدود في الجدران، والطبقة في الخرسانة الكتلية', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,380,420,300,CARD,SOFT,a);
+dash(200,500,620,500,TQ,4,a);
+lbl('30 قدم أو ارتفاع الدور',760,510,TQ,16,a);
+   }
+   {const a=seg(p,0.11,0.34);
+dash(410,380,410,680,GOLD,4,a);
+lbl('40 قدم',470,368,GOLD,16,a);
+   }
+   {const a=seg(p,0.17,0.39);
+lbl('كتلية: الطبقة 5 لـ 7.5 قدم',760,610,WH,16,a);
+lbl('القوسية الرقيقة: 10 قدم أو أكثر',760,670,GOLD,16,a);
+   }
+   row(1790,320,'الجدران: الحد الأفقي 30 قدم أو ارتفاع الدور',WH,seg(p,0.23,0.45),21);
+   row(1790,390,'والحد الرأسي 40 قدم',WH,seg(p,0.28,0.50),24);
+   row(1790,460,'الكتلية: الطبقة من 5 لـ 7.5 قدم',WH,seg(p,0.34,0.56),22);
+   row(1790,530,'والسدود القوسية الرقيقة 10 قدم أو أكثر',TQ,seg(p,0.39,0.61),21);
+ }},
+ {caption:'مسافة الفاصل في البلاطات بتتقاس بسمك البلاطة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,420,240,50,CARD,TQ,TQ,a);
+lbl('بلاطة 125 مم',300,392,TQ,15,a);
+arw(440,445,600,445,TQ,4,12,a);
+lbl('3.0 متر',520,415,TQ,16,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(620,420,280,50,CARD,GOLD,GOLD,a);
+lbl('بلاطة 250 مم',760,392,GOLD,15,a);
+   }
+   {const a=seg(p,0.17,0.39);
+arw(620,530,900,530,GOLD,4,12,a);
+lbl('7.5 متر',760,500,GOLD,16,a);
+   }
+   {const a=seg(p,0.23,0.45);
+lbl('من 24 لـ 36 مرة السمك · سقف 15 قدم عند PCA',540,630,WH,16,a);
+lbl('فوق 4.5 متر نقل الحمل بيضعف',540,700,SOFT,16,a);
+   }
+   row(1790,310,'من 24 لـ 36 مرة سمك البلاطة',WH,seg(p,0.28,0.50),24);
+   row(1790,380,'وبسقف 15 قدم عند PCA',WH,seg(p,0.34,0.56),23);
+   row(1790,450,'بلاطة 125 مم تاخد 3.0 متر',WH,seg(p,0.39,0.61),22);
+   row(1790,520,'وبلاطة 250 مم تاخد 7.5 متر',WH,seg(p,0.45,0.67),22);
+   row(1790,590,'وفوق 4.5 متر نقل الحمل بيضعف',TQ,seg(p,0.50,0.72),22);
+ }},
+ {caption:'فواصل الانكماش في السدود والتبطين المسلح', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,650,900,650,SOFT,5,a);
+dash(240,560,240,650,GOLD,3,a);
+dash(400,560,400,650,GOLD,3,a);
+dash(560,560,560,650,GOLD,3,a);
+dash(720,560,720,650,GOLD,3,a);
+dash(880,560,880,650,GOLD,3,a);
+   }
+   {const a=seg(p,0.11,0.34);
+lbl('50 قدم',480,540,GOLD,17,a);
+lbl('من 30 لـ 80 قدم',480,700,WH,16,a);
+   }
+   {const a=seg(p,0.17,0.39);
+rectFill(180,720,320,60,CARD,TQ,TQ,a);
+lbl('تبطين مسلح: 25 قدم',340,758,TQ,16,a);
+   }
+   row(1790,330,'السدود: فواصل الانكماش عادةً كل 50 قدم',WH,seg(p,0.23,0.45),21);
+   row(1790,400,'واتحركت فعلياً من 30 لـ 80 قدم',WH,seg(p,0.28,0.50),22);
+   row(1790,470,'التبطين المسلح: السقف 25 قدم',WH,seg(p,0.34,0.56),23);
+   row(1790,540,'غير المسلحة: مسافة أقصر كل ما التصرف زاد',TQ,seg(p,0.39,0.61),21);
+ }},
+ {caption:'فاصل التمدد مسافته أطول والفراغ حوالي 1 بوصة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,400,260,220,CARD,TQ,TQ,a);
+lbl('جزء',330,515,TQ,17,a);
+rectFill(560,400,260,220,CARD,GOLD,GOLD,a);
+lbl('جزء',690,515,GOLD,17,a);
+   }
+   {const a=seg(p,0.11,0.34);
+arw(470,510,550,510,WH,4,12,a);
+lbl('1 بوصة',510,470,WH,16,a);
+lbl('حشوة قابلة للانضغاط',510,680,SOFT,16,a);
+   }
+   {const a=seg(p,0.17,0.39);
+lbl('200 لـ 300 قدم في الجدران الطويلة',510,745,TQ,16,a);
+   }
+   row(1790,330,'التمدد أطول: من 200 لـ 300 قدم في الجدران الطويلة',WH,seg(p,0.23,0.45),20);
+   row(1790,410,'150 قدم في المباني',WH,seg(p,0.28,0.50),23);
+   row(1790,490,'250 قدم في تبطين القنوات',WH,seg(p,0.34,0.56),23);
+   row(1790,570,'والفراغ حوالي 1 بوصة بحشوة قابلة للانضغاط',TQ,seg(p,0.39,0.61),20);
+ }},
+ {caption:'تحضير الفاصل هو اللي بيحدد النتيجة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,440,600,130,CARD,SOFT,a);
+lbl('بلاطة',500,515,SOFT,17,a);
+   }
+   {const a=seg(p,0.11,0.34);
+line2(500,440,500,500,GOLD,6,a);
+lbl('0.25 من السمك · 1 بوصة حد أدنى',500,410,GOLD,16,a);
+   }
+   {const a=seg(p,0.17,0.39);
+lbl('وثلث السمك حد أقصى',500,620,WH,16,a);
+lbl('فاصل التصاق على الصب الأول',500,680,TQ,16,a);
+lbl('الحديد مايعديش إلا لو محتاج',500,730,SOFT,16,a);
+   }
+   row(1790,320,'فاصل التصاق على الصب الأول',WH,seg(p,0.23,0.45),23);
+   row(1790,400,'الحديد مايعديش إلا لو محتاج',WH,seg(p,0.28,0.50),23);
+   row(1790,480,'أخدود التحكم: 0.25 من السمك · 1 بوصة حد أدنى',WH,seg(p,0.34,0.56),21);
+   row(1790,560,'وثلث السمك حد أقصى',TQ,seg(p,0.39,0.61),23);
+ }},
+ {caption:'قاطع المياه عند التقاطع وحرارة الحشو السريع', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(200,560,900,560,SOFT,5,a);
+rectFill(430,500,140,120,CARD,GOLD,GOLD,a);
+lbl('قاطع مياه',500,560,GOLD,15,a);
+lbl('فتحة 3 بوصة',500,470,GOLD,17,a);
+   }
+   {const a=seg(p,0.11,0.34);
+lbl('حرارة الحشو 80 لـ 100 درجة فهرنهايت',640,660,WH,16,a);
+lbl('نسبة 1 إلى 1 · زيادة أو نقص 10 في المية',640,710,TQ,15,a);
+lbl('الفحص كل 2 ساعة',640,760,SOFT,16,a);
+   }
+   row(1790,320,'قاطع المياه عند التقاطع بفتحة 3 بوصة',WH,seg(p,0.17,0.39),22);
+   row(1790,400,'الحشو السريع على 80 لـ 100 درجة فهرنهايت',WH,seg(p,0.23,0.45),21);
+   row(1790,480,'بنسبة 1 إلى 1 بزيادة أو نقص 10 في المية',WH,seg(p,0.28,0.50),21);
+   row(1790,560,'والفحص كل 2 ساعة',TQ,seg(p,0.34,0.56),23);
+ }},
+ {caption:'أرقام المعالجة: 14 يوم رطبة و4 أيام شدات و28 يوم غشاء', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(200,700,900,700,SOFT,4,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(250,560,120,140,CARD,TQ,TQ,a);
+lbl('14 يوم رطبة',310,530,TQ,16,a);
+   }
+   {const a=seg(p,0.17,0.39);
+rectFill(430,660,120,40,CARD,SOFT,SOFT,a);
+lbl('4 أيام شدات',490,630,SOFT,16,a);
+   }
+   {const a=seg(p,0.23,0.45);
+rectFill(610,420,120,280,CARD,GOLD,GOLD,a);
+lbl('28 يوم غشاء',670,390,GOLD,16,a);
+   }
+   {const a=seg(p,0.28,0.50);
+lbl('غشاء سليم 28 يوم يعادل 14 يوم معالجة رطبة',600,760,WH,15,a);
+lbl('المركب الأبيض يقلل حرارة السطح لحد 40 درجة',830,820,GOLD,14,a);
+   }
+   row(1790,320,'14 يوم رطوبة مستمرة على الأقل',WH,seg(p,0.34,0.56),23);
+   row(1790,400,'4 أيام شدات بتكفي الأسطح المحبوسة',WH,seg(p,0.39,0.61),23);
+   row(1790,480,'غشاء سليم 28 يوم يعادل 14 يوم معالجة رطبة',WH,seg(p,0.45,0.67),20);
+   row(1790,560,'المركب الأبيض بيقلل حرارة السطح لحد 40 درجة',TQ,seg(p,0.50,0.72),20);
+ }},
+ {caption:'العزل مايغطيش فاصل سيء، والوقاية في التفصيلة والدمك', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,400,320,220,CARD,SOFT,SOFT,a);
+lbl('فاصل سيء',360,480,SOFT,17,a);
+lbl('شقوق ومية بتعدي',360,540,WH,15,a);
+   }
+   {const a=seg(p,0.11,0.34);
+rectFill(560,400,300,220,CARD,TQ,TQ,a);
+lbl('غشاء مرن',710,470,TQ,17,a);
+lbl('يعالج تسريب قائم',710,530,WH,15,a);
+lbl('مش بيمنعه',710,580,WH,15,a);
+   }
+   {const a=seg(p,0.17,0.39);
+lbl('الوقاية: تفصيلة الفاصل والدمك',540,700,GOLD,17,a);
+   }
+   row(1790,330,'العزل مايغطيش فاصل سيء',WH,seg(p,0.23,0.45),24);
+   row(1790,410,'الرطوبة بتعدي من الشقوق والفواصل',WH,seg(p,0.28,0.50),22);
+   row(1790,490,'الأغشية المرنة بتعالج تسريب قائم مش بتمنعه',WH,seg(p,0.34,0.56),20);
+   row(1790,570,'الوقاية في تفصيلة الفاصل والدمك',TQ,seg(p,0.39,0.61),22);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

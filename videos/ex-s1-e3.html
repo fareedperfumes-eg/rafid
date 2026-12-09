@@ -1,0 +1,273 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e3',
+ title:'استلام الموقع والتوقيع المساحي: النقطة اللي كل حاجة بتتقاس منها',en:'SITE HANDOVER: THE POINT EVERYTHING IS MEASURED FROM',
+ src:'USACE EM 1110-1-1005 (2007) — الفصل 3 مسح التحكم الأساسي',src2:'نموذج صوت — الحلقة 3',
+ next:{label:'الحلقة الجاية',title:'الحفر والإحلال والردم والدمك'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'قبل أول حفر: كل منسوب ده بيتقاس من فين؟', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(520,600,60,60,CARD,GOLD,1);
+arw(560,640,820,480,TQ,4,14);
+arw(560,640,860,640,TQ,4,14);
+arw(560,640,800,800,TQ,4,14);
+arw(560,640,300,500,TQ,4,14);
+lbl('النقطة',560,720,GOLD,22);
+   }
+   row(1790,330,'سؤال قبل أي بند',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'كل منسوب بيتقاس من فين',WH,seg(p,0.17,0.39),28);
+   row(1790,500,'والنظام اللي بيجاوب',WH,seg(p,0.23,0.45),28);
+   row(1790,580,'والأرقام اللي بتحكم دقته',TQ,seg(p,0.28,0.50),28);
+ }},
+ {caption:'مسح التحكم بيأسس نظام مرجعي على الأرض، والمساحة التفصيلية تبدأ منه', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(250,560,50,50,CARD,TQ,1);
+rectFill(600,560,50,50,CARD,TQ,1);
+rectFill(250,720,50,50,CARD,TQ,1);
+rectFill(600,720,50,50,CARD,TQ,1);
+line2(275,585,625,585,SOFT,2);
+line2(275,745,625,745,SOFT,2);
+line2(275,585,275,745,SOFT,2);
+line2(625,585,625,745,SOFT,2);
+arw(650,585,900,480,GOLD,4,14);
+arw(650,745,900,830,GOLD,4,14);
+lbl('نقاط تحكم مثبّتة',450,505,WH,24);
+lbl('علامات مرجعية',790,635,GOLD,20);
+   }
+   row(1790,330,'نظام مرجعي مثبّت على الأرض',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'نقاط أفقية وعلامات منسوب',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'والمساحة التفصيلية تبدأ منها',TQ,seg(p,0.23,0.45),28);
+ }},
+ {caption:'الاستلام الإداري غير الاستلام المساحي، والفرق بينهم أول خلاف', draw(p){
+   box(190,330,360,110,'استلام إداري',TQ,seg(p,0.06,0.28),24);
+   box(610,330,360,110,'استلام مساحي',GOLD,seg(p,0.11,0.34),24);
+   row(1790,340,'الإداري: الموقع بقى تحت إيدك',WH,seg(p,0.17,0.39),26);
+   row(1790,420,'المساحي: النقطة اللي بتتقاس منها',WH,seg(p,0.23,0.45),26);
+   row(1790,510,'وعلامتها المرجعية',TQ,seg(p,0.28,0.50),26);
+ }},
+ {caption:'كل نقطة تحكم ليها علامتين مرجعيتين في حدود 100 قدم', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(540,600,50,50,CARD,GOLD,1);
+rectFill(250,520,40,40,CARD,TQ,1);
+rectFill(830,700,40,40,CARD,TQ,1);
+dash(290,540,540,620,SOFT,3);
+dash(580,640,830,720,SOFT,3);
+lbl('100 قدم',420,560,SOFT,20);
+   }
+   row(1790,330,'كل نقطة ليها علامتين مرجعيتين',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'في حدود 100 قدم من النقطة',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'قريبة تتلاقى',SOFT,seg(p,0.23,0.45),24);
+   row(1790,580,'وبعيدة ما تتأثرش بنفس الحفر',TQ,seg(p,0.28,0.50),24);
+ }},
+ {caption:'دقة الجهاز هي أرضية دقة الشغل كله', draw(p){
+   box(190,330,360,100,'تيودوليت 6 ثوانٍ',TQ,seg(p,0.06,0.28),22);
+   box(610,330,360,100,'اتجاهي 1 ثانية',TQ,seg(p,0.11,0.34),22);
+   box(190,450,360,100,'مسافة 1:10000',GOLD,seg(p,0.17,0.39),22);
+   box(610,450,360,100,'محطة متكاملة',GOLD,seg(p,0.23,0.45),24);
+   row(1790,340,'المرجع بيطلب دقة أو أحسن',WH,seg(p,0.28,0.50),26);
+   row(1790,420,'أو قدرات مماثلة',WH,seg(p,0.34,0.56),26);
+ }},
+ {caption:'ارتفاع الجهاز والعاكس بيتقاسا بدقة 0.01 قدم ويتسجلا', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(300,780,300,560,WH,5);
+line2(280,560,320,560,WH,5);
+rectFill(270,540,60,30,CARD,GOLD,1);
+arw(400,560,400,760,GOLD,3,12);
+lbl('ارتفاع الجهاز',470,660,GOLD,20);
+rectFill(760,700,40,40,CARD,TQ,1);
+arw(880,700,880,560,TQ,3,12);
+lbl('ارتفاع العاكس',940,620,TQ,20);
+   }
+   row(1790,330,'ارتفاع الجهاز',WH,seg(p,0.11,0.34),28);
+   row(1790,410,'وارتفاع العاكس',WH,seg(p,0.17,0.39),28);
+   row(1790,500,'بدقة 0.01 قدم',TQ,seg(p,0.23,0.45),30);
+   row(1790,580,'وغلطه بيتكرر مع كل قراءة',SOFT,seg(p,0.28,0.50),24);
+ }},
+ {caption:'العلامة ليها مواصفة، والنقطة على السطح أو مدفونة 0.1 قدم', draw(p){
+   box(190,330,360,100,'سيخ حديد',TQ,seg(p,0.06,0.28),24);
+   box(610,330,360,100,'مسمار سكة حديد',TQ,seg(p,0.11,0.34),22);
+   box(190,450,360,100,'وتد كبير',TQ,seg(p,0.17,0.39),24);
+   box(610,450,360,100,'خرسانية دائمة',GOLD,seg(p,0.23,0.45),22);
+   row(1790,340,'النقطة على سطح الأرض',WH,seg(p,0.28,0.50),26);
+   row(1790,420,'أو مدفونة 0.1 قدم تحته',TQ,seg(p,0.34,0.56),28);
+   row(1790,510,'والخرسانية بتتحط قبل المسح',SOFT,seg(p,0.39,0.61),24);
+ }},
+ {caption:'الرسم جزء من التثبيت، مش ورقة زيادة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(220,540,300,220,CARD,WH,1);
+lbl('دفتر ميداني',370,800,WH,18);
+rectFill(280,600,40,40,CARD,GOLD,1);
+dash(320,620,460,560,SOFT,2);
+dash(300,640,460,700,SOFT,2);
+rectFill(700,560,160,160,CARD,TQ,1);
+lbl('علامات',780,760,TQ,18);
+   }
+   row(1790,330,'الرسم جزء من التثبيت',WH,seg(p,0.11,0.34),28);
+   row(1790,410,'في دفتر ميداني معياري',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'يوضح النقطة بالنسبة للعلامات',WH,seg(p,0.23,0.45),24);
+   row(1790,580,'من غيره العلامات نقط من غير خريطة',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'التكرار هو اللي بيخلي الخطأ يبان: قياسين على الأقل', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(220,700,900,700,SOFT,4);
+arw(260,700,560,560,TQ,4,14);
+arw(260,700,560,840,TQ,4,14);
+lbl('قراءة 1',620,560,TQ,20);
+lbl('قراءة 2',620,840,TQ,20);
+lbl('الفرق',470,700,GOLD,20);
+   }
+   row(1790,330,'قياسين على الأقل للزوايا',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'وقراءتين لكل وضع للجهاز',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'وكلها في دفتر أو جامع بيانات',TQ,seg(p,0.23,0.45),26);
+ }},
+ {caption:'المسافة المايلة لازم تتحول لأفقية', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(220,780,880,480,GOLD,5);
+line2(220,780,880,780,SOFT,4);
+dash(880,480,880,780,SOFT,2);
+lbl('مايلة',500,600,GOLD,22);
+lbl('أفقية',520,820,SOFT,22);
+   }
+   row(1790,330,'إما بزوايا رأسية متبادلة',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'أو منسوب من القياس التفاضلي',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'وخطوط الرجوع عند كل انتقال',TQ,seg(p,0.23,0.45),24);
+ }},
+ {caption:'التفاضلي أدق لنقل المناسيب، والتوقيع للمسافات القصيرة', draw(p){
+   box(190,330,360,110,'قياس تفاضلي',TQ,seg(p,0.06,0.28),24);
+   box(610,330,360,110,'أجهزة توقيع',GOLD,seg(p,0.11,0.34),24);
+   row(1790,340,'التفاضلي أدق لنقل المناسيب',WH,seg(p,0.17,0.39),24);
+   row(1790,420,'التوقيع موثوق للمسافات القصيرة',WH,seg(p,0.23,0.45),24);
+   row(1790,510,'الاختيار قرار مسافة ودقة',TQ,seg(p,0.28,0.50),26);
+ }},
+ {caption:'اللي تاخده معاك من الحلقة', draw(p){
+   box(190,330,360,110,'علامتين لكل نقطة',TQ,seg(p,0.06,0.28),22);
+   box(610,330,360,110,'قياسين على الأقل',GOLD,seg(p,0.11,0.34),22);
+   row(1790,320,'نظام نقاط مش نقطة',WH,seg(p,0.17,0.39),26);
+   row(1790,400,'100 قدم للعلامات المرجعية',WH,seg(p,0.23,0.45),24);
+   row(1790,480,'0.1 قدم دفن النقطة',WH,seg(p,0.28,0.50),24);
+   row(1790,560,'0.01 قدم ارتفاع الجهاز',WH,seg(p,0.34,0.56),24);
+   row(1790,640,'والتفاضلي أدق للمناسيب',TQ,seg(p,0.39,0.61),26);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

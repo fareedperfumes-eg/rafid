@@ -1,0 +1,331 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e20',
+ title:'التخطيط والبرامج الزمنية: الجدول اللي بيتحاكم عليه',en:'PLANNING AND SCHEDULES: THE PROGRAMME EVERYTHING IS JUDGED AGAINST',
+ src:'NYSDOT Oracle Primavera P6 CPM User Guide (2017)',src2:'نموذج صوت — الحلقة 20',
+ next:{label:'الحلقة الجاية',title:'التكلفة وإدارة الموارد'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'البرنامج الزمني هو اللي كل خلاف بيترجع له', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(200,560,840,560,SOFT,3,1);
+line2(200,560,200,800,SOFT,3,1);
+rectFill(240,600,240,34,CARD,SOFT,1);
+rectFill(320,660,260,34,CARD,SOFT,1);
+rectFill(430,720,250,34,CARD,GOLD,1);
+dash(430,720,680,754,TQ,3,1);
+arw(690,760,800,760,GOLD,5,14);
+lbl('المسار الحرج',740,730,GOLD,18);
+lbl('بنود',300,782,WH,17);
+lbl('أيام',300,540,WH,17);
+   }
+   row(1790,330,'البرنامج هو الحاجة اللي كل خلاف بيترجع لها',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'الحلقة عن قواعده مش عن رسمه',WH,seg(p,0.17,0.39),20);
+   row(1790,500,'إزاي يتكتب البند',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'وإيه اللي ممنوع فيه',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'الرقم الثابت هو اللي بيخلي المقارنة ممكنة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,570,320,240,CARD,SOFT,1);
+rectFill(560,570,320,240,CARD,SOFT,1);
+lbl('تحديث أول',340,540,WH,18);
+lbl('تحديث تاني',720,540,WH,18);
+line2(210,620,470,620,TQ,3,1);
+line2(210,680,470,680,TQ,3,1);
+line2(590,620,850,620,TQ,3,1);
+line2(590,680,850,680,TQ,3,1);
+lbl('نفس الأرقام',340,760,GOLD,17);
+lbl('نفس الأرقام',720,760,GOLD,17);
+   }
+   row(1790,330,'أول قاعدة: رقم بند ثابت',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'ما يتغيرش طول العقد',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'والرقم هو اللي بيخلي المقارنة ممكنة',WH,seg(p,0.23,0.45),17);
+   row(1790,590,'من غيره كل تحديث برنامج جديد',TQ,seg(p,0.28,0.50),18);
+ }},
+ {caption:'اسم البند: فعل وجسم عمل ومكان', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,580,300,90,CARD,SOFT,1);
+lbl('أعمال خرسانة',350,625,WH,17);
+arw(520,625,600,625,GOLD,5,14);
+rectFill(620,560,230,130,CARD,GOLD,1);
+lbl('صب خرسانة القاعدة',735,600,WH,15);
+lbl('في محطة الرفع',735,650,TQ,15);
+lbl('فعل · جسم العمل · المكان',480,760,GOLD,17);
+lbl('اسم يتعرف عليه المفتش',480,810,WH,17);
+   }
+   row(1790,330,'واسم البند لازم يتعرف عليه المفتش',WH,seg(p,0.11,0.34),17);
+   row(1790,410,'ويتقاس بيه التقدم',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'فعل وجسم العمل والمكان',WH,seg(p,0.23,0.45),20);
+   row(1790,590,'أعمال خرسانة مش اسم بند',TQ,seg(p,0.28,0.50),18);
+ }},
+ {caption:'بند بيخلط مسؤوليتين مش قابل للمحاسبة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,580,280,180,CARD,SOFT,1);
+rectFill(360,660,280,180,CARD,SOFT,1);
+rectFill(300,640,240,120,CARD,GOLD,1);
+dash(310,650,530,750,TQ,3,1);
+dash(530,650,310,750,TQ,3,1);
+lbl('جهة أ',340,560,WH,18);
+lbl('جهة ب',640,630,WH,18);
+lbl('بند مختلط',420,700,GOLD,16);
+lbl('مفيش حد بيتحاسب على نص بند',480,515,TQ,17);
+   }
+   row(1790,330,'وكل بند بيتقيد بجهة واحدة',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'ومرحلة واحدة',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'ومرحلة بيئية واحدة',WH,seg(p,0.23,0.45),20);
+   row(1790,590,'البند المختلط مش قابل للمحاسبة',TQ,seg(p,0.28,0.50),17);
+ }},
+ {caption:'مدة البند ما تزيدش عن خمسة عشر يوم عمل', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,600,620,50,CARD,GOLD,1);
+lbl('بند طويل',300,580,WH,17);
+arw(510,680,510,660,GOLD,4,12);
+rectFill(200,700,300,40,CARD,SOFT,1);
+rectFill(520,700,300,40,CARD,SOFT,1);
+lbl('بند أول',350,680,WH,16);
+lbl('بند تاني',670,680,WH,16);
+lbl('15 يوم عمل هو الحد الأقصى',480,790,GOLD,20);
+   }
+   row(1790,330,'والمدة الأصلية بأيام عمل كاملة',WH,seg(p,0.11,0.34),17);
+   row(1790,410,'والحد الأقصى 15 يوم عمل',WH,seg(p,0.17,0.39),20);
+   row(1790,500,'إلا بموافقة المهندس',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'والبند الطويل بيخفي التأخير',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'بند مدته صفر بيمنع الحساب اللي بعده', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,600,620,46,CARD,SOFT,1);
+rectFill(200,690,620,46,CARD,GOLD,1);
+lbl('مدة صفر',300,580,GOLD,18);
+lbl('0',830,623,GOLD,20);
+lbl('بند متوقف',300,670,WH,17);
+dash(240,700,240,760,TQ,4,1);
+arw(240,760,240,790,TQ,5,12);
+lbl('البرنامج مظبوط والموقع واقف',480,812,WH,17);
+   }
+   row(1790,330,'وبند بلا مدة ممنوع',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'المدة صفر معناها البند مش في الحساب',WH,seg(p,0.17,0.39),16);
+   row(1790,500,'وممكن يكون هو اللي بيوقف اللي بعده',WH,seg(p,0.23,0.45),16);
+   row(1790,590,'فالبرنامج يطلع مظبوط والموقع واقف',TQ,seg(p,0.28,0.50),17);
+ }},
+ {caption:'الزمن الفاصل ما يزيدش عن عشرة أيام', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,600,260,44,CARD,SOFT,1);
+rectFill(560,600,260,44,CARD,SOFT,1);
+arw(470,622,548,622,GOLD,5,13);
+lbl('10 أيام',509,585,GOLD,18);
+lbl('فاصل',509,665,TQ,16);
+dash(200,720,820,720,SOFT,3,1);
+rectFill(200,700,26,40,CARD,GOLD,1);
+rectFill(794,700,26,40,CARD,GOLD,1);
+lbl('ممنوع الفاصل السالب',480,780,TQ,18);
+   }
+   row(1790,330,'وكل بند ليه سابق ولاحق',WH,seg(p,0.11,0.34),20);
+   row(1790,410,'إلا أول بند وآخر بند',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'والفاصل ما يزيدش عن 10 أيام',WH,seg(p,0.23,0.45),18);
+   row(1790,590,'وممنوع الفاصل السالب',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'القيد بيمنع البرنامج من إنه يحسب', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,580,280,220,CARD,SOFT,1);
+rectFill(560,580,280,220,CARD,GOLD,1);
+lbl('بند مقفول بقيد',340,550,WH,17);
+lbl('بند بيتحرك بحساب',700,550,GOLD,16);
+line2(230,650,450,650,SOFT,3,1);
+line2(230,710,450,710,SOFT,3,1);
+rectFill(230,650,120,6,TQ,0,1);
+arw(590,690,810,690,GOLD,5,13);
+   }
+   row(1790,330,'والقيود ممنوعة',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'إلا حالات تعاقدية',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'أو بموافقة كتابية',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'القيد بيمنع الحساب',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'عشرة أيام في تقويم ست غير عشرة في تقويم خمسة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,570,300,150,CARD,SOFT,1);
+rectFill(540,570,300,150,CARD,GOLD,1);
+lbl('تقويم 6 أيام',330,540,WH,17);
+lbl('تقويم 5 أيام',690,540,GOLD,17);
+lbl('10 أيام',330,650,TQ,20);
+lbl('10 أيام',690,650,GOLD,20);
+lbl('8 ساعات في اليوم',480,760,WH,18);
+lbl('5 أيام في الأسبوع',480,800,WH,18);
+   }
+   row(1790,330,'والتقويم جزء من البرنامج',WH,seg(p,0.11,0.34),20);
+   row(1790,410,'أيام العمل والأعياد والورديات',WH,seg(p,0.17,0.39),18);
+   row(1790,500,'والعمل ما يزيدش عن 8 ساعات',WH,seg(p,0.23,0.45),18);
+   row(1790,590,'ولا 5 أيام في الأسبوع',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'المراجعة على تلات مستويات', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,570,300,70,CARD,TQ,1);
+rectFill(240,660,300,70,CARD,SOFT,1);
+rectFill(280,750,300,70,CARD,GOLD,1);
+lbl('مراجعة قسم الجدولة',350,605,WH,16);
+lbl('مراجعة مهندس المشروع',390,695,WH,16);
+lbl('مراجعة تفصيلية',430,785,WH,16);
+lbl('3 مستويات',620,660,GOLD,20);
+lbl('التفصيلية للأعلى مخاطرة',620,720,TQ,16);
+   }
+   row(1790,330,'والمراجعة بتتم على 3 مستويات',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'مراجعة عالية من قسم الجدولة',WH,seg(p,0.17,0.39),17);
+   row(1790,500,'ومراجعة من مهندس المشروع',WH,seg(p,0.23,0.45),17);
+   row(1790,590,'وتفصيلية للمشروعات الأعلى مخاطرة',TQ,seg(p,0.28,0.50),16);
+ }},
+ {caption:'تلاتين يوم قدام وخمس أسابيع ورا', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,700,840,700,SOFT,5,1);
+rectFill(180,680,320,40,CARD,SOFT,1);
+rectFill(540,680,300,40,CARD,GOLD,1);
+lbl('5 أسابيع فايتة',340,660,WH,17);
+lbl('30 يوم قدام',690,660,GOLD,17);
+rectFill(180,770,660,40,CARD,TQ,1);
+lbl('100% من النطاق في المراجعة التفصيلية',510,790,WH,16);
+   }
+   row(1790,330,'والمراجعة بتشوف 30 يوم قدام',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'و5 أسابيع من التواريخ الفعلية',WH,seg(p,0.17,0.39),18);
+   row(1790,500,'والشغل المتاح اللي مابدأش',WH,seg(p,0.23,0.45),17);
+   row(1790,590,'والتفصيلية 100% من النطاق',TQ,seg(p,0.28,0.50),18);
+ }},
+ {caption:'اللي تاخده معاك: 15 · 10 · 30 · 5', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,560,220,100,CARD,TQ,1);
+rectFill(430,560,220,100,CARD,SOFT,1);
+rectFill(680,560,220,100,CARD,GOLD,1);
+rectFill(180,690,220,90,CARD,SOFT,1);
+rectFill(430,690,220,90,CARD,SOFT,1);
+rectFill(680,690,220,90,CARD,SOFT,1);
+lbl('15 يوم عمل',290,610,WH,17);
+lbl('10 أيام فاصل',540,610,WH,17);
+lbl('30 يوم قدام',790,610,GOLD,17);
+lbl('5 أسابيع ورا',290,735,WH,17);
+lbl('بند بلا مدة ممنوع',540,735,WH,15);
+lbl('قيود بموافقة كتابية',790,735,TQ,15);
+   }
+   row(1790,330,'رقم ثابت واسم يتقاس',WH,seg(p,0.11,0.34),20);
+   row(1790,410,'ومدة ما تزيدش عن 15 يوم عمل',WH,seg(p,0.17,0.39),18);
+   row(1790,500,'وفاصل ما يزيدش عن 10 أيام',WH,seg(p,0.23,0.45),18);
+   row(1790,590,'ومراجعة بتشوف 30 قدام و5 ورا',TQ,seg(p,0.28,0.50),17);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

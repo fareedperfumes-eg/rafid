@@ -1,0 +1,308 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e11',
+ title:'تنفيذ محطات الرفع: الحدود اللي بتحكم الحوض والبوابات والطلمبة',en:'PUMPING STATION: LIMITS FOR SUMP, GATES AND PUMP',
+ src:'USACE EM 1110-2-3105 · Hydraulic Institute Standards',src2:'نموذج صوت — الحلقة 11',
+ next:{label:'الحلقة الجاية',title:'التشغيل والصيانة'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'محطة رفع: قناة داخلة وحوض وتلات طلمبات وماسورة طالعة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(160,600,700,140,CARD,SOFT,1);
+rectFill(260,640,120,60,CARD,TQ,1);
+rectFill(420,640,120,60,CARD,TQ,1);
+rectFill(580,640,120,60,CARD,TQ,1);
+lbl('قناة داخلة',220,570,WH,20);
+lbl('حوض',500,560,GOLD,20);
+lbl('ماسورة طالعة',880,700,TQ,18);
+lbl('كل حاجة ليها سرعة حد',450,800,SOFT,18);
+   }
+   row(1790,330,'تلات طلمبات في محطة واحدة',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'المية داخلة من قناة',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'وواقفة في حوض',WH,seg(p,0.23,0.45),26);
+   row(1790,590,'وعدّي الحد = الحوض بيلف',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'السرعة عبر بوابة السحب ما تعديش 1.5 m/sec', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(220,580,120,180,CARD,TQ,1);
+arw(420,670,780,670,GOLD,5,16);
+lbl('بوابة السحب',280,550,WH,20);
+lbl('1.5 m/sec',600,630,GOLD,26);
+lbl('يعني 5 fps',600,720,SOFT,20);
+lbl('فوق الرقم ده دوامات',420,800,TQ,18);
+   }
+   row(1790,330,'أول حد: بوابة دخول المية',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'السرعة 1.5 m/sec يعني 5 fps',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'فوق كده المية بتتفرقع',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'وتعمل دوامات على الطلمبة',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'الطلمبة ما تتشغلش أكتر من مرة كل 15 min', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,660,900,660,SOFT,4,1);
+line2(300,660,300,560,GOLD,5,1);
+line2(520,660,520,560,GOLD,5,1);
+line2(740,660,740,560,GOLD,5,1);
+lbl('15 min',620,520,TQ,24);
+lbl('تشغيل',300,700,WH,18);
+lbl('وقفة',520,700,WH,18);
+lbl('تشغيل',740,700,WH,18);
+lbl('الداخل 0.5 من التصريف',450,790,SOFT,18);
+   }
+   row(1790,330,'تاني حد: دورة التشغيل',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'مرة كل 15 min على الأكثر',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'والحجم بيتحسب على 0.5 من التصريف',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'لأنها أكبر عدد تشغيلات',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'الصمام اليدوي فوق 110 N بياخد مشغل طاقة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(240,600,90,160,CARD,SOFT,1);
+line2(330,680,520,680,WH,6,1);
+lbl('صمام',285,570,WH,20);
+lbl('110 N',640,650,GOLD,28);
+lbl('يعني 25 lb',640,730,TQ,22);
+lbl('حد بشري مش هيدروليكي',450,800,SOFT,18);
+   }
+   row(1790,330,'تالت حد: قوة الصمام',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'يدوي فوق 110 N يعني 25 lb',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'ياخد مشغل طاقة',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'الرقم حد بشري',TQ,seg(p,0.28,0.50),24);
+ }},
+ {caption:'متوسط السرعة قدام الطلمبة 0.37 m/sec للتشغيل المستمر', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,600,720,140,CARD,SOFT,1);
+arw(280,670,700,670,TQ,5,16);
+lbl('0.37 m/sec',480,630,TQ,24);
+lbl('يعني 1.2 fps',480,720,SOFT,20);
+lbl('حوض',820,670,WH,20);
+lbl('السرعات المنخفضة بتقلل الدوامات',450,800,GOLD,18);
+   }
+   row(1790,330,'رابع حد: سرعة المية في الحوض',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'0.37 m/sec يعني 1.2 fps',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'للتشغيل المستمر',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'السبب: تقليل تكوين الدوامات',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'التشغيل المتقطع أقل من 200 hours بيرفع الحد لـ0.49 m/sec', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,600,720,140,CARD,SOFT,1);
+arw(280,670,760,670,GOLD,5,16);
+lbl('0.49 m/sec',500,630,GOLD,26);
+lbl('أقل من 200 hours في السنة',480,560,WH,20);
+lbl('نفس الحوض بسرعة أعلى',480,800,TQ,18);
+   }
+   row(1790,330,'التشغيل المتقطع أقل من 200 hours',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'الحد بيرتفع لـ0.49 m/sec',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'نفس الحوض بيسمح بسرعة أعلى',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'ده فرق تصميم مش تساهل',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'عرض الحوض = قطرين من ماسورة الطلمبة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,600,560,140,CARD,SOFT,1);
+rectFill(200,600,280,140,CARD,TQ,1);
+lbl('عرض الحوض',480,560,WH,20);
+lbl('قطر',340,670,GOLD,20);
+lbl('قطر',620,670,GOLD,20);
+lbl('2 tube diameters',480,790,TQ,20);
+   }
+   row(1790,330,'سادس حد: عرض الحوض',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'العرض قطرين من ماسورة الطلمبة',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'2 tube diameters',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'مش رقم حر يختاره المصمم',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'المثال المحلول: قطر 40 in وسرعة 705 rpm', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(200,760,880,760,SOFT,4,1);
+line2(200,760,200,500,SOFT,4,1);
+line2(200,740,700,560,TQ,4,1);
+rectFill(690,550,20,20,CARD,GOLD,1);
+lbl('التصريف',620,800,SOFT,18);
+lbl('الرأس',120,560,SOFT,18);
+lbl('40 in',340,540,GOLD,22);
+lbl('705 rpm',620,470,TQ,22);
+lbl('نقطة التشغيل',480,660,WH,18);
+   }
+   row(1790,330,'بعد الحدود تيجي الطلمبة',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'القطر 40 in والسرعة 705 rpm',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'والأرقام بتتحط على منحنى الأداء',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'ومنه تتقرا نقطة التشغيل',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'البديل في نفس المثال: 48 in و590 rpm', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(200,760,880,760,SOFT,4,1);
+line2(200,760,200,500,SOFT,4,1);
+line2(200,740,700,560,TQ,4,1);
+line2(200,740,620,600,GOLD,4,1);
+lbl('التصريف',620,800,SOFT,18);
+lbl('48 in',340,540,GOLD,24);
+lbl('590 rpm',620,470,TQ,24);
+lbl('القطر كبر والسرعة قلت',450,660,WH,18);
+   }
+   row(1790,330,'لو الأولى ما سدّتش متطلب السحب',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'البديل 48 in و590 rpm',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'القطر كبر والسرعة قلت',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'وده بيغيّر منحنى السحب',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'اللي الحلقة ما بتحلوش: موجة الضغط والتصميم الإنشائي والحمايات', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(150,560,230,160,CARD,TQ,1);
+rectFill(420,560,230,160,CARD,SOFT,1);
+rectFill(690,560,230,160,CARD,SOFT,1);
+lbl('موجة ضغط',265,625,TQ,20);
+lbl('تصميم إنشائي',535,625,WH,20);
+lbl('حمايات كهربائية',805,625,WH,20);
+lbl('الحلقة بتقول الحدود الثابتة بس',450,790,GOLD,18);
+   }
+   row(1790,330,'تحليل الطرق المائي لما الطلمبة تقف',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'موجة الضغط مش محسوبة',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'وتصميم الحوض إنشائياً',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'وتنسيق الحمايات الكهربائية',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'خمسة حدود قابلة للقياس بتتكتب في ورقة قبل أي رسم', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(220,540,520,300,CARD,WH,1);
+lbl('سرعة البوابة',480,600,WH,18);
+lbl('فترة التشغيل',480,650,WH,18);
+lbl('قوة الصمام',480,700,WH,18);
+lbl('سرعة الحوض',480,750,WH,18);
+lbl('عرض الحوض',480,800,WH,18);
+lbl('ورقة واحدة',360,500,GOLD,20);
+   }
+   row(1790,330,'خمسة حدود قابلة للقياس',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'سرعة البوابة وفترة التشغيل',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'وقوة الصمام وسرعة الحوض',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'وعرض الحوض',WH,seg(p,0.28,0.50),24);
+ }},
+ {caption:'متظبطة ولا لأ؟ تقارن رقم برقم، مش بالإحساس', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(240,600,420,180,CARD,SOFT,1);
+line2(280,640,620,640,TQ,3,1);
+line2(280,680,620,680,TQ,3,1);
+line2(280,720,620,720,TQ,3,1);
+lbl('رقم مقابل رقم',450,560,GOLD,22);
+lbl('مش بالإحساس',450,810,WH,20);
+   }
+   row(1790,330,'السؤال: المحطة متظبطة ولا لأ',WH,seg(p,0.11,0.34),24);
+   row(1790,420,'الطريقة: افتح الورقة',WH,seg(p,0.17,0.39),26);
+   row(1790,510,'وقارن رقم برقم',TQ,seg(p,0.23,0.45),26);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

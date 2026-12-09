@@ -1,0 +1,333 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · مَجْرَى · السدود والخزانات · dm-s1',ep:'dm-s1 · e5',
+ title:'دراسات الهيدرولوجيا: من المطر للتصريف',en:'FLOOD HYDROLOGY STUDIES: FROM RAINFALL TO RUNOFF',
+ src:'الدرس: دراسات الهيدرولوجيا · مَجْرَى',src2:'USBR — Design of Small Dams · الفصل 3',
+ next:{label:'الحلقة الجاية',title:'سعة الخزانات ومنحنيات التخزين'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'الهيدرولوجيا مسار واحد من المطر للتصريف', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(160,560,200,110,'مطر',TQ,a,26);
+box(400,560,200,110,'فواقد',SOFT,a,26);
+box(640,560,200,110,'هيدروجراف',GOLD,a,24);
+arw(370,615,395,615,WH,4,14);
+arw(610,615,635,615,WH,4,14);
+lbl('الباقي بيتحول لتصريف',520,720,WH,22);
+   }
+   row(1790,360,'مش تخمين تصريف',TQ,seg(p,0.066,0.186),34);
+   row(1790,450,'من المطر اللي ممكن ينزل',WH,seg(p,0.092,0.212),28);
+   row(1790,540,'لفقد التسرب',WH,seg(p,0.118,0.238),28);
+   row(1790,630,'لهيدروجراف الوحدة',WH,seg(p,0.144,0.264),28);
+   row(1790,720,'اللي بيحول الباقي لتصريف',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'تعريف هيدروجراف الوحدة: عاصفة ساعة ببوصة واحدة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(160,470,420,220,'rgba(79,195,192,0.10)',TQ);
+lbl('حوض التجربة',370,510,WH,22);
+dash(220,530,520,530,TQ,3);
+dash(220,560,520,560,TQ,3);
+arw(560,600,650,600,GOLD,4,14);
+lbl('محطة قياس',660,560,GOLD,20);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(660,700);ctx.quadraticCurveTo(720,560,790,700);ctx.lineWidth=5;ctx.strokeStyle='#4FC3C0';ctx.stroke();ctx.restore();
+lbl('1-hour unit hydrograph',520,790,WH,24);
+   }
+   row(1790,360,'شرط الفكرة مهم',TQ,seg(p,0.066,0.186),30);
+   row(1790,440,'عاصفة مدتها ساعة بمعدل ثابت',WH,seg(p,0.092,0.212),24);
+   row(1790,530,'وبوصة واحدة مطر كلي',WH,seg(p,0.118,0.238),26);
+   row(1790,620,'مش بتتسرب، بتجري لمحطة',WH,seg(p,0.144,0.264),24);
+   row(1790,710,'والوحدة ساعة',WH,seg(p,0.170,0.290),28);
+ }},
+ {caption:'والخطية هي اللي بتخلي الأداة مفيدة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(180,700);ctx.quadraticCurveTo(300,560,420,700);ctx.lineWidth=5;ctx.strokeStyle='#4FC3C0';ctx.stroke();ctx.beginPath();ctx.moveTo(460,700);ctx.quadraticCurveTo(640,470,820,700);ctx.lineWidth=5;ctx.strokeStyle='#D6A756';ctx.stroke();ctx.restore();
+lbl('بوصة',300,740,TQ,22);
+lbl('بوصتين',640,740,GOLD,22);
+lbl('الضعف بنفس النسبة',640,790,SOFT,22);
+   }
+   row(1790,360,'الخطية هي الفايدة',TQ,seg(p,0.066,0.186),32);
+   row(1790,450,'جريان زائد بوصتين',WH,seg(p,0.092,0.212),28);
+   row(1790,530,'منحنيات الوحدة تتضرب في الضعف',WH,seg(p,0.118,0.238),24);
+   row(1790,630,'وأي مضاعف أو كسر',WH,seg(p,0.144,0.264),28);
+   row(1790,710,'بيشتغل بنفس النسبة',WH,seg(p,0.170,0.290),26);
+ }},
+ {caption:'العواصف الحقيقية بتتفكك لزيادات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+for(let i=0;i<5;i++){rectFill(180+i*80,600-i*26,60,140+i*26,'rgba(79,195,192,0.30)',TQ);}
+lbl('شدة متغيرة',420,470,WH,22);
+arw(600,620,680,620,GOLD,4,14);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(700,700);ctx.quadraticCurveTo(760,600,820,700);ctx.lineWidth=4;ctx.strokeStyle='#D6A756';ctx.stroke();ctx.restore();
+lbl('كل زيادة منحنى',760,760,SOFT,20);
+   }
+   row(1790,360,'الطبيعة مش حدث واحد',WH,seg(p,0.066,0.186),28);
+   row(1790,450,'مش عاصفة ثابتة الشدة',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'بتتفكك لزيادات',TQ,seg(p,0.118,0.238),30);
+   row(1790,630,'وكل زيادة هيدروجراف لوحدها',WH,seg(p,0.144,0.264),24);
+   row(1790,720,'وبعدين بيتجمعوا في واحد',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'والمثال في الشكل خمس زيادات والمجموع هو الهيدروجراف الكلي', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+for(let i=0;i<5;i++){ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.7;ctx.beginPath();ctx.moveTo(170+i*30,740);ctx.quadraticCurveTo(230+i*30,600-i*10,290+i*30,740);ctx.lineWidth=3;ctx.strokeStyle='#9AB0C2';ctx.stroke();ctx.restore();}
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(170,750);ctx.quadraticCurveTo(520,440,880,750);ctx.lineWidth=6;ctx.strokeStyle='#D6A756';ctx.stroke();ctx.restore();
+lbl('المجموع',520,420,GOLD,24);
+lbl('خمس زيادات كل واحدة منحنى',520,800,SOFT,22);
+   }
+   row(1790,360,'المثال في الشكل',TQ,seg(p,0.066,0.186),32);
+   row(1790,450,'خمس زيادات ببوصات مختلفة',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'وكل زيادة ليها منحنى',WH,seg(p,0.118,0.238),28);
+   row(1790,630,'والمجموع',WH,seg(p,0.144,0.264),30);
+   row(1790,700,'هو الهيدروجراف الكلي عند المحطة',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'ولما مفيش قياسات، الحل مش التخمين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(160,470,260,220,'rgba(184,83,58,0.15)',GOLD);
+lbl('موقع بدون محطة',290,530,WH,22);
+lbl('؟',290,620,GOLD,54);
+arw(430,580,520,580,GOLD,5,16);
+box(540,470,180,60,'مطر افتراضي',TQ,a,20);
+box(540,560,180,60,'فواقد تسرب',SOFT,a,20);
+box(540,650,180,60,'وحدة صناعي',TQ,a,20);
+   }
+   row(1790,360,'مفيش قياسات تصريف',WH,seg(p,0.066,0.186),28);
+   row(1790,450,'الحل مش التخمين',TQ,seg(p,0.092,0.212),30);
+   row(1790,540,'مطر افتراضي',WH,seg(p,0.118,0.238),28);
+   row(1790,630,'وفواقد تسرب مناسبة',WH,seg(p,0.144,0.264),26);
+   row(1790,720,'وهيدروجراف وحدة صناعي',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'وإعادة تركيب الأحداث المشاهدة بتدي نوعين من المعلومات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(160,470,220,240,'rgba(154,176,194,0.12)',SOFT);
+lbl('حدث قديم',270,530,WH,22);
+dash(190,570,350,570,SOFT,2);
+dash(190,610,350,610,SOFT,2);
+dash(190,650,350,650,SOFT,2);
+arw(390,590,470,590,GOLD,4,14);
+box(490,500,190,70,'معدلات تسرب',TQ,a,20);
+box(490,600,190,70,'خواص الهيدروجراف',GOLD,a,18);
+lbl('اقتراح Sherman',490,750,WH,22);
+   }
+   row(1790,360,'إعادة التركيب',TQ,seg(p,0.066,0.186),32);
+   row(1790,450,'معدلات تسرب متوقعة',WH,seg(p,0.092,0.212),26);
+   row(1790,530,'لأنواع تربة',WH,seg(p,0.118,0.238),26);
+   row(1790,620,'وخواص هيدروجراف الوحدة',WH,seg(p,0.144,0.264),24);
+   row(1790,710,'الطريقة اقترحها Sherman سنة 1932',WH,seg(p,0.170,0.290),22);
+ }},
+ {caption:'والعلاقة بتستخدم أبعاد الحوض', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(160,460,600,250,'rgba(79,195,192,0.10)',TQ);
+line2(200,680,540,540,WH,4);
+lbl('أطول مجرى',300,700,WH,20);
+dash(200,680,540,540,TQ,3);
+lbl('من التجميع لمركز الثقل',560,600,SOFT,20);
+lbl('الميل الكلي',560,660,SOFT,20);
+lbl('بالقدم لكل ميل',560,700,SOFT,18);
+   }
+   row(1790,360,'أبعاد الحوض',TQ,seg(p,0.066,0.186),32);
+   row(1790,450,'طول أطول مجرى بالأميال',WH,seg(p,0.092,0.212),24);
+   row(1790,540,'والطول لنقطة مقابل مركز الثقل',WH,seg(p,0.118,0.238),20);
+   row(1790,630,'والميل الكلي بالقدم لكل ميل',WH,seg(p,0.144,0.264),20);
+ }},
+ {caption:'والتحليلات وصلت لثابتين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(180,470,160,80,'rgba(79,195,192,0.12)',TQ);
+lbl('0.33',260,520,TQ,26);
+rectFill(180,580,220,80,'rgba(79,195,192,0.12)',TQ);
+lbl('0.33',290,630,TQ,26);
+rectFill(180,690,140,80,'rgba(79,195,192,0.12)',TQ);
+lbl('0.33',250,740,TQ,26);
+lbl('نفس الأس لكل حوض',480,540,SOFT,22);
+lbl('والمعامل C من متوسط n للشبكة',480,700,SOFT,22);
+   }
+   row(1790,360,'ثابتين من التحليلات',TQ,seg(p,0.066,0.186),30);
+   eqRow(560,'=','0.33','الأس N',TQ,seg(p,0.092,0.212));
+   eqRow(680,'=','26','المعامل C',GOLD,seg(p,0.118,0.238));
+ }},
+ {caption:'وقيمة المعامل مش رقم واحد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+bar(180,540,700,44,1.0,SOFT,seg(p,0.10,0.35),'');
+lbl('0.130',200,520,SOFT,20);
+lbl('0.260',860,520,SOFT,20);
+dash(660,510,660,600,GOLD,4);
+lbl('0.160',660,630,GOLD,22);
+rectFill(180,650,700,44,'rgba(79,195,192,0.10)',null);
+rectFill(180,650,90,44,'rgba(79,195,192,0.45)',null);
+lbl('0.050',190,720,TQ,20);
+lbl('0.073',290,720,TQ,20);
+   }
+   row(1790,360,'من 162 هيدروجراف مُختار',WH,seg(p,0.066,0.186),24);
+   row(1790,440,'العاصفة العامة: 0.130 إلى 0.260',WH,seg(p,0.092,0.212),22);
+   row(1790,530,'وللـ PMF استخدم 0.160 أو أقل',TQ,seg(p,0.118,0.238),22);
+   row(1790,620,'وعاصفة الرعد: 0.050 إلى 0.073',WH,seg(p,0.144,0.264),22);
+ }},
+ {caption:'والقيم الأعلى بتناسب أحداث أكتر تكرارًا', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(180,660,880,660,WH,4);
+lbl('PMF',250,620,GOLD,26);
+lbl('حدث 100 سنة',810,620,TQ,26);
+arw(420,700,660,700,SOFT,5,16);
+lbl('القيم بتزيد',540,740,SOFT,22);
+   }
+   row(1790,360,'القيم الأعلى',WH,seg(p,0.066,0.186),30);
+   row(1790,440,'لأحداث أكتر تكرارًا',WH,seg(p,0.092,0.212),28);
+   row(1790,530,'زي حدث 100 سنة',WH,seg(p,0.118,0.238),28);
+   row(1790,620,'مش أحداث PMF',WH,seg(p,0.144,0.264),28);
+   row(1790,710,'ونفس العلاقة بمقياسين',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'اللي الحلقة ما بتحلوش واضح كمان', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+card(110,590,860,170,seg(p,0.30,0.55),TQ);
+txt(ctx,'الحلقة الجاية',540,638,{size:22,weight:600,family:ARB,color:TQ});
+txt(ctx,'سعة الخزانات ومنحنيات التخزين',540,688,{size:26,weight:700,family:AR,color:WH});
+txt(ctx,'المساحة بتتحول حجم',540,730,{size:22,weight:600,family:AR,color:SOFT});
+   }
+   row(1790,360,'حساب PMP و PMF بالخطوات',WH,seg(p,0.066,0.186),26);
+   row(1790,440,'توزيع المطر الزمني وفواقد التسرب',WH,seg(p,0.092,0.212),24);
+   row(1790,530,'ومعايرة النماذج المعقدة',WH,seg(p,0.118,0.238),26);
+   sub(1790,600,'الحلقة بتقرا المبدأ والعلاقات',seg(p,0.144,0.264));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

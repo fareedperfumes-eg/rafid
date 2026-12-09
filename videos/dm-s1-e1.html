@@ -1,0 +1,405 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · السدود والخزانات · dm-s1',ep:'dm-s1 · e1',
+ title:'وظائف السدود وتصنيفها: الوظيفة قبل الشكل',en:'FUNCTIONS AND CLASSIFICATION OF DAMS',
+ src:'الدرس: وظائف السدود وتصنيفها · مَجْرَى',src2:'USBR — Design of Small Dams · الفصل 4 · ص59',
+ next:{label:'الحلقة الجاية',title:'السد الترابي والركامي: نوع المقطع ومعامل الأمان'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'قبل ما تختار نوع السد، الوظيفة هي اللي بتحدد كل حاجة بعده', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(150,560);ctx.lineTo(320,560);ctx.lineTo(260,730);ctx.lineTo(150,730);ctx.closePath();ctx.fillStyle='rgba(79,195,192,0.22)';ctx.fill();ctx.restore();
+lbl('الخزان',215,610,TQ,24);
+line2(260,730,760,730,WH,6);
+line2(260,730,360,450,SOFT,5);
+line2(760,730,660,450,SOFT,5);
+line2(360,450,660,450,WH,6);
+dash(150,560,320,560,GOLD,3);
+dash(320,560,560,560,GOLD,3);
+lbl('منسوب المية',560,545,GOLD,22);
+lbl('المقطع',510,790,SOFT,22);
+   }
+   row(1790,360,'الوظيفة قبل الشكل',TQ,seg(p,0.066,0.186),38);
+   row(1790,450,'استخدام',WH,seg(p,0.092,0.212),34);
+   row(1790,540,'هيدروليكي',WH,seg(p,0.118,0.238),34);
+   row(1790,630,'مواد',WH,seg(p,0.144,0.264),34);
+   sub(1790,710,'التصنيف بيحدد المقطع والمواد والمفيض',seg(p,0.170,0.290));
+ }},
+ {caption:'تلات تصنيفات عريضة، والاستخدام لوحده فيه تلات وظائف', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(470,300,240,86,'التصنيف',GOLD,a,30);
+arw(590,392,300,470,SOFT,4,14);
+arw(590,392,590,470,SOFT,4,14);
+arw(590,392,880,470,SOFT,4,14);
+box(180,480,240,110,'الاستخدام',TQ,a,28);
+box(470,480,240,110,'هيدروليكي',TQ,a,28);
+box(760,480,240,110,'المواد',TQ,a,28);
+lbl('تخزين',300,650,WH,24);
+lbl('تحويل',300,690,WH,24);
+lbl('احتجاز',300,730,WH,24);
+   }
+   row(1790,520,'التصميم الهيدروليكي',TQ,seg(p,0.066,0.186),34);
+   row(1790,590,'overflow و nonoverflow',WH,seg(p,0.092,0.212),28);
+   row(1790,750,'ترابي · صخري · خرساني',WH,seg(p,0.118,0.238),28);
+ }},
+ {caption:'سد التخزين بيحجز مية الفايض لوقت النقص', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(150,760,910,760,SOFT,4);
+rectFill(240,555,120,205,'rgba(79,195,192,0.30)',TQ);
+lbl('الربيع',300,530,TQ,24);
+rectFill(620,680,120,80,'rgba(79,195,192,0.30)',TQ);
+lbl('الصيف',680,660,TQ,24);
+dash(150,545,910,545,GOLD,3);
+lbl('منسوب التخزين',790,527,GOLD,22);
+arw(420,610,560,700,GOLD,4,14);
+lbl('يتحجز للوقت الجاف',520,575,WH,22);
+   }
+   row(1790,360,'ياخد من الفايض',WH,seg(p,0.066,0.186),34);
+   row(1790,440,'ويدّي في النقص',WH,seg(p,0.092,0.212),34);
+   row(1790,530,'الفترة: موسمية أو سنوية أو أطول',WH,seg(p,0.118,0.238),30);
+   sub(1790,700,'سدود صغيرة كتير بتحجز جريان الربيع لصيف جاف',seg(p,0.144,0.264));
+ }},
+ {caption:'سد التحويل وظيفته النقل مش الحجز', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(140,720,420,720,TQ,7);
+lbl('النهر',280,760,TQ,24);
+line2(420,720,880,610,WH,7);
+lbl('ترعة أو قناة أو منشأة نقل',700,575,WH,24);
+arw(560,700,760,640,GOLD,5,16);
+dash(420,720,420,500,GOLD,3);
+dash(880,610,880,500,GOLD,3);
+lbl('head: فرق المنسوب',650,485,GOLD,24);
+   }
+   row(1790,360,'بيدفع المية في ترعة',WH,seg(p,0.066,0.186),32);
+   row(1790,440,'أو قناة أو منشأة نقل',WH,seg(p,0.092,0.212),32);
+   row(1790,530,'أو يحوّلها لخزان خارج المجرى',WH,seg(p,0.118,0.238),32);
+   row(1790,620,'وظيفته النقل',TQ,seg(p,0.144,0.264),34);
+   sub(1790,700,'مش الحجز',seg(p,0.170,0.290));
+ }},
+ {caption:'وسد الاحتجاز نوعين: تصريف محدود، وتسريب بيغذّي الجوفية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(140,420,340,370,'rgba(246,243,236,0.04)',SOFT);
+rectFill(480,420,340,370,'rgba(246,243,236,0.04)',SOFT);
+lbl('تصريف محدود',310,462,WH,24);
+lbl('تسريب وتغذية',650,462,WH,24);
+line2(190,690,420,690,WH,5);
+line2(190,690,235,560,SOFT,4);
+line2(420,690,375,560,SOFT,4);
+line2(235,560,375,560,WH,5);
+rectFill(160,600,50,90,'rgba(79,195,192,0.25)',TQ);
+arw(305,680,305,620,GOLD,4,12);
+lbl('أقل من سعة المجرى',305,740,SOFT,20);
+line2(530,690,760,690,WH,5);
+line2(530,690,575,560,SOFT,4);
+line2(760,690,715,560,SOFT,4);
+line2(575,560,715,560,WH,5);
+arw(590,700,590,742,TQ,4,12);
+arw(645,700,645,742,TQ,4,12);
+arw(700,700,700,742,TQ,4,12);
+lbl('لتغذية المياه الجوفية',645,762,SOFT,20);
+   }
+   row(1790,370,'نوع بيصرف بمعدل محدود',WH,seg(p,0.066,0.186),30);
+   row(1790,450,'ونوع بيحجز لتتسرب',WH,seg(p,0.092,0.212),30);
+   row(1790,540,'في الجناب أو الأساس',WH,seg(p,0.118,0.238),30);
+   row(1790,630,'واسمه water-spreading dam',TQ,seg(p,0.144,0.264),26);
+   sub(1790,710,'وظيفته تغذية المياه الجوفية',seg(p,0.170,0.290));
+ }},
+ {caption:'المشروع متعدد الأغراض بيقسّم السعة على استخداماته', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(200,420,400,340,'rgba(79,195,192,0.10)',TQ);
+rectFill(200,430,400,100,'rgba(79,195,192,0.45)',null);
+lbl('تخزين',400,495,WH,26);
+rectFill(200,545,400,90,'rgba(214,167,86,0.35)',null);
+lbl('تحكم فيضان',400,605,WH,26);
+rectFill(200,650,400,100,'rgba(246,243,236,0.16)',null);
+lbl('ترفيه',400,715,WH,26);
+lbl('تخصيص سعة لكل استخدام',400,795,SOFT,22);
+   }
+   row(1790,360,'المشروع متعدد الأغراض مش استثناء',WH,seg(p,0.066,0.186),30);
+   row(1790,450,'كل استخدام بياخد تخصيص سعة',WH,seg(p,0.092,0.212),30);
+   row(1790,540,'التجميعة الشائعة:',SOFT,seg(p,0.118,0.238),28);
+   row(1790,610,'تخزين · تحكم فيضان · ترفيه',TQ,seg(p,0.144,0.264),30);
+   sub(1790,700,'تلات استخدامات مع بعض',seg(p,0.170,0.290));
+ }},
+ {caption:'التصنيف الهيدروليكي ليه حالتين بس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+lbl('overflow',305,430,WH,28);
+lbl('nonoverflow',645,430,WH,28);
+line2(180,700,430,700,WH,5);
+line2(180,700,215,560,SOFT,4);
+line2(430,700,395,560,SOFT,4);
+line2(215,560,395,560,GOLD,5);
+rectFill(140,515,75,45,'rgba(79,195,192,0.40)',TQ);
+arw(230,535,330,552,TQ,5,14);
+lbl('مية بتعدي على القمة',305,760,SOFT,20);
+line2(520,700,770,700,WH,5);
+line2(520,700,555,560,SOFT,4);
+line2(770,700,735,560,SOFT,4);
+line2(555,560,735,560,GOLD,5);
+dash(520,505,770,505,SOFT,3);
+lbl('مسافة أمان',645,490,SOFT,20);
+lbl('مية واقفة تحت القمة',645,760,SOFT,20);
+   }
+   row(1790,610,'مش مصمم للطغيان',WH,seg(p,0.066,0.186),28);
+ }},
+ {caption:'الفرق ده بيغيّر اختيار المواد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(200,400,880,400,GOLD,3);
+line2(200,520,880,520,SOFT,2);
+line2(200,620,880,620,SOFT,2);
+line2(200,720,880,720,SOFT,2);
+line2(200,800,880,800,GOLD,3);
+line2(200,400,200,800,GOLD,3);
+line2(540,400,540,800,GOLD,3);
+line2(880,400,880,800,GOLD,3);
+lbl('نوع السد',370,470,GOLD,24);
+lbl('مرور المية',710,470,GOLD,24);
+lbl('ردم ترابي',370,580,WH,24);
+lbl('لأ',710,580,SOFT,24);
+lbl('ردم صخري',370,680,WH,24);
+lbl('لأ',710,680,SOFT,24);
+lbl('خرسانة',370,770,WH,24);
+lbl('أيوه',710,770,TQ,24);
+   }
+   row(1790,360,'الردم مش بيستحمل مية عدّاية على وشه',WH,seg(p,0.066,0.186),28);
+   row(1790,450,'والخرسانة هي اللي بتستحملها',WH,seg(p,0.092,0.212),28);
+   row(1790,540,'عشان كده السد غير الطاغي',TQ,seg(p,0.118,0.238),30);
+   row(1790,620,'بيوسّع اختيار الردم الترابي والصخري',WH,seg(p,0.144,0.264),28);
+   sub(1790,710,'المادة تتبع حالة الطغيان',seg(p,0.170,0.290));
+ }},
+ {caption:'والنوعين بيتجمعوا في منشأ مركب', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(150,720,880,720,WH,5);
+line2(180,720,470,610,SOFT,5);
+line2(470,610,470,720,SOFT,4);
+line2(880,720,590,610,SOFT,5);
+line2(590,610,590,720,SOFT,4);
+rectFill(470,560,120,160,'rgba(214,167,86,0.25)',GOLD);
+lbl('قسم خرساني',530,650,GOLD,22);
+lbl('ديكات ترابية',300,590,SOFT,22);
+lbl('ديكات ترابية',740,590,SOFT,22);
+arw(530,540,700,565,TQ,4,12);
+lbl('المفيض على الخرسانة',620,520,TQ,22);
+   }
+   row(1790,360,'سد ثقلي خرساني بيعدي المية على قمته',WH,seg(p,0.066,0.186),28);
+   row(1790,450,'وعلى جنابه ديكات ترابية',WH,seg(p,0.092,0.212),28);
+   row(1790,540,'حل شائع لما المفيض يحتاج قسم خرساني',WH,seg(p,0.118,0.238),26);
+   row(1790,630,'والباقي أوفر بالردم',TQ,seg(p,0.144,0.264),30);
+ }},
+ {caption:'تصنيف المواد هو الأشهر في مناقشة إجراءات التصميم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+lbl('تلاتة بتتصمم بالتفصيل',550,372,WH,22);
+lbl('وتلاتة باختصار',550,562,SOFT,22);
+   }
+   box(170,400,220,110,'earthfill',GOLD,seg(p,0.066,0.186),26);
+   box(440,400,220,110,'rockfill',GOLD,seg(p,0.092,0.212),26);
+   box(710,400,220,110,'concrete gravity',GOLD,seg(p,0.118,0.238),22);
+   box(170,590,220,110,'arch',SOFT,seg(p,0.144,0.264),26);
+   box(440,590,220,110,'buttress',SOFT,seg(p,0.170,0.290),26);
+   box(710,590,220,110,'timber',SOFT,seg(p,0.196,0.316),26);
+   row(1790,360,'الأنواع الشائعة',TQ,seg(p,0.222,0.342),32);
+   row(1790,430,'earthfill · rockfill · concrete gravity',WH,seg(p,0.248,0.368),24);
+   row(1790,520,'الأنواع اللي بتتشرح باختصار',SOFT,seg(p,0.274,0.394),28);
+   row(1790,590,'arch · buttress · timber',SOFT,seg(p,0.300,0.420),24);
+   row(1790,680,'ستة أنواع في تصنيف المواد',WH,seg(p,0.326,0.446),28);
+ }},
+ {caption:'الردم الترابي أشهرهم لسبب اقتصادي', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(150,660,250,110,'rgba(154,176,194,0.18)',SOFT);
+lbl('حفر الموقع',275,720,SOFT,22);
+line2(600,770,880,770,WH,5);
+line2(600,770,645,600,SOFT,5);
+line2(880,770,835,600,SOFT,5);
+line2(645,600,835,600,WH,5);
+lbl('الردم',740,730,WH,22);
+arw(410,700,590,730,GOLD,5,16);
+lbl('مواد محلية قريبة',500,660,GOLD,22);
+dash(150,640,900,640,TQ,2);
+lbl('الردم المدكوك حل مكان hydraulic-fill',520,830,SOFT,22);
+   }
+   row(1790,360,'مواده من الحفر المطلوب أصلًا',WH,seg(p,0.066,0.186),28);
+   row(1790,450,'ومن مواد محلية قريبة',WH,seg(p,0.092,0.212),28);
+   row(1790,540,'متطلبات الأساس والطبوغرافيا أقل',WH,seg(p,0.118,0.238),26);
+   row(1790,630,'واقتصادي',TQ,seg(p,0.144,0.264),32);
+   sub(1790,710,'ده اللي خلاه الأشهر',seg(p,0.170,0.290));
+ }},
+ {caption:'وعيبه بيتقال صريح: الطغيان', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(200,720,700,720,WH,5);
+line2(200,720,260,520,SOFT,5);
+line2(700,720,640,520,SOFT,5);
+line2(260,520,640,520,GOLD,5);
+rectFill(150,460,120,60,'rgba(79,195,192,0.40)',TQ);
+arw(275,495,420,515,TQ,5,16);
+lbl('طغيان',250,445,TQ,24);
+dash(640,540,700,700,SOFT,3);
+lbl('جزء من الميل بيتشال',790,640,WH,22);
+line2(760,780,910,780,GOLD,6);
+lbl('نفق تحويل',835,815,GOLD,22);
+   }
+   row(1790,360,'بيتأثر أو بيتدمر بالطغيان',WH,seg(p,0.066,0.186),28);
+   row(1790,450,'لو سعة المفيض مش كافية',WH,seg(p,0.092,0.212),28);
+   row(1790,540,'فلو الموقع مش offstream',WH,seg(p,0.118,0.238),28);
+   row(1790,630,'لازم تحويل المجرى أثناء الإنشاء',WH,seg(p,0.144,0.264),26);
+   sub(1790,710,'بأنبوب أو نفق',seg(p,0.170,0.290));
+ }},
+ {caption:'اللي الحلقة ما بتحلوش واضح كمان', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+card(110,596,860,160,seg(p,0.30,0.55),TQ);
+txt(ctx,'الحلقة الجاية',540,644,{size:22,weight:600,family:ARB,color:TQ});
+txt(ctx,'السد الترابي والركامي',540,694,{size:30,weight:700,family:AR,color:WH});
+txt(ctx,'نوع المقطع ومعامل الأمان',540,732,{size:26,weight:600,family:AR,color:SOFT});
+   }
+   row(1790,360,'تصميم الأقواس والـ buttress والخشب',WH,seg(p,0.066,0.186),30);
+   row(1790,440,'معايير الاختيار حسب الأساس بالتفصيل',WH,seg(p,0.092,0.212),28);
+   row(1790,530,'تصنيف الخطر',WH,seg(p,0.118,0.238),30);
+   sub(1790,600,'الحلقة بتقرا التصنيف، والباقي في نفس الفصل',seg(p,0.144,0.264));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

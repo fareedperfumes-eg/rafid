@@ -1,0 +1,351 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e9',
+ title:'تركيب خطوط الأنابيب: الجريان والغطاء ومقاومة الدفع',en:'PIPELINE INSTALLATION: FLOW, COVER AND THRUST RESTRAINT',
+ src:'NRCS NEH 634 Hydraulics · UFC 3-230-01 · UFGS 31 00 00',src2:'نموذج صوت — الحلقة 9',
+ next:{label:'الحلقة الجاية',title:'اختبار الضغط والتطهير'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'الماسورة بتتحكم بحاجتين: التصريف اللي بتعديه، واللي بيتعمل حواليها', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,580,700,150,CARD,SOFT,1);
+rectFill(240,630,420,70,CARD,GOLD,1);
+lbl('خندق مفتوح',300,545,WH,22);
+lbl('ماسورة',400,672,GOLD,20);
+lbl('قدرة التمرير',300,790,TQ,20);
+lbl('واللي حواليها',700,790,TQ,20);
+   }
+   row(1790,330,'التركيب مش لحام وخلاص',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'قدرة الماسورة على تمرير التصريف',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'واللي بيتعمل حواليها في الخندق',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'الاتنين من مرجع منشور',TQ,seg(p,0.28,0.50),26);
+ }},
+ {caption:'في أنبوب ممتلئ مفيش سطح حر، والطاقة بتفقد في الاحتكاك', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,720,900,720,SOFT,4,1);
+line2(180,700,900,540,TQ,4,1);
+arw(300,690,300,600,GOLD,3,12);
+lbl('خط الطاقة',600,500,TQ,20);
+lbl('الأنبوب',300,760,WH,20);
+lbl('فقد الاحتكاك',760,660,GOLD,18);
+   }
+   row(1790,330,'السطح الحر مش موجود',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'والضغط أعلى أو أقل من الجوي',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'معادلة الطاقة بتربط المناسيب والضغوط',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'وقطر ثابت يعني سرعة ثابتة',TQ,seg(p,0.28,0.50),24);
+ }},
+ {caption:'ثابت معادلة Manning بيختلف بالوحدات، والغلط فيه بيغيّر الناتج', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(160,560,340,200,CARD,TQ,1);
+rectFill(540,560,340,200,CARD,GOLD,1);
+lbl('1.486',330,640,TQ,44);
+lbl('1.0',710,640,GOLD,44);
+lbl('النظام الإنجليزي',330,730,SOFT,18);
+lbl('النظام الدولي',710,730,SOFT,18);
+lbl('معادلة Manning',450,505,WH,22);
+   }
+   row(1790,330,'السرعة من الميل الطاقي والقطر والخشونة',WH,seg(p,0.11,0.34),22);
+   row(1790,420,'الثابت 1.486 في الإنجليزي',WH,seg(p,0.17,0.39),24);
+   row(1790,510,'والثابت 1.0 في الدولي',WH,seg(p,0.23,0.45),26);
+   row(1790,600,'الغلط في الثابت بيغيّر الناتج كله',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'مثال من الدليل: قطر 3.0 in، وطوله 100 ft، بيفقد 10 ft', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,640,720,80,CARD,SOFT,1);
+lbl('3.0 in',300,600,GOLD,22);
+lbl('100 ft',600,600,WH,22);
+arw(300,760,300,690,TQ,3,12);
+lbl('10 ft فقد',380,800,TQ,20);
+lbl('0.015',820,690,SOFT,18);
+   }
+   row(1790,330,'قطر 3.0 in وطول 100 ft',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'بيفقد 10 ft من الطاقة',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'وخشونة 0.015',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'والتصريف 0.24 cfs',TQ,seg(p,0.28,0.50),26);
+ }},
+ {caption:'نفس القطر بيفقد أكتر كل ما الطول يزيد', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,700,900,700,SOFT,4,1);
+line2(180,660,900,660,TQ,4,1);
+arw(880,660,880,700,GOLD,3,12);
+lbl('24 in',300,620,GOLD,22);
+lbl('1500 ft',600,620,WH,22);
+lbl('3.9 ft',820,740,TQ,20);
+lbl('4.84 ft/sec',300,760,SOFT,18);
+   }
+   row(1790,330,'سرعته 4.84 ft/sec',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'24 in و1500 ft بيصرف 10 cfs',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'وبيفقد 3.9 ft',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'التصميم بيتظبط على الطول الكلي',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'الخشونة بتتقرا من جدول، مش من الخيال', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(150,560,250,180,CARD,TQ,1);
+rectFill(430,560,250,180,CARD,SOFT,1);
+rectFill(710,560,250,180,CARD,GOLD,1);
+lbl('0.012',275,640,TQ,34);
+lbl('0.009 إلى 0.011',555,640,WH,22);
+lbl('0.010',835,640,GOLD,34);
+lbl('حديد مطيل',275,710,SOFT,17);
+lbl('PVC',555,710,SOFT,17);
+lbl('خرسانة',835,710,SOFT,17);
+   }
+   row(1790,330,'الحديد المطيل غير المبطن 0.012',WH,seg(p,0.11,0.34),24);
+   row(1790,420,'PVC من 0.009 إلى 0.011',WH,seg(p,0.17,0.39),24);
+   row(1790,510,'والخرسانة تبدأ من 0.010',WH,seg(p,0.23,0.45),24);
+   row(1790,600,'اختيار المعامل قرار تصميم',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'قاع نضيف من الحجر الكبير وفرشة ركام بمقاس محدود', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,560,620,110,CARD,SOFT,1);
+rectFill(240,670,540,70,CARD,GOLD,1);
+rectFill(700,580,60,50,CARD,TQ,1);
+lbl('حجر أكبر من 75 mm',600,540,TQ,18);
+lbl('ركام أقصى 25 mm',420,712,WH,18);
+lbl('لكل 300 mm من القطر',420,790,SOFT,18);
+   }
+   row(1790,330,'قاع الحفر بيتنضف من الحجر',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'أي حجر أكبر من 75 mm بيتشال',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'والركام أقصاه 25 mm',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'لكل 300 mm من قطر الماسورة',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'قماش الفلتر: تراكب 1 m وفتحات مش أكبر من 4 percent', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,600,420,80,CARD,TQ,1);
+rectFill(480,600,420,80,CARD,SOFT,1);
+lbl('تراكب 1 m',600,555,GOLD,22);
+lbl('قماش فلتر',300,730,WH,22);
+lbl('فتحات 4 percent',480,800,TQ,20);
+lbl('0.0059 inch',760,800,WH,18);
+   }
+   row(1790,330,'حجر أكبر من 50 mm بيتشال',WH,seg(p,0.11,0.34),24);
+   row(1790,420,'التراكب 1 m على الأقل',WH,seg(p,0.17,0.39),24);
+   row(1790,510,'الفتحات 4 percent من منخل No.100',WH,seg(p,0.23,0.45),22);
+   row(1790,600,'يعني 0.0059 inch',TQ,seg(p,0.28,0.50),24);
+ }},
+ {caption:'أقل عمق ردم مدموك 18 inches، والرطوبة الناقصة بتهبط', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,560,700,60,CARD,SOFT,1);
+rectFill(180,620,700,150,CARD,WH,1);
+arw(520,700,520,790,TQ,4,14);
+lbl('بلاطة',400,600,WH,20);
+lbl('18 inches ردم مدموك',420,650,GOLD,20);
+lbl('هبوط',620,790,TQ,20);
+   }
+   row(1790,330,'الردم حول الماسورة مش أي ردم',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'أقل عمق مدموك 18 inches',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'رطوبة أقل من المثلى بـ3 أو 4 نقاط',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'بتهبط هبوط كبير ومش بتتصلح',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'مية الأرض تتنزل قبل الردم، والمعدة ليها حدود قرب الحائط', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,600,900,600,TQ,3,1);
+rectFill(180,600,700,140,CARD,SOFT,1);
+lbl('منسوب المية',300,570,TQ,20);
+lbl('من 2 إلى 3 feet',330,700,WH,18);
+lbl('من 5 إلى 10 feet',620,700,GOLD,18);
+lbl('6 inches من الحائط',450,800,SOFT,18);
+   }
+   row(1790,330,'مية الأرض تتنزل قبل الردم',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'من 2 إلى 3 feet في الحبيبية',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'ومن 5 إلى 10 feet في الناعمة',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'و4 feet ركام غير مدموك وسادة',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'قبل الاختبار الماسورة مش بتدفن بالكامل', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,560,640,110,CARD,SOFT,1);
+rectFill(260,690,520,80,CARD,GOLD,1);
+lbl('ردم 600 mm فوق الماسورة',420,615,WH,20);
+lbl('الوصلة مكشوفة',880,730,TQ,18);
+line2(790,690,790,770,GOLD,4,1);
+   }
+   row(1790,330,'الردم يوصل 600 mm فوقها على الأقل',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'والوصلات بتفضل مكشوفة',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'عشان التسريب يتشاف',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'الاختبار هو اللي بيقرر',TQ,seg(p,0.28,0.50),24);
+ }},
+ {caption:'الغطاء الأدنى 2.5 feet وعرض الخندق الأكبر من شرطين', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,560,900,560,WH,4,1);
+rectFill(180,560,700,60,CARD,SOFT,1);
+rectFill(300,620,480,90,CARD,GOLD,1);
+arw(820,560,820,620,TQ,3,12);
+lbl('2.5 feet غطاء',600,545,GOLD,20);
+lbl('18 inches',420,700,WH,18);
+lbl('12 inches',660,700,WH,18);
+   }
+   row(1790,330,'الغطاء الأدنى 2.5 feet يعني 750 mm',WH,seg(p,0.11,0.34),22);
+   row(1790,420,'وعرض الخندق 18 inches يعني 450 mm',WH,seg(p,0.17,0.39),22);
+   row(1790,510,'أو قطر الماسورة زايد 12 inches',WH,seg(p,0.23,0.45),22);
+   row(1790,600,'يعني 300 mm والأكبر بيتنفذ',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'الدفع بيكسر الخطوط عند كل تغيير في الاتجاه', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,700,560,700,WH,6,1);
+line2(560,700,760,540,WH,6,1);
+rectFill(600,720,160,90,CARD,GOLD,1);
+lbl('كوع',570,660,GOLD,22);
+lbl('كتلة دفع',680,770,WH,18);
+lbl('45 درجة',780,520,TQ,20);
+lbl('معامل أمان 1.5',400,800,SOFT,18);
+   }
+   row(1790,330,'الدفع بيكسر الخطوط عند كل كوع',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'المواصفة بتبدأ بكتل الدفع',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'الطول من العمق وظل 45 درجة',WH,seg(p,0.23,0.45),22);
+   row(1790,580,'ناقص 0.5 من زاوية الاحتكاك',SOFT,seg(p,0.28,0.50),20);
+   row(1790,660,'ومعامل أمان 1.5 على الأقل',TQ,seg(p,0.34,0.56),24);
+ }},
+ {caption:'الفصل عن المجاري: 10 feet أفقي أو 18 inches رأسي', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(200,600,900,600,TQ,6,1);
+line2(200,720,900,720,SOFT,6,1);
+arw(500,600,500,720,GOLD,3,12);
+lbl('خط مياه',300,570,TQ,20);
+lbl('مجرى جاذبية',300,760,SOFT,20);
+lbl('10 feet',560,660,GOLD,22);
+lbl('18 inches رأسي',760,660,WH,18);
+   }
+   row(1790,330,'أقل فصل أفقي 10 feet يعني 3.0 m',WH,seg(p,0.11,0.34),22);
+   row(1790,420,'ولو الأرض مش سامحة 18 inches رأسي',WH,seg(p,0.17,0.39),22);
+   row(1790,510,'وخندق منفصل للمجرى',WH,seg(p,0.23,0.45),24);
+   row(1790,600,'وفي الحالة غير العادية 150 psi',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'غطاء وعرض خندق وفصل ودفع محسوب، وفجوة معلنة في الاختبار', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(140,560,180,140,CARD,TQ,1);
+rectFill(350,560,180,140,CARD,SOFT,1);
+rectFill(560,560,180,140,CARD,GOLD,1);
+rectFill(770,560,180,140,CARD,SOFT,1);
+lbl('غطاء',230,620,TQ,24);
+lbl('خندق',440,620,WH,24);
+lbl('دفع',650,620,GOLD,24);
+lbl('فجوة',860,620,WH,24);
+lbl('ضغط الاختبار مش منشور',450,780,SOFT,18);
+   }
+   row(1790,330,'غطاء وعرض خندق وفصل',WH,seg(p,0.11,0.34),26);
+   row(1790,410,'ومقاومة دفع محسوبة',WH,seg(p,0.17,0.39),26);
+   row(1790,500,'والوصلات واللحام مش منشورين',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'فيه فجوة معلنة في الاختبار',TQ,seg(p,0.28,0.50),24);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

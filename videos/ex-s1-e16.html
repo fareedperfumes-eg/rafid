@@ -1,0 +1,324 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e16',
+ title:'ITP · ضبط الجودة: خطة الفحص مكتوبة قبل أول بند',en:'INSPECTION AND TEST PLANS: WRITING THE CHECKS FIRST',
+ src:'USACE Contractor Guide (2002) · FHWA Construction Guide (2004)',src2:'نموذج صوت — الحلقة 16',
+ next:{label:'الحلقة الجاية',title:'Submittals · RFIs'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'الفحوصات مكتوبة قبل ما تبدأ ولا بعد ما المشكلة تظهر؟', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(220,560,280,220,CARD,SOFT,1);
+rectFill(560,560,260,220,CARD,TQ,1);
+line2(250,620,470,620,SOFT,3,1);
+line2(250,680,470,680,SOFT,3,1);
+line2(250,740,470,740,SOFT,3,1);
+lbl('جدول فحص فاضي',360,530,WH,18);
+lbl('بند بدأ',690,530,GOLD,20);
+lbl('السؤال قبل أول بند',480,800,TQ,18);
+   }
+   row(1790,330,'كل مشروع فيه فحوصات',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'السؤال: مكتوبة قبل ما تبدأ؟',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'ولا بتتولد بعد المشكلة',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'الحلقة عن خطة الفحص والاختبار',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'التفتيش ست خطوات، أولها التحضير المسبق', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,660,840,660,SOFT,5,1);
+rectFill(210,630,16,90,CARD,GOLD,1);
+rectFill(320,630,16,90,CARD,TQ,1);
+rectFill(430,630,16,90,CARD,TQ,1);
+rectFill(540,630,16,90,CARD,TQ,1);
+rectFill(650,630,16,90,CARD,TQ,1);
+rectFill(760,630,16,90,CARD,TQ,1);
+lbl('تحضير',218,600,GOLD,15);
+lbl('بيانات',328,600,WH,15);
+lbl('مراجعة',438,600,WH,15);
+lbl('تقييم',548,600,WH,15);
+lbl('تقرير',658,600,WH,15);
+lbl('أرشفة',768,600,WH,15);
+lbl('أول خطوة بتحدد الباقي',480,780,TQ,18);
+   }
+   row(1790,330,'عملية التفتيش فيها خطوات',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'تحضير مسبق وجمع بيانات',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'ومراجعة وتقييم وإبلاغ',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'وتقرير وتوزيع وأرشفة',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'إيه اللي ناوي أعمله وأنا هنا؟', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,560,620,230,CARD,TQ,1);
+lbl('إيه اللي ناوي أعمله',510,650,GOLD,26);
+lbl('وأنا هنا؟',510,720,WH,26);
+lbl('سؤال واحد',510,520,SOFT,18);
+lbl('بيقطع تفتيشات كتير',510,830,TQ,17);
+   }
+   row(1790,330,'لازم لكل تفتيش هدف مراجعة',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'والهدف بيتحدد الأول',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'وبيتراجع أثناء التحضير والتفتيش',WH,seg(p,0.23,0.45),20);
+   row(1790,590,'وقبل ما يخلص',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'قائمة الفحص أداة مش طريقة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(220,560,560,240,CARD,SOFT,1);
+line2(260,620,740,620,SOFT,3,1);
+line2(260,670,740,670,SOFT,3,1);
+line2(260,720,740,720,SOFT,3,1);
+lbl('قائمة الفحص',510,530,WH,20);
+lbl('منطقة حرجة غير معلّمة',510,810,GOLD,17);
+rectFill(600,700,26,26,CARD,TQ,2);
+   }
+   row(1790,330,'قائمة الفحص أداة مش طريقة',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'الاعتماد عليها لوحدها بيحصر النظر',WH,seg(p,0.17,0.39),20);
+   row(1790,500,'ومناطق حرجة ممكن تفوت',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'ومش مطلوب تغطية كل بند',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'الوقائع هي اللي اتشاف واتسجل', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,560,620,250,CARD,SOFT,1);
+line2(510,560,510,810,SOFT,3,1);
+line2(200,620,820,620,SOFT,3,1);
+lbl('وقائع',355,595,WH,20);
+lbl('مشاهدات',665,595,GOLD,20);
+lbl('اتشاف واتسجل',355,680,TQ,17);
+lbl('لازم تتسند',665,680,WH,18);
+lbl('ونتيجة الاختبار',355,740,WH,17);
+lbl('أو قياس إضافي',665,740,WH,17);
+   }
+   row(1790,330,'التسجيل بيفرّق بين حقيقة ورأي',WH,seg(p,0.11,0.34),20);
+   row(1790,410,'الوقائع: اللي اتشاف واتسجل',WH,seg(p,0.17,0.39),20);
+   row(1790,500,'ونتيجة الاختبار والإجراء',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'والمشاهدة الخلافية تتسند',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'التسجيل المتأخر بيفقد التفصيلة', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(260,580,120,190,CARD,SOFT,1);
+rectFill(430,600,160,120,CARD,TQ,1);
+line2(470,650,550,650,WH,3,1);
+line2(470,690,550,690,WH,3,1);
+lbl('مهندس في الموقع',320,550,WH,17);
+lbl('ملاحظة على الجهاز',510,560,TQ,17);
+lbl('صور ورسومات توثّق',480,800,GOLD,18);
+   }
+   row(1790,330,'الملاحظات بتتسجل وقت العمل',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'أو بعده فوراً',WH,seg(p,0.17,0.39),24);
+   row(1790,500,'والصور والرسومات موصى بيها',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'لتقليل جهد كتابة التقرير',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'القرار الخلافي بيتسند لمصدر موثوق', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(220,580,240,200,CARD,TQ,1);
+rectFill(520,580,300,200,CARD,SOFT,1);
+lbl('ملف القرار',340,550,WH,18);
+line2(560,640,780,640,SOFT,3,1);
+line2(560,690,780,690,SOFT,3,1);
+line2(560,740,720,740,SOFT,3,1);
+lbl('قائمة المراجع',670,550,GOLD,18);
+lbl('القرار مش رأي شخصي',480,820,TQ,17);
+   }
+   row(1790,330,'وفي القرارات الخلافية',WH,seg(p,0.11,0.34),24);
+   row(1790,410,'المصادر الفنية الموثوقة هي المرجع',WH,seg(p,0.17,0.39),20);
+   row(1790,500,'وتسجيل المصادر بيطمّن',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'إن القرار مش رأي شخصي',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'مستندات التصميم بتحدد معايير القبول', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,560,620,240,CARD,SOFT,1);
+line2(240,620,780,620,SOFT,3,1);
+line2(240,680,780,680,SOFT,3,1);
+line2(240,740,780,740,SOFT,3,1);
+lbl('مستند التصميم',510,530,WH,20);
+lbl('المعدات والإجراءات',510,660,WH,18);
+lbl('وسيلة التقييم',510,720,WH,18);
+lbl('معايير القبول',510,780,GOLD,20);
+   }
+   row(1790,330,'وهنا النص التاني من القصة',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'مستندات التصميم بتحدد المعدات',WH,seg(p,0.17,0.39),20);
+   row(1790,500,'وإجراءات ضبط الجودة',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'ومعايير القبول قبل التنفيذ',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'درجة التحسن ممكن تكون صعبة القياس', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,560,620,240,CARD,SOFT,1);
+line2(240,620,780,620,SOFT,3,1);
+lbl('معيار القبول في العقد',510,530,WH,20);
+lbl('درجة التحسن',510,690,TQ,22);
+lbl('صعب القياس كمياً',510,750,GOLD,20);
+   }
+   row(1790,330,'معايير القبول محددة في العقد',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'ودرجة التحسن ممكن تكون صعبة',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'أو غير عملية القياس كمياً',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'والاعتراف ده أهم من رقم مخترع',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'الخطة بتقول إمتى، والمعيار بيقول بأي حد', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,560,290,240,CARD,TQ,1);
+rectFill(530,560,290,240,CARD,GOLD,1);
+lbl('خطة الفحص',345,530,WH,20);
+lbl('معيار القبول',675,530,GOLD,20);
+lbl('إمتى',345,650,TQ,24);
+lbl('وبأي حد',675,650,GOLD,24);
+lbl('من غير التاني',480,830,SOFT,18);
+   }
+   row(1790,330,'خطة الفحص بتقول إمتى وبنسبة إيه',WH,seg(p,0.11,0.34),20);
+   row(1790,410,'ومعيار القبول بيقول بأي حد',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'من غير التاني الخطة مواعيد',WH,seg(p,0.23,0.45),22);
+   row(1790,590,'والمعيار بيبقى رأي',TQ,seg(p,0.28,0.50),22);
+ }},
+ {caption:'التفتيش بيتصنف بعمره: ابتدائي ومتوسط ونهائي', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(180,680,840,680,SOFT,5,1);
+rectFill(240,650,16,90,CARD,TQ,1);
+rectFill(480,650,16,90,CARD,SOFT,1);
+rectFill(720,650,16,90,CARD,GOLD,1);
+lbl('ابتدائي',248,620,TQ,18);
+lbl('متوسط',488,620,WH,18);
+lbl('نهائي',728,620,GOLD,18);
+lbl('عمر المشروع',510,780,SOFT,18);
+   }
+   row(1790,330,'والتفتيش بيتصنف حسب عمره',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'ابتدائي أو متوسط أو نهائي',WH,seg(p,0.17,0.39),22);
+   row(1790,500,'التصنيف بيحدد إيه اللي يتصلح',WH,seg(p,0.23,0.45),20);
+   row(1790,590,'والتصنيف الغلط بيسد الباب',TQ,seg(p,0.28,0.50),20);
+ }},
+ {caption:'اللي تاخده معاك: ست قواعد للتفتيش', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,560,240,100,CARD,TQ,1);
+rectFill(450,560,240,100,CARD,SOFT,1);
+rectFill(720,560,220,100,CARD,GOLD,1);
+rectFill(180,690,240,90,CARD,SOFT,1);
+rectFill(450,690,240,90,CARD,SOFT,1);
+rectFill(720,690,220,90,CARD,SOFT,1);
+lbl('هدف وخطة',300,610,WH,17);
+lbl('قائمة أداة',570,610,WH,17);
+lbl('وقائع',830,610,GOLD,17);
+lbl('سند للمشاهدة',300,735,WH,17);
+lbl('معيار في العقد',570,735,WH,17);
+lbl('تصنيف بالعمر',830,735,TQ,17);
+   }
+   row(1790,330,'هدف وخطة لكل تفتيش',WH,seg(p,0.11,0.34),22);
+   row(1790,410,'وقائمة الفحص أداة مش طريقة',WH,seg(p,0.17,0.39),20);
+   row(1790,500,'والوقائع قبل الآراء',WH,seg(p,0.23,0.45),24);
+   row(1790,590,'ومعيار القبول في العقد',TQ,seg(p,0.28,0.50),22);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

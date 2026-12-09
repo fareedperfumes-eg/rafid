@@ -1,0 +1,241 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · الهيدرولوجيا من الصفر · hy-s1',ep:'hy-s1 · e1',
+ title:'الدورة الهيدرولوجية: حساب مقفول',en:'THE HYDROLOGICAL CYCLE: A CLOSED ACCOUNT',
+ src:'Hydrology & Water Resources · Ch. 101',src2:'نموذج صوت — الحلقة 1',
+ next:{label:'الحلقة الجاية',title:'الفواقد: الأرض بتاخد نصيبها الأول'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'المطر بيتوزع على بنود والميزان لازم يقفل', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,552,560,46,CARD,SOFT,1);
+lbl('هطول على الحوض',480,575,WH,18);
+arw(480,606,480,646,GOLD,5,14);
+rectFill(200,656,173,46,CARD,SOFT,1);
+rectFill(393,656,173,46,CARD,GOLD,1);
+rectFill(586,656,173,46,CARD,TQ,1);
+lbl('نتح',286,679,WH,17);
+lbl('جريان',480,679,GOLD,17);
+lbl('مخزون',672,679,TQ,17);
+lbl('كل بند ليه مخرجه',480,752,WH,16);
+   }
+   row(1790,330,'المطر مش كله بيوصل',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'جزء بيتبخر وجزء بيجري',WH,seg(p,0.17,0.39),16);
+   row(1790,500,'وجزء بيتخزن في الأرض',WH,seg(p,0.23,0.45),16);
+   row(1790,590,'الحلقة بتقفل الحساب في سنة',TQ,seg(p,0.28,0.50),16);
+ }},
+ {caption:'الميزان: الهطول بيساوي النتح والجريان والمخزون', draw(p){
+   {const a=seg(p,0.06,0.28);
+lbl('الهطول الكلي',530,520,WH,20);
+rectFill(200,556,440,70,'rgba(246,243,236,0.10)',SOFT,1);
+rectFill(640,556,138,70,'rgba(246,243,236,0.10)',GOLD,1);
+rectFill(778,556,82,70,'rgba(246,243,236,0.10)',TQ,1);
+lbl('نتح',420,672,SOFT,17);
+lbl('جريان',709,672,GOLD,17);
+lbl('مخزون',819,672,TQ,15);
+line2(200,716,860,716,SOFT,2,0.5);
+lbl('الشرايح بنسبة كل بند',530,800,WH,16);
+   }
+   row(1790,330,'الميزان معادلة واحدة',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'الفرق هو اللي بيقفل الحساب',TQ,seg(p,0.17,0.39),16);
+   eqRow(480,'=','120 mm','هطول',WH,seg(p,0.23,0.45));
+   eqRow(560,'−','80 mm','نتح',WH,seg(p,0.28,0.50));
+   eqRow(640,'−','25 mm','جريان',WH,seg(p,0.34,0.56));
+   eqRow(720,'=','15 mm','تغيّر مخزون',GOLD,seg(p,0.39,0.61));
+ }},
+ {caption:'معامل الجريان نسبة المطر اللي بيجري', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(230,556,240,124,CARD,GOLD,1);
+lbl('20.8%',350,618,GOLD,34);
+lbl('معامل الجريان',350,662,WH,14);
+bar(520,584,400,28,0.208,GOLD,1);
+lbl('الجزء اللي بيجري',720,650,WH,16);
+lbl('والباقي بيتصرف بالنتح',720,700,TQ,15);
+lbl('النسبة بتتغير بنوع السطح',480,764,WH,16);
+   }
+   row(1790,330,'معامل الجريان 20.8%',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'نسبة المطر اللي بيجري',WH,seg(p,0.17,0.39),16);
+   row(1790,500,'بيتغير بنوع السطح',WH,seg(p,0.23,0.45),16);
+   row(1790,590,'وبيتحسب لكل منطقة',TQ,seg(p,0.28,0.50),16);
+ }},
+ {caption:'كل بند بيتقاس بأداة مختلفة الدقة', draw(p){
+   {const a=seg(p,0.06,0.28);
+lbl('هطول',350,590,WH,17,1,'right');
+bar(380,568,480,26,0.90,SOFT,1);
+lbl('نتح',350,672,WH,17,1,'right');
+bar(380,650,480,26,0.52,SOFT,1);
+lbl('جريان',350,754,WH,17,1,'right');
+bar(380,732,480,26,0.74,SOFT,1);
+lbl('الشريط الأطول أدق',760,790,TQ,15);
+   }
+   row(1790,330,'البنود مش بنفس الدقة',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'الهطول بيتقاس بشبكة',WH,seg(p,0.17,0.39),16);
+   row(1790,500,'والنتح بيتقدّر بمعادلات',WH,seg(p,0.23,0.45),16);
+   row(1790,590,'والجريان بيتقاس عند محطات',TQ,seg(p,0.28,0.50),15);
+ }},
+ {caption:'السنة هي وحدة الحساب مش اليوم', draw(p){
+   {const a=seg(p,0.06,0.28);
+line2(200,702,800,702,SOFT,3,1);
+rectFill(200,660,32,42,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(246,647,32,55,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(292,634,32,68,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(338,621,32,81,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(384,608,32,94,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(430,595,32,107,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(476,582,32,120,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(522,569,32,133,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(568,556,32,146,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(614,543,32,159,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(660,530,32,172,'rgba(214,167,86,0.18)',GOLD,1);
+rectFill(706,517,32,185,'rgba(214,167,86,0.18)',GOLD,1);
+lbl('شهور بتخزن وبتصرف',480,752,WH,16);
+   }
+   row(1790,330,'الميزان بيتقفل على فترة',WH,seg(p,0.11,0.34),18);
+   row(1790,410,'الشهور بتخزن وبتصرف',WH,seg(p,0.17,0.39),16);
+   row(1790,500,'والسنة هي الوحدة العملية',WH,seg(p,0.23,0.45),16);
+   row(1790,590,'عشان كده بنجمع مش بنقسم',TQ,seg(p,0.28,0.50),16);
+ }},
+ {caption:'الحساب بيقفل لما البنود تتجمع', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(180,560,165,110,CARD,SOFT,1);
+rectFill(355,560,165,110,CARD,SOFT,1);
+rectFill(530,560,165,110,CARD,SOFT,1);
+rectFill(705,560,165,110,CARD,GOLD,1);
+lbl('هطول',262,600,WH,15);
+lbl('120 mm',262,640,SOFT,19);
+lbl('نتح',437,600,WH,15);
+lbl('80 mm',437,640,SOFT,19);
+lbl('جريان',612,600,WH,15);
+lbl('25 mm',612,640,SOFT,19);
+lbl('مخزون',787,600,WH,15);
+lbl('15 mm',787,640,GOLD,19);
+lbl('معامل الجريان',480,720,WH,16);
+lbl('20.8%',480,772,GOLD,28);
+   }
+   row(1790,330,'الهطول والنتح والجريان',WH,seg(p,0.11,0.34),17);
+   row(1790,410,'والمخزون بيقفلوا الحساب',WH,seg(p,0.17,0.39),16);
+   row(1790,500,'ومعامل الجريان نسبة اللي بيجري',WH,seg(p,0.23,0.45),15);
+   row(1790,590,'ودقة البنود هي اللي بتحكم',TQ,seg(p,0.28,0.50),15);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

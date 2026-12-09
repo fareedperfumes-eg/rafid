@@ -1,0 +1,269 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التنفيذ والمكتب الفني من المستندات · ex-s1',ep:'ex-s1 · e2',
+ title:'مستندات المشروع: مين بيملك تفسيرها، ومين مايقدرش يغيّرها',en:'PROJECT DOCUMENTS: WHO OWNS THE INTERPRETATION',
+ src:'USACE Contractor Guide to Contract Administration (2002) — الفصل 2',src2:'نموذج صوت — الحلقة 2',
+ next:{label:'الحلقة الجاية',title:'استلام الموقع والتوقيع المساحي'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'الملف اللي بيوصل الموقع خمسة أجزاء', draw(p){
+   box(190,330,360,100,'شروط وأحكام',TQ,seg(p,0.06,0.28),24);
+   box(610,330,360,100,'مواصفات',TQ,seg(p,0.11,0.34),24);
+   box(190,450,360,100,'لوحات',GOLD,seg(p,0.17,0.39),24);
+   box(610,450,360,100,'ملاحق',GOLD,seg(p,0.23,0.45),24);
+   box(190,570,360,100,'ملفات رسم',TQ,seg(p,0.28,0.50),24);
+   row(1790,340,'الملف بيوصل الموقع كامل',WH,seg(p,0.34,0.56),30);
+   row(1790,420,'مين بيفسّره',WH,seg(p,0.39,0.61),28);
+   row(1790,500,'ومين ممنوع يغيّره',WH,seg(p,0.45,0.67),28);
+   row(1790,580,'وإزاي الكلام يفضل موجود بعد شهر',TQ,seg(p,0.50,0.72),26);
+ }},
+ {caption:'الحزمة بتتسلّم على وسيط إلكتروني، والنسخ بعدها مسؤولية المقاول', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(220,560,180,160,CARD,TQ,1);
+lbl('وسيط التسليم',310,760,TQ,18);
+arw(430,640,650,640,GOLD,4,16);
+rectFill(690,540,120,200,CARD,SOFT,1);
+rectFill(840,540,120,200,CARD,SOFT,1);
+lbl('نسخ',825,790,SOFT,20);
+   }
+   row(1790,330,'التسليم في الاجتماع',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'على وسيط إلكتروني',WH,seg(p,0.17,0.39),28);
+   row(1790,500,'والنسخ بعد كده على المقاول',TQ,seg(p,0.23,0.45),28);
+   row(1790,580,'مش على الجهة',SOFT,seg(p,0.28,0.50),26);
+ }},
+ {caption:'ترتيب الحزمة مش تفصيلة: الترتيب الغلط بيخلق نسختين متعارضتين', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(210,540,260,180,CARD,TQ,1);
+lbl('البند 0.25',340,780,TQ,20);
+rectFill(700,540,260,180,CARD,GOLD,1);
+lbl('البند 0.30',830,780,GOLD,20);
+line2(560,600,640,700,WH,5);
+line2(560,700,640,600,WH,5);
+   }
+   row(1790,330,'الملاحق بتتضاف بعد الإصدار',WH,seg(p,0.11,0.34),28);
+   row(1790,410,'والترتيب بيحدد النسخة السارية',WH,seg(p,0.17,0.39),28);
+   row(1790,500,'من غيره كل واحد بيشتغل بنسخته',TQ,seg(p,0.23,0.45),26);
+ }},
+ {caption:'الحقوق والالتزامات مكانها شروط العقد، وهي النص الملزم', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(230,540,280,200,CARD,GOLD,1);
+lbl('شروط وأحكام',370,780,GOLD,22);
+line2(540,600,700,600,TQ,5);
+lbl('إلزام',620,570,TQ,22);
+rectFill(720,560,160,180,CARD,TQ,1);
+lbl('ضابط التعاقد',800,780,TQ,16);
+   }
+   row(1790,330,'الشروط مش مقدمة',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'ولا توجيهات عامة',WH,seg(p,0.17,0.39),28);
+   row(1790,500,'هي النص الملزم',TQ,seg(p,0.23,0.45),32);
+   row(1790,580,'حق والتزام لكل طرف',WH,seg(p,0.28,0.50),28);
+ }},
+ {caption:'حتى الدليل نفسه بيقول تعليقاته توضيحية ومش بتعدّل العقد', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(220,540,300,200,CARD,WH,1);
+lbl('المستند',370,780,WH,20);
+rectFill(600,560,240,150,CARD,SOFT,1);
+lbl('تعليق توضيحي',720,660,SOFT,18);
+line2(620,690,820,600,SOFT,4);
+   }
+   row(1790,330,'تعليقات الدليل توضيحية فقط',WH,seg(p,0.11,0.34),28);
+   row(1790,420,'مالهاش قصد تلغي العقد',WH,seg(p,0.17,0.39),28);
+   row(1790,510,'ولا تعدّله',WH,seg(p,0.23,0.45),28);
+   row(1790,590,'أي شرح من أي حد ما بيغيّرش العقد',TQ,seg(p,0.28,0.50),26);
+ }},
+ {caption:'ضابط التعاقد وممثله والمقاول: قرارات على اللوحات، ومفيش سلطة تغيير', draw(p){
+   box(190,330,360,100,'ضابط التعاقد',TQ,seg(p,0.06,0.28),24);
+   box(610,330,360,100,'ممثل الضابط',GOLD,seg(p,0.11,0.34),24);
+   box(190,450,360,100,'المقاول',WH,seg(p,0.17,0.39),24);
+   row(1790,340,'قرارات على أساس اللوحات',WH,seg(p,0.23,0.45),28);
+   row(1790,420,'والمواصفات',WH,seg(p,0.28,0.50),28);
+   row(1790,510,'ومفيش سلطة تغيير العقد',TQ,seg(p,0.34,0.56),30);
+ }},
+ {caption:'«فسّر» غير «غيّر»: الأول من حق الموقع، والتاني محتاج إجراء تعاقدي', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(200,540,280,180,CARD,TQ,1);
+lbl('يفسّر',340,780,TQ,24);
+rectFill(660,540,280,180,CARD,GOLD,1);
+lbl('يغيّر',800,780,GOLD,24);
+arw(300,700,300,620,TQ,4,14);
+arw(760,620,760,700,GOLD,4,14);
+   }
+   row(1790,330,'التفسير بيوضح اللي الحزمة بتقوله',WH,seg(p,0.11,0.34),26);
+   row(1790,420,'التغيير بيغيّر اللي بتقوله',WH,seg(p,0.17,0.39),26);
+   row(1790,510,'الأول من حق اللي في الموقع',TQ,seg(p,0.23,0.45),28);
+   row(1790,590,'والتاني محتاج إجراء تعاقدي',GOLD,seg(p,0.28,0.50),28);
+ }},
+ {caption:'الشفهي المهم بيتأكد كتابةً في الاتجاهين', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(210,560,220,160,CARD,SOFT,1);
+lbl('شفهي',320,760,SOFT,20);
+arw(450,640,660,640,GOLD,4,16);
+rectFill(700,540,200,200,CARD,WH,1);
+lbl('خطاب موقّع',800,790,WH,18);
+   }
+   row(1790,330,'تعليمات الجهة للمقاول',WH,seg(p,0.11,0.34),28);
+   row(1790,410,'ومراسلات المقاول للجهة',WH,seg(p,0.17,0.39),28);
+   row(1790,500,'ومعاها طلبات المعلومات والردود',WH,seg(p,0.23,0.45),26);
+   row(1790,580,'الشفهي مش بيسيب أثر',TQ,seg(p,0.28,0.50),30);
+ }},
+ {caption:'المراسلات ليها نظام: رقم مسلسل وبادئات للمكتبين', draw(p){
+   box(190,330,360,100,'رقم مسلسل',TQ,seg(p,0.06,0.28),24);
+   box(610,330,360,100,'بادئة مكتب الموقع',TQ,seg(p,0.11,0.34),22);
+   box(190,450,360,100,'بادئة المكتب الرئيسي',GOLD,seg(p,0.17,0.39),22);
+   box(610,450,360,100,'بادئة خطابات الجهة',GOLD,seg(p,0.23,0.45),22);
+   row(1790,340,'الترقيم من 1001 صاعد',WH,seg(p,0.28,0.50),28);
+   row(1790,420,'وكل مكتب ليه بادئته',WH,seg(p,0.34,0.56),28);
+   row(1790,510,'والنظام بيمنع التكرار',TQ,seg(p,0.39,0.61),26);
+ }},
+ {caption:'الرقم بيحوّل الخطاب لمرجع، والمرجع بيربط البند بالخطاب', draw(p){
+   {const a=seg(p,0.06,0.28);
+rectFill(210,560,200,180,CARD,TQ,1);
+lbl('الخطاب',310,780,TQ,20);
+arw(440,650,660,650,GOLD,4,16);
+rectFill(700,560,200,180,CARD,WH,1);
+lbl('البند',800,780,WH,20);
+   }
+   row(1790,330,'الرقم بيحوّل الخطاب لمرجع',WH,seg(p,0.11,0.34),28);
+   row(1790,420,'أي بند يتربط بخطاب برقمه',WH,seg(p,0.17,0.39),28);
+   row(1790,510,'«الخطاب اللي الشهر اللي فات» مش مرجع',TQ,seg(p,0.23,0.45),24);
+ }},
+ {caption:'العنوان والنسخ جزء من الشكل، والفاكس مش مراسلة رسمية', draw(p){
+   box(190,330,360,100,'لضابط التعاقد الإداري',TQ,seg(p,0.06,0.28),22);
+   box(610,330,360,100,'رقم العقد مش المناقصة',TQ,seg(p,0.11,0.34),22);
+   box(190,450,360,100,'أصل + عدد نسخ',GOLD,seg(p,0.17,0.39),24);
+   box(610,450,360,100,'الفاكس مش رسمي',SOFT,seg(p,0.23,0.45),22);
+   row(1790,340,'العنوان الصح شرط',WH,seg(p,0.28,0.50),28);
+   row(1790,420,'والنسخ بعدد محدد',WH,seg(p,0.34,0.56),28);
+   row(1790,510,'والشكل بيمنع الضياع',TQ,seg(p,0.39,0.61),26);
+ }},
+ {caption:'اللي تاخده معاك من الحلقة', draw(p){
+   box(190,330,360,110,'الحزمة 5 أجزاء',TQ,seg(p,0.06,0.28),24);
+   box(610,330,360,110,'الشروط هي الملزمة',GOLD,seg(p,0.11,0.34),22);
+   row(1790,320,'الحزمة: شروط ومواصفات ولوحات وملاحق',WH,seg(p,0.17,0.39),26);
+   row(1790,400,'الشرح ما بيغيّرش العقد',WH,seg(p,0.23,0.45),26);
+   row(1790,480,'الموقع بيفسّر ما يغيّرش',WH,seg(p,0.28,0.50),26);
+   row(1790,560,'الشفهي بيتأكد كتابةً',WH,seg(p,0.34,0.56),26);
+   row(1790,640,'والمراسلات مرقّمة بمرجع العقد',TQ,seg(p,0.39,0.61),26);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
+  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

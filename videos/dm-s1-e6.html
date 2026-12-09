@@ -1,0 +1,318 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script src="../layout.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · مَجْرَى · السدود والخزانات · dm-s1',ep:'dm-s1 · e6',
+ title:'سعة الخزانات ومنحنيات التخزين: المساحة بتتحول حجم',en:'RESERVOIR CAPACITY AND STORAGE CURVES',
+ src:'الدرس: سعة الخزانات ومنحنيات التخزين · مَجْرَى',src2:'USBR ACAP85 — Area-Capacity Computation Program',
+ next:{label:'الحلقة الجاية',title:'توجيه الفيضان والتصرفات التصميمية'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'منحنى التخزين مش بالمسطرة على الصورة — بيتحسب من مساحات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.ellipse(300,600,150,110,0,0,Math.PI*2);ctx.lineWidth=4;ctx.strokeStyle='#4FC3C0';ctx.stroke();
+ctx.beginPath();ctx.ellipse(300,600,100,72,0,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle='#4FC3C0';ctx.stroke();
+ctx.beginPath();ctx.ellipse(300,600,50,36,0,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle='#4FC3C0';ctx.stroke();ctx.restore();
+lbl('خطوط كنتور',300,760,SOFT,22);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(560,740);ctx.quadraticCurveTo(700,600,860,520);ctx.lineWidth=5;ctx.strokeStyle='#D6A756';ctx.stroke();ctx.restore();
+lbl('منحنى السعة',710,760,GOLD,22);
+   }
+   row(1790,360,'عند كل منسوب',WH,seg(p,0.066,0.186),30);
+   row(1790,440,'فيه كام متر مكعب مية',TQ,seg(p,0.092,0.212),30);
+   row(1790,540,'الرقم بيتحسب من مساحات أفقية',WH,seg(p,0.118,0.238),26);
+   row(1790,630,'عند مناسيب مختلفة',WH,seg(p,0.144,0.264),28);
+ }},
+ {caption:'منحنيين بيتفرقوا: المساحة والسعة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(180,760,880,760,WH,4);
+line2(180,760,180,450,WH,4);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(180,740);ctx.bezierCurveTo(360,700,520,520,860,480);ctx.lineWidth=5;ctx.strokeStyle='#4FC3C0';ctx.stroke();
+ctx.beginPath();ctx.moveTo(180,750);ctx.bezierCurveTo(420,740,620,600,860,540);ctx.lineWidth=5;ctx.strokeStyle='#D6A756';ctx.stroke();ctx.restore();
+lbl('المساحة',300,700,TQ,22);
+lbl('السعة',700,640,GOLD,22);
+lbl('نفس المحور الرأسي',530,820,SOFT,22);
+   }
+   row(1790,360,'منحنى المساحة-المنسوب',TQ,seg(p,0.066,0.186),28);
+   row(1790,440,'بيدي مساحة سطح المية',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'ومنحنى السعة-المنسوب',GOLD,seg(p,0.118,0.238),28);
+   row(1790,630,'بيدي الحجم المتجمع تحت المنسوب',WH,seg(p,0.144,0.264),24);
+ }},
+ {caption:'هدف دليل ACAP: جداول من مجموعة مساحات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(160,500,240,120,'منسوب · مساحة',TQ,a,22);
+arw(420,560,520,560,GOLD,5,16);
+box(540,480,300,160,'منسوب · مساحة · سعة',GOLD,a,20);
+lbl('CARCAP',700,700,SOFT,22);
+lbl('اتستخدم لحد 1975',700,745,SOFT,20);
+   }
+   row(1790,360,'هدف واحد',TQ,seg(p,0.066,0.186),32);
+   row(1790,440,'بناء جداول مساحة-سعة',WH,seg(p,0.092,0.212),28);
+   row(1790,530,'من مساحات أفقية عند مناسيب',WH,seg(p,0.118,0.238),26);
+   row(1790,620,'وقبل الستينات مفيش برنامج',WH,seg(p,0.144,0.264),26);
+   row(1790,710,'فاعتُمل CARCAP',WH,seg(p,0.170,0.290),28);
+ }},
+ {caption:'وتعديل 1975 غيّر حاجتين بس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(160,500,220,110,'دفعات',SOFT,a,26);
+arw(400,555,500,555,GOLD,5,16);
+box(520,500,220,110,'تفاعلي',TQ,a,26);
+lbl('1975',450,470,GOLD,26);
+box(160,660,220,90,'least squares',WH,a,20);
+box(520,660,220,90,'cubic spline',TQ,a,20);
+lbl('الاتنين شغالين',450,790,SOFT,22);
+   }
+   row(1790,360,'تعديل 1975',TQ,seg(p,0.066,0.186),32);
+   row(1790,440,'من دفعات لتفاعلي',WH,seg(p,0.092,0.212),28);
+   row(1790,530,'وضاف طريقة استكمال تانية',WH,seg(p,0.118,0.238),26);
+   row(1790,620,'cubic spline',WH,seg(p,0.144,0.264),28);
+   row(1790,710,'وحافظ على least squares',WH,seg(p,0.170,0.290),26);
+ }},
+ {caption:'least squares بيقارن المحسوب بالمستكمل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(180,740,880,740,SOFT,4);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(200,700);ctx.quadraticCurveTo(500,480,860,560);ctx.lineWidth=5;ctx.strokeStyle='#D6A756';ctx.stroke();ctx.restore();
+for(let i=0;i<5;i++){ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.arc(240+i*150,660-i*18,7,0,Math.PI*2);ctx.fillStyle='#4FC3C0';ctx.fill();ctx.restore();}
+lbl('البيانات',300,780,TQ,20);
+lbl('المحسوب',700,520,GOLD,22);
+   }
+   row(1790,360,'بيحسب السعات من المساحات',WH,seg(p,0.066,0.186),26);
+   row(1790,450,'ومن ميل علاقة المساحة-المنسوب',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'وبيقارن المحسوبة',WH,seg(p,0.118,0.238),28);
+   row(1790,630,'بالمستكملة عند كل منسوب',WH,seg(p,0.144,0.264),26);
+ }},
+ {caption:'والخطأ نسبة، ولو زاد بنشيل آخر فترة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(170,470,300,110,'محسوبة − مستكملة',TQ,a,20);
+line2(200,610,440,610,WH,4);
+lbl('مستكملة',320,650,WH,22);
+arw(520,560,640,560,GOLD,5,16);
+rectFill(660,500,200,90,'rgba(184,83,58,0.20)',GOLD);
+lbl('إسقاط آخر فترة',760,555,WH,20);
+lbl('وإعادة التحليل',760,700,SOFT,22);
+   }
+   row(1790,360,'الخطأ معرّف كنسبة',TQ,seg(p,0.066,0.186),30);
+   row(1790,450,'المحسوبة ناقص المستكملة',WH,seg(p,0.092,0.212),24);
+   row(1790,540,'مقسومة على المستكملة',WH,seg(p,0.118,0.238),26);
+   row(1790,630,'ولو زاد عن الحد',WH,seg(p,0.144,0.264),28);
+   row(1790,710,'بيسقط آخر فترة بيانات',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'وcubic spline دالة تكعيبية بين كل زوج نقاط', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(180,700,880,700,SOFT,3);
+for(let i=0;i<5;i++){ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.arc(230+i*160,620-i*20,8,0,Math.PI*2);ctx.fillStyle='#D6A756';ctx.fill();ctx.restore();}
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(230,620);ctx.bezierCurveTo(330,560,430,660,550,580);ctx.bezierCurveTo(650,510,720,600,870,540);ctx.lineWidth=4;ctx.strokeStyle='#4FC3C0';ctx.stroke();ctx.restore();
+lbl('استمرارية المشتقة الأولى والتانية',520,780,WH,22);
+   }
+   row(1790,360,'دالة مختلفة بين كل زوج نقاط',WH,seg(p,0.066,0.186),24);
+   row(1790,450,'وبيبص على الفترتين المجاورتين',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'عشان يحافظ على الاستمرارية',TQ,seg(p,0.118,0.238),28);
+   row(1790,630,'الأولى والتانية',TQ,seg(p,0.144,0.264),30);
+ }},
+ {caption:'والدليل بيحذر: من غير الضوابط ممكن يطلع ميول سالبة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(180,600,880,600,SOFT,3);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(200,560);ctx.bezierCurveTo(360,640,520,760,860,700);ctx.lineWidth=5;ctx.strokeStyle='#B8533A';ctx.stroke();ctx.restore();
+lbl('تحت الصفر',520,780,GOLD,26);
+rectFill(660,430,200,90,'rgba(184,83,58,0.20)',GOLD);
+lbl('مش في least squares',760,480,WH,18);
+   }
+   row(1790,360,'من غير الضوابط',WH,seg(p,0.066,0.186),30);
+   row(1790,450,'ممكن يستكمل ميول سالبة',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'وأحيانًا مساحات سالبة',WH,seg(p,0.118,0.238),26);
+   row(1790,630,'وده مش بيحصل في least squares',WH,seg(p,0.144,0.264),22);
+   row(1790,720,'التوصية: حذر شديد',GOLD,seg(p,0.170,0.290),28);
+ }},
+ {caption:'وعيب تاني: معاملات الدوال مش بتظهر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(180,700);ctx.quadraticCurveTo(400,520,620,660);ctx.lineWidth=5;ctx.strokeStyle='#4FC3C0';ctx.stroke();ctx.restore();
+line2(680,470,880,470,GOLD,3);
+line2(680,560,880,560,SOFT,2);
+line2(680,640,880,640,SOFT,2);
+lbl('معاملات؟',780,520,GOLD,24);
+   }
+   row(1790,360,'cubic spline',WH,seg(p,0.066,0.186),30);
+   row(1790,450,'مش بتظهر معاملات الدوال',WH,seg(p,0.092,0.212),24);
+   row(1790,540,'وإظهارها محتاج إعادة تنظيم',WH,seg(p,0.118,0.238),24);
+   row(1790,630,'فالمستخدم بياخد منحنى سلس',WH,seg(p,0.144,0.264),24);
+   row(1790,720,'من غير ما يشوف معادلته',TQ,seg(p,0.170,0.290),26);
+ }},
+ {caption:'ومعادلة السعة تلات معاملات بأبعاد مختلفة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+txt(ctx,'V = A1 + A2 (y − yb) + A3 (y − yb)²',520,470,{size:36,weight:700,family:LA,color:WH});
+box(160,560,200,90,'A1 · طول تكعيب',TQ,a,20);
+box(400,560,200,90,'A2 · طول تربيع',TQ,a,20);
+box(640,560,200,90,'A3 · طول',TQ,a,20);
+lbl('كل معادلة من قاعدتها لفوق',520,730,SOFT,22);
+   }
+   row(1790,360,'معادلة السعة',TQ,seg(p,0.066,0.186),30);
+   row(1790,760,'بين كل منسوب واللي فوقه',WH,seg(p,0.092,0.212),22);
+ }},
+ {caption:'والمخرجات بزيادات مناسيب مختلفة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,470,170,90,'1.0 قدم',TQ,a,20);
+box(340,470,170,90,'0.1 قدم',TQ,a,20);
+box(530,470,170,90,'0.01 قدم',TQ,a,20);
+box(720,470,170,90,'1.0 متر',TQ,a,20);
+lbl('جدول مساحات وجدول سعات لكل زيادة',520,660,WH,20);
+   }
+   row(1790,360,'زيادات مختلفة',TQ,seg(p,0.066,0.186),30);
+   row(1790,600,'ولكل زيادة',WH,seg(p,0.092,0.212),28);
+   row(1790,680,'جدول مساحات',WH,seg(p,0.118,0.238),28);
+   row(1790,760,'وجدول سعات',WH,seg(p,0.144,0.264),28);
+ }},
+ {caption:'اللي الحلقة ما بتحلوش واضح كمان', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+card(110,590,860,170,seg(p,0.30,0.55),TQ);
+txt(ctx,'الحلقة الجاية',540,638,{size:22,weight:600,family:ARB,color:TQ});
+txt(ctx,'توجيه الفيضان والتصرفات التصميمية',540,688,{size:26,weight:700,family:AR,color:WH});
+txt(ctx,'من الفيضان لسعة المفيض',540,730,{size:22,weight:600,family:AR,color:SOFT});
+   }
+   row(1790,360,'قياس المساحات من الخرائط',WH,seg(p,0.066,0.186),28);
+   row(1790,440,'توزيع الرواسب وتأثيرها على السعة',WH,seg(p,0.092,0.212),24);
+   row(1790,530,'وتفاصيل تشغيل البرنامج',WH,seg(p,0.118,0.238),26);
+   sub(1790,600,'الحلقة بتقرا الطرق والمعادلة والجداول',seg(p,0.144,0.264));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>
