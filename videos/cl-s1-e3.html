@@ -1,0 +1,289 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · تبطين الترع من التقرير · cl-s1',ep:'cl-s1 · e3',
+ title:'آليات التسرب: نفاذية التربة وهي بتتحول من وصف لرقم',en:'PERMEABILITY BECOMES A NUMBER',
+ src:'تقرير المكتب الفني للاستصلاح — قياس نفاذية التربة',src2:'اختبار البئر واختبار الجورة',
+ next:{label:'الحلقة الجاية',title:'الغمر وملوحة الأرض'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'الفرق مش في العين، في رقم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,280,110,'rgba(194,85,58,0.14)','#C2553A');
+lbl('بتسرب',300,525,'#C2553A',22);
+rectFill(560,470,300,110,'rgba(79,195,192,0.16)',TQ);
+lbl('مش بتسرب',710,525,TQ,22);
+lbl('نفس التربة ونفس المنطقة',490,650,SOFT,22);
+   }
+   row(1790,380,'ترعتين في نفس المنطقة',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'والتربة شكلها واحد',WH,seg(p,0.17,0.39),30);
+   sub(1790,720,'الفرق في معامل التوصيل الهيدروليكي',seg(p,0.23,0.45));
+ }},
+ {caption:'المية بتمشي بمعدل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+arw(240,560,700,470,TQ,5,18);
+lbl('فرق المنسوب',470,420,GOLD,20);
+lbl('ومقاومة التربة للحركة',470,650,SOFT,20);
+   }
+   row(1790,380,'المعدل بيتناسب مع فرق المنسوب',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'والتربة ليها خاصية بتوصف مقاومتها',WH,seg(p,0.17,0.39),22);
+   sub(1790,700,'الخاصية دي بتحوّل الوصف لرقم',seg(p,0.23,0.45));
+ }},
+ {caption:'وحدات كمية التسرب', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,660,90,'rgba(46,127,150,0.14)',TQ);
+lbl('حجم على مساحة على زمن',490,515,TQ,24);
+lbl('قدم مكعب لكل قدم مربع في اليوم',490,640,GOLD,20);
+   }
+   row(1790,380,'حجم ÷ مساحة ÷ زمن',WH,seg(p,0.11,0.34),32);
+   row(1790,470,'والرقم ده أساس كل مقارنة بعد كده',WH,seg(p,0.17,0.39),24);
+   sub(1790,700,'التقرير بيستخدم الوحدة دي',seg(p,0.23,0.45));
+ }},
+ {caption:'المنطقة الرمادية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,200,100,'rgba(79,195,192,0.16)',TQ);
+lbl('واضحة',260,520,TQ,20);
+rectFill(400,470,200,100,'rgba(154,176,194,0.18)','rgba(154,176,194,0.5)');
+lbl('رمادية',500,520,SOFT,20);
+rectFill(640,470,180,100,'rgba(214,167,86,0.16)',GOLD);
+lbl('اختبار',730,520,GOLD,20);
+   }
+   row(1790,380,'لو التربة واضحة العين كفاية',WH,seg(p,0.11,0.34),28);
+   row(1790,470,'وفي الرمادية الاختبار الحقلي بيقول',WH,seg(p,0.17,0.39),24);
+   sub(1790,650,'تبطّن ولا متبطّنش',seg(p,0.23,0.45));
+ }},
+ {caption:'الطريقة الأولى: بئر ومنسوب ثابت', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(400,470,120,180,'rgba(46,127,150,0.22)',TQ);
+lbl('بئر في القاع',460,430,TQ,18);
+rectFill(580,500,140,80,'rgba(214,167,86,0.18)',GOLD);
+lbl('خزان 50 جالون',650,560,GOLD,16);
+   }
+   row(1790,380,'بئر في قاع الترعة بمنسوب ثابت',WH,seg(p,0.11,0.34),24);
+   row(1790,470,'وخزان 50 جالون بيغذيه',WH,seg(p,0.17,0.39),26);
+   sub(1790,650,'التصرف اللي بيثبت المنسوب بيتحول لمعامل',seg(p,0.23,0.45));
+ }},
+ {caption:'الطريقة التانية: جورة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+ctx.beginPath();ctx.moveTo(380,480);ctx.lineTo(600,480);ctx.lineTo(560,660);ctx.lineTo(420,660);ctx.closePath();ctx.fillStyle='rgba(46,127,150,0.18)';ctx.fill();ctx.strokeStyle=TQ;ctx.lineWidth=3;ctx.stroke();
+lbl('جورة في التربة',490,720,SOFT,20);
+   }
+   row(1790,380,'تبدأ بمثقاب 80 ملليمتر',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'وبعدها توسيع بمثقاب 110',WH,seg(p,0.17,0.39),28);
+   sub(1790,650,'عشان طبقة السدادة تتشال',seg(p,0.23,0.45));
+ }},
+ {caption:'القراءات كل فترة متساوية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,560,820,560,'rgba(154,176,194,0.5)',3);
+for(const x of [260,380,500,620,740]){line2(x,530,x,590,GOLD,3);}
+lbl('فترات متساوية',490,650,SOFT,20);
+   }
+   row(1790,380,'منسوب المية بيرجع في الجورة',WH,seg(p,0.11,0.34),28);
+   row(1790,470,'والقراءات كل فترة زمنية متساوية',WH,seg(p,0.17,0.39),24);
+   sub(1790,650,'والاختبار بيقف عند نسبة معروفة من العمق',seg(p,0.23,0.45));
+ }},
+ {caption:'المثال: 102 · 51', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,440,660,60,'rgba(46,127,150,0.12)',TQ);
+rectFill(160,510,660,60,'rgba(46,127,150,0.12)',TQ);
+rectFill(160,580,660,60,'rgba(214,167,86,0.14)',GOLD);
+rectFill(160,650,660,60,'rgba(79,195,192,0.14)',TQ);
+lbl('قطر الجورة',490,478,WH,22);
+lbl('نصف القطر',490,548,WH,22);
+lbl('العمق للمنسوب الساكن',490,618,GOLD,22);
+lbl('المية الساكنة',490,688,TQ,22);
+   }
+   row(1790,370,'قطر الجورة · 102 ملليمتر',WH,seg(p,0.11,0.34),26);
+   row(1790,440,'نصف القطر · 51 ملليمتر',WH,seg(p,0.17,0.39),26);
+   row(1790,510,'عمق للمنسوب الساكن · 2.25 متر',WH,seg(p,0.23,0.45),24);
+   row(1790,580,'والمية الساكنة على 1.5 متر',WH,seg(p,0.28,0.50),24);
+   sub(1790,700,'المثال زي ما هو في الدليل',seg(p,0.34,0.56));
+ }},
+ {caption:'نزل 96 والبياني 390', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,450,660,60,'rgba(46,127,150,0.12)',TQ);
+rectFill(160,520,660,60,'rgba(46,127,150,0.12)',TQ);
+rectFill(160,590,660,60,'rgba(214,167,86,0.16)',GOLD);
+lbl('نزول المنسوب',490,488,WH,22);
+lbl('متوسط التغير في القراءة',490,558,WH,22);
+lbl('المعامل البياني',490,628,GOLD,22);
+   }
+   row(1790,370,'نزول المنسوب · 96 سنتيمتر',WH,seg(p,0.11,0.34),28);
+   row(1790,440,'متوسط التغير في القراءة · 33 ملليمتر',WH,seg(p,0.17,0.39),24);
+   row(1790,510,'المعامل البياني · 390',WH,seg(p,0.23,0.45),28);
+   sub(1790,640,'من نسبة المسافة على نصف القطر',seg(p,0.28,0.50));
+ }},
+ {caption:'النتيجة: 1.31 في اليوم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,300,110,'rgba(79,195,192,0.16)',TQ);
+lbl('في اليوم',310,525,TQ,20);
+rectFill(560,470,300,110,'rgba(214,167,86,0.16)',GOLD);
+lbl('في الساعة',710,525,GOLD,20);
+   }
+   row(1790,380,'معامل التوصيل · 1.31 متر في اليوم',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'يعني 5.5 سنتيمتر في الساعة',WH,seg(p,0.17,0.39),26);
+   sub(1790,650,'وبيدخل بعد كده في حساب الفاقد المتوقع',seg(p,0.23,0.45));
+ }},
+ {caption:'الرقم مش واحد للترعة كلها', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,540,820,540,TQ,8);
+for(const x of [260,420,580,740]){rectFill(x-40,500,80,80,'rgba(46,127,150,0.18)',TQ);}
+lbl('اختبار عند كل تغيّر في النسجة',490,660,SOFT,20);
+   }
+   row(1790,380,'الاختبار بيقيس متوسط طبقة',WH,seg(p,0.11,0.34),28);
+   row(1790,470,'والتربة المتغيرة بتتطلب اختبار عند كل تغير',WH,seg(p,0.17,0.39),20);
+   sub(1790,650,'في النسجة والتركيب واللون',seg(p,0.23,0.45));
+ }},
+ {caption:'الاختبار مش عقبة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,660,90,'rgba(79,195,192,0.14)',TQ);
+lbl('من 10 إلى 15 دقيقة بفريق مدرب',490,515,TQ,22);
+lbl('العقبة في اختيار أماكن الاختبار',490,640,SOFT,20);
+   }
+   row(1790,380,'الاختبار الواحد بياخد 10 إلى 15 دقيقة',WH,seg(p,0.11,0.34),24);
+   row(1790,470,'يعني القياس مش عقبة',WH,seg(p,0.17,0.39),28);
+   sub(1790,700,'العقبة إنك تختار المكان صح قبل الحفر',seg(p,0.23,0.45));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

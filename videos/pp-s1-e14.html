@@ -1,0 +1,331 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · الأنابيب من الصفر · pp-s1',ep:'pp-s1 · e14',
+ title:'التصميم والتنفيذ والاختبارات: المعايير اللي بتحكم الخط',en:'THE CRITERIA THAT GOVERN THE MAIN',
+ src:'دليل هندسي حكومي — معايير التصميم والتنفيذ والاختبار',src2:'ضغوط وأقطار ومسافات فصل',
+ next:{label:'الحلقة الجاية',title:'صيانة الشبكة: إمتى تفتح وإمتى تقفل'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'التصميم مش حساب فقد بس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,450,660,100,'rgba(46,127,150,0.12)',TQ);
+lbl('معايير ضغط وقطر ومسافات',490,510,TQ,24);
+lbl('بتتحول لورق تنفيذ',490,620,SOFT,22);
+   }
+   row(1790,380,'التصميم الهيدروليكي مش حساب فقد بس',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'هو معايير بتحول لورق تنفيذ',WH,seg(p,0.17,0.39),28);
+   sub(1790,700,'من دليل هندسي حكومي مطبوع',seg(p,0.23,0.45));
+ }},
+ {caption:'سقف ضغط التشغيل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+bar(160,470,600,60,1.0,'#C2553A',1);
+lbl('السقف · 100 رطل',490,570,'#C2553A',24);
+lbl('والمواد والأجهزة بدرجة أعلى من التشغيل + الاندفاع',490,680,SOFT,20);
+   }
+   row(1790,380,'أقصى ضغط تشغيل · 100 رطل على البوصة المربعة',WH,seg(p,0.11,0.34),24);
+   sub(1790,720,'درجة الضغط لازم تزيد على التشغيل زائد الاندفاع',seg(p,0.17,0.39));
+ }},
+ {caption:'من غير حريق: 25 رطل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(180,560,700,560,TQ,6);
+ctx.beginPath();ctx.arc(700,560,16,0,Math.PI*2);ctx.fillStyle=GOLD;ctx.fill();
+lbl('أبعد نقطة',700,620,GOLD,20);
+lbl('25 رطل على الأقل',380,500,TQ,22);
+   }
+   row(1790,380,'من غير طلب حريق',WH,seg(p,0.11,0.34),32);
+   row(1790,470,'الشبكة بتحافظ على 25 رطل على الأقل',WH,seg(p,0.17,0.39),26);
+   sub(1790,650,'عند التصرف التصميمي',seg(p,0.23,0.45));
+   sub(1790,720,'وده بيحدد أصغر قطر ممكن',seg(p,0.28,0.50));
+ }},
+ {caption:'مع طلب الحريق: تلات أرقام', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,440,660,70,'rgba(214,167,86,0.14)',GOLD);
+lbl('يوم متوسط',490,477,GOLD,20);
+rectFill(160,530,660,70,'rgba(214,167,86,0.14)',GOLD);
+lbl('تصرف تصميمي',490,567,GOLD,20);
+rectFill(160,620,660,70,'rgba(214,167,86,0.14)',GOLD);
+lbl('توريد حريق',490,657,GOLD,20);
+   }
+   row(1790,380,'40 رطل عند صنابير الحريق في يوم متوسط',WH,seg(p,0.11,0.34),24);
+   row(1790,470,'30 رطل عند التصرف التصميمي',WH,seg(p,0.17,0.39),26);
+   row(1790,560,'20 رطل على الأقل وقت توريد تصرف الحريق',WH,seg(p,0.23,0.45),22);
+   sub(1790,700,'3 أرقام مختلفة في نفس الجدول',seg(p,0.28,0.50));
+ }},
+ {caption:'القطر الأدنى مرتبط بالحريق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,200,50,'rgba(46,127,150,0.30)',TQ);
+rectFill(160,540,140,50,'rgba(46,127,150,0.20)',TQ);
+lbl('6 بوصة للشبكة',560,495,TQ,20);
+lbl('3 بوصة للرئيسي',560,565,TQ,20);
+   }
+   row(1790,380,'أقل قطر في شبكة بتغذي حريق · 6 بوصة',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'وأقل قطر للخطوط الرئيسية · 3 بوصة',WH,seg(p,0.17,0.39),26);
+   sub(1790,650,'أقل من 6 بوصة محتاج تحليل هيدروليكي وموافقة',seg(p,0.23,0.45));
+ }},
+ {caption:'مسافات صمامات العزل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,500,820,500,TQ,6);
+for(const x of [200,420,640,800]){line2(x,480,x,520,GOLD,3);}
+lbl('خط طويل: 5000 قدم',490,440,GOLD,20);
+line2(200,620,340,560,SOFT,4);line2(340,560,480,620,SOFT,4);line2(480,620,620,560,SOFT,4);
+lbl('حلقة: 1500 قدم',410,680,SOFT,20);
+   }
+   row(1790,380,'الخطوط الطويلة · 5000 قدم',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'الحلقات · 1500 قدم',WH,seg(p,0.17,0.39),30);
+   sub(1790,740,'الرقمين بيحددوا عدد الصناديق',seg(p,0.23,0.45));
+ }},
+ {caption:'صمام عزل جنب كل صندوق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(220,500,140,110,'rgba(214,167,86,0.18)',GOLD);
+lbl('صندوق حريق',290,560,GOLD,18);
+rectFill(560,520,70,70,'rgba(79,195,192,0.25)',TQ);
+lbl('صمام عزل',595,630,TQ,18);
+arw(370,555,550,555,TQ,3,12);
+lbl('20 قدم كحد أقصى',460,510,SOFT,20);
+   }
+   row(1790,380,'كل صندوق حريق أو مجموعة تصريف',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'جنبها صمام عزل على 20 قدم كحد أقصى',WH,seg(p,0.17,0.39),22);
+   sub(1790,700,'عشان الصيانة تعزل الجزء من غير ما تقطع الشبكة',seg(p,0.23,0.45));
+ }},
+ {caption:'مقاس التصريف', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,220,60,'rgba(46,127,150,0.25)',TQ);
+lbl('2 بوصة',540,500,TQ,22);
+rectFill(160,570,440,60,'rgba(214,167,86,0.20)',GOLD);
+lbl('4 بوصة',680,600,GOLD,22);
+   }
+   row(1790,380,'أقل قطر لصنبور التصريف · 2 بوصة',WH,seg(p,0.11,0.34),28);
+   row(1790,470,'ولو فيه طلب حريق · 4 بوصة',WH,seg(p,0.17,0.39),28);
+   sub(1790,650,'لأنها لازم تعدّي تصرف أكبر',seg(p,0.23,0.45));
+ }},
+ {caption:'الفصل الأفقي 10 أقدام', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,470,820,470,TQ,6);
+lbl('مية الشرب',300,440,TQ,20);
+line2(160,620,820,620,SOFT,6);
+lbl('الصرف',300,670,SOFT,20);
+dash(500,470,500,620,GOLD,3);
+lbl('10 أقدام',540,555,GOLD,22);
+   }
+   row(1790,380,'فصل أفقي · 10 أقدام على الأقل',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'عن أي صرف بالجاذبية أو خزان تحليل',WH,seg(p,0.17,0.39),26);
+   sub(1790,700,'المسافة هي اللي بتحدد إذا كان الخط مقبول',seg(p,0.23,0.45));
+ }},
+ {caption:'لو الأفقي مش ممكن: 18 بوصة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,660,60,'rgba(46,127,150,0.20)',TQ);
+lbl('مية الشرب',490,500,TQ,20);
+rectFill(160,590,660,60,'rgba(154,176,194,0.16)','rgba(154,176,194,0.5)');
+lbl('الصرف',490,620,SOFT,20);
+dash(490,530,490,590,GOLD,3);
+lbl('18 بوصة',540,565,GOLD,20);
+   }
+   row(1790,380,'الفصل الرأسي · 18 بوصة فوق الصرف',WH,seg(p,0.11,0.34),28);
+   row(1790,470,'والخط في خندق منفصل',WH,seg(p,0.17,0.39),28);
+   sub(1790,700,'عشان مايبقاش فيه مسار مشترك',seg(p,0.23,0.45));
+ }},
+ {caption:'التقاطعات: 18 بوصة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,540,820,540,TQ,10);
+line2(480,420,480,660,SOFT,10);
+dash(480,505,480,575,GOLD,3);
+lbl('18 بوصة',530,540,GOLD,20);
+lbl('من الحرف الخارجي للحرف الخارجي',490,720,SOFT,20);
+   }
+   row(1790,380,'بين أسفل الأنبوب الأعلى وأعلى الأنبوب الأسفل',WH,seg(p,0.11,0.34),22);
+   row(1790,470,'القياس 18 بوصة',WH,seg(p,0.17,0.39),30);
+   sub(1790,650,'مش من المحور',seg(p,0.23,0.45));
+ }},
+ {caption:'البديل: أنبوب مقنن بضغط', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,660,90,'rgba(194,85,58,0.12)','#C2553A');
+lbl('150 رطل على البوصة المربعة على الأقل',490,515,'#C2553A',24);
+lbl('لما الشرطين مش ممكنين',490,630,SOFT,22);
+   }
+   row(1790,380,'لو الفصل الأفقي والرأسي مش ممكنين',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'الصرف نفسه يتحوّل لأنبوب مقنن بضغط',WH,seg(p,0.17,0.39),22);
+   sub(1790,700,'والتحمل 150 رطل على الأقل',seg(p,0.23,0.45));
+ }},
+ {caption:'الاختبار قبل الردم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,540,660,80,'rgba(46,127,150,0.18)',TQ);
+lbl('الخندق مفتوح',490,585,TQ,22);
+lbl('اختبار ضغط من غير تسريب',490,680,GOLD,22);
+   }
+   row(1790,380,'الأنبوب المقنن بيتختبر في مكانه',WH,seg(p,0.11,0.34),28);
+   row(1790,470,'قبل الردم مش بعد ما الخندق يتقفل',WH,seg(p,0.17,0.39),26);
+   sub(1790,720,'ده الفاصل بين تنفيذ مقبول ومش مقبول',seg(p,0.23,0.45));
+ }},
+ {caption:'ليه قبل الردم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,280,110,'rgba(79,195,192,0.14)',TQ);
+lbl('قبل الردم',300,530,TQ,20);
+rectFill(560,470,300,110,'rgba(194,85,58,0.12)','#C2553A');
+lbl('بعد الردم: حفر وقطع طريق',710,530,'#C2553A',16);
+   }
+   row(1790,380,'الردم بيغطي الوصلات',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'ولو ظهر تسريب بعد الردم التكلفة بتتضاعف',WH,seg(p,0.17,0.39),22);
+   sub(1790,650,'والحل بيبقى حفر تاني وقطع للطريق',seg(p,0.23,0.45));
+ }},
+ {caption:'اللي تاخده معاك', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(180,440,280,110,'rgba(46,127,150,0.20)',TQ);
+lbl('الضغط والقطر',330,500,TQ,20);
+rectFill(500,440,280,110,'rgba(214,167,86,0.16)',GOLD);
+lbl('المسافات والصمامات',640,500,GOLD,18);
+lbl('والاختبار قبل الردم',490,620,SOFT,22);
+   }
+   row(1790,380,'معايير الضغط والقطر بتحكم التصميم',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'والمسافات والصمامات بتحكم التنفيذ',WH,seg(p,0.17,0.39),26);
+   sub(1790,700,'والاختبار قبل الردم بيثبت إن الشغل سليم',seg(p,0.23,0.45));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

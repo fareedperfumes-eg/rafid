@@ -1,0 +1,335 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · الأنابيب من الصفر · pp-s1',ep:'pp-s1 · e13',
+ title:'الحماية من الاندفاعات: غرفة بتاخد الموجة',en:'A CHAMBER THAT TAKES THE WAVE',
+ src:'دليل هندسي حكومي — غرف الاندفاع ومعادلة الارتفاع الأقصى',src2:'مثال تحجيم غرفة اندفاع كامل',
+ next:{label:'الحلقة الجاية',title:'شبكات الإطفاء: تصرف مشترك وضغط واحد'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'الحماية مش صمام واحد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+for(const [x,y] of [[220,500],[420,470],[620,510]]){rectFill(x-70,y-40,140,80,'rgba(46,127,150,0.20)',TQ);}
+lbl('منظومة حماية على خط ضخ',490,650,SOFT,22);
+line2(160,620,820,620,'rgba(154,176,194,0.4)',3);
+   }
+   row(1790,380,'الحماية من الاندفاع مش صمام واحد',WH,seg(p,0.11,0.34),28);
+   row(1790,470,'هي مجموعة أدوات بتشتغل مع بعض',WH,seg(p,0.17,0.39),28);
+   sub(1790,700,'غرفة الاندفاع بمعادلاتها',seg(p,0.23,0.45));
+ }},
+ {caption:'الغرفة: حجرة رأسية مفتوحة للجو', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(430,420,120,260,'rgba(46,127,150,0.14)',TQ);
+rectFill(430,560,120,120,'rgba(79,195,192,0.35)',TQ);
+lbl('منسوب المية',490,400,GOLD,20);
+line2(160,680,820,680,SOFT,6);
+lbl('الخط',700,720,SOFT,20);
+   }
+   row(1790,380,'حجرة رأسية مفتوحة للجو على الخط',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'لما الضغط يعلى المنسوب بيطلع جواها',WH,seg(p,0.17,0.39),24);
+   sub(1790,740,'بدل ما الضغط يروح للأنبوب',seg(p,0.23,0.45));
+ }},
+ {caption:'الفرق بين الغرفة وصمام التنفيس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,450,280,120,'rgba(214,167,86,0.16)',GOLD);
+lbl('الصمام: مية لبرّه',300,515,GOLD,20);
+rectFill(560,450,300,120,'rgba(79,195,192,0.16)',TQ);
+lbl('الغرفة: عمود مية جوه',710,515,TQ,18);
+   }
+   row(1790,380,'الصمام بيطلّع مية لبرّه',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'والغرفة بتستوعب الطاقة في عمود مية',WH,seg(p,0.17,0.39),24);
+   sub(1790,650,'وترجّعها للخط بعد كده',seg(p,0.23,0.45));
+ }},
+ {caption:'المنسوب بيتذبذب ويستقر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,560,820,560,'rgba(154,176,194,0.5)',3);
+lbl('مستوى الاستقرار',200,530,SOFT,20);
+const pts=[];for(let i=0;i<=60;i++){const x=160+i*11;const y=560-Math.sin(i/3.2)*70*Math.exp(-i/18);pts.push([x,y]);}
+for(let i=1;i<pts.length;i++)line2(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],TQ,4);
+   }
+   row(1790,380,'المنسوب بيتذبذب فوق وتحت مستوى الاستقرار',WH,seg(p,0.11,0.34),24);
+   row(1790,470,'والتذبذب بيقل شوية شوية بالاحتكاك',WH,seg(p,0.17,0.39),24);
+   sub(1790,700,'لحد ما الحركة تهدى',seg(p,0.23,0.45));
+ }},
+ {caption:'معادلة الارتفاع الأقصى', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,430,660,70,'rgba(46,127,150,0.12)',TQ);
+rectFill(160,520,660,70,'rgba(46,127,150,0.12)',TQ);
+rectFill(160,610,660,70,'rgba(214,167,86,0.14)',GOLD);
+lbl('التصرف على مساحة الغرفة × 0.5 باي × الجذر',490,730,SOFT,20);
+   }
+   row(1790,370,'التصرف على مساحة الغرفة',WH,seg(p,0.11,0.34),30);
+   row(1790,460,'مضروب في 0.5 باي',WH,seg(p,0.17,0.39),30);
+   sub(1790,640,'البسط: مساحة الغرفة في طول الخط',seg(p,0.23,0.45));
+   sub(1790,710,'والمقام: مساحة الأنبوب في عجلة الجاذبية',seg(p,0.28,0.50));
+ }},
+ {caption:'كل ما الغرفة تكبر الارتفاع يقل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(200,470,420,600,TQ,5);
+line2(420,600,760,650,TQ,5);
+lbl('مساحة الغرفة ←',200,720,SOFT,20);
+lbl('الارتفاع الأقصى',760,700,SOFT,20);
+   }
+   row(1790,380,'كل ما مساحة الغرفة تكبر',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'الارتفاع الأقصى يقل',WH,seg(p,0.17,0.39),32);
+   sub(1790,650,'مقاس الغرفة قرار تصميم',seg(p,0.23,0.45));
+   sub(1790,720,'مش تفصيلة تنفيذ تتساب للمقاول',seg(p,0.28,0.50));
+ }},
+ {caption:'عجلة الجاذبية: وحدتين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,450,300,120,'rgba(79,195,192,0.16)',TQ);
+lbl('قدمي',310,515,TQ,20);
+rectFill(560,450,300,120,'rgba(214,167,86,0.16)',GOLD);
+lbl('متري',710,515,GOLD,20);
+lbl('نفس الثابت بوحدتين',490,650,SOFT,22);
+   }
+   row(1790,380,'32.2 قدم في التانية مربعة',WH,seg(p,0.11,0.34),32);
+   row(1790,470,'أو 9.81 متر في التانية مربعة',WH,seg(p,0.17,0.39),32);
+   sub(1790,720,'الدليل بيدي القيمتين عشان تختار نظام الوحدات',seg(p,0.23,0.45));
+ }},
+ {caption:'زمن أول قمة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,560,820,560,'rgba(154,176,194,0.5)',3);
+const pts=[];for(let i=0;i<=50;i++){const x=160+i*13;const y=560-Math.sin(i/3.0)*80;pts.push([x,y]);}
+for(let i=1;i<pts.length;i++)line2(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],TQ,4);
+dash(290,480,290,600,GOLD,3);
+lbl('أول قمة',290,450,GOLD,20);
+   }
+   row(1790,380,'نفس الجذر مضروب في 0.5 باي',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'0.25 دورة هو زمن أول قمة',WH,seg(p,0.17,0.39),28);
+   sub(1790,700,'الرقم ده بيقول إمتى الضغط الأقصى هيوصل',seg(p,0.23,0.45));
+ }},
+ {caption:'المثال: تلات مدخلات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,440,660,70,'rgba(46,127,150,0.12)',TQ);
+rectFill(160,530,660,70,'rgba(46,127,150,0.12)',TQ);
+rectFill(160,620,660,70,'rgba(46,127,150,0.12)',TQ);
+   }
+   row(1790,380,'قطر الماسورة · 1 قدم',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'طول الخط لصمام عدم الرجوع · 300 قدم',WH,seg(p,0.17,0.39),26);
+   row(1790,560,'تصرف ثابت · 4 قدم مكعب في التانية',WH,seg(p,0.23,0.45),26);
+   sub(1790,700,'مدخلات المثال زي ما هي في الدليل',seg(p,0.28,0.50));
+ }},
+ {caption:'المساحتين متساويتين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+bar(160,470,420,50,1.0,TQ,1);
+bar(160,540,420,50,1.0,GOLD,1);
+lbl('الغرفة',660,495,TQ,20);
+lbl('الماسورة',660,565,GOLD,20);
+lbl('المستوى الساكن 500 قدم',490,680,SOFT,22);
+   }
+   row(1790,380,'مساحة الغرفة · 0.785 قدم مربع',WH,seg(p,0.11,0.34),28);
+   row(1790,470,'ومساحة الماسورة نفس الرقم · 0.785',WH,seg(p,0.17,0.39),26);
+   sub(1790,650,'لأن القطر قدم واحد',seg(p,0.23,0.45));
+ }},
+ {caption:'النتيجة: 24.43 · 4.79', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,450,300,120,'rgba(79,195,192,0.16)',TQ);
+lbl('الارتفاع الأقصى',310,515,TQ,20);
+rectFill(560,450,300,120,'rgba(214,167,86,0.16)',GOLD);
+lbl('زمن أول قمة',710,515,GOLD,20);
+   }
+   row(1790,380,'الارتفاع الأقصى · 24.43 قدم',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'الزمن لأول قمة · 4.79 ثانية',WH,seg(p,0.17,0.39),30);
+   sub(1790,650,'وحساب الزمن استخدم باي عند 3.1416',seg(p,0.23,0.45));
+ }},
+ {caption:'المستوى الأقصى 524.43', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,470,660,100,'rgba(194,85,58,0.10)','#C2553A');
+lbl('500 + 24.43 = 524.43 قدم',490,525,'#C2553A',26);
+lbl('والغرفة لازم تكون أطول من كده',490,640,SOFT,22);
+   }
+   row(1790,380,'المستوى الأقصى = الساكن + الارتفاع',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'500 + 24.43 · يعني 524.43 قدم',WH,seg(p,0.17,0.39),28);
+   sub(1790,700,'بهامش أمان فوق الرقم',seg(p,0.23,0.45));
+ }},
+ {caption:'صمام عدم الرجوع جزء من الحماية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,540,560,540,TQ,6);
+lbl('المضخة',200,600,TQ,20);
+rectFill(560,510,60,60,'rgba(214,167,86,0.25)',GOLD);
+arw(700,470,560,470,'#C2553A',4,14);
+lbl('الرجوع',640,430,'#C2553A',20);
+   }
+   row(1790,380,'بيقفل لما الاتجاه يعكس',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'ومن غيره الرجوع بيمشي في المضخة',WH,seg(p,0.17,0.39),26);
+   sub(1790,650,'وبيأثر على تشغيلها بعد ما ترجع تشتغل',seg(p,0.23,0.45));
+ }},
+ {caption:'الترتيب: أربع طبقات حماية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,450,660,60,'rgba(79,195,192,0.14)',TQ);
+lbl('تنفيس',490,482,WH,18);
+rectFill(160,520,660,60,'rgba(79,195,192,0.14)',TQ);
+lbl('غرفة اندفاع',490,552,WH,18);
+rectFill(160,590,660,60,'rgba(79,195,192,0.14)',TQ);
+lbl('عدم رجوع',490,622,WH,18);
+rectFill(160,660,660,60,'rgba(214,167,86,0.16)',GOLD);
+lbl('قفل بطيء',490,692,GOLD,18);
+   }
+   row(1790,370,'صمام تنفيس للضغط الزايد',WH,seg(p,0.11,0.34),28);
+   row(1790,450,'غرفة اندفاع للاستيعاب',WH,seg(p,0.17,0.39),28);
+   row(1790,530,'صمام عدم رجوع لمنع الرجوع',WH,seg(p,0.23,0.45),26);
+   row(1790,610,'وقفل بطيء يقلل المصدر نفسه',WH,seg(p,0.28,0.50),26);
+   sub(1790,760,'4 طبقات بالترتيب ده',seg(p,0.34,0.56));
+ }},
+ {caption:'اللي تاخده معاك', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(180,440,280,110,'rgba(79,195,192,0.16)',TQ);
+lbl('الغرفة بتستوعب',330,500,TQ,20);
+rectFill(500,440,280,110,'rgba(214,167,86,0.16)',GOLD);
+lbl('والارتفاع بالمعادلة',640,500,GOLD,20);
+lbl('وزمن القمة بيحدد إمتى',490,620,SOFT,22);
+   }
+   row(1790,380,'الغرفة بتستوعب الموجة في عمود مية',WH,seg(p,0.11,0.34),26);
+   row(1790,470,'وارتفاعها بيتحسب بالمعادلة',WH,seg(p,0.17,0.39),28);
+   sub(1790,700,'وزمن القمة بيحدد إمتى تشوف الضغط الأقصى',seg(p,0.23,0.45));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>
