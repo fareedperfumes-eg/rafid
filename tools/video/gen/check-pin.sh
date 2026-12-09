@@ -64,10 +64,18 @@ fi
 if [ "${1:-}" != "--no-build" ]; then
   echo
   echo "بناء الـhtml من المولّد المقفول…"
-  if ! bash "$HERE/build-all.sh" --quiet; then
+  # البوابة بتقيس المخرَج كمان، مش البصمات بس: أي حلقة بصفر مشهد = FAIL.
+  BUILD_OUT="$(bash "$HERE/build-all.sh" --quiet 2>&1)"; BUILD_RC=$?
+  printf '%s\n' "$BUILD_OUT" | grep -E '✗|⚠|build-all:' || true
+  if [ "$BUILD_RC" -eq 1 ]; then
     echo
-    echo "⚠ القفل سليم — بس الحلقات اللي فوق مش بتتبني من المحتوى الحالي."
-    echo "  متـرندرش أي html قديم متبقّي ليها؛ صلّح المحتوى أو استثنيها من الدفعة."
+    echo "FAIL — القفل مطابق، بس فيه حلقات مش بتتبني من المحتوى الحالي (الأسماء فوق)."
+    echo "  متـرندرش أي حلقة منهم؛ صلّح المحتوى أو استثنيها من الدفعة."
+    exit 1
+  fi
+  if [ "$BUILD_RC" -ne 0 ]; then
+    echo
+    echo "⚠ مفيش content/series في الشجرة دي — البناء ماتنفّذش، فمفيش مخرَج يتقاس."
   fi
 fi
 
