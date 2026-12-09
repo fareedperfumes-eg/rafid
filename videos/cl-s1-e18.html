@@ -2,6 +2,7 @@
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
+<script src="../layout.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
 const META={series:'مَجْرَى · تبطين الترع من التقرير · cl-s1',ep:'cl-s1 · e18',
@@ -117,7 +118,6 @@ const SCENES=[
    txt(ctx,'لما الشد يعدي المقاومة بيحصل الشرخ',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:seg(p,0.17,0.39)});
  }},
  {caption:'اللي بيقيد الحركة', draw(p){
-   card(80,232,1760,370,seg(p,0,0.24),GOLD);
    {const a=seg(p,0.08,0.30);if(a>0.01){line2(975,256,975,578,'rgba(214,167,86,0.8)',2,a);}}
    row(1790,312,'الخرسانة المتصلة',WH,seg(p,0.06,0.28),26);
    row(1790,402,'وطبقة الأساس تحت البلاطة',WH,seg(p,0.11,0.34),24);
@@ -173,12 +173,13 @@ const SCENES=[
 
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
   txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
   txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  s.draw(clamp(t/dur),t,dur);
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };
