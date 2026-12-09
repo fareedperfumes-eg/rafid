@@ -8,14 +8,14 @@
 # الصيغة: <مسار الملف من جذر الريبو> <git blob sha1>
 # ملاحظة: __pycache__ و *.pyc مش متتبّعين خلاص — لو لقيتهم في شجرتك امسحهم، check-pin.sh بيمسحهم بنفسه.
 
-tools/video/gen/build_ep.py 6dde00ec8028143e81665aead3bf629ca371fbb2
-tools/video/gen/fig_render.py cf57fc65cf62da87f6b23f94a2ba8f3abc839ee8
-tools/video/layout.js e5b4103a68cdcc0947580b720b70a03fca841811
-tools/video/engine.js 457ce55afa50c68fd5b1a6f3841335f3211c8dfc
-tools/video/drawlib.js 3e6c335f0a028f32a9a1bd3e46573a955315588b
-tools/video/gen/tpl_head.py fef105ffcc3586dc78037f133fdf3905b08f4759
-tools/video/render.js 0a42dcf3ba4e155fbac7a44359999c7a2f3c3b39
-tools/video/numbers.js d8a87c0c24416712054c487675f673a03a7c6a69
-tools/video/qa.js 39e2d01e974e479ca7b9b98a813fa3971dd62c79
-tools/video/qa-numbers.test.js 89678d4192164351e76329642caf616ba7e0e596
-tools/video/qa-render.js 4eee2bdc70507a65dd39d4209f3e92c80d79843d
+tools/video/gen/build_ep.py b6d447d9c610c4f8702e6d8216b24fcbbca06c92
+tools/video/gen/fig_render.py 26b65d226fd18cb7d6ec95390839dfa2c156e3b4
+tools/video/layout.js 8b017ed95f64bb5fde1992ac92eaa5cc0a4e3b54
+tools/video/engine.js 4a569f644813169e9f67a2a1dd485cb6a6d69f7f
+tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
+tools/video/gen/tpl_head.py d1a697e9541c4fa8709cfb86854254b262d1afc9
+tools/video/render.js 765f817397765d6a2496f03fa2fd13f36a6b5bc2
+tools/video/numbers.js 327ac3bbd0f974f37cc7aa2fe2ab9cac36186224
+tools/video/qa.js cfb8a0e9b2a76de036a47d0dac3ce56e8afa6f02
+tools/video/qa-numbers.test.js a130a815b59ca66cc5b8881db2028266c8a76341
+tools/video/qa-render.js 3daf0ede1af3ad88f1b9cbd1962d2f96ff2609a8
