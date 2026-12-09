@@ -22,6 +22,13 @@ function fixNums(s){
   return s.replace(R,m=>{const t=m.replace(/[.,:+\/\u2013\u2212-]+$/,'');return t?('\u2066'+t+'\u2069'+m.slice(t.length)):m;});
 }
 txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+function _capDup(cn,ct,tt){
+  if(!cn) return true;
+  if(tt===cn) return true;
+  if(ct.indexOf(cn)>=0) return true;
+  if(typeof _nearDup==='function' && _nearDup(cn,ct)) return true;
+  return false;
+}
 
 function darkBg(){
   if(_db){ctx.drawImage(_db,0,0);return;}
@@ -227,7 +234,7 @@ window.renderFrame=(i,t)=>{
   (function(){ const ct=(window.__CARDTXT&&window.__CARDTXT[i])||'';
     const cn=String(s.caption||'').replace(/[\u2066\u2069]/g,'').replace(/\s+/g,' ').trim();
     const tt=String(META.title||'').replace(/[\u2066\u2069]/g,'').replace(/\s+/g,' ').trim();
-    if(!cn || (ct.indexOf(cn)<0 && tt!==cn)) cap(s.caption,eo(seg(t,0.05,0.45))); })();
+    if(!_capDup(cn,ct,tt)) cap(s.caption,eo(seg(t,0.05,0.45))); })();
   dots(i,SCENES.length);
 };
 window.META=META; window.SCENES=SCENES;
