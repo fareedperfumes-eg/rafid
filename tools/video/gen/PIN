@@ -15,7 +15,7 @@ tools/video/layout.js bfb31a17a0eaff4b6082f5bda311366c2f8a86c4
 tools/video/engine.js 997440c91a34734d254fef588d6c1e28200a6782
 tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
 tools/video/gen/tpl_head.py 9dfddf51fc658c3531a581cf1a6f3cb98083e012
-tools/video/render.js 765f817397765d6a2496f03fa2fd13f36a6b5bc2
+tools/video/render.js b6e90db2883e9f2a18ab24c3d4d1230b7a910906
 tools/video/numbers.js 327ac3bbd0f974f37cc7aa2fe2ab9cac36186224
 tools/video/qa.js dc74638c05978321745a7769cccb6b1f73420914
 tools/video/qa-numbers.test.js a130a815b59ca66cc5b8881db2028266c8a76341
