@@ -135,6 +135,7 @@ function bar(x,y,w,h,frac,color,a,label){
 }
 // --- diagram helpers ---
 function rectFill(x,y,w,h,fill,stroke,a){
+  if(window.markBB) window.markBB(x,y,w,h);
   ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
   rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
 }
@@ -142,14 +143,18 @@ function lbl(t,x,y,color,size,a,align){
   txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
 }
 function line2(x1,y1,x2,y2,color,w,a){
+  if(window.markBB) window.markBB(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
   ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
 }
 function dash(x1,y1,x2,y2,color,w,a){
+  if(window.markBB) window.markBB(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
   ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
 }
 function arw(x1,y1,x2,y2,color,w,head,a){
+  if(window.markBB){ const hd=head||16;
+    window.markBB(Math.min(x1,x2)-hd,Math.min(y1,y2)-hd,Math.abs(x2-x1)+2*hd,Math.abs(y2-y1)+2*hd); }
   ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
   arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
 }
