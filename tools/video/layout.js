@@ -377,7 +377,11 @@ function srcLine(ctx,s,xRight,y,o){
   // SRC_ONE: سطر المصدر بيتـرسم كنص واحد باتجاه rtl — نفس مرجع الكروم للـbidi،
   // فالترتيب اللي بيتقري هو ترتيب الخوارزمية نفسها، ومفيش إعادة تجميع ولا لصق مقاطع.
   // SRC_ISO: كل تسلسل لاتيني/أرقام جوه النص العربي بيتعزل LRI..PDI (qa-render فحص ٨)
-  const isoRuns=t=>t.replace(/[A-Za-z0-9][A-Za-z0-9'\u2019_\u00B2\u00B3\u00B5\u00B0%.,:\/\u2013-]*/g, m=>'\u2066'+m+'\u2069');
+  const _T="\u00A7?[A-Za-z0-9][A-Za-z0-9'\u2019_\u00B2\u00B3\u00B5\u00B0%.,:\/\u2013-]*";
+  const _ISO=new RegExp(_T+'(?: '+_T+')*','g');
+  const isoRuns=t=>t.replace(_ISO, m=>{
+    if(/[A-Za-z]/.test(m)) return '\u2066'+m+'\u2069';
+    return m.split(/(\s+)/).map(x=>/^\s*$/.test(x)?x:'\u2066'+x+'\u2069').join(''); });
   let parts=[{t:isoRuns(_cleanSrc(s)), dir:'rtl', sep:false}];
   let size=o.size||26;
   const fontOf=sz=>`${weight} ${sz}px ${fam},'Noto Sans'`;
