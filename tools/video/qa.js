@@ -97,7 +97,10 @@ else{
   // ---------- 3-ج) الوحدات: المكتوب على الشاشة لازم يطابق اللي بيتقال ----------
 
   blocks.forEach((b,i)=>{
-    const on=new Set(); textsIn(b).forEach(t=>unitsIn(t).forEach(u=>on.add(u)));
+    // سطر معادلة أو تحويل وحدات مش قياس: «1 mi = 1609 m» و«ρ = m/V» بيدّوا m كحرف جبري،
+    // مش وحدة على الشاشة — كانوا false positive في عدّاد الـFAIL.
+    const isFormula=t=>/[=\u03c1\u03a3\u221a]/.test(t)||/[A-Za-z]\s*\/\s*[A-Za-z]/.test(t);
+    const on=new Set(); textsIn(b).filter(t=>!isFormula(t)).forEach(t=>unitsIn(t).forEach(u=>on.add(u)));
     const vo=scenes[i]?scenes[i].vo:'';
     const sp=unitsIn(vo);
     if(!on.size||!sp.size) return;
