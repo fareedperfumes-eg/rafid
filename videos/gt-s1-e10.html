@@ -1,0 +1,301 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التربة والخرسانة من الكود · gt-s1',ep:'gt-s1 · e10',
+ title:'الستائر القاطعة: إزاي تمنع المية إنها تعدي من تحت السد',en:'CUTOFF WALLS AND CUTOFFS: STOPPING SEEPAGE UNDER THE DAM',
+ src:'المصدر: USBR — Design of Small Dams 1973',src2:'الفصل 4 · الستائر القاطعة',
+ next:{label:'الحلقة الجاية',title:'الفلاتر والحماية من Piping: القاعدة اللي بتمنع الحبيبة من الهروب'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'مية وضغط من غير قطع الطريق هتعدي وتاخد حبيبات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(140,320,420,110,GOLD,null,a);
+lbl('مية في الخزان',280,290,WH,14);
+arw(560,420,700,470,TQ,4,18,1);
+lbl('ومن غير قطع هتعدي',820,430,WH,14);
+lbl('وهتاخد معاها حبيبات التربة',960,600,WH,15);
+   }
+   row(1790,380,'مية وضغط',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'بيدفعها تحت السد',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'ومن غير قطع هتعدي',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'وتاخد حبيبات معاها',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'القرار كله من سؤال واحد الطبقة على أي عمق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,240,90,'ضحل',TQ,a,20);
+box(440,330,240,90,'متوسط',TQ,a,20);
+box(740,330,240,90,'عميق',GOLD,a,20);
+lbl('والاختيارات كلها على الإجابة دي',960,620,WH,15);
+   }
+   row(1790,380,'سؤال واحد',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'الطبقة غير المنفذة على أي عمق',WH,seg(p,0.17,0.39),12);
+   row(1790,560,'ضحل أو متوسط أو عميق',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'والاختيار بيتبع الإجابة',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'لو ضحلة فالحل قطع موجب خندق لحد الطبقة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,300,520,60,SOFT,null,a);
+rectFill(340,360,120,200,GOLD,null,a);
+lbl('خندق لحد الطبقة',800,430,WH,14);
+lbl('ويتملي مادة غير منفذة',800,500,WH,14);
+   }
+   row(1790,380,'القطع الموجب',TQ,seg(p,0.11,0.34),20);
+   row(1790,470,'خندق للطبقة غير المنفذة',WH,seg(p,0.17,0.39),12);
+   row(1790,560,'ويتملي مادة غير منفذة',WH,seg(p,0.23,0.45),13);
+   row(1790,650,'إلا لو فيه سبب قاهر',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'ولو الطبقة صخر الحقن بياخد مكان الخندق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,300,520,60,SOFT,null,a);
+line2(420,360,420,540,GOLD,5);
+lbl('شقوق بتفضل مفتوحة',800,420,WH,14);
+lbl('فالحقن هو وسيلة القطع',800,500,TQ,14);
+   }
+   row(1790,380,'صخر',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'الخندق مش كفاية',WH,seg(p,0.17,0.39),16);
+   row(1790,560,'الشقوق مفتوحة',WH,seg(p,0.23,0.45),16);
+   row(1790,650,'والحقن مكانه',WH,seg(p,0.28,0.50),16);
+ }},
+ {caption:'وضحل ليه تعريف محدد ارتفاع السد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,240,90,'50',GOLD,a,28);
+lbl('قدم حد التعريف العملي',440,375,WH,13);
+lbl('العمق مساوي أو أقل من ارتفاع السد',960,560,WH,14);
+lbl('وسد عالي والطبقة على عمقه مش حالة ضحلة',960,630,WH,12);
+   }
+   row(1790,380,'تعريف ضحل',TQ,seg(p,0.11,0.34),18);
+   row(1790,470,'العمق مساوي أو أقل من الارتفاع',WH,seg(p,0.17,0.39),11);
+   row(1790,560,'وبيقع فوق خمسين قدم',WH,seg(p,0.23,0.45),13);
+   row(1790,650,'فالتعريف عملي مش مطلق',WH,seg(p,0.28,0.50),13);
+ }},
+ {caption:'والمتوسط قراره اقتصادي', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,320,90,'أكبر من خندق',TQ,a,14);
+box(500,330,320,90,'أصغر من عمق كبير',GOLD,a,13);
+lbl('أثر الرشح على الثبات',960,540,WH,14);
+lbl('وقيمة المية وتكلفة المعالجة',960,610,WH,14);
+   }
+   row(1790,380,'العمق المتوسط',TQ,seg(p,0.11,0.34),15);
+   row(1790,470,'بين حدين',WH,seg(p,0.17,0.39),17);
+   row(1790,560,'والقرار اقتصادي',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'رشح وثبات وتكلفة',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'والبدائل كتير وكلها محتاجة إشراف خبير', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,300,280,70,'ستائر لوحية',TQ,a,13);
+box(460,300,280,70,'ستارة حقن',TQ,a,14);
+box(780,300,280,70,'خندق طيني',GOLD,a,14);
+box(140,400,280,70,'حقن الرواسب',TQ,a,14);
+box(460,400,280,70,'حائط خرساني',GOLD,a,14);
+lbl('والخطأ بيظهر بعد أول امتلاء مش في الحساب',960,600,WH,12);
+   }
+   row(1790,380,'البدائل',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'ستائر وحقن وخندق',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'وحقن رواسب وحائط',WH,seg(p,0.23,0.45),13);
+   row(1790,650,'وكلها محتاجة خبير',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'وفي كل الحالات الفلتر جزء من الحل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(300,330,120,200,GOLD,null,a);
+lbl('الخندق',360,300,WH,14);
+line2(240,540,480,540,TQ,6);
+lbl('فلتر على الميل',800,430,WH,14);
+lbl('القطع بيمنع الكمية والفلتر بيمنع piping',960,620,WH,11);
+   }
+   row(1790,380,'الفلتر',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'على ميل الخندق',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'وبين غير المنفذ والمنفذ',WH,seg(p,0.23,0.45),11);
+   row(1790,650,'القطع للكمية والفلتر للحبيبة',WH,seg(p,0.28,0.50),11);
+ }},
+ {caption:'ولو العمق كبير الحل تطويل مسار المية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,330,600,70,SOFT,null,a);
+lbl('فرشة رأسية غير منفذة',460,300,WH,14);
+arw(300,440,760,440,GOLD,4,18,1);
+lbl('مسافة أطول تحت الفرشة',900,450,WH,13);
+lbl('فالكمية تقل',900,520,WH,15);
+   }
+   row(1790,380,'العمق الكبير',TQ,seg(p,0.11,0.34),15);
+   row(1790,470,'القطع مش عملي',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'فرشة رأسية على القاع',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'والمسار يطول',WH,seg(p,0.28,0.50),15);
+ }},
+ {caption:'والفرشة ليها حد من محور السد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,240,90,'Z',GOLD,a,28);
+lbl('زائد خمسة أقدام',420,375,WH,13);
+lbl('ما تقربش من المحور أقرب من كده',960,540,WH,14);
+lbl('ولو منطقة منفذة جوه الجسم تمتد تحتها كنواة',960,610,WH,11);
+   }
+   row(1790,380,'حد الفرشة',TQ,seg(p,0.11,0.34),20);
+   row(1790,470,'(Z) زائد خمسة أقدام',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'من محور السد',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'وتمتد تحت المنطقة المنفذة',WH,seg(p,0.28,0.50),11);
+ }},
+ {caption:'والمشكلة الحقيقية نسبة النفاذية الأفقية للرأسية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,240,90,'أفقية',TQ,a,16);
+lbl('÷',440,375,WH,26);
+box(480,330,240,90,'رأسية',GOLD,a,16);
+lbl('لو اتحددت شبكة وكميات محسوبة',960,560,WH,14);
+lbl('ولو ما اتحددتش افتراضات وخطة طوارئ',960,630,WH,12);
+   }
+   row(1790,380,'النسبة',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'أفقية على رأسية',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'واتحددت يبقى حساب',WH,seg(p,0.23,0.45),13);
+   row(1790,650,'وإلا افتراضات مكتوبة',WH,seg(p,0.28,0.50),12);
+ }},
+ {caption:'واللي تاخده معاك', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,520,90,'القرار من عمق الطبقة والفلتر شرط في كل حل',TQ,a,12);
+lbl('والكبير بيتحول لفرشة رأسية ونواة كافية',960,560,WH,13);
+lbl('والقطع الموجب خندق للتربة وحقن للصخر',960,630,GOLD,12);
+   }
+   row(1790,380,'الخلاصة',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'القرار من العمق',WH,seg(p,0.17,0.39),16);
+   row(1790,560,'والفلتر شرط دايمًا',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'والكبير فرشة ونواة',WH,seg(p,0.28,0.50),13);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

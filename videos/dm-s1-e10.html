@@ -1,0 +1,330 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · السدود والخزانات · dm-s1',ep:'dm-s1 · e10',
+ title:'الثبات والانزلاق والانقلاب: تلات فحوصات بأرقام',en:'STABILITY, SLIDING AND OVERTURNING',
+ src:'الدرس: الثبات والانزلاق والانقلاب · مَجْرَى',src2:'USACE EM 1110-2-2200 · الفصل 4',
+ next:{label:'الحلقة الجاية',title:'معالجة الأساسات'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'الثبات مش رأي هندسي — تلات شروط بأرقام', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(160,700,900,700,SOFT,4);
+line2(240,700,320,470,WH,5);
+line2(320,470,600,470,WH,5);
+line2(600,470,760,700,WH,5);
+line2(760,700,240,700,WH,5);
+rectFill(240,700,520,110,'rgba(154,176,194,0.14)',SOFT);
+arw(180,520,260,560,TQ,5,16);
+lbl('ضغط المية',170,500,TQ,20);
+arw(430,430,430,340,GOLD,5,16);
+lbl('الوزن',430,320,GOLD,20);
+   }
+   row(1790,360,'السد بيمسك نفسه بوزنه',TQ,seg(p,0.066,0.186),30);
+   row(1790,450,'والثبات تلات شروط',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'مفيش انقلاب',WH,seg(p,0.118,0.238),28);
+   row(1790,630,'مفيش انزلاق',WH,seg(p,0.144,0.264),28);
+   row(1790,720,'والإجهادات جوه الحدود',WH,seg(p,0.170,0.290),26);
+ }},
+ {caption:'أربع كلمات كل واحدة بتقيس حاجة مختلفة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(160,470,240,80,'ثبات الانقلاب',TQ,a,20);
+box(430,470,240,80,'ثبات الانزلاق',TQ,a,20);
+box(160,580,240,80,'موقع المحصلة',GOLD,a,20);
+box(430,580,240,80,'معامل الأمان',GOLD,a,20);
+lbl('كل واحدة بتقيس حاجة',520,730,WH,20);
+   }
+   row(1790,360,'أربع مصطلحات',TQ,seg(p,0.066,0.186),32);
+   row(1790,450,'الانقلاب حول الكعب',WH,seg(p,0.092,0.212),26);
+   row(1790,530,'الانزلاق على القاعدة',WH,seg(p,0.118,0.238),26);
+   row(1790,610,'مكان المحصلة',WH,seg(p,0.144,0.264),26);
+   row(1790,690,'ونسبة المقاومة للقوة',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'تلات متطلبات مش عند القاعدة بس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(140,450,780,70,'آمن ضد الانقلاب عند أي مستوى أفقي',TQ,a,22);
+box(140,540,780,70,'آمن ضد الانزلاق على أي سطح جوه الأساس',TQ,a,20);
+box(140,630,780,70,'والإجهادات مش متعدية الحدود',TQ,a,22);
+lbl('تلاتة مع بعض',520,750,WH,20);
+   }
+   row(1790,360,'تلات متطلبات',TQ,seg(p,0.066,0.186),32);
+   row(1790,720,'والفحص مش عند القاعدة بس',GOLD,seg(p,0.092,0.212),22);
+ }},
+ {caption:'الثبات بيتفحص عند كل تغير في الشكل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(160,700,900,700,SOFT,4);
+line2(240,700,320,470,WH,5);
+line2(320,470,600,470,WH,5);
+line2(600,470,760,700,WH,5);
+line2(760,700,240,700,WH,5);
+for(let i=0;i<4;i++){ctx.save();ctx.beginPath();ctx.arc(360+i*130,660,12,0,Math.PI*2);ctx.fillStyle='#B8533A';ctx.fill();ctx.restore();}
+lbl('علامات عند كل تغير',520,760,GOLD,20);
+   }
+   row(1790,360,'أماكن الفحص',TQ,seg(p,0.066,0.186),32);
+   row(1790,450,'أي تغير في القطاع',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'الأحمال المركّزة العالية',WH,seg(p,0.118,0.238),24);
+   row(1790,630,'الأروقة والفتحات',WH,seg(p,0.144,0.264),24);
+   row(1790,720,'وانتقالات الميل',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'الانقلاب: العزوم حول كعب السد الأسفل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(160,700,900,700,SOFT,4);
+line2(300,700,380,480,WH,5);
+line2(380,480,660,480,WH,5);
+line2(660,480,780,700,WH,5);
+ctx.save();ctx.beginPath();ctx.arc(300,700,14,0,Math.PI*2);ctx.fillStyle='#B8533A';ctx.fill();ctx.restore();
+lbl('الكعب',300,740,GOLD,20);
+arw(420,560,640,560,TQ,5,16);
+lbl('ذراع العزم',540,540,TQ,20);
+   }
+   row(1790,360,'العزوم حول الكعب',TQ,seg(p,0.066,0.186),30);
+   row(1790,450,'كل القوى لكل حالة تحميل',WH,seg(p,0.092,0.212),24);
+   row(1790,540,'وبعدين موقع المحصلة',WH,seg(p,0.118,0.238),26);
+   row(1790,630,'العزوم على القوى الرأسية',WH,seg(p,0.144,0.264),24);
+   row(1790,720,'والرقم بيتقارن بحدود القاعدة',GOLD,seg(p,0.170,0.290),22);
+ }},
+ {caption:'المحصلة بره الثلث الأوسط — جزء من غير ضغط', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(160,560,740,120,'rgba(154,176,194,0.16)',SOFT);
+line2(406,560,406,680,SOFT,3);
+line2(653,560,653,680,SOFT,3);
+lbl('الثلث الأوسط',530,710,TQ,20);
+ctx.save();ctx.beginPath();ctx.arc(300,620,16,0,Math.PI*2);ctx.fillStyle='#B8533A';ctx.fill();ctx.restore();
+arw(300,540,300,600,GOLD,4,14);
+lbl('بره الحد',300,520,GOLD,20);
+   }
+   row(1790,360,'بره الثلث الأوسط',GOLD,seg(p,0.066,0.186),30);
+   row(1790,450,'جزء من القاعدة من غير ضغط',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'العادية: جوه الثلث',WH,seg(p,0.118,0.238),26);
+   row(1790,630,'غير العادية: جوه النص',WH,seg(p,0.144,0.264),24);
+   row(1790,720,'القصوى: جوه القاعدة',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'الانزلاق: احتكاك وتماسك على مستوى الفشل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(160,620,900,620,SOFT,5);
+rectFill(160,620,740,90,'rgba(79,195,192,0.18)',TQ);
+arw(420,540,420,610,GOLD,5,16);
+lbl('قوة عمودية',560,560,GOLD,20);
+arw(240,660,420,660,TQ,5,16);
+lbl('قص مؤثر',250,688,TQ,20);
+   }
+   row(1790,360,'المقاومة = احتكاك وتماسك',TQ,seg(p,0.066,0.186),26);
+   row(1790,450,'عمودية في ظل زاوية الاحتكاك',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'زائد التماسك في الطول',WH,seg(p,0.118,0.238),24);
+   row(1790,630,'ومعامل الأمان نسبة بينهم',WH,seg(p,0.144,0.264),24);
+   row(1790,720,'على مستوى الفشل المفترض',WH,seg(p,0.170,0.290),22);
+ }},
+ {caption:'توازن حدي: القص اللازم لسطح فشل مفترض', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(160,700,900,700,SOFT,4);
+line2(240,700,420,520,WH,5);
+line2(420,520,700,640,WH,5);
+line2(700,640,760,700,WH,5);
+lbl('وتد أول',330,600,TQ,20);
+lbl('وتد تاني',590,600,GOLD,20);
+rectFill(240,700,520,60,'rgba(154,176,194,0.14)',SOFT);
+   }
+   row(1790,360,'التوازن الحدي',TQ,seg(p,0.066,0.186),30);
+   row(1790,450,'القص اللازم للتوازن',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'على سطح فشل مفترض',WH,seg(p,0.118,0.238),24);
+   row(1790,630,'الفشل لما المؤثر يعدّي المقاوم',WH,seg(p,0.144,0.264),20);
+   row(1790,720,'وأوتاد متعددة',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'الحالة العادية: أرقامها في الجدول', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(160,470,220,90,'2.0',TQ,a,34);
+box(420,470,220,90,'0.3',GOLD,a,34);
+box(680,470,200,90,'صفر',WH,a,30);
+lbl('انزلاق · ضغط · شد',520,600,WH,20);
+   }
+   row(1790,360,'الحالة العادية',TQ,seg(p,0.066,0.186),32);
+   row(1790,450,'المحصلة جوه الثلث',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'ومعامل الانزلاق 2.0',WH,seg(p,0.118,0.238),26);
+   row(1790,630,'والضغط في حدود 0.3',WH,seg(p,0.144,0.264),24);
+   row(1790,720,'والشد صفر',WH,seg(p,0.170,0.290),26);
+ }},
+ {caption:'غير العادية والقصوى: نفس السد بمعايير أقل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,450,300,80,'1.7',TQ,a,30);
+box(500,450,300,80,'1.3',GOLD,a,30);
+lbl('غير العادية',300,570,WH,20);
+lbl('القصوى',650,570,WH,20);
+   }
+   row(1790,360,'غير العادية: النص الأوسط',TQ,seg(p,0.066,0.186),26);
+   row(1790,450,'ومعامل 1.7 والضغط 0.5',WH,seg(p,0.092,0.212),24);
+   row(1790,540,'والشد 0.6 من المقاومة',WH,seg(p,0.118,0.238),24);
+   row(1790,630,'القصوى: جوه القاعدة ومعامل 1.3',GOLD,seg(p,0.144,0.264),22);
+   row(1790,720,'والضغط 0.9 والشد 1.5',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'القطاع بيتأسس عند أقصى ارتفاع ويتكرر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(160,700,900,700,SOFT,4);
+line2(260,700,340,460,WH,5);
+line2(340,460,620,460,WH,5);
+line2(620,460,820,700,WH,5);
+line2(620,460,760,700,TQ,3);
+lbl('ميل 0.7 أفقي',740,600,TQ,20);
+lbl('لحد 0.8 أفقي',640,640,GOLD,20);
+   }
+   row(1790,360,'القطاع عند أقصى ارتفاع',WH,seg(p,0.066,0.186),24);
+   row(1790,450,'ويتكرر على بقية السد',WH,seg(p,0.092,0.212),24);
+   row(1790,540,'وجه السد الأسفل مائل',WH,seg(p,0.118,0.238),24);
+   row(1790,630,'من 0.7 لحد 0.8 أفقي',TQ,seg(p,0.144,0.264),24);
+   row(1790,720,'حسب الرفع والزلازل',WH,seg(p,0.170,0.290),22);
+ }},
+ {caption:'وفي السدود المدكوكة: الميل مش أشد من 0.8', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+card(110,590,860,170,seg(p,0.30,0.55),TQ);
+txt(ctx,'الحلقة الجاية',540,638,{size:22,weight:600,family:ARB,color:TQ});
+txt(ctx,'معالجة الأساسات',540,688,{size:26,weight:700,family:AR,color:WH});
+txt(ctx,'حقن الصخر والستائر',540,730,{size:22,weight:600,family:AR,color:SOFT});
+   }
+   row(1790,360,'وفي السدود المدكوكة',TQ,seg(p,0.066,0.186),26);
+   row(1790,450,'الميل مش أشد من 0.8 أفقي إلى 1 رأسي',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'وزنها مش بيتحسب في الثبات',WH,seg(p,0.118,0.238),22);
+   row(1790,630,'اللي ما بتحلوش: الأحمال نفسها',GOLD,seg(p,0.144,0.264),22);
+   row(1790,720,'وتوزيع الإجهاد والميول الترابية',WH,seg(p,0.170,0.290),20);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

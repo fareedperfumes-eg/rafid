@@ -1,0 +1,335 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · السدود والخزانات · dm-s1',ep:'dm-s1 · e9',
+ title:'التسرب والرفع والـ Piping: من دارسي لقوة التسرب',en:'SEEPAGE, UPLIFT AND PIPING',
+ src:'الدرس: التسرب والرفع والـ Piping · مَجْرَى',src2:'USBR — Design of Small Dams · الفصل 6',
+ next:{label:'الحلقة الجاية',title:'الثبات والانزلاق والانقلاب'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'التسرب مش فقد مية بس — قوة بتشتغل على حبيبات التربة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(180,560,880,560,WH,5);
+line2(300,560,380,420,SOFT,4);
+line2(700,560,620,420,SOFT,4);
+line2(380,420,620,420,WH,5);
+rectFill(180,600,700,120,'rgba(154,176,194,0.14)',SOFT);
+lbl('الأساس',520,660,SOFT,22);
+ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(320,580);ctx.bezierCurveTo(420,660,600,660,760,600);ctx.lineWidth=4;ctx.strokeStyle='#4FC3C0';ctx.stroke();ctx.restore();
+arw(700,610,770,596,TQ,4,14);
+lbl('مسار التسرب',480,750,TQ,22);
+   }
+   row(1790,360,'مش فقد مية بس',TQ,seg(p,0.066,0.186),32);
+   row(1790,450,'قوة على حبيبات التربة',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'تحت السد',WH,seg(p,0.118,0.238),28);
+   row(1790,630,'بتوصل للـ piping والـ blowout',WH,seg(p,0.144,0.264),22);
+ }},
+ {caption:'خمس كلمات كل واحدة بتقيس حاجة مختلفة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(160,470,240,70,'التسرب',TQ,a,22);
+box(430,470,240,70,'الميل الهيدروليكي',TQ,a,18);
+box(700,470,200,70,'قوة التسرب',TQ,a,18);
+box(160,570,240,70,'piping',GOLD,a,22);
+box(430,570,240,70,'blowout',GOLD,a,22);
+lbl('كل واحدة بتحسب حاجة',520,710,WH,22);
+   }
+   row(1790,360,'خمس مصطلحات',TQ,seg(p,0.066,0.186),32);
+   row(1790,450,'التسرب تحت السطح',WH,seg(p,0.092,0.212),26);
+ }},
+ {caption:'معامل النفاذية بيبدأ من حجم الحبيبات وتدرجها', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,470,160,110,'بئر ضخ',TQ,a,20);
+box(330,470,160,110,'صبغة',TQ,a,20);
+box(510,470,160,110,'حفرة اختبار',TQ,a,16);
+lbl('تلات طرق حقلية',420,650,WH,22);
+rectFill(700,470,180,110,'rgba(154,176,194,0.12)',SOFT);
+lbl('حبيبات وتدرج',790,520,SOFT,20);
+lbl('ونسبة نواعم',790,555,SOFT,20);
+   }
+   row(1790,360,'معامل النفاذية للأساس',WH,seg(p,0.066,0.186),24);
+   row(1790,440,'دالة في حجم الحبيبات',WH,seg(p,0.092,0.212),26);
+   row(1790,520,'وتدرجها ونسبة النواعم',WH,seg(p,0.118,0.238),24);
+   row(1790,610,'وكثافة الخليط',WH,seg(p,0.144,0.264),26);
+   row(1790,700,'وتلات طرق حقلية',TQ,seg(p,0.170,0.290),28);
+ }},
+ {caption:'ولكل طريقة تمنها في الدقة والتكلفة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(180,420,880,420,GOLD,3);
+line2(180,540,880,540,SOFT,2);
+line2(180,660,880,660,SOFT,2);
+line2(180,780,880,780,GOLD,3);
+line2(180,420,180,780,GOLD,3);
+line2(880,420,880,780,GOLD,3);
+lbl('الطريقة',300,480,GOLD,22);
+lbl('تمنها',700,480,GOLD,22);
+lbl('الضخ',300,600,WH,22);
+lbl('مكلف وأوثق',700,600,TQ,22);
+lbl('الصبغة',300,720,WH,22);
+lbl('صعبة التفسير',700,720,SOFT,22);
+   }
+   row(1790,360,'الضخ مكلف لكن أوثق',WH,seg(p,0.066,0.186),24);
+   row(1790,440,'وسرعة الانتقال مكلفة',WH,seg(p,0.092,0.212),22);
+   row(1790,520,'وصعبة التفسير',WH,seg(p,0.118,0.238),24);
+   row(1790,610,'الضخ في ثقوب الحفر',WH,seg(p,0.144,0.264),22);
+   row(1790,700,'اقتصادي لكن تقريبي',WH,seg(p,0.170,0.290),24);
+ }},
+ {caption:'وبعد كده التقدير بمعادلة دارسي', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+txt(ctx,'Q = k × i × A',520,460,{size:40,weight:700,family:LA,color:WH});
+box(160,560,200,90,'النفاذية k',TQ,a,20);
+box(400,560,200,90,'الميل i',TQ,a,20);
+box(640,560,200,90,'المقطع A',TQ,a,20);
+dash(180,720,880,720,GOLD,3);
+lbl('فرق المنسوب',260,700,GOLD,20);
+lbl('على طول المسار',520,700,GOLD,20);
+   }
+   row(1790,360,'معادلة دارسي',TQ,seg(p,0.066,0.186),30);
+   row(1790,760,'الميل = فرق المنسوب على المسار',WH,seg(p,0.092,0.212),22);
+ }},
+ {caption:'مثال الدليل بالأرقام خطوة خطوة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,470,300,70,'25,000 قدم في السنة',TQ,a,18);
+arw(470,505,530,505,GOLD,4,12);
+box(550,470,300,70,'0.00079 قدم في الثانية',GOLD,a,18);
+box(150,570,300,70,'فرق منسوب 35 قدم',TQ,a,18);
+box(550,570,300,70,'مسار 165 قدم',TQ,a,18);
+box(150,670,300,70,'الميل 0.212',GOLD,a,20);
+box(550,670,300,70,'عمق 70 قدم',TQ,a,18);
+lbl('0.012 قدم مكعب/ثانية لكل قدم عرض',520,790,WH,20);
+   }
+   row(1790,360,'مثال الدليل',TQ,seg(p,0.066,0.186),30);
+   row(1790,680,'فالميل 0.212',WH,seg(p,0.092,0.212),22);
+   row(1790,760,'ومقطع عرض قدم وعمق 70 قدم',WH,seg(p,0.118,0.238),18);
+ }},
+ {caption:'والأرقام بتكبر مع عرض السد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+bar(180,600,700,50,0.12,TQ,seg(p,0.10,0.30),'');
+lbl('عرض 100 قدم',300,570,SOFT,22);
+lbl('1.2 قدم مكعب في الثانية',560,690,TQ,24);
+bar(180,740,700,50,1.0,TQ,seg(p,0.35,0.55),'');
+lbl('عرض 1,000 قدم',300,710,SOFT,22);
+lbl('12 قدم مكعب في الثانية',560,830,TQ,24);
+   }
+   row(1790,360,'الأرقام مع العرض',TQ,seg(p,0.066,0.186),30);
+ }},
+ {caption:'وفي الأساس المتطبق الحساب المتجانس بيبالغ', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+for(let i=0;i<4;i++){rectFill(180,470+i*60,700,50,i%2?'rgba(154,176,194,0.22)':'rgba(79,195,192,0.20)',null);}
+lbl('طبقات متفاوتة النفاذية',520,760,SOFT,22);
+arw(300,560,700,560,TQ,5,16);
+lbl('السريان أفقي',500,445,TQ,22);
+   }
+   row(1790,360,'النفاذية الرأسية أقل بكتير',WH,seg(p,0.066,0.186),22);
+   row(1790,450,'والطبقات العميقة مش بتشارك',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'فالحساب المتجانس بيبالغ',TQ,seg(p,0.118,0.238),26);
+   row(1790,630,'في تقدير التسرب',WH,seg(p,0.144,0.264),26);
+ }},
+ {caption:'وسريان الماء بينتج قوة من الاحتكاك', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+for(let i=0;i<12;i++){ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.arc(220+i*55,600+(i%3)*40,26,0,Math.PI*2);ctx.fillStyle='rgba(154,176,194,0.30)';ctx.fill();ctx.restore();}
+arw(260,700,760,700,TQ,5,16);
+lbl('الماء بيمر بين الحبيبات',520,780,WH,22);
+   }
+   row(1790,360,'قوة من الاحتكاك',TQ,seg(p,0.066,0.186),30);
+   row(1790,450,'بين الماء وجدر الحبيبات',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'شبيهة بالاحتكاك في ماسورة',WH,seg(p,0.118,0.238),20);
+   row(1790,630,'والماء الهابط عند الكعب الأعلى',WH,seg(p,0.144,0.264),20);
+   row(1790,720,'بيضيف قوة للوزن المغمور',WH,seg(p,0.170,0.290),22);
+ }},
+ {caption:'ولما المقطع يضيق، القوة بتزيد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(180,700,880,700,SOFT,4);
+line2(180,600,400,600,WH,4);
+line2(400,600,400,700,WH,4);
+line2(400,700,660,700,WH,4);
+line2(660,700,660,600,WH,4);
+line2(660,600,880,600,WH,4);
+arw(240,640,240,690,TQ,4,12);
+arw(520,620,520,690,TQ,6,18);
+arw(820,640,820,690,TQ,4,12);
+lbl('تحت السد المتجه أطول',520,760,GOLD,22);
+   }
+   row(1790,360,'مساحة المقطع تضيق',WH,seg(p,0.066,0.186),26);
+   row(1790,450,'تحت السد',WH,seg(p,0.092,0.212),28);
+   row(1790,540,'السرعة بتزيد',WH,seg(p,0.118,0.238),28);
+   row(1790,630,'وفقد الاحتكاك بيزيد',WH,seg(p,0.144,0.264),26);
+   row(1790,720,'وقوة التسرب معاها',TQ,seg(p,0.170,0.290),26);
+ }},
+ {caption:'وعند الكعب الأسفل الماء بيطلع لفوق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+line2(180,560,880,560,WH,5);
+line2(300,560,380,430,SOFT,4);
+line2(700,560,620,430,SOFT,4);
+line2(380,430,620,430,WH,5);
+rectFill(180,570,700,150,'rgba(154,176,194,0.14)',SOFT);
+arw(760,660,760,590,TQ,6,18);
+lbl('لأعلى',820,620,TQ,24);
+lbl('الوزن الفعّال بيقل',480,760,WH,22);
+   }
+   row(1790,360,'الماء بيطلع لأعلى',WH,seg(p,0.066,0.186),26);
+   row(1790,450,'فبيقلل الوزن الفعّال',WH,seg(p,0.092,0.212),26);
+   row(1790,540,'ولو القوة زادت عن الوزن المغمور',WH,seg(p,0.118,0.238),20);
+   row(1790,630,'المحصلة تبقى لأعلى',TQ,seg(p,0.144,0.264),26);
+   row(1790,720,'والتربة تتطير — piping',GOLD,seg(p,0.170,0.290),24);
+ }},
+ {caption:'والـ blowout حالة تانية عند الكعب', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(180,620,700,110,'rgba(79,195,192,0.22)',TQ);
+rectFill(180,560,700,60,'rgba(154,176,194,0.22)',SOFT);
+lbl('طبقة أقل نفاذية',520,600,WH,20);
+lbl('أساس نفاذ',520,680,WH,20);
+arw(300,700,300,600,GOLD,5,16);
+
+card(110,596,860,160,seg(p,0.35,0.60),GOLD);
+txt(ctx,'اللي ما بتحلوش: معالجة الأساسات وشبكة السريان',540,660,{size:22,weight:700,family:AR,color:WH});
+txt(ctx,'وتصميم الفلاتر عند الكعب',540,706,{size:22,weight:600,family:AR,color:SOFT});
+   }
+   row(1790,360,'blowout',GOLD,seg(p,0.066,0.186),32);
+   row(1790,450,'طبقة أقل نفاذية فوق أساس نفاذ',WH,seg(p,0.092,0.212),20);
+   row(1790,540,'رفع مفاجئ عند الكعب الأسفل',WH,seg(p,0.118,0.238),22);
+   row(1790,640,'والفرق بينه وبين piping',WH,seg(p,0.144,0.264),22);
+   row(1790,730,'إن ده رفع مش تطيير حبيبات',WH,seg(p,0.170,0.290),20);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

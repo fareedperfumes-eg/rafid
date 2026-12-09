@@ -1,0 +1,285 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · هندسة الأنهار من الكتاب · rn-s1',ep:'rn-s1 · e1',
+ title:'خصائص الأنهار والمجاري الطبيعية — النهر نظام بيتغيّر، والمجرى الثابت هو الاستثناء',en:'CHARACTERISTICS OF RIVERS AND NATURAL CHANNELS: A RIVER IS A CHANGING SYSTEM, AND A STABLE CHANNEL IS THE EXCEPTION',
+ src:'المصدر: USBR — Design of Small Dams 1973',src2:'الفصل 5 · خصائص الأنهار',
+ next:{label:'الحلقة الجاية',title:'تصنيف الأنهار وأشكالها — من رتبة النهر إلى نسبة العرض للعمق'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'خريطتين لنفس المقطع بينهم سنين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,240,90,'1884',TQ,a,26);
+box(140,470,240,90,'1968',GOLD,a,26);
+lbl('واللي بيقيس يقول اتغيّر بكام وفي أي اتجاه',960,620,WH,12);
+   }
+   row(1790,380,'خريطتين',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'لنفس المقطع',WH,seg(p,0.17,0.39),16);
+   row(1790,560,'والفرق بينهم سنين',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'والحلقة عن القياس',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'الماسورة مقطعها مصنوع والنهر مقطعه نتيجة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,320,90,'ماسورة مقطع ثابت',TQ,a,13);
+box(500,330,340,90,'نهر مقطعه نتيجة الجريان',GOLD,a,11);
+lbl('فتغيير التصرف أو الرواسب بيغيّر المقطع نفسه',960,620,WH,12);
+   }
+   row(1790,380,'الفرق',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'الماسورة مصنوعة',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'والنهر ناتج',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'والمقطع بيتغيّر',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'في المسيسيبي المساحة قلت النص في 84 سنة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,300,260,70,'9.6 km',GOLD,a,18);
+box(140,400,260,70,'50 percent',TQ,a,16);
+box(140,500,260,70,'84',TQ,a,20);
+lbl('آخر 9.6 (km) من المسيسيبي',700,340,WH,12);
+lbl('سنة · والجزء التاني نتيجة تطوير على النهر',700,440,WH,11);
+   }
+   row(1790,380,'المسيسيبي',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'9.6 كيلومتر',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'قلت 50 في المية',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'في 84 سنة',WH,seg(p,0.28,0.50),16);
+ }},
+ {caption:'وفي العصر الجليدي البحر كان أقل بـ120 متر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,300,90,'120 m',GOLD,a,22);
+lbl('أقل من دلوقتي',520,375,WH,15);
+lbl('والنزول عمل نحت عميق في الوديان القريبة من السواحل',960,600,WH,11);
+lbl('فالتغيير مش في العرض بس كمان في المنسوب',960,670,WH,11);
+   }
+   row(1790,380,'العصر الجليدي',TQ,seg(p,0.11,0.34),14);
+   row(1790,470,'البحر أقل 120 متر',WH,seg(p,0.17,0.39),13);
+   row(1790,560,'ونحت عميق',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'والتغيير في المنسوب',WH,seg(p,0.28,0.50),12);
+ }},
+ {caption:'والحركة بتبدأ من الهيدرولوجيا', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,300,280,70,'مناخ طويل المدى',TQ,a,14);
+box(450,300,280,70,'تقلبات عشوائية',TQ,a,14);
+box(140,400,280,70,'تعديل بشري للتصريف',GOLD,a,12);
+box(450,400,280,70,'حركة القشرة',GOLD,a,14);
+lbl('والقشرة أبطأ بس بتغيّر الميل على آلاف السنين',960,600,WH,11);
+   }
+   row(1790,380,'من الهيدرولوجيا',TQ,seg(p,0.11,0.34),14);
+   row(1790,470,'مناخ وتقلبات',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'وتعديل بشري',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'والقشرة أبطأ',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'والصدع وبناء الجبال وميل خط الطاقة أرقام', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,290,280,70,'25 mm في السنة',TQ,a,13);
+box(450,290,300,70,'7.6 m per 1,000 years',GOLD,a,11);
+box(140,380,280,70,'76 mm per decade',TQ,a,13);
+box(450,380,340,70,'47 to 95 mm/km',GOLD,a,12);
+lbl('فتغيّر الميل ده بيفرق',960,600,WH,15);
+   }
+   row(1790,380,'الصدع',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'25 مليمتر في السنة',WH,seg(p,0.17,0.39),12);
+   row(1790,560,'وبناء الجبال 7.6',WH,seg(p,0.23,0.45),13);
+   row(1790,650,'والميل 47 لـ95',WH,seg(p,0.28,0.50),13);
+ }},
+ {caption:'وسرعة الزحف مش رقم واحد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,300,280,70,'760',GOLD,a,22);
+lbl('متر · كوسي في الهند',380,420,WH,13);
+box(140,470,280,70,'0.6',TQ,a,22);
+lbl('متر · المسيسيبي الأدنى',380,590,WH,12);
+lbl('وفي الوسطى والعليا 305 متر في الفيضان',900,480,WH,11);
+   }
+   row(1790,380,'الزحف',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'كوسي 760 في السنة',WH,seg(p,0.17,0.39),12);
+   row(1790,560,'والمسيسيبي 0.6',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'والوسطى 305',WH,seg(p,0.28,0.50),15);
+ }},
+ {caption:'وحلقة التعرج بتتكوّن وتتقطع في آلاف السنين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,290,280,70,'5,000',TQ,a,20);
+box(450,290,300,70,'3.2 to 9.7 km',GOLD,a,13);
+box(140,380,280,70,'12',GOLD,a,20);
+lbl('سنة ومتر · حلقة تعيش أكتر من حياة جسر',960,600,WH,11);
+   }
+   row(1790,380,'حلقة التعرج',TQ,seg(p,0.11,0.34),13);
+   row(1790,470,'5,000 سنة',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'وسعة 3.2 لـ9.7',WH,seg(p,0.23,0.45),13);
+   row(1790,650,'ونمو 12 في السنة',WH,seg(p,0.28,0.50),13);
+ }},
+ {caption:'وسيمارون اتسع من 15 لـ366 متر ورجع ضاق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,300,240,70,'15 m',TQ,a,18);
+arw(420,335,520,335,WH,4,16,1);
+box(560,300,240,70,'366 m',GOLD,a,18);
+box(140,430,240,70,'69 years',GOLD,a,16);
+lbl('وفي الستينيات رجع اتضيّق',700,470,WH,13);
+   }
+   row(1790,380,'سيمارون',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'كان 15 متر',WH,seg(p,0.17,0.39),16);
+   row(1790,560,'واتسع لـ366',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'و نص سهل فيضان ليتل ميسوري',WH,seg(p,0.28,0.50),11);
+ }},
+ {caption:'والشكل العام بيتقسم والميل هو اللي بيحكم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,320,240,80,'مستقيم',TQ,a,16);
+box(420,320,240,80,'متعرج',TQ,a,16);
+box(700,320,240,80,'متشعب',GOLD,a,16);
+lbl('زيادة الميل بتحوّل المتعرج لمتشعب سريع التغيّر',960,600,WH,11);
+lbl('ونقصان الميل ممكن يرجّعه متعرج',960,670,WH,12);
+   }
+   row(1790,380,'تلات أشكال',TQ,seg(p,0.11,0.34),20);
+   row(1790,470,'مستقيم ومتعرج',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'ومتشعب',WH,seg(p,0.23,0.45),17);
+   row(1790,650,'والميل هو الحكم',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'وفي القاع المقاومة نفسها متغيّرة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,320,320,90,'تصرف واطي: مقاومة عالية',TQ,a,12);
+box(500,330,340,90,'تصرف كبير: مقاومة قليلة',GOLD,a,12);
+lbl('فالمقاومة متغيّرة وحساب السرعة على النهر أصعب من الماسورة',960,620,WH,10);
+   }
+   row(1790,380,'القاع',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'كثبان ومية دافية',WH,seg(p,0.17,0.39),13);
+   row(1790,560,'وقاع مستوي ومية باردة',WH,seg(p,0.23,0.45),12);
+   row(1790,650,'فالحساب أصعب',WH,seg(p,0.28,0.50),14);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

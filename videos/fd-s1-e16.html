@@ -1,0 +1,337 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · أساسيات الهندسة من الصفر · fd-s1',ep:'fd-s1 · e16',
+ title:'ميكانيكا الموائع: الضغط بيزيد مع العمق، والسرعة بتزيد لما المقطع يضيق',en:'FLUID MECHANICS: PRESSURE GROWS WITH DEPTH, SPEED GROWS WHERE THE PIPE NARROWS',
+ src:'المصدر: OpenStax — University Physics Volume 1',src2:'الفصل 14 · ميكانيكا الموائع',
+ next:{label:'الحلقة الجاية',title:'الرسم الهندسي: الشيت بيمشي بقواعد، والمسقط التالت هو اللي بيكشف الغلط'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'المائع بياخد شكل الوعاء', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,300,90,'سائل',TQ,a,20);
+lbl('بيحافظ على حجمه',310,470,WH,16);
+box(160,540,300,90,'غاز',GOLD,a,20);
+lbl('بيملأ أي حجم',310,680,WH,16);
+lbl('والفرق بيغيّر المعادلة',960,640,WH,16);
+   }
+   row(1790,380,'المائع بياخد شكل الوعاء',TQ,seg(p,0.11,0.34),18);
+   row(1790,470,'السوائل والغازات',WH,seg(p,0.17,0.39),20);
+   row(1790,560,'الفرق في الحجم',WH,seg(p,0.23,0.45),20);
+   row(1790,650,'وبيغيّر المعادلة',WH,seg(p,0.28,0.50),18);
+ }},
+ {caption:'الكثافة الكتلة على الحجم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(180,330,340,90,'الكتلة على الحجم',TQ,a,15);
+box(180,470,220,80,'1000',GOLD,a,22);
+lbl('كيلوجرام',440,515,WH,15);
+lbl('وخد بالك من الوحدة قبل التعويض',960,660,WH,15);
+   }
+   row(1790,380,'الكثافة',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'الكتلة مقسومة على الحجم',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'جرام على السنتيمتر المكعب',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'تساوي 1000 كيلوجرام',WH,seg(p,0.28,0.50),15);
+ }},
+ {caption:'الهوا والماء وماء البحر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,180,80,'1.29',TQ,a,22);
+lbl('كيلوجرام',620,370,WH,15);
+box(160,450,180,80,'0',TQ,a,24);
+lbl('درجة',430,490,WH,16);
+box(160,570,180,80,'20',GOLD,a,24);
+lbl('درجة للماء',430,610,WH,16);
+box(160,690,180,80,'1000',GOLD,a,22);
+lbl('كثافة الماء قريبة من كده',430,730,WH,14);
+   }
+   row(1790,380,'الهوا والماء',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'الهوا 1.29',WH,seg(p,0.17,0.39),20);
+   row(1790,560,'والماء عند 20 درجة',WH,seg(p,0.23,0.45),18);
+   row(1790,650,'وماء البحر أعلى شوية',WH,seg(p,0.28,0.50),16);
+ }},
+ {caption:'والضغط قوة عمودية على المساحة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(180,330,300,90,'الضغط',TQ,a,20);
+lbl('قوة عمودية على المساحة',960,520,WH,16);
+box(180,470,180,80,'1',GOLD,a,26);
+lbl('باسكال يساوي نيوتن على متر مربع',440,515,WH,13);
+lbl('الضغط مش قوة',960,660,GOLD,18);
+   }
+   row(1790,380,'الضغط',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'القوة العمودية على المساحة',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'والوحدة الباسكال',WH,seg(p,0.23,0.45),18);
+   row(1790,650,'واللي عايز قوة يضرب في المساحة',WH,seg(p,0.28,0.50),13);
+ }},
+ {caption:'والضغط الجوي له أكتر من اسم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,320,220,80,'1',TQ,a,24);
+lbl('ضغط جوي',430,360,WH,16);
+box(160,430,220,80,'1013',TQ,a,22);
+lbl('ملي بار',430,470,WH,16);
+box(160,540,220,80,'760',GOLD,a,22);
+lbl('ملليمتر زئبق',430,580,WH,15);
+box(160,650,220,80,'1',GOLD,a,24);
+lbl('تور يساوي ملليمتر زئبق',430,690,WH,14);
+   }
+   row(1790,380,'الضغط الجوي',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'أكتر من اسم لنفس القيمة',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'1 ضغط جوي',WH,seg(p,0.23,0.45),20);
+   row(1790,650,'و1013 ملي بار و760 ملليمتر زئبق',WH,seg(p,0.28,0.50),12);
+ }},
+ {caption:'والضغط بيزيد مع العمق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(180,320,320,320,'rgba(79,195,192,0.12)',TQ);
+arw(560,340,560,620,GOLD,4,14);
+lbl('العمق',620,480,WH,16);
+lbl('الخزان الأعمق بيتحمل أكتر عند قاعه',960,700,WH,14);
+   }
+   row(1790,380,'الضغط مع العمق',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'بيزيد كل ما تنزل',WH,seg(p,0.17,0.39),20);
+   row(1790,560,'وقاع الخزان بيتحمل أكتر',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'ومبدأ باسكال',WH,seg(p,0.28,0.50),20);
+ }},
+ {caption:'ومبدأ باسكال على المكابس والفرامل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,340,90,'أي تغيير في الضغط',TQ,a,13);
+lbl('بيوصل لكل أجزاء المائع',450,470,WH,15);
+lbl('القوة بتزيد والشغل ما بيزيدش',960,620,GOLD,16);
+lbl('المكبس الكبير بيتحرك مسافة أقل',960,680,WH,14);
+   }
+   row(1790,380,'مبدأ باسكال',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'الفرامل والمكابس والحفر',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'القوة بتتضاعف',WH,seg(p,0.23,0.45),20);
+   row(1790,650,'والشغل قوة في مسافة',WH,seg(p,0.28,0.50),16);
+ }},
+ {caption:'والطفو وزن المائع المزاح', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,340,90,'قوة الطفو',TQ,a,18);
+lbl('تساوي وزن المائع المزاح',450,470,WH,14);
+lbl('والجسم بيبان أخف وهو مغمور',960,640,WH,15);
+   }
+   row(1790,380,'مبدأ أرخميدس',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'الطفو وزن المائع المزاح',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'الفرق بين الوزن والوزن الظاهري',WH,seg(p,0.23,0.45),12);
+   row(1790,650,'هو وزن المائع المزاح',WH,seg(p,0.28,0.50),16);
+ }},
+ {caption:'والتصرف المساحة في السرعة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(180,330,340,90,'المساحة في السرعة',TQ,a,15);
+lbl('متر مكعب على الثانية أو لتر على الدقيقة',960,540,WH,13);
+lbl('أول حساب في أي شبكة',960,620,GOLD,18);
+   }
+   row(1790,380,'التصرف',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'المساحة في السرعة',WH,seg(p,0.17,0.39),18);
+   row(1790,560,'ومنه تطلع السرعة',WH,seg(p,0.23,0.45),18);
+   row(1790,650,'لو المقطع معروف',WH,seg(p,0.28,0.50),20);
+ }},
+ {caption:'والاستمرارية: لما يضيق السرعة تزيد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(180,380,300,120,'rgba(79,195,192,0.16)',TQ);
+rectFill(500,420,300,40,'rgba(79,195,192,0.30)',TQ);
+lbl('واسع',330,440,WH,16);
+lbl('ضيق',650,440,WH,16);
+lbl('هو سبب إن الفوهة بتطلع الماء بسرعة',960,680,WH,15);
+   }
+   row(1790,380,'معادلة الاستمرارية',TQ,seg(p,0.11,0.34),20);
+   row(1790,470,'المقطع في السرعة ثابت',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'للمائع اللي ما بيتضغطش',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'والفوهة بتسرّع الماء',WH,seg(p,0.28,0.50),16);
+ }},
+ {caption:'وبرنولي بيربط الضغط والسرعة والارتفاع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,300,80,'الضغط',TQ,a,18);
+box(490,330,300,80,'السرعة',TQ,a,18);
+box(820,330,300,80,'الارتفاع',TQ,a,18);
+lbl('على خط الانسياب',960,520,WH,18);
+lbl('في المقطع الضيق: سرعة أعلى وضغط أقل',960,620,GOLD,15);
+   }
+   row(1790,380,'معادلة برنولي',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'الضغط والسرعة والارتفاع',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'نتيجة عكس الحدس',WH,seg(p,0.23,0.45),18);
+   row(1790,650,'والسحب في الأجهزة',WH,seg(p,0.28,0.50),18);
+ }},
+ {caption:'واللزوجة وبوازييه بالأس الرابع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,220,80,'4',TQ,a,30);
+lbl('الأس الرابع لنصف القطر',430,370,WH,16);
+box(160,450,220,80,'16',GOLD,a,26);
+lbl('مرة أقل لو النصف اتضاعف',430,490,WH,15);
+lbl('والسرعة بتقل عند الجدار وتزيد في النص',960,680,WH,14);
+   }
+   row(1790,380,'اللزوجة',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'المائع اللزج بيقاوم',WH,seg(p,0.17,0.39),18);
+   row(1790,560,'ونصف القطر في المقام بالأس 4',WH,seg(p,0.23,0.45),13);
+   row(1790,650,'فالمقاومة تقل 16 مرة',WH,seg(p,0.28,0.50),16);
+ }},
+ {caption:'ورقم رينولدز بيفرّق الصفحي من المضطرب', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,220,80,'2000',TQ,a,22);
+lbl('تحته صفحي',430,370,WH,16);
+box(160,450,220,80,'3000',GOLD,a,22);
+lbl('فوقه مضطرب',430,490,WH,16);
+lbl('وبينهم الحالة غير مستقرة',960,640,WH,16);
+   }
+   row(1790,380,'رقم رينولدز',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'الكثافة والسرعة ونصف القطر على اللزوجة',WH,seg(p,0.17,0.39),11);
+   row(1790,560,'تحت 2000 صفحي',WH,seg(p,0.23,0.45),18);
+   row(1790,650,'وفوق 3000 مضطرب',WH,seg(p,0.28,0.50),18);
+ }},
+ {caption:'واللي الحلقة ما بتحلوش', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(150,330,320,80,'الفقد في الأنابيب',SOFT,a,15);
+box(510,330,320,80,'تصميم الشبكات',SOFT,a,15);
+box(150,450,320,80,'القنوات المفتوحة',SOFT,a,15);
+box(510,450,320,80,'كثافة متغيرة',SOFT,a,15);
+lbl('الحلقة دي مدخل',960,660,GOLD,18);
+   }
+   row(1790,380,'ما بتحلوش',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'الفقد ومعامل الاحتكاك',WH,seg(p,0.17,0.39),16);
+   row(1790,560,'وتصميم الشبكات والقنوات',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'وما بتحلوش: الموائع المتغيرة',WH,seg(p,0.28,0.50),13);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

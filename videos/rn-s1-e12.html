@@ -1,0 +1,265 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · هندسة الأنهار من الكتاب · rn-s1',ep:'rn-s1 · e12',
+ title:'المنشآت النهرية — أنواعها وأبعادها الحاكمة',en:'RIVER STRUCTURES: TYPES AND GOVERNING DIMENSIONS',
+ src:'المصدر: USBR — Design of Small Dams 1973',src2:'الفصل 6 · المنشآت النهرية',
+ next:{label:'الحلقة الجاية',title:'النمذجة والتحليل — من الفحص النوعي للمعادلات الكمية'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'المنشأة النهرية بتتحط لسببين تثبيت المقطع أو حماية منشأ تاني', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(150,300,230,70,'تثبيت المقطع',TQ,a,13);
+box(420,300,230,70,'حماية منشأ',GOLD,a,14);
+lbl('والاختيار بالوظيفة: محاذاة أو جانب أو قاع',700,620,WH,11,a);
+   }
+   row(1790,380,'ليه منشأة نهرية',TQ,seg(p,0.11,0.34),13);
+   row(1790,470,'تثبت المقطع',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'أو تحمي فتحة جسر أو ركام طريق',WH,seg(p,0.23,0.45),11);
+   row(1790,650,'والاختيار بالوظيفة مش بالشكل',WH,seg(p,0.28,0.50),11);
+ }},
+ {caption:'المنشآت العرضية بتقطع الجريان الراجع للقناة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(180,470,760,470,WH,5,a);
+line2(460,470,560,380,GOLD,6,a);
+lbl('الرأس',560,350,GOLD,13,a);
+lbl('دوامة النحر عند المقدمة',600,600,WH,11,a);
+   }
+   row(1790,380,'منشآت عرضية',TQ,seg(p,0.11,0.34),20);
+   row(1790,470,'دكات ورؤوس وحواجز',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'بتقطع الجريان الراجع',WH,seg(p,0.23,0.45),13);
+   row(1790,650,'ونحر الرأس شرط التصميم',WH,seg(p,0.28,0.50),12);
+ }},
+ {caption:'لما الطول كبير نسبة عمق النحر لعمق الجريان من رقم فرود', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,380,90,'طول كبير بالنسبة للعمق',TQ,a,11);
+lbl('من قياسات ميدانية على رؤوس حجرية في المسيسيبي',700,650,WH,10,a);
+   }
+   row(1790,380,'الطول كبير',TQ,seg(p,0.11,0.34),18);
+   row(1790,470,'نسبة عمق النحر لعمق الجريان',WH,seg(p,0.17,0.39),12);
+   row(1790,650,'والمعادلة من قياسات ميدانية',WH,seg(p,0.23,0.45),11);
+   eqRow(560,'=','4 × F^0.33','المعادلة',TQ,seg(p,0.28,0.50));
+ }},
+ {caption:'ولما الطول صغير المعادلة البديلة بمعامل وأس تانيين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,380,90,'طول صغير',TQ,a,16);
+lbl('والشرط الفاصل بين المعادلتين النسبة حوالي 25',700,650,GOLD,11,a);
+   }
+   row(1790,380,'الطول صغير',TQ,seg(p,0.11,0.34),18);
+   row(1790,470,'معامل 1.1 وأس 0.4',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'على نسبة الطول للعمق',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'فلازم تحدد الحالة قبل الحساب',WH,seg(p,0.28,0.50),11);
+ }},
+ {caption:'المنشآت الطولية إجهاد القص حولها مش ثابت', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(180,400,640,180,SOFT,GOLD,a);
+lbl('القاع',500,600,WH,12,a);
+lbl('الجانب',500,370,WH,12,a);
+lbl('القياسات بتوصل لأعلى من المتوسط',700,650,GOLD,11,a);
+   }
+   row(1790,380,'إجهاد القص مش ثابت',TQ,seg(p,0.11,0.34),13);
+   row(1790,470,'على القاع 0.97 من المتوسط',WH,seg(p,0.17,0.39),13);
+   row(1790,560,'وعلى الجانب 0.76',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'والقياسات بتوصل لـ1.6 مرة',WH,seg(p,0.28,0.50),13);
+ }},
+ {caption:'التوزيع بينتظم كلما زادت نسبة العرض للعمق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(170,400,300,120,SOFT,WH,a);
+rectFill(560,400,300,180,SOFT,GOLD,a);
+lbl('مقطع ضيق',320,370,WH,12,a);
+lbl('ومقطع عريض',710,370,GOLD,12,a);
+   }
+   row(1790,380,'التوزيع بينتظم',TQ,seg(p,0.11,0.34),18);
+   row(1790,470,'مع زيادة نسبة العرض للعمق',WH,seg(p,0.17,0.39),12);
+   row(1790,560,'فالمقطع الضيق أخطر',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'ويفسّر نحر موضعي مفاجئ',WH,seg(p,0.28,0.50),12);
+ }},
+ {caption:'وفيه منشآت أخف بتعالج المحاذاة والسرعة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(150,300,220,70,'وسادة حجرية',TQ,a,12);
+box(400,300,220,70,'نقطة تثبيت',TQ,a,13);
+box(650,300,220,70,'مهدّئ',GOLD,a,15);
+lbl('ونقطة التثبيت ليها مقطع جذر داخل الجانب',700,620,WH,10,a);
+   }
+   row(1790,380,'منشآت أخف',TQ,seg(p,0.11,0.34),22);
+   row(1790,470,'وسادة بتحسّن المحاذاة في المنحنى',WH,seg(p,0.17,0.39),10);
+   row(1790,560,'ونقطة تثبيت بجذر في الجانب',WH,seg(p,0.23,0.45),11);
+   row(1790,650,'ومهدّئ بيسمح بحجر أصغر',WH,seg(p,0.28,0.50),12);
+ }},
+ {caption:'نحر المنحنى بيتقدّر بمعادلة انحدار على 215 نقطة بيانات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(200,560,380,470,WH,5,a);
+line2(380,470,560,560,WH,5,a);
+lbl('المنحنى',360,640,WH,12,a);
+lbl('المعاملات من تحليل انحدار',700,470,WH,11,a);
+   }
+   row(1790,380,'نحر المنحنى',TQ,seg(p,0.11,0.34),20);
+   row(1790,470,'على 215 نقطة بيانات',WH,seg(p,0.17,0.39),14);
+   eqRow(560,'=','1.8','ثابت',TQ,seg(p,0.23,0.45));
+   eqRow(630,'−','0.051','في نسبة نصف القطر للعرض',WH,seg(p,0.28,0.50));
+   eqRow(700,'+','0.0084','في نسبة العرض للعمق',WH,seg(p,0.34,0.56));
+ }},
+ {caption:'وعند الجدار الرأسي الزاوية بتغيّر النحر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(180,470,760,470,WH,5,a);
+rectFill(300,380,60,180,SOFT,GOLD,a);
+arw(360,430,520,400,GOLD,4,12,a);
+lbl('زاوية الاصطدام',560,380,WH,11,a);
+lbl('وعرض الوادي أوسع من القناة',700,620,WH,10,a);
+   }
+   row(1790,380,'الجدار الرأسي',TQ,seg(p,0.11,0.34),18);
+   row(1790,470,'أقصى زاوية 71 درجة',WH,seg(p,0.17,0.39),13);
+   row(1790,560,'لما عرض الوادي 3.5 مرة عرض القناة',WH,seg(p,0.23,0.45),9);
+   row(1790,650,'وطول الموجة 14 مرة، وزائد 0.3 متر أمان',WH,seg(p,0.28,0.50),9);
+ }},
+ {caption:'كل منشأة ليها رقم حاكم بيمنعها تبقى مصدر خطر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(150,300,230,70,'نحر الرأس',TQ,a,14);
+box(410,300,230,70,'إجهاد القص',TQ,a,14);
+box(670,300,230,70,'دليل الجسر',GOLD,a,14);
+lbl('وعامل الأمان على عمق الدفن',700,620,WH,11,a);
+   }
+   row(1790,380,'كل منشأة ليها رقم حاكم',TQ,seg(p,0.11,0.34),11);
+   row(1790,470,'نسبة دليل الجسر 2.5',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'وعامل أمان 0.3 متر',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'والأرقام بتمنع المنشأة تبقى خطر',WH,seg(p,0.28,0.50),10);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>
