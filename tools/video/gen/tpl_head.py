@@ -55,7 +55,17 @@ function cap(t,a){
 }
 function row(xr,y,text,color,a,size){
   if(a<=0.01)return;
-  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+  let sz=size||34;
+  const leftB = xr>1200 ? 985 : 90;
+  const maxW = xr - leftB - 10;
+  const w=t=>measure(ctx,t,sz,700,AR);
+  if(w(text)<=maxW){ txt(ctx,text,xr,y,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}); return; }
+  while(sz>28 && w(text)>maxW) sz-=1;
+  if(w(text)<=maxW){ txt(ctx,text,xr,y,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}); return; }
+  const words=String(text).split(/\s+/), lines=[]; let cur='';
+  for(const wd of words){ const t=cur?cur+' '+wd:wd; if(w(t)>maxW && cur){ lines.push(cur); cur=wd; } else cur=t; }
+  if(cur) lines.push(cur);
+  lines.slice(0,2).forEach((ln,k)=>txt(ctx,ln,xr,y+k*62,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}));
 }
 function sub(xr,y,text,a){
   if(a<=0.01)return;
@@ -63,22 +73,40 @@ function sub(xr,y,text,a){
 }
 function eqRow(y,sign,numTxt,arTxt,color,a,size){
   if(a<=0.01)return;
-  const gap=14, XR=960, MAXW=860;
+  const XR=1790, gap=16, MAXW=805;
   let sz=size||48;
-  const wS0=z=>measure(ctx,sign,z,700,LA), wN0=z=>measure(ctx,numTxt,z,700,LA), wA0=z=>measure(ctx,arTxt,z,700,AR);
-  const wOf=z=>wA0(z)+wS0(z)+wN0(z)+gap*2;
-  while(sz>26 && wOf(sz)>MAXW) sz-=2;
-  if(wOf(sz)>MAXW){
-    txt(ctx,arTxt,XR,y-sz*0.95,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a});
+  const wS=z=>measure(ctx,sign,z,700,LA), wN=z=>measure(ctx,numTxt,z,700,LA), wA=z=>measure(ctx,arTxt,z,700,AR);
+  const wOf=z=>wA(z)+wS(z)+wN(z)+gap*2;
+  while(sz>40 && wOf(sz)>MAXW) sz-=2;
+  if(wOf(sz)<=MAXW){
     let x=XR;
-    txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS0(sz)+gap;
+    txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA(sz)+gap;
+    txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS(sz)+gap;
     txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
     return;
   }
-  let x=XR;
-  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA0(sz)+gap;
-  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS0(sz)+gap;
-  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+  txt(ctx,arTxt,XR,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a});
+  let x=XR, yy=y+52;
+  txt(ctx,sign,x,yy,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS(sz)+gap;
+  txt(ctx,numTxt,x,yy,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function rowc(y,text,color,a,size){
+  if(a<=0.01)return;
+  let sz=size||34;
+  const CX=960, maxW=1640;
+  const w=t=>measure(ctx,t,sz,700,AR);
+  if(w(text)>maxW){
+    const words=String(text).split(/\s+/), lines=[]; let cur='';
+    for(const wd of words){ const t=cur?cur+' '+wd:wd; if(w(t)>maxW && cur){ lines.push(cur); cur=wd; } else cur=t; }
+    if(cur) lines.push(cur);
+    lines.slice(0,4).forEach((ln,k)=>txt(ctx,ln,CX,y+k*62,{size:sz,weight:700,family:AR,color:color||WH,align:'center',alpha:a}));
+    return;
+  }
+  txt(ctx,text,CX,y,{size:sz,weight:700,family:AR,color:color||WH,align:'center',alpha:a});
+}
+function subc(y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,960,y,{size:26,weight:600,family:ARB,color:SOFT,align:'center',alpha:a});
 }
 function box(x,y,w,h,label,color,a,size){
   card(x,y,w,h,a,color);

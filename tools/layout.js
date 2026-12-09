@@ -138,7 +138,7 @@ function layoutCard(i) {
   let fit = (w - 2 * LAY.pad) / cw;
   if (m.gap) fit = Math.min(fit, inner / Math.max(1, ch));
   let s = Math.max(1, Math.min(LAY.maxScale, fit));
-  return {x: x, y: y, w: w, h: h, s: s, cx: ccx, cy: ccy, gap: m.gap,
+  return {x: x, y: y, w: w, h: h, s: s, cx: ccx, cy: ccy, gap: m.gap, hasL: m.hasL,
           gapX: m.gapX, rows: m.rows, statement: m.statement};
 }
 
@@ -146,30 +146,45 @@ function drawPanel(i, p) {
   const L = layoutCard(i);
   if (L.statement) return L;
   card(L.x, L.y, L.w, L.h, seg(p, 0, 0.24), GOLD);
-  if (L.gap) {
-    ctx.save();
-    ctx.globalAlpha = ctx.globalAlpha * seg(p, 0.08, 0.30) * 0.35;
-    ctx.beginPath();
-    ctx.moveTo(L.gapX, L.y + 24); ctx.lineTo(L.gapX, L.y + L.h - 24);
-    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(214,167,86,0.8)'; ctx.stroke();
-    ctx.restore();
-  }
   return L;
+}
+
+function _drawDivider(L, gapX, p) {
+  ctx.save();
+  ctx.globalAlpha = ctx.globalAlpha * seg(p, 0.08, 0.30) * 0.35;
+  ctx.beginPath();
+  ctx.moveTo(gapX, L.y + 24); ctx.lineTo(gapX, L.y + L.h - 24);
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(214,167,86,0.8)'; ctx.stroke();
+  ctx.restore();
 }
 
 function _drawRowsJustified(L, xr) {
   const n = _ROWQ.length;
-  if (!n) return;
+  if (!n) return {twoCol: false};
   const q = _ROWQ.slice().sort((a, b) => a[0] - b[0]);
   const top = L.y + LAY.pad, avail = L.h - 2 * LAY.pad;
-  const step = n > 1 ? avail / (n - 1) : 0;
-  for (let i = 0; i < n; i++) {
-    const [y0, kind, text, color, a, size] = q[i];
-    const y = n > 1 ? top + i * step : top + avail / 2;
-    if (kind === 'sub') sub(xr, Math.round(y), text, a);
-    else row(xr, Math.round(y), text, color, a, size);
+  const gapX = L.gap ? L.gapX : Math.round(L.x + L.w / 2);
+  const paint = (arr, xr2) => {
+    const m = arr.length;
+    const step = m > 1 ? avail / (m - 1) : 0;
+    for (let i = 0; i < m; i++) {
+      const [y0, kind, text, color, a, size] = arr[i];
+      const y = m > 1 ? top + i * step : top + avail / 2;
+      if (kind === 'sub') sub(xr2, Math.round(y), text, a);
+      else row(xr2, Math.round(y), text, color, a, size);
+    }
+  };
+  // ROWS_TWOCOL: أكتر من صفين ومفيش عنصر شمال → نصهم يمين ونصهم شمال والفاصل بينهم
+  const twoCol = (n > 2) && !L.hasL;
+  if (twoCol) {
+    const k = Math.ceil(n / 2);
+    paint(q.slice(0, k), L.x + L.w - LAY.pad);
+    paint(q.slice(k), gapX - LAY.pad);
+  } else {
+    paint(q, xr);
   }
   _ROWQ = [];
+  return {twoCol: twoCol, gapX: gapX};
 }
 
 function _drawStatement(s, p, t, dur) {
@@ -198,7 +213,9 @@ function drawSceneInPanel(s, i, p, t, dur) {
   s.draw(p, t, dur);
   ctx.restore();
   _COLLECT = false;
-  _drawRowsJustified(L, L.x + L.w - LAY.pad);
+  const R = _drawRowsJustified(L, L.x + L.w - LAY.pad);
+  // الفاصل بس لما له معنى: عمودين صفوف، أو عنصر شمال حقيقي
+  if (R.twoCol || (L.gap && L.hasL)) _drawDivider(L, R.gapX || L.gapX, p);
   return L;
 }
 

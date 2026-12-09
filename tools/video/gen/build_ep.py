@@ -25,6 +25,7 @@ import argparse
 import importlib
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -154,12 +155,132 @@ def win(n):
     return "seg(p,%.2f,%.2f)" % (0.06 + 0.055 * n, 0.28 + 0.055 * n)
 
 
+# --- الرسم -------------------------------------------------------------------
+def win(n):
+    return "seg(p,%.2f,%.2f)" % (0.06 + 0.055 * n, 0.28 + 0.055 * n)
+
+
+def is_statement(sc):
+    """تصريح: مفيش رسم ولا بوكسات ولا معادلات، وعمودين أو أقل — نص كبير في نص الكادر."""
+    return (not sc.get("js")) and (not sc.get("boxes")) and (not sc.get("eqs")) \
+        and len(sc.get("rows", [])) <= 2
+
+
+_CHART = ('bar(', 'box(', 'rectFill(', 'arw(', 'dash(', 'line2(', 'lbl(')
+
+
+def has_left(sc):
+    """فيه عنصر مرسوم في العمود الشمال؟ (الكارت والفواصل مش عناصر محتوى)"""
+    for bx in sc.get("boxes", []):
+        try:
+            if int(bx[0]) < 975:
+                return True
+        except (TypeError, ValueError):
+            return True
+    for code in sc.get("js", []):
+        c = re.sub(r'card\([^)]*\)', '', code)
+        c = re.sub(r'divider\([^)]*\)', '', c)
+        if any(k in c for k in _CHART):
+            return True
+        for m in re.finditer(r'txt\([^,]*,[^,]*,\s*(\d+)', c):
+            if int(m.group(1)) < 975:
+                return True
+    return False
+
+
+def _stmt_size(lines):
+    longest = max([len(str(t)) for t in lines] + [0])
+    return 68 if longest <= 34 else (58 if longest <= 48 else 50)
+
+
+# --- حارس النص المرسوم --------------------------------------------------------
+# عشان العيوب دي ما ترجعش: علامة < > ≤ ≥ جوه نص عربي بتتقري معكوسة، والكسر بمسافات
+# حول الشرطة بيتقسم لرقمين في سياق RTL. الحارس بيرفض البناء، ومش بيصلّح لوحده.
+_AR = re.compile(r'[\u0600-\u06FF]')
+_SYM = '<>\u2264\u2265'
+_SPACED_RATIO = re.compile(r'[0-9\u0660-\u0669]\s+/\s+[0-9\u0660-\u0669]')
+
+
+def _drawn_strings(sc):
+    out = [('cap', str(sc.get('cap', '')))]
+    for code in sc.get('js', []):
+        for m in re.finditer(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"", code):
+            out.append(('js', m.group(1) or m.group(2) or ''))
+    for b in sc.get('boxes', []):
+        out.append(('box', str(b[4])))
+    for r in sc.get('rows', []):
+        out.append(('row', str(r[1])))
+    for x in sc.get('subs', []):
+        out.append(('sub', str(x[1])))
+    for e in sc.get('eqs', []):
+        out.append(('eq', ' '.join(str(v) for v in e[1:4])))
+    return out
+
+
+def guard_text(series, ep, scenes):
+    """يرفض البناء لو فيه علامة أو كسر بمسافات في نص عربي مرسوم."""
+    bad = []
+    for i, sc in enumerate(scenes, 1):
+        for kind, txt in _drawn_strings(sc):
+            if not _AR.search(txt):
+                continue
+            for ch in _SYM:
+                if ch in txt:
+                    bad.append((i, kind, 'علامة %s في نص عربي' % ch, txt[:70]))
+                    break
+            if _SPACED_RATIO.search(txt):
+                bad.append((i, kind, 'كسر بمسافات حول الشرطة', txt[:70]))
+    if bad:
+        msg = ['GUARD: FAIL — %d حالة ممنوعة في %s e%s' % (len(bad), series, ep)]
+        for i, kind, why, txt in bad:
+            msg.append('  مشهد %d (%s): %s → %s' % (i, kind, why, txt))
+        raise SystemExit('\n'.join(msg))
+
+
+_CHART = ('bar(', 'box(', 'rectFill(', 'arw(', 'dash(', 'line2(', 'lbl(')
+
+
+def has_left(sc):
+    for bx in sc.get("boxes", []):
+        try:
+            if int(bx[0]) < 975:
+                return True
+        except (TypeError, ValueError):
+            return True
+    for code in sc.get("js", []):
+        c = re.sub(r'card\([^)]*\)', '', code)
+        c = re.sub(r'divider\([^)]*\)', '', c)
+        if any(k in c for k in _CHART):
+            return True
+        for m in re.finditer(r'txt\([^,]*,[^,]*,\s*(\d+)', c):
+            if int(m.group(1)) < 975:
+                return True
+    return False
+
+
 def scene_body(sc):
     out = []
     n = 0
-    out.append("   card(80,232,1760,604,seg(p,0,0.24),GOLD);")
-    out.append("   divider(seg(p,0.08,0.30));")
+    if is_statement(sc):
+        rows = sc.get("rows", [])
+        ys = [440, 620] if len(rows) == 2 else [520]
+        size = _stmt_size([r[1] for r in rows])
+        for i, (y, text, color, _sz) in enumerate(rows):
+            a = win(n); n += 1
+            out.append("   txt(ctx,'%s',960,%d,{size:%d,weight:700,family:AR,color:%s,align:'center',alpha:%s});"
+                       % (text, ys[i], size, color, a))
+        for (y, text) in sc.get("subs", []):
+            a = win(n); n += 1
+            out.append("   txt(ctx,'%s',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:%s});"
+                       % (text, a))
+        return "\n".join(out)
+    # FULL: مشهد نص بس (مفيش عنصر شمال) — النص ياخد اللوحة كلها ويتوسّط، والمسطرة تختفي
+    full = bool(sc.get("rows")) and not sc.get("eqs") and not has_left(sc)
     for code in sc.get("js", []):
+        if full:
+            code = "\n".join(ln for ln in code.split("\n") if not re.match(r'\s*divider\(', ln))
+            if not code.strip():
+                continue
         a = win(n)
         n += 1
         out.append("   {const a=%s;\n%s\n   }" % (a, code.replace("{a}", "a")))
@@ -170,11 +291,17 @@ def scene_body(sc):
     for (y, text, color, size) in sc.get("rows", []):
         a = win(n)
         n += 1
-        out.append("   row(1790,%d,'%s',%s,%s,%d);" % (y, text, color, a, size))
+        if full:
+            out.append("   rowc(%d,'%s',%s,%s,%d);" % (y, text, color, a, size))
+        else:
+            out.append("   row(1790,%d,'%s',%s,%s,%d);" % (y, text, color, a, size))
     for (y, text) in sc.get("subs", []):
         a = win(n)
         n += 1
-        out.append("   sub(1790,%d,'%s',%s);" % (y, text, a))
+        if full:
+            out.append("   subc(%d,'%s',%s);" % (y, text, a))
+        else:
+            out.append("   sub(1790,%d,'%s',%s);" % (y, text, a))
     for (y, sign, numt, label, color) in sc.get("eqs", []):
         a = win(n)
         n += 1
@@ -182,13 +309,59 @@ def scene_body(sc):
     return "\n".join(out)
 
 
-def build_ep(series, ep, meta, scenes):
+# --- حارس النص المرسوم --------------------------------------------------------
+# عشان العيوب دي ما ترجعش: علامة < > ≤ ≥ جوه نص عربي بتتقري معكوسة، والكسر بمسافات
+# حول الشرطة بيتقسم لرقمين في سياق RTL. الحارس بيرفض البناء، ومش بيصلّح لوحده.
+_AR = re.compile(r'[\u0600-\u06FF]')
+_SYM = '<>\u2264\u2265'
+_SPACED_RATIO = re.compile(r'[0-9\u0660-\u0669]\s+/\s+[0-9\u0660-\u0669]')
+
+
+def _drawn_strings(sc):
+    out = [('cap', str(sc.get('cap', '')))]
+    for code in sc.get('js', []):
+        for m in re.finditer(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"", code):
+            out.append(('js', m.group(1) or m.group(2) or ''))
+    for b in sc.get('boxes', []):
+        out.append(('box', str(b[4])))
+    for r in sc.get('rows', []):
+        out.append(('row', str(r[1])))
+    for x in sc.get('subs', []):
+        out.append(('sub', str(x[1])))
+    for e in sc.get('eqs', []):
+        out.append(('eq', ' '.join(str(v) for v in e[1:4])))
+    return out
+
+
+def guard_text(series, ep, scenes):
+    """يرفض البناء لو فيه علامة أو كسر بمسافات في نص عربي مرسوم."""
+    bad = []
+    for i, sc in enumerate(scenes, 1):
+        for kind, txt in _drawn_strings(sc):
+            if not _AR.search(txt):
+                continue
+            for ch in _SYM:
+                if ch in txt:
+                    bad.append((i, kind, 'علامة %s في نص عربي' % ch, txt[:70]))
+                    break
+            if _SPACED_RATIO.search(txt):
+                bad.append((i, kind, 'كسر بمسافات حول الشرطة', txt[:70]))
+    if bad:
+        msg = ['GUARD: FAIL — %d حالة ممنوعة في %s e%s' % (len(bad), series, ep)]
+        for i, kind, why, txt in bad:
+            msg.append('  مشهد %d (%s): %s → %s' % (i, kind, why, txt))
+        raise SystemExit('\n'.join(msg))
+
+
+def build_ep(series, ep, meta, scenes, out_name=None):
     """يبني videos/<series>-e<N>.html بالقالب الوحيد."""
     assert scenes, "مفيش مشاهد"
+    guard_text(series, ep, scenes)
     ep = str(ep).strip().lstrip("eE")  # بيقبل 5 و e5
     label = series_label(series)
     body = "const SCENES=[\n" + ",\n".join(
-        " {caption:'%s', draw(p){\n%s\n }}" % (s["cap"], scene_body(s)) for s in scenes) + "\n];\n"
+        " {caption:'%s', statement:%s, draw(p){\n%s\n }}" % (
+            s["cap"], "true" if is_statement(s) else "false", scene_body(s)) for s in scenes) + "\n];\n"
     h = HEAD
     old1 = "series:'مَجْرَى · شبكات الري · ir-s1'"
     assert old1 in h, "سطر series في HEAD اتغير — راجع tpl_head.py"
@@ -196,13 +369,17 @@ def build_ep(series, ep, meta, scenes):
     old2 = "ep:'ir-s1 · __EP__'"
     assert old2 in h, "سطر ep في HEAD اتغير — راجع tpl_head.py"
     h = h.replace(old2, "ep:'%s · __EP__'" % series)
+    # PROD_LABEL: ليبل إنتاج داخلي («نموذج صوت — الحلقة N») ميتعرضش للطالب
+    for _k in ("src2", "src"):
+        if "نموذج صوت" in str(meta.get(_k) or ""):
+            meta[_k] = ""
     for k, v in (("__EP__", "e%s" % int(ep)), ("__TITLE__", meta["title"]), ("__EN__", meta["en"]),
                  ("__SRC__", meta["src"]), ("__SRC2__", meta["src2"]), ("__NEXT__", meta["next"])):
         assert k in h, "placeholder ناقص: " + k
         h = h.replace(k, v)
     out_dir = os.path.join(VIDEO_DIR, "videos")
     os.makedirs(out_dir, exist_ok=True)
-    p = os.path.join(out_dir, "%s-e%d.html" % (series, int(ep)))
+    p = os.path.join(out_dir, out_name or ("%s-e%d.html" % (series, int(ep))))
     html = h + body + FOOT
     assert '../engine.js' in html, "القالب مش بيحمّل ../engine.js"
     with open(p, "w", encoding="utf-8") as f:

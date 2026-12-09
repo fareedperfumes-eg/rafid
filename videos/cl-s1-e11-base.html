@@ -1,15 +1,13 @@
-HEAD = r"""<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
-<script src="../layout.js"></script>
-<script src="../drawlib.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
-const META={series:'مَجْرَى · شبكات الري · ir-s1',ep:'ir-s1 · __EP__',
- title:'__TITLE__',en:'__EN__',
- src:'__SRC__',src2:'__SRC2__',
- next:{label:'الحلقة الجاية',title:'__NEXT__'}};
+const META={series:'مَجْرَى · تبطين الترع من التقرير · cl-s1',ep:'cl-s1 · e11',
+ title:'التبطين الأسفلتي: خلطة بتتصب سخنة، وعمرها بيتقاس بالكثافة',en:'ASPHALTIC LINING',
+ src:'تقرير المكتب الفني للاستصلاح — الأسفلت الخرساني الساخن',src2:'كونترا كوستا وباسكو وبويسي',
+ next:{label:'الحلقة الجاية',title:'اختيار المواد والسماكات: تلات قرارات بترتيب، مش قرار واحد'}};
 const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
 let _db=null;
 // --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
@@ -112,21 +110,99 @@ function arw(x1,y1,x2,y2,color,w,head,a){
   ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
   arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
 }
-"""
+const SCENES=[
+ {caption:'خلطة مش مادة بتفرش', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,380,'أسمنت أسفلتي وركام متدرج',WH,seg(p,0.06,0.28),26);
+   row(910,380,'تصميم ومحطة خلط ورقابة',WH,seg(p,0.11,0.34),26);
+   sub(1790,660,'بتتخلط وبتتحط على حرارة عالية',seg(p,0.17,0.39));
+ }},
+ {caption:'الاستخدامات اتنين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,380,'سطح تبطين كامل',WH,seg(p,0.06,0.28),26);
+   row(910,380,'أو إعادة سطح فوق خرسانة · من 2 بوصة',WH,seg(p,0.11,0.34),22);
+   sub(1790,660,'تشيل حركة المعدة وتقفل الشقوق',seg(p,0.17,0.39));
+ }},
+ {caption:'330000 ياردة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,350,'330000 ياردة مربعة في المجموع',WH,seg(p,0.06,0.28),24);
+   row(1790,420,'كونترا كوستا · 1939',WH,seg(p,0.11,0.34),24);
+   row(910,350,'باسكو · 88000 ياردة · 1947',WH,seg(p,0.17,0.39),24);
+   sub(1790,660,'أول تبطين أسفلتي خرساني',seg(p,0.23,0.45));
+ }},
+ {caption:'أول ماكينة صب', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,380,'أول ماكينة صب مخصصة · 1947',WH,seg(p,0.06,0.28),24);
+   row(910,380,'بعد 8 سنين من أول تركيب',WH,seg(p,0.11,0.34),24);
+   sub(1790,660,'الأسفلت خرج من الفرش اليدوي',seg(p,0.17,0.39));
+ }},
+ {caption:'الأعشاب هي العدو', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,380,'السطح الأسود بيمتص الحرارة',WH,seg(p,0.06,0.28),26);
+   row(910,380,'الخطر من بذور وريزومات في القاع',WH,seg(p,0.11,0.34),22);
+   sub(1790,660,'الخطر مش من فوق التبطين',seg(p,0.17,0.39));
+ }},
+ {caption:'تعقيم القاع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,380,'تعقيم القاع · 0.10 دولار للياردة',WH,seg(p,0.06,0.28),24);
+   row(910,380,'0.5 رطل بولي بوركلورات للياردة',WH,seg(p,0.11,0.34),24);
+   sub(1790,660,'البورون بيتشطف أبطأ من الكلورات',seg(p,0.17,0.39));
+ }},
+ {caption:'ياكيما', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,380,'الكلورات اتشطفت · 7 سنين',WH,seg(p,0.06,0.28),26);
+   row(910,380,'والأعشاب طلعت من تحت التبطين',WH,seg(p,0.11,0.34),22);
+   sub(1790,660,'المبيد جزء من التصميم',seg(p,0.17,0.39));
+ }},
+ {caption:'تجربة بويسي', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,350,'سماكات · 1 · 2 · 3 بوصة',WH,seg(p,0.06,0.28),24);
+   row(1790,430,'بعد 15 سنة · الفرق قليل',WH,seg(p,0.11,0.34),24);
+   row(910,350,'الصفصاف طلع من 1 بوصة',WH,seg(p,0.17,0.39),24);
+   sub(1790,660,'التجربة من 1943',seg(p,0.23,0.45));
+ }},
+ {caption:'الخلطة بتتصمم للمنع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,350,'الأسفلت · من 7 إلى 10%',WH,seg(p,0.06,0.28),24);
+   row(1790,420,'الاختراق الأنسب · من 50 إلى 60',WH,seg(p,0.11,0.34),24);
+   row(910,350,'القديم · من 100 إلى 200',WH,seg(p,0.17,0.39),24);
+   sub(1790,660,'طراوة تمنع الشق وصلابة تقاوم النحر',seg(p,0.23,0.45));
+ }},
+ {caption:'الكثافة هي الرقم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,380,'الشرط · 92% من الكثافة المعملية',WH,seg(p,0.06,0.28),24);
+   row(910,380,'المداحل الجديدة · من 94 إلى 96',WH,seg(p,0.11,0.34),24);
+   sub(1790,660,'الكثافة هي اللي بيتحاسب عليها',seg(p,0.17,0.39));
+ }},
+ {caption:'الأنظمة البديلة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,380,'البارد والموونة والماكادم والغشاء',WH,seg(p,0.06,0.28),22);
+   row(910,380,'بتشتغل بالرش والفرش',WH,seg(p,0.11,0.34),26);
+   sub(1790,660,'أنسب للترع الصغيرة والإصلاح',seg(p,0.17,0.39));
+ }}
+];
 
-FOOT = r"""
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
-  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
-  srcLine(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',maxW:1600});
-  srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  s.draw(clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };
 window.META=META; window.SCENES=SCENES;
 </script></body></html>
-"""
