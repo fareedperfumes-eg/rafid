@@ -12,6 +12,8 @@ const J=JSON.parse(fs.readFileSync(epFile,'utf8'));
 const H=fs.existsSync(htmlPath)?fs.readFileSync(htmlPath,'utf8'):null;
 
 const out=[]; const nwarn=[];   // VOICE_ONLY_WARN: جدول «منطوق مش معروض»
+let covShown=0, covSpoken=0, covLow=[];   // COVERAGE_GATE: مجاميع الحلقة
+const COV_MIN=0.70, COV_EP=0.85;   // حد المشهد · حد الحلقة
 const fail=m=>out.push({level:'FAIL',m}); const warn=m=>out.push({level:'WARN',m}); const ok=m=>out.push({level:'OK',m});
 
 // ---------- helpers ----------
@@ -50,6 +52,13 @@ else{
   const EPI_WORDS=new Set(EPI_TEXT.split(/[^\u0621-\u064A]+/).filter(Boolean));
   const WORDVAL={}; for(const [w0,v0] of Object.entries(NUMWORDS)){ const k0=String(w0).replace(/[أإآ]/g,'ا'); (WORDVAL[v0]=WORDVAL[v0]||[]).push(k0); }
   const shownAsWord=n=>((WORDVAL[n]||[]).concat((ARW[n]||[]).map(w=>w.replace(/[أإآ]/g,'ا')))).some(w=>EPI_WORDS.has(w));
+  // ---------- 2-ب) تغطية النص: المعروض مقابل المنطوق ----------
+  // COVERAGE_GATE: مولّد بيرمي نص الحلقة ويطلّع كارت ناقص كان بيعدّي PASS.
+  // المعروض ≥٧٠٪ من المنطوق → تحذير · أقل من ٧٠٪ → FAIL حقيقي (نص الحلقة بيضيع).
+  const nzCov=s=>String(s||'').replace(/[\u2066\u2069]/g,'')
+    .replace(/[أإآ]/g,'ا').replace(/[^\u0621-\u064A0-9A-Za-z.]+/g,' ')
+    .replace(/\s+/g,' ').trim();
+  const covOf=(shown,vo)=>{ const a=nzCov(shown), b=nzCov(vo); return b? a.length/b.length : null; };
   const METRES=[];
   blocks.forEach((b,i)=>{
     const onScreen=new Set(); textsIn(b).forEach(t=>digitsIn(t).forEach(n=>onScreen.add(n)));
@@ -70,6 +79,16 @@ else{
     // VOICE_ONLY_WARN: «منطوق مش معروض» قراره إنه مش عيب (الكارت مش لازم يشيل كل رقم) —
     // WARN مش FAIL، وميأثرش على exit code. مسجّل ومقيس في سطر لوحده تحت.
     if(extraNotShown.length){ nwarn.push({i:i+1,nums:extraNotShown.map(norm)}); warn(`مشهد ${i+1}: رقم منطوق مش على الشاشة في أي مشهد → ${extraNotShown.map(norm).join(', ')}`); }
+    // COVERAGE_GATE: التعليق مش محسوب — بنقيس جسم المشهد
+    const txs=textsIn(b), capTxt=b.slice(0,b.indexOf("',"));
+    const cov=covOf(txs.filter(t=>t!==capTxt).join(' '), vo);
+    if(cov!=null){
+      covShown+=nzCov(txs.filter(t=>t!==capTxt).join(' ')).length;
+      covSpoken+=nzCov(vo).length;
+      const pct=Math.round(cov*100);
+      if(cov<COV_MIN){ covLow.push({i:i+1,pct}); fail(`مشهد ${i+1}: تغطية النص ${pct}٪ من المنطوق (الحد ${Math.round(COV_MIN*100)}٪) — نص الحلقة ضايع`); }
+      else if(cov<0.90) warn(`مشهد ${i+1}: تغطية النص ${pct}٪ من المنطوق`);
+    }
   });
 
 
@@ -146,4 +165,9 @@ else{
 }
 // جدول الـWARN: سطر لكل مشهد — مسجّل ومقيس، مش مخفي
 nwarn.forEach(x=>console.log(`WARN منطوق-مش-معروض: ${ep} مشهد ${x.i} → ${x.nums.join(', ')}`));
+// COVERAGE: نسبة الحلقة كلها — بتتطبع حتى لو الحلقة عدّت
+if(covSpoken>0){
+  const epPct=Math.round(100*covShown/covSpoken);
+  if(epPct<Math.round(COV_EP*100)) console.log(`COVERAGE ${ep}: ${epPct}%`);
+}
 process.exit(fails.length?1:0);
