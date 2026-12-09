@@ -55,6 +55,7 @@ function wordsToNumbers(text){
         const tv=tier(v), tp=(cur===0&&total>0)?tier(total):tier(cur);
         if(v<1){ cur+=v; }                                  // كسر بيلزق: اتنين وربع = 2.25
         else if(tp===1 && tv===2 && cur<=9){ cur=v+cur; }   // مركّب: خمسة وعشرين = 25
+        else if(cur>=2 && cur<=9 && v===100){ cur=cur*100; }  // HUNDREDS_MUL: تلات مية = 300
         else if(tv<tp){ cur+=v; }                           // نازل: مية وتمانين = 180
         else break;                                         // قايمة: خمسين وأربعين
         parts++; j++;
@@ -73,13 +74,17 @@ function wordsToNumbers(text){
         if(frac) cur=parseFloat((Math.trunc(cur)+'.'+frac));
       }
       if(j<W.length && MUL[W[j]]){ total+=(cur||1)*MUL[W[j]]; cur=0; j++; parts++; scaled=true; }
-      if(!(j<W.length && /^و/.test(W[j]))) break;
+      if(!(j<W.length && (/^و/.test(W[j]) || val(W[j])===100))) break;  // HUNDREDS_SPACE
     }
     if(parts===0){ i++; continue; }
     total+=cur;
     // «مية» لوحدها في العامية = مية الشرب، مش ١٠٠
     if(parts===1 && !scaled && /^[ولبفك]*مية$/.test(W[i])){ i=j; continue; }
     out.push(total); i=j;
+  }
+  // HUNDREDS_JOIN: «خمسمية» + «اتنين وتلاتين» = 532
+  for(let k=0;k<out.length-1;k++){
+    if(out[k]>=100 && out[k]%100===0 && out[k+1]>0 && out[k+1]<100){ out[k]=out[k]+out[k+1]; out.splice(k+1,1); k--; }
   }
   return out;
 }
