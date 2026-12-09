@@ -36,7 +36,7 @@ blob() {
 bad=0
 n=0
 while read -r f b; do
-  case "$f" in ''|\#*) continue;; esac
+  case "$f" in ''|\#*|commit) continue;; esac
   n=$((n + 1))
   p="$ROOT/$f"
   if [ ! -f "$p" ]; then
