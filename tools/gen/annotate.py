@@ -61,7 +61,7 @@ def to_spec(screen, sc):
     if not s:
         return None
     if 'معادلة' in s:
-        e = eq_spec(sc.get('nums') or [])
+        e = eq_spec(sc.get('nums') or sc.get('ep_nums') or [])
         return e
     if 'خانات' in s or ('شريط' in s and 'مقس' in s):
         cells = _items(s) or ['١', '٢', '٣']
@@ -83,7 +83,7 @@ def to_spec(screen, sc):
         return {'shape': 'compare', 'spec': dict(RECT, y=380, w=330, h=240,
                 left={'label': 'قطر أصغر', 'sub': 'فقد أعلى'},
                 right={'label': 'قطر أكبر', 'sub': 'فقد أقل'})}
-    if 'شبكة' in s:
+    if 'شبكة' in s or 'منخل' in s or 'مصفاة' in s:
         return {'shape': 'grid', 'spec': dict(RECT, rows=3, cols=4, on=[[0, 1], [1, 2], [2, 1]])}
     if ('سطح' in s or 'منسوب' in s) and ('سهم' in s or 'فرق' in s):
         sp = dict(RECT, ya=360, yb=560, dh='Δh', labelA='سطح أعلى', labelB='سطح أوطى', mid=True)
@@ -101,7 +101,9 @@ def annotate(doc, series, ep, write=True):
     specs, missing = {}, []
     for sc in B.json_scenes(doc):
         n = str(sc.get('n') or len(specs) + 1)
-        sp = to_spec(sc.get('screen'), {'cap': sc.get('screen'), 'nums': nums_in(sc.get('vo'), doc.get('numbers'))})
+        sp = to_spec(sc.get('screen'), {'cap': sc.get('screen'),
+                                       'nums': nums_in(sc.get('vo'), doc.get('numbers')),
+                                       'ep_nums': (doc.get('numbers') or [])[:4]})
         if sp:
             specs[n] = sp
         else:
