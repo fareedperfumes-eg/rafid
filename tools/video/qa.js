@@ -67,6 +67,16 @@ else{
     METRES[i]=metres;
     const SCN=scalesFor(vo,textsIn(b).join(' '));
     const nearM=n=>metres.some(v=>SCN.some(k=>Math.abs(n-v*k)<=TOL*Math.max(Math.abs(v*k),1e-9)));
+    // COVERAGE_GATE: التعليق مش محسوب — بنقيس جسم المشهد
+    const txs=textsIn(b), capTxt=b.slice(0,b.indexOf("',"));
+    const cov=covOf(txs.filter(t=>t!==capTxt).join(' '), vo);
+    if(cov!=null){
+      covShown+=nzCov(txs.filter(t=>t!==capTxt).join(' ')).length;
+      covSpoken+=nzCov(vo).length;
+      const pct=Math.round(cov*100);
+      if(cov<COV_MIN){ covLow.push({i:i+1,pct}); fail(`مشهد ${i+1}: تغطية النص ${pct}٪ من المنطوق (الحد ${Math.round(COV_MIN*100)}٪) — نص الحلقة ضايع`); }
+      else if(cov<0.90) warn(`مشهد ${i+1}: تغطية النص ${pct}٪ من المنطوق`);
+    }
     if(!onScreen.size&&!spoken.size) return;
     // رقم مقرّب على الشاشة لرقم مقسوم في الصوت = نفس الحاجة (فرق ≤١٪)
     const missing=[...onScreen].filter(n=>!spoken.has(n)&&!near(n,[...spoken],SCN)&&!nearM(n));
@@ -79,16 +89,6 @@ else{
     // VOICE_ONLY_WARN: «منطوق مش معروض» قراره إنه مش عيب (الكارت مش لازم يشيل كل رقم) —
     // WARN مش FAIL، وميأثرش على exit code. مسجّل ومقيس في سطر لوحده تحت.
     if(extraNotShown.length){ nwarn.push({i:i+1,nums:extraNotShown.map(norm)}); warn(`مشهد ${i+1}: رقم منطوق مش على الشاشة في أي مشهد → ${extraNotShown.map(norm).join(', ')}`); }
-    // COVERAGE_GATE: التعليق مش محسوب — بنقيس جسم المشهد
-    const txs=textsIn(b), capTxt=b.slice(0,b.indexOf("',"));
-    const cov=covOf(txs.filter(t=>t!==capTxt).join(' '), vo);
-    if(cov!=null){
-      covShown+=nzCov(txs.filter(t=>t!==capTxt).join(' ')).length;
-      covSpoken+=nzCov(vo).length;
-      const pct=Math.round(cov*100);
-      if(cov<COV_MIN){ covLow.push({i:i+1,pct}); fail(`مشهد ${i+1}: تغطية النص ${pct}٪ من المنطوق (الحد ${Math.round(COV_MIN*100)}٪) — نص الحلقة ضايع`); }
-      else if(cov<0.90) warn(`مشهد ${i+1}: تغطية النص ${pct}٪ من المنطوق`);
-    }
   });
 
 
