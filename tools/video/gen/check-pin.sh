@@ -79,5 +79,19 @@ if [ "${1:-}" != "--no-build" ]; then
   fi
 fi
 
+# ٤) الحاكم على خانة fig: المشهد بيشاور على أرقام موثّقة، ومفيش إشارة مكسورة
+echo
+echo "فحص خانة fig…"
+FIG_OUT="$(python3 "$HERE/check-fig.py" 2>&1)"; FIG_RC=$?
+printf '%s\n' "$FIG_OUT" | grep -E '✗|check-fig:|PASS — مفيش|FAIL|…' || true
+if [ "$FIG_RC" -eq 1 ]; then
+  echo
+  echo "FAIL — فيه fig مرفوض (الأسماء فوق). الرسمة مش موثّقة، متدفعهاش."
+  exit 1
+fi
+if [ "$FIG_RC" -eq 2 ]; then
+  echo "⚠ مفيش content/series في الشجرة دي — فحص الـfig ماتنفّذش."
+fi
+
 echo "PASS — كل ملفات القفل مطابقة ($n ملف)."
 exit 0
