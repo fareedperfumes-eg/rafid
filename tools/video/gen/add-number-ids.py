@@ -15,6 +15,11 @@
     python3 tools/video/gen/add-number-ids.py            # يكتب
     python3 tools/video/gen/add-number-ids.py --dry-run  # يقول بس
     python3 tools/video/gen/add-number-ids.py --check    # rc=1 لو فيه رقم من غير id
+                                                        #     وفيه مشهد fig بيشاور عليه
+
+الـ`--check` بيشدّ بس لما الـ`id` تفرق فعلاً: طول ما مفيش ولا مشهد فيه `fig`،
+نقص المعرّف بيتطبع تحذير وrc=0 — البوابة ما تقفلش الخط على حاجة لسه مش
+مستخدمة. أول ما أول `fig` يدخل المحتوى، نفس النقص يبقى FAIL.
 """
 import glob
 import json
@@ -62,7 +67,7 @@ def main():
     if not files:
         print('add-number-ids: مفيش content/series في الشجرة دي', file=sys.stderr)
         return 2
-    total_added = total_had = missing = 0
+    total_added = total_had = missing = fig_scenes = 0
     touched = 0
     for p in files:
         raw = open(p, encoding='utf-8').read()
@@ -70,6 +75,8 @@ def main():
         nums = doc.get('numbers') or []
         if mode == 'check':
             missing += sum(1 for n in nums if not n.get('id'))
+            fig_scenes += sum(1 for sc in ((doc.get('script') or {}).get('scenes') or [])
+                              if 'fig' in sc)
             continue
         added, had = assign(doc)
         total_added += added
@@ -79,12 +86,18 @@ def main():
             if mode == 'write':
                 open(p, 'w', encoding='utf-8').write(json.dumps(doc, ensure_ascii=False, indent=1))
     if mode == 'check':
-        print('add-number-ids: %d حلقة · %d رقم من غير id' % (len(files), missing))
-        if missing:
-            print('FAIL — فيه أرقام من غير معرّف')
-            return 1
-        print('PASS — كل رقم له id')
-        return 0
+        print('add-number-ids: %d حلقة · %d رقم من غير id · %d مشهد فيه fig'
+              % (len(files), missing, fig_scenes))
+        if not missing:
+            print('PASS — كل رقم له id')
+            return 0
+        if not fig_scenes:
+            print('⚠ تحذير — فيه %d رقم من غير id، بس مفيش ولا مشهد fig في المحتوى،' % missing)
+            print('  فمفيش حاجة بتشاور على id لسه. أول ما أول fig يتكتب، الأمر ده يرجع FAIL.')
+            return 0
+        print('FAIL — فيه %d رقم من غير معرّف، وفيه %d مشهد fig بيشاور على id'
+              % (missing, fig_scenes))
+        return 1
     print('add-number-ids: %d حلقة · أضفت %d معرّف · %d كان عندهم معرّف · %d حلقة اتغيّرت'
           % (len(files), total_added, total_had, touched))
     return 0

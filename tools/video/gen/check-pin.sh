@@ -87,10 +87,10 @@ fi
 echo
 echo "فحص معرّفات الأرقام…"
 IDS_OUT="$(python3 "$HERE/add-number-ids.py" --check 2>&1)"; IDS_RC=$?
-printf '%s\n' "$IDS_OUT" | grep -E 'add-number-ids:|FAIL|PASS' || true
+printf '%s\n' "$IDS_OUT" | grep -E 'add-number-ids:|FAIL|PASS|⚠' || true
 if [ "$IDS_RC" -eq 1 ]; then
   echo
-  echo "FAIL — فيه أرقام من غير id. شغّل: python3 tools/video/gen/add-number-ids.py"
+  echo "FAIL — فيه أرقام من غير id وفيه مشهد fig بيشاور عليها. شغّل: python3 tools/video/gen/add-number-ids.py"
   exit 1
 fi
 
