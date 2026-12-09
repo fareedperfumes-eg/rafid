@@ -60,5 +60,16 @@ if [ "$bad" -ne 0 ]; then
   echo "FAIL — الشجرة دي مش هي باني الدفعة. اسحب من render-consolidation قبل أي رندر."
   exit 1
 fi
+# ٣) الـhtml مخرَج بناء مش مصدر: أي checkout بيرجّعه قديم، فبنيناه من المولّد ده
+if [ "${1:-}" != "--no-build" ]; then
+  echo
+  echo "بناء الـhtml من المولّد المقفول…"
+  if ! bash "$HERE/build-all.sh" --quiet; then
+    echo
+    echo "⚠ القفل سليم — بس الحلقات اللي فوق مش بتتبني من المحتوى الحالي."
+    echo "  متـرندرش أي html قديم متبقّي ليها؛ صلّح المحتوى أو استثنيها من الدفعة."
+  fi
+fi
+
 echo "PASS — كل ملفات القفل مطابقة ($n ملف)."
 exit 0

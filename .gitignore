@@ -8,3 +8,6 @@ next-env.d.ts
 *.log
 __pycache__/
 *.pyc
+
+# مخرَج بناء، مش مصدر — بيتولّد بـ gen/build-all.sh
+tools/video/videos/*.html
