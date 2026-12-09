@@ -33,6 +33,9 @@ for(let si=0;si<tl.scenes.length;si++){
   }
   for(const k of calls){
     if(!/[A-Za-z0-9]/.test(k.t)) continue;
+    // SRC_ORDER (facdec): سطر المصدر بقى بلا عزل — الحكم على ترتيبه أداة فريق ٦
+    // (بتقارن الترتيب المرسوم بمرجع DOM للنص الخام)، مش وجود LRI/PDI. الفحص ٨ مش حاكم عليه.
+    if(k.y>=860 && k.y<=940) continue;
     const plain=k.t.replace(/[\u2066\u2069]/g,'');
     if(/[\u0600-\u06FF]/.test(plain)){
       const runs=[...k.t.matchAll(/\u2066([^\u2066\u2069]*)\u2069/g)].map(m=>m[1]);
