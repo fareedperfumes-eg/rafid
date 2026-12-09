@@ -261,11 +261,12 @@ function layoutCard(i) {
       const blockH = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 30 : 0) + (nL > 1 ? (nL - 1) * step : 0);
       let mw = nP ? Math.max.apply(null, lines.map(t => measure(ctx, t, sz2, 700, AR))) : 0;
       if (nL) mw = Math.max(mw, Math.max.apply(null, labs.map(t => measure(ctx, '• ' + t, labSz, 700, AR))));
-      w = Math.min(PANEL.w, Math.ceil(mw) + 2 * LAY.pad + 22);
+      const PAD2 = 44;   // HUG_PAD: هامش أضيق للكارت المحضون — نسبة استخدام العرض فوق ٧٠٪
+      w = Math.min(PANEL.w, Math.ceil(mw) + 2 * PAD2 + 44);   // +44: عزل الأرقام في txt بيوسّع النص شوية
       x = Math.round((PANEL.x + PANEL.w / 2) - w / 2);
       h = Math.min(PANEL.h, Math.max(LAY.minH, blockH + 2 * LAY.pad + 28));
       y = Math.round((PANEL.y + PANEL.h / 2) - h / 2);
-      para = {sz: sz2, lines: lines, labs: labs, labSz: labSz, step: step, blockH: blockH};
+      para = {sz: sz2, lines: lines, labs: labs, labSz: labSz, step: step, blockH: blockH, pad: PAD2};
     }
   }
   const inner = h - 2 * LAY.pad;
@@ -337,7 +338,8 @@ function _drawRowsJustified(L, xr) {
   if (typeof window !== 'undefined') window.__oneCol = false;
   if (L.para) {
     const rr = _ROWQ.filter(r => r[6] === _QI && r[1] === 'row');
-    const xr2 = L.x + L.w - LAY.pad, minX = L.x + LAY.pad;
+    const pd = (L.para && L.para.pad) || LAY.pad;
+    const xr2 = L.x + L.w - pd, minX = L.x + pd;
     const al = rr.length ? Math.max.apply(null, rr.map(r => r[4] || 1)) : 1;
     const col = rr.length ? rr[0][3] : null;
     const P = L.para, nP = P.lines.length, nL = P.labs.length;
