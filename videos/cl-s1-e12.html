@@ -2,6 +2,7 @@
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
+<script src="../layout.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
 const META={series:'مَجْرَى · تبطين الترع من التقرير · cl-s1',ep:'cl-s1 · e12',
@@ -112,97 +113,78 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 }
 const SCENES=[
  {caption:'تلات قرارات مش قرار', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,380,'مادة · وسماكة · وتفاصيل',WH,seg(p,0.06,0.28),26);
-   row(910,380,'كل قرار له مرجع مختلف',WH,seg(p,0.11,0.34),26);
-   sub(1790,660,'الخلط بينهم بيعمل تبطين غالي أو ناقص',seg(p,0.17,0.39));
+   txt(ctx,'3 قرارات: مادة · وسماكة · وتفاصيل',960,440,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.06,0.28)});
+   txt(ctx,'كل قرار له مرجع مختلف',960,620,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.11,0.34)});
+   txt(ctx,'الخلط بينهم بيعمل تبطين غالي أو ناقص',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:seg(p,0.17,0.39)});
  }},
  {caption:'المادة بمعامل الخشونة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,330,'خرسانة · 0.014',WH,seg(p,0.06,0.28),24);
-   row(1790,390,'شوتكريت مشطف · 0.016',WH,seg(p,0.11,0.34),24);
-   row(1790,450,'شوتكريت متوسط · 0.017',WH,seg(p,0.17,0.39),24);
-   row(910,330,'أسفلت بالماكينة · 0.014',WH,seg(p,0.23,0.45),24);
-   row(910,390,'مسبق التجهيز · 0.015',WH,seg(p,0.28,0.50),24);
+   row(1790,330,'خرسانة · 14 من الألف',WH,seg(p,0.06,0.28),24);
+   row(1790,390,'شوتكريت مشطف · 16 من الألف',WH,seg(p,0.11,0.34),24);
+   row(1790,450,'شوتكريت متوسط · 17 من الألف',WH,seg(p,0.17,0.39),24);
+   row(910,330,'أسفلت بالماكينة · 14 من الألف',WH,seg(p,0.23,0.45),24);
+   row(910,390,'مسبق التجهيز · 15 من الألف',WH,seg(p,0.28,0.50),24);
    sub(1790,660,'الفرق بسيط على الورق',seg(p,0.34,0.56));
  }},
  {caption:'قرار هيدروليكي', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,380,'نفس المقطع بنفس الميل',WH,seg(p,0.06,0.28),26);
-   row(910,380,'تصرف مختلف لكل مادة',WH,seg(p,0.11,0.34),26);
-   sub(1790,660,'قبل ما يكون قرار إنشائي',seg(p,0.17,0.39));
+   txt(ctx,'نفس المقطع بنفس الميل',960,440,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.06,0.28)});
+   txt(ctx,'تصرف مختلف لكل مادة',960,620,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.11,0.34)});
+   txt(ctx,'قبل ما يكون قرار إنشائي',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:seg(p,0.17,0.39)});
  }},
  {caption:'المعامل على السطح الحقيقي', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,380,'بيتقاس بعد سنين تشغيل',WH,seg(p,0.06,0.28),26);
-   row(910,380,'الطمي والطحالب بيغيروا السطح',WH,seg(p,0.11,0.34),24);
-   sub(1790,660,'مش على تشطيب أول يوم',seg(p,0.17,0.39));
+   txt(ctx,'بيتقاس بعد سنين تشغيل',960,440,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.06,0.28)});
+   txt(ctx,'الطمي والطحالب بيغيروا السطح',960,620,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.11,0.34)});
+   txt(ctx,'مش على تشطيب أول يوم',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:seg(p,0.17,0.39)});
  }},
  {caption:'المعامل بيتعدل بالحجم', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,380,'آمن عند نصف قطر 10 قدم',WH,seg(p,0.06,0.28),26);
-   row(910,380,'ولازم يزيد فوق 20 قدم',WH,seg(p,0.11,0.34),26);
-   sub(1790,660,'نفس المادة برقمين حسب الحجم',seg(p,0.17,0.39));
+   txt(ctx,'آمن عند نصف قطر 10 قدم',960,440,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.06,0.28)});
+   txt(ctx,'ولازم يزيد فوق 20 قدم',960,620,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.11,0.34)});
+   txt(ctx,'نفس المادة برقمين حسب الحجم',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:seg(p,0.17,0.39)});
  }},
  {caption:'حد السرعة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,380,'غير المسلح · أقل من 8 قدم في الثانية',WH,seg(p,0.06,0.28),22);
-   row(910,380,'رأس السرعة بيقلع البلاطة',WH,seg(p,0.11,0.34),24);
-   sub(1790,660,'عند شق مايل',seg(p,0.17,0.39));
+   txt(ctx,'غير المسلح · أقل من 8 قدم في الثانية',960,440,{size:58,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.06,0.28)});
+   txt(ctx,'رأس السرعة بيقلع البلاطة',960,620,{size:58,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.11,0.34)});
+   txt(ctx,'عند شق مايل',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:seg(p,0.17,0.39)});
  }},
  {caption:'الشكل بيربط السماكة بالسعة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,380,'المحور الرأسي · من 0 إلى 5 بوصة',WH,seg(p,0.06,0.28),24);
-   row(910,380,'الأفقي · 5000 قدم مكعبة في الثانية',WH,seg(p,0.11,0.34),22);
-   sub(1790,660,'خط لكل نوع تبطين',seg(p,0.17,0.39));
+   txt(ctx,'المحور الرأسي · من 0 إلى 5 بوصة',960,440,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.06,0.28)});
+   txt(ctx,'الأفقي · 5000 قدم مكعبة في الثانية',960,620,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.11,0.34)});
+   txt(ctx,'خط لكل نوع تبطين',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:seg(p,0.17,0.39)});
  }},
  {caption:'خطوات الشوتكريت', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,380,'خطوات الشوتكريت · 0.25 بوصة',WH,seg(p,0.06,0.28),24);
-   row(910,380,'والسماكة تزيد في مناخ الصقيع',WH,seg(p,0.11,0.34),24);
-   sub(1790,660,'السطح المتدهور بيبقى أخشن',seg(p,0.17,0.39));
+   txt(ctx,'خطوات الشوتكريت · 0.25 بوصة',960,440,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.06,0.28)});
+   txt(ctx,'والسماكة تزيد في مناخ الصقيع',960,620,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.11,0.34)});
+   txt(ctx,'السطح المتدهور بيبقى أخشن',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:seg(p,0.17,0.39)});
  }},
  {caption:'السماكة بتحدد المجاري', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,350,'بلاطة 2 بوصة · تباعد 10 قدم',WH,seg(p,0.06,0.28),24);
-   row(1790,420,'بلاطة 3 بوصات · من 12 إلى 15 قدم',WH,seg(p,0.11,0.34),24);
-   row(910,350,'السماكة بتحدد عدد المجاري',WH,seg(p,0.17,0.39),24);
-   sub(1790,660,'وعدد ساعات العمل',seg(p,0.23,0.45));
+   {const a=seg(p,0.08,0.30);if(a>0.01){line2(975,256,975,578,'rgba(214,167,86,0.8)',2,a);}}
+   row(1790,312,'بلاطة 2 بوصة · تباعد 10 قدم',WH,seg(p,0.06,0.28),24);
+   row(1790,402,'بلاطة 3 بوصات · من 12 إلى 15 قدم',WH,seg(p,0.11,0.34),24);
+   row(910,312,'السماكة بتحدد عدد المجاري',WH,seg(p,0.17,0.39),24);
+   sub(1790,648,'وعدد ساعات العمل',seg(p,0.23,0.45));
  }},
  {caption:'التكلفة بالمساحة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,380,'بالياردة المربعة مش بالمتر المكعب',WH,seg(p,0.06,0.28),22);
-   row(910,380,'اللي بيدفعه المشروع مساحة تبطين',WH,seg(p,0.11,0.34),24);
-   sub(1790,660,'المتر المكعب بيخلي الأتخن يبان أرخص',seg(p,0.17,0.39));
+   txt(ctx,'بالياردة المربعة مش بالمتر المكعب',960,440,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.06,0.28)});
+   txt(ctx,'اللي بيدفعه المشروع مساحة تبطين',960,620,{size:68,weight:700,family:AR,color:WH,align:'center',alpha:seg(p,0.11,0.34)});
+   txt(ctx,'المتر المكعب بيخلي الأتخن يبان أرخص',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:seg(p,0.17,0.39)});
  }},
  {caption:'الأرقام بتقول الأتخن أرخص', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
-   row(1790,350,'بوتاه ساوث · 3 بوصة · 2.32 دولار',WH,seg(p,0.06,0.28),24);
-   row(1790,420,'تكساس هيل · 2 بوصة · 2.63 دولار',WH,seg(p,0.11,0.34),24);
-   row(910,350,'إسكاتزل · 4.5 بوصة · 3.14 دولار',WH,seg(p,0.17,0.39),24);
-   sub(1790,660,'مقارنة على الياردة المربعة',seg(p,0.23,0.45));
+   {const a=seg(p,0.08,0.30);if(a>0.01){line2(975,256,975,578,'rgba(214,167,86,0.8)',2,a);}}
+   row(1790,312,'بوتاه ساوث · 3 بوصة · 2.32 دولار',WH,seg(p,0.06,0.28),24);
+   row(1790,402,'تكساس هيل · 2 بوصة · 2.63 دولار',WH,seg(p,0.11,0.34),24);
+   row(910,312,'إسكاتزل · 4.5 بوصة · 3.14 دولار',WH,seg(p,0.17,0.39),24);
+   sub(1790,648,'مقارنة على الياردة المربعة',seg(p,0.23,0.45));
  }}
 ];
 
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
   txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
   txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  s.draw(clamp(t/dur),t,dur);
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };
