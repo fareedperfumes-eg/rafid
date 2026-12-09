@@ -2,7 +2,6 @@
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
-<script src="../layout.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
 const META={series:'مَجْرَى · الهندسة الساحلية · co-s1',ep:'co-s1 · e3',
@@ -114,6 +113,8 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 if(typeof cir!=='function'){var cir=function(x,y,r,fill,a){ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.restore();};}
 const SCENES=[
  {caption:'نفس الميناء، نفس الساعة، منسوبين مختلفين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(160,430,760,270,'rgba(46,127,150,0.22)',TQ,a);
 rectFill(160,360,760,110,'rgba(46,127,150,0.10)',TQ,a);
@@ -129,6 +130,8 @@ lbl('الرصيف',310,520,WH,22,a);
    row(1790,580,'ده حساب بمكوّنات معروفة',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'المد مجموع موجات جيبية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(170,560,910,560,SOFT,3,a);
 ctx.save();ctx.beginPath();ctx.strokeStyle=WH;ctx.lineWidth=5;for(var i=0;i<=120;i++){var x=170+i*6,y=560-60*Math.sin(i/120*Math.PI*4);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();ctx.restore();
@@ -142,6 +145,8 @@ lbl('مكوّن تاني',700,460,TQ,22,a);
    sub(1790,650,'والجدول المطبوع فيه عشرات المكوّنات',seg(p,0.28,0.50));
  }},
  {caption:'المكوّن القمري الرئيسي M2', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(160,400,760,120,'rgba(46,127,150,0.22)',TQ,a);
 lbl('M2',560,470,GOLD,40,a);
@@ -153,6 +158,8 @@ arw(300,600,820,600,TQ,4,14,a);
    row(1790,600,'يعني 0.5 يوم قمري',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'وجنبه المكوّن الشمسي S2', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(160,400,360,140,'rgba(46,127,150,0.22)',TQ,a);
 rectFill(560,400,360,140,'rgba(214,167,86,0.22)',GOLD,a);
@@ -167,6 +174,8 @@ lbl('شمسي',740,560,SOFT,22,a);
    sub(1790,680,'والشمس منتظمة أكتر من القمر في اليوم',seg(p,0.28,0.50));
  }},
  {caption:'والمكوّنات النهارية K1 و O1', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(160,420,760,90,'rgba(214,167,86,0.20)',GOLD,a);
 rectFill(160,530,760,90,'rgba(46,127,150,0.20)',TQ,a);
@@ -177,6 +186,8 @@ lbl('نهاري',480,650,SOFT,22,a);
    row(1790,640,'وبيخليوا مد النهار مختلف عن الليل',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'القمة مش تحت القمر بالظبط', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(220,380,120,120,'rgba(246,243,236,0.85)',WH,a);
 lbl('القمر',280,540,WH,22,a);
@@ -189,6 +200,8 @@ lbl('تأخر',700,430,GOLD,24,a);
    row(1790,580,'وبيتحسب من القياس',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'ربيعي ومحاقي: الدورة بتتكرر 2 مرة في الشهر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 ctx.save();ctx.beginPath();ctx.strokeStyle=TQ;ctx.lineWidth=5;for(var i=0;i<=120;i++){var x=170+i*6,y=560-90*Math.abs(Math.sin(i/120*Math.PI*2));if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();ctx.restore();
 line2(170,560,910,560,SOFT,3,a);
@@ -200,6 +213,8 @@ lbl('محاقي',620,500,SOFT,24,a);
    row(1790,590,'الدورة بتتكرر 2 مرة في الشهر',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'مثال بوسطن المطبوع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,400,700,90,'rgba(46,127,150,0.22)',TQ,a);
 rectFill(180,510,560,90,'rgba(214,167,86,0.22)',GOLD,a);
@@ -211,6 +226,8 @@ ctx.save();ctx.beginPath();ctx.strokeStyle=SOFT;ctx.lineWidth=4;for(var i=0;i<=1
    row(1790,630,'أول مد ربيعي بيغطي 14.5 يوم',WH,seg(p,0.23,0.45),28);
  }},
  {caption:'الأرقام دي بتحدد قرارات قبل التصميم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    box(150,380,320,110,'عمق الحوض',TQ,seg(p,0.06,0.28),28);
    box(520,380,320,110,'ارتفاع الرصيف',TQ,seg(p,0.11,0.34),28);
    box(150,540,320,110,'نافذة العمل',TQ,seg(p,0.17,0.39),28);
@@ -219,6 +236,8 @@ ctx.save();ctx.beginPath();ctx.strokeStyle=SOFT;ctx.lineWidth=4;for(var i=0;i<=1
    sub(1790,620,'ومن غيره الأرقام مش قابلة للمقارنة',seg(p,0.34,0.56));
  }},
  {caption:'نفس الرقم على منسوبين بيدي رقمين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(300,360,300,760,SOFT,4,a);
 dash(240,450,560,450,GOLD,3,a);
@@ -232,6 +251,8 @@ lbl('مقياس رأسي',300,330,SOFT,20,a);
    row(1790,590,'من غير ما حد ياخد باله',WH,seg(p,0.23,0.45),28);
  }},
  {caption:'ربيعي مع عاصفة: المناسيب بتتجمع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(200,700,600,60,'rgba(154,176,194,0.30)',SOFT,a);
 rectFill(200,560,600,140,'rgba(46,127,150,0.45)',TQ,a);
@@ -245,6 +266,8 @@ arw(830,470,830,700,GOLD,4,14,a);
    row(1790,590,'والمنشأ اللي اتصمم على المد لوحده يبان قصير',WH,seg(p,0.23,0.45),24);
  }},
  {caption:'الخلاصة: مكوّنات، دورة، منسوب مرجعي', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    box(150,370,320,110,'مكوّنات',TQ,seg(p,0.06,0.28),28);
    box(520,370,320,110,'دورة',TQ,seg(p,0.11,0.34),28);
    box(150,530,320,110,'منسوب مرجعي',GOLD,seg(p,0.17,0.39),26);
@@ -256,13 +279,12 @@ arw(830,470,830,700,GOLD,4,14,a);
 
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
-  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
   txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
   txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  s.draw(clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };

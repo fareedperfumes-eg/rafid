@@ -2,7 +2,6 @@
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
-<script src="../layout.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
 const META={series:'مَجْرَى · الهندسة الساحلية · co-s1',ep:'co-s1 · e6',
@@ -114,6 +113,8 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 if(typeof cir!=='function'){var cir=function(x,y,r,fill,a){ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.restore();};}
 const SCENES=[
  {caption:'الرمل بيمشي، والسنة هي وحدة القياس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(160,700,900,700,SOFT,4,a);
 line2(160,700,900,620,TQ,4,a);
@@ -126,6 +127,8 @@ arw(240,560,820,560,GOLD,4,16,a);lbl('النقل الطولي',520,760,GOLD,22,a
    row(1790,580,'شهور قليلة ممكن تدّي اتجاه غلط',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'ابدأ من الحبة نفسها', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 cir(280,520,46,'rgba(214,167,86,0.85)',a);
 cir(520,520,28,'rgba(214,167,86,0.6)',a);
@@ -139,6 +142,8 @@ lbl('ناعم',720,640,WH,22,a);
    row(1790,580,'وزاوية ميل الشاطئ',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'حدود الفصل المطبوعة بالمليمتر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,400,700,80,'rgba(46,127,150,0.20)',TQ,a);
 rectFill(180,500,700,80,'rgba(214,167,86,0.20)',GOLD,a);
@@ -150,6 +155,8 @@ lbl('الحد',240,450,WH,22,a);
    row(1790,620,'رمل ناعم 0.075',TQ,seg(p,0.23,0.45),28);
  }},
  {caption:'الفرق مش تصنيف، ده سلوك', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(200,440,300,220,'rgba(214,167,86,0.75)',GOLD,a);
 rectFill(600,440,300,220,'rgba(46,127,150,0.45)',TQ,a);
@@ -162,6 +169,8 @@ lbl('ناعم: معلق',750,700,WH,22,a);
    row(1790,580,'نفس الموجة بتشيل حاجة وبتسيب حاجة',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'النقل الطولي: الموجة بزاوية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(160,680,900,680,SOFT,4,a);
 arw(220,380,520,560,TQ,5,18,a);
@@ -174,6 +183,8 @@ lbl('النقل الطولي',690,660,GOLD,22,a);
    row(1790,590,'وليها فصل كامل في الدليل',WH,seg(p,0.23,0.45),28);
  }},
  {caption:'أرقام مطبوعة: متر مكعب في السنة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,400,700,80,'rgba(46,127,150,0.20)',TQ,a);
 rectFill(180,500,700,80,'rgba(214,167,86,0.20)',GOLD,a);
@@ -185,6 +196,8 @@ lbl('الشكل المطبوع',240,450,WH,22,a);
    row(1790,620,'خليج تشيسابيك: 115 ألف',TQ,seg(p,0.23,0.45),28);
  }},
  {caption:'الاتجاه مهم زي الرقم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(160,700,900,700,SOFT,4,a);
 rectFill(500,520,50,180,'rgba(154,176,194,0.55)',SOFT,a);
@@ -198,6 +211,8 @@ lbl('والناحية التانية محرومة',620,760,GOLD,20,a);
    row(1790,580,'تراجع هنا وتقدم هناك',WH,seg(p,0.23,0.45),28);
  }},
  {caption:'الرقم السنوي أساس التغذية بالرمل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(220,460,320,140,'rgba(46,127,150,0.30)',TQ,a);
 rectFill(220,620,320,90,'rgba(214,167,86,0.45)',GOLD,a);
@@ -210,6 +225,8 @@ arw(580,530,820,530,WH,4,14,a);
    row(1790,590,'والفلوس بتروح معاه',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'ميزان الرواسب: داخل وخارج', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(200,400,40,260,'rgba(154,176,194,0.5)',SOFT,a);
 lbl('داخل',260,380,TQ,22,a);
@@ -222,6 +239,8 @@ arw(340,620,560,620,GOLD,4,14,a);
    row(1790,600,'والفرق بيقول الساحل بيربح ولا بيخسر',WH,seg(p,0.23,0.45),24);
  }},
  {caption:'الدقة في الحدود', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,420,220,180,'rgba(46,127,150,0.20)',TQ,a);
 rectFill(440,420,220,180,'rgba(214,167,86,0.20)',GOLD,a);
@@ -235,6 +254,8 @@ lbl('سنة عاصفة',320,685,WH,20,a);
    row(1790,620,'سنة عاصفة بتحرك أكتر من عشر سنين هادية',WH,seg(p,0.23,0.45),22);
  }},
  {caption:'الحجم، النقل الطولي، الميزان', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    box(150,380,340,110,'حجم الحبة',TQ,seg(p,0.06,0.28),24);
    box(530,380,340,110,'نقل طولي سنوي',GOLD,seg(p,0.11,0.34),24);
    row(1790,400,'والميزان هو اللي بيقول الاتجاه',WH,seg(p,0.17,0.39),30);
@@ -245,13 +266,12 @@ lbl('سنة عاصفة',320,685,WH,20,a);
 
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
-  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
   txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
   txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  s.draw(clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };

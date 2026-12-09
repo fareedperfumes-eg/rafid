@@ -2,7 +2,6 @@
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
-<script src="../layout.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
 const META={series:'مَجْرَى · الهندسة الساحلية · co-s1',ep:'co-s1 · e5',
@@ -114,6 +113,8 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 if(typeof cir!=='function'){var cir=function(x,y,r,fill,a){ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.restore();};}
 const SCENES=[
  {caption:'رقم النشرة رقم في البحر، والمنشأ بياخد رقم تاني', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(160,380,340,200,'rgba(46,127,150,0.22)',TQ,a);
 rectFill(600,380,320,200,'rgba(214,167,86,0.22)',GOLD,a);
@@ -127,6 +128,8 @@ lbl('التحول',560,430,WH,22,a);
    row(1790,580,'لأن الموجة بتتغير وهي داخلة',WH,seg(p,0.23,0.45),28);
  }},
  {caption:'حاجتين بيحصلوا مع بعض', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(160,720,900,520,SOFT,4,a);
 arw(230,420,420,520,TQ,4,14,a);
@@ -140,6 +143,8 @@ lbl('الانكسار',700,380,GOLD,24,a);
    row(1790,580,'والدور بيفضل ثابت',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'المعادلة: ارتفاع البحر × الانحدار × الانكسار', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,480,180,110,'rgba(46,127,150,0.35)',TQ,a);
    }
@@ -164,6 +169,8 @@ lbl('Kr',750,545,WH,24,a);
    eqRow(400,'=','H0 × Ks × Kr','الارتفاع عند العمق',WH,seg(p,0.55,0.78));
  }},
  {caption:'مثال مطبوع: دور 15 ثانية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,400,700,80,'rgba(46,127,150,0.20)',TQ,a);
 rectFill(180,500,700,80,'rgba(214,167,86,0.20)',GOLD,a);
@@ -176,6 +183,8 @@ lbl('على عمق 10 متر',240,550,WH,22,a);
    row(1790,620,'على عمق 10 متر: الطول 144 والسرعة 9.60',TQ,seg(p,0.23,0.45),26);
  }},
  {caption:'جيب الزاوية نزل والمعاملين اتحسبوا', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,400,340,80,'rgba(46,127,150,0.20)',TQ,a);
 rectFill(560,400,340,80,'rgba(214,167,86,0.20)',GOLD,a);
@@ -188,6 +197,8 @@ lbl('معامل الانكسار',730,520,WH,22,a);
    row(1790,640,'ومعامل الانحدار 1.14',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'النتيجة: 0.98 متر وزاوية 16.8', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 arw(200,560,700,470,WH,6,18,a);
 dash(200,560,900,560,SOFT,3,a);
@@ -200,6 +211,8 @@ lbl('انحراف 28.2',560,650,WH,22,a);
    row(1790,590,'يعني الموجة انحرفت 28.2 درجة',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'قرب الشاطئ الفرق بيكبر', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(220,470,180,230,'rgba(46,127,150,0.85)',TQ,a);
 rectFill(560,510,180,190,'rgba(214,167,86,0.85)',GOLD,a);
@@ -212,6 +225,8 @@ lbl('بزاوية 45',650,745,WH,22,a);
    row(1790,590,'والمائلة 1.18 متر',GOLD,seg(p,0.23,0.45),32);
  }},
  {caption:'زاوية 70 درجة: خمس الارتفاع راح', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 arw(200,420,860,600,WH,5,16,a);
 dash(200,420,200,700,SOFT,3,a);
@@ -224,6 +239,8 @@ lbl('الارتفاع بيقل تدريجيًا',600,660,TQ,22,a);
    row(1790,590,'يعني خمس الارتفاع = 1/5 راح قبل المنشأ',WH,seg(p,0.23,0.45),24);
  }},
  {caption:'الطريقة خطية، والقاع الحقيقي مش منتظم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(160,720,900,560,SOFT,4,a);
 arw(220,400,480,600,TQ,4,14,a);
@@ -235,6 +252,8 @@ lbl('الأشعة بتتقاطع',480,660,GOLD,22,a);
    row(1790,580,'وفي الحالة دي بيتختار طريقة تحويل تانية',WH,seg(p,0.23,0.45),24);
  }},
  {caption:'حاجتين مش في الحساب: الانعراج والانعكاس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(480,380,40,240,'rgba(154,176,194,0.35)','rgba(154,176,194,0.65)',a);
 arw(300,420,460,420,TQ,5,16,a);
@@ -247,6 +266,8 @@ lbl('الطاقة بتلف',700,400,TQ,22,a);
    row(1790,580,'والاتنين بيحددوا هدوء الميناء',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'القاعدة: الارتفاع بعد التحويل ومعاه زاوية الدخول', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    box(150,380,340,110,'ارتفاع بعد التحويل',TQ,seg(p,0.06,0.28),24);
    box(530,380,340,110,'زاوية الدخول',GOLD,seg(p,0.11,0.34),24);
    row(1790,400,'الاتنين بيتغيروا مع العمق',WH,seg(p,0.17,0.39),30);
@@ -257,13 +278,12 @@ lbl('الطاقة بتلف',700,400,TQ,22,a);
 
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
-  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
   txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
   txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  s.draw(clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };

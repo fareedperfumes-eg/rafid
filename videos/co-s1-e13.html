@@ -2,7 +2,6 @@
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
-<script src="../layout.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
 const META={series:'مَجْرَى · الهندسة الساحلية · co-s1',ep:'co-s1 · e13',
@@ -114,6 +113,8 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 if(typeof cir!=='function'){var cir=function(x,y,r,fill,a){ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.restore();};}
 const SCENES=[
  {caption:'السؤال اللي بيتكلف فلوس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(240,470,200,180,'rgba(154,176,194,0.55)',SOFT,a);
 rectFill(500,470,160,180,'rgba(46,127,150,0.45)',TQ,a);
@@ -125,6 +126,8 @@ lbl('الوش',640,700,WH,18,a);
    row(1790,580,'اللي هتحمي الوش',WH,seg(p,0.23,0.45),28);
  }},
  {caption:'صغيرة تتحرك، كبيرة غالية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(220,520,120,120,'rgba(46,127,150,0.5)',TQ,a);
 rectFill(620,480,220,160,'rgba(214,167,86,0.5)',GOLD,a);
@@ -136,6 +139,8 @@ lbl('تكلفة',700,700,WH,20,a);
    row(1790,580,'الحل: معادلة Hudson',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'المعادلة تربط الموجة بالوحدة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(200,470,180,110,'rgba(46,127,150,0.35)',TQ,a);
 
@@ -157,6 +162,8 @@ lbl('Hudson',420,640,WH,24,a);
    eqRow(400,'=','Hudson','الوزن أو القطر',TQ,seg(p,0.39,0.61));
  }},
  {caption:'Dn50 ووزن المكعب', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(360,440,240,240,'rgba(46,127,150,0.30)',TQ,a);
 
@@ -174,6 +181,8 @@ lbl('الوزن من الكثافة',480,760,SOFT,18,a);
    eqRow(400,'=','ρ × Dn50³','الوزن',WH,seg(p,0.34,0.56));
  }},
  {caption:'كل حاجة معروفة إلا معامل الاستقرار', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(200,470,180,110,'rgba(46,127,150,0.30)',TQ,a);
 rectFill(400,470,180,110,'rgba(46,127,150,0.30)',TQ,a);
@@ -187,28 +196,34 @@ lbl('المعامل',670,510,WH,18,a);
    row(1790,660,'',WH,seg(p,0.23,0.45),1);
  }},
  {caption:'Tetrapod: من 5 لـ3.5', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,400,700,80,'rgba(46,127,150,0.20)',TQ,a);
 rectFill(180,500,700,80,'rgba(214,167,86,0.20)',GOLD,a);
 rectFill(180,600,700,80,'rgba(154,176,194,0.18)',SOFT,a);lbl('Tetrapod',430,700,WH,22,a);
 
    }
-   row(1790,420,'كاسرة وميل 1.5: 5 · غير كاسرة: 6',WH,seg(p,0.11,0.34),24);
-   row(1790,520,'ميل 2: 4.5',WH,seg(p,0.17,0.39),26);
-   row(1790,620,'ميل 3: 3.5',WH,seg(p,0.23,0.45),26);
+   row(1790,420,'كاسرة وميل 1.5 المعامل 5 · غير كاسرة 6',WH,seg(p,0.11,0.34),24);
+   row(1790,520,'ميل 2 يبقى 4.5',WH,seg(p,0.17,0.39),26);
+   row(1790,620,'ميل 3 يبقى 3.5',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'Tribar: قيم أعلى', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,400,700,80,'rgba(46,127,150,0.20)',TQ,a);
 rectFill(180,500,700,80,'rgba(214,167,86,0.20)',GOLD,a);
 rectFill(180,600,700,80,'rgba(154,176,194,0.18)',SOFT,a);lbl('Tribar',430,700,WH,22,a);
 
    }
-   row(1790,420,'كاسرة وميل 1.5: 8.3 · غير كاسرة: 9',WH,seg(p,0.11,0.34),22);
+   row(1790,420,'كاسرة وميل 1.5 يبقى 8.3 · غير كاسرة 9',WH,seg(p,0.11,0.34),22);
    row(1790,520,'طبقة واحدة: 7.5',WH,seg(p,0.17,0.39),26);
    row(1790,620,'وطبقتين: 9.5',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'ليه الميل بيقلل المعامل؟', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(200,660,420,420,TQ,5,a);
 arw(300,430,360,520,GOLD,4,14,a);
@@ -220,6 +235,8 @@ lbl('دفعة أعلى',480,470,GOLD,20,a);
    row(1790,580,'ومحتاجة وزن أكبر',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'الفرق بيكبر في الوزن', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(200,470,120,140,'rgba(46,127,150,0.45)',TQ,a);
 rectFill(420,430,180,180,'rgba(214,167,86,0.45)',GOLD,a);
@@ -231,6 +248,8 @@ lbl('وزن',480,640,WH,18,a);
    row(1790,580,'بيكبر في الوزن',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'التصميم بيقبل حركة محدودة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(200,470,660,60,'rgba(46,127,150,0.30)',TQ,a);
 rectFill(200,550,660,60,'rgba(214,167,86,0.30)',GOLD,a);
@@ -242,6 +261,8 @@ lbl('الموجة',260,580,WH,18,a);
    row(1790,580,'مش صفر حركة',WH,seg(p,0.23,0.45),30);
  }},
  {caption:'وزن بمعادلة ومعامل مطبوع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    box(150,380,340,110,'معادلة Hudson',TQ,seg(p,0.06,0.28),22);
    box(530,380,340,110,'معامل الاستقرار',GOLD,seg(p,0.11,0.34),20);
    row(1790,400,'المعامل لكل نوع وميل وحالة موجة',WH,seg(p,0.17,0.39),22);
@@ -252,13 +273,12 @@ lbl('الموجة',260,580,WH,18,a);
 
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
-  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
   txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
   txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  s.draw(clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };
