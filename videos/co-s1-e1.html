@@ -1,0 +1,307 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · الهندسة الساحلية · co-s1',ep:'co-s1 · e1',
+ title:'خصائص البيئة الساحلية: الساحل هو اللي بيحدد المشكلة',en:'COASTAL ENVIRONMENT CHARACTERISTICS: THE COAST DECIDES WHICH PROBLEM YOU HAVE',
+ src:'المصدر: USACE EM 1110-2-1100 (CEM) — Part I, Ch.2 «Coastal Diversity»',src2:'الفصل I-2 · §I-2-2 · جدول I-2-1 · ص 12',
+ next:{label:'الحلقة الجاية',title:'الأمواج البحرية: موجة واحدة بتحكم كل حاجة بعدها'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+if(typeof cir!=='function'){var cir=function(x,y,r,fill,a){ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.restore();};}
+const SCENES=[
+ {caption:'أول سؤال: الساحل نفسه، مش المنشأة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(140,360,780,220,'rgba(46,127,150,0.20)',TQ,a);
+rectFill(140,580,780,26,'rgba(230,216,186,0.50)',GOLD,a);
+rectFill(140,606,780,150,'rgba(154,176,194,0.10)','rgba(154,176,194,0.45)',a);
+line2(140,580,920,580,WH,4,a);
+lbl('البحر',260,420,TQ,26,a);
+lbl('الشاطئ',260,562,GOLD,22,a);
+lbl('اليابسة',260,700,SOFT,24,a);
+arw(320,400,320,552,GOLD,5,16,a);
+arw(560,400,560,552,GOLD,5,16,a);
+arw(800,400,800,552,GOLD,5,16,a);
+   }
+   row(1790,380,'الساحل اتبنى إزاي',WH,seg(p,0.11,0.34),42);
+   row(1790,480,'فيه رمل قد إيه',WH,seg(p,0.17,0.39),42);
+   row(1790,580,'الطاقة بتضربه من فين',WH,seg(p,0.23,0.45),42);
+   sub(1790,680,'ده اللي بيحدد المنشأة اللي تصلح',seg(p,0.28,0.50));
+ }},
+ {caption:'الدليل بيقسّم سواحل أمريكا لعشرة أنواع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(150,360,760,420,'rgba(154,176,194,0.08)','rgba(154,176,194,0.35)',a);
+lbl('سواحل أمريكا',530,400,SOFT,24,a);
+[[220,470],[300,530],[380,470],[460,540],[540,470],[620,530],[700,470],[260,660],[440,690],[650,670]].forEach(function(q){rectFill(q[0],q[1],20,20,GOLD,null,a);});
+   }
+   row(1790,380,'10 أنواع بحسب المنشأ',WH,seg(p,0.11,0.34),40);
+   row(1790,470,'جليدي · حواجز ووديان غارقة',WH,seg(p,0.17,0.39),30);
+   row(1790,530,'مرجاني ومانجروف · سهول قطبية',WH,seg(p,0.23,0.45),30);
+   row(1790,590,'دلتا · جزر بركانية · بحيرات عذبة',WH,seg(p,0.28,0.50),30);
+   sub(1790,670,'كل نوع ليه مادة وطاقة مختلفة',seg(p,0.34,0.56));
+ }},
+ {caption:'كل نوع معناه مادة مختلفة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(170,400,220,240,'rgba(246,243,236,0.85)',WH,a);
+rectFill(430,400,220,240,'rgba(214,167,86,0.45)',GOLD,a);
+rectFill(690,400,220,240,'rgba(40,44,50,0.90)','rgba(154,176,194,0.60)',a);
+lbl('كوارتز',280,690,WH,24,a);
+lbl('كربونات',540,690,GOLD,24,a);
+lbl('بازلت',800,690,SOFT,24,a);
+   }
+   row(1790,380,'المادة بتتغير من نوع لنوع',WH,seg(p,0.11,0.34),38);
+   row(1790,470,'رمل كوارتز',WH,seg(p,0.17,0.39),34);
+   row(1790,540,'رمل كربوناتي',WH,seg(p,0.23,0.45),34);
+   row(1790,610,'لافا أو طين',WH,seg(p,0.28,0.50),34);
+   sub(1790,700,'والمادة بتحدد المنشأة اللي تشتغل عليها',seg(p,0.34,0.56));
+ }},
+ {caption:'كاواي مقابل جزيرة هاواي: نفس الدليل، رقمين مختلفين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+lbl('الرملي من خط الساحل',560,370,SOFT,24,a);
+rectFill(200,430,420,54,'rgba(246,243,236,0.10)',null,a);
+rectFill(200,430,185,54,TQ,null,a);
+rectFill(200,560,420,54,'rgba(246,243,236,0.10)',null,a);
+rectFill(200,560,29,54,GOLD,null,a);
+lbl('كاواي',720,468,WH,26,a);
+lbl('هاواي',720,598,WH,26,a);
+   }
+   row(1790,360,'كاواي: عمرها 5 مليون سنة',WH,seg(p,0.11,0.34),32);
+   row(1790,410,'خط الساحل 182 km',WH,seg(p,0.17,0.39),32);
+   row(1790,460,'الرملي 44%',TQ,seg(p,0.23,0.45),34);
+   row(1790,560,'جزيرة هاواي: بركان نشط',WH,seg(p,0.28,0.50),32);
+   row(1790,610,'خط الساحل 492 km',WH,seg(p,0.34,0.56),32);
+   row(1790,660,'الرملي 7%',TQ,seg(p,0.39,0.61),34);
+ }},
+ {caption:'الفرق مش عشوائي: العمر بيدخل في الحساب', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(180,460,180,120,'rgba(214,167,86,0.35)',GOLD,a);
+rectFill(600,430,220,180,'rgba(230,216,186,0.45)',GOLD,a);
+arw(390,520,580,520,TQ,6,20,a);
+lbl('نشطة',270,630,SOFT,24,a);
+lbl('قديمة',710,650,SOFT,24,a);
+lbl('العمر',480,420,WH,24,a);
+   }
+   row(1790,380,'الجزيرة القديمة: وقت طويل',WH,seg(p,0.11,0.34),36);
+   row(1790,480,'الشعاب والصدف بتنتج رمل كربوناتي',WH,seg(p,0.17,0.39),30);
+   row(1790,570,'الجزيرة الحديثة: لافا وصخر',WH,seg(p,0.23,0.45),36);
+   sub(1790,660,'العمر بيدخل في حساب كمية الرمل المتاحة',seg(p,0.28,0.50));
+ }},
+ {caption:'الجزر الثمانية: الخمس الأربعة مش رمل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(200,440,520,70,'rgba(246,243,236,0.10)',null,a);
+rectFill(200,440,104,70,TQ,null,a);
+rectFill(304,440,416,70,'rgba(214,167,86,0.55)',null,a);
+lbl('رملي',250,560,TQ,24,a);
+lbl('صخر وطين وحصى',660,560,GOLD,24,a);
+   }
+   row(1790,380,'شواطئ الجزر الثمانية 1,650 km',WH,seg(p,0.11,0.34),34);
+   row(1790,470,'الرملي منها 20%',TQ,seg(p,0.17,0.39),36);
+   row(1790,570,'والباقي 80% صخر وطين وحصى',GOLD,seg(p,0.23,0.45),34);
+   sub(1790,670,'أربعة أخماس الساحل مش رمل أصلًا',seg(p,0.28,0.50));
+ }},
+ {caption:'الرمل بيتنقل، مش بيتخلق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(150,430,260,90,'rgba(230,216,186,0.35)',GOLD,a);
+rectFill(590,430,260,90,'rgba(230,216,186,0.35)',GOLD,a);
+arw(420,475,580,475,TQ,6,20,a);
+lbl('ترسيب',300,570,SOFT,24,a);
+lbl('تآكل',720,570,SOFT,24,a);
+   }
+   row(1790,380,'عشان ساحل يترسب',WH,seg(p,0.11,0.34),40);
+   row(1790,470,'لازم ساحل تاني يتآكل',WH,seg(p,0.17,0.39),40);
+   row(1790,570,'والرمل بيتنقل بينهم',TQ,seg(p,0.23,0.45),36);
+ }},
+ {caption:'المسح القومي: 24% من الساحل الأمريكي بيتآكل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,560,900,560,SOFT,5,a);
+[200,300,400,520,640,760].forEach(function(x){line2(x,560,x+70,560,GOLD,9,a);});
+lbl('الساحل الأمريكي',530,470,SOFT,24,a);
+lbl('قطاعات بتتآكل',530,640,GOLD,24,a);
+   }
+   row(1790,380,'طول الساحل الأمريكي 135,000 km',WH,seg(p,0.11,0.34),32);
+   row(1790,470,'منه 24% بيتآكل تآكلًا مؤثرًا',WH,seg(p,0.17,0.39),32);
+   row(1790,570,'وفيه تنمية مهددة',WH,seg(p,0.23,0.45),34);
+   sub(1790,660,'التآكل بيقيس نفسه باللي فيه حاجة تستاهل تحميها',seg(p,0.28,0.50));
+ }},
+ {caption:'استبعاد ألاسكا بيرفع النسبة لـ42%', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(200,430,285,54,'rgba(46,127,150,0.85)',null,a);
+rectFill(200,540,500,54,'rgba(214,167,86,0.85)',null,a);
+lbl('مع ألاسكا',560,470,WH,24,a);
+lbl('بعد استبعاد ألاسكا',800,580,WH,24,a);
+   }
+   row(1790,380,'مع ألاسكا 24%',WH,seg(p,0.11,0.34),38);
+   row(1790,480,'بعد استبعادها 42%',TQ,seg(p,0.17,0.39),38);
+   row(1790,580,'ساحل ألاسكا 24,800 km ومعظمه طبيعي',WH,seg(p,0.23,0.45),28);
+ }},
+ {caption:'مفيش قاعدة مطلقة: خمس فئات للبدائل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   box(170,340,300,70,'تدعيم',TQ,seg(p,0.06,0.28),28);
+   box(170,430,300,70,'تثبيت',TQ,seg(p,0.11,0.34),28);
+   box(170,520,300,70,'تغذية',TQ,seg(p,0.17,0.39),28);
+   box(170,610,300,70,'تكيّف',TQ,seg(p,0.23,0.45),28);
+   box(170,700,300,70,'خلط بينهم',GOLD,seg(p,0.28,0.50),26);
+   row(1790,380,'خمس فئات مرتبة في الفصل',WH,seg(p,0.34,0.56),36);
+   row(1790,480,'مفيش قاعدة مطلقة',WH,seg(p,0.39,0.61),38);
+   row(1790,580,'الاختيار بيبدأ من المشكلة نفسها',WH,seg(p,0.45,0.67),32);
+ }},
+ {caption:'الاختيار بيتحدد بثلاث حاجات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   box(150,380,320,120,'نوع الساحل',TQ,seg(p,0.06,0.28),30);
+   box(520,380,320,120,'طاقة الأمواج',GOLD,seg(p,0.11,0.34),28);
+   box(150,540,320,120,'مصدر الرمل',TQ,seg(p,0.17,0.39),30);
+   row(1790,380,'مش بذوق المصمم',WH,seg(p,0.23,0.45),38);
+   row(1790,480,'الحلقات الجاية بتاخد كل عنصر لوحده',WH,seg(p,0.28,0.50),28);
+   sub(1790,600,'كل عنصر بيغيّر البديل اللي يصلح',seg(p,0.34,0.56));
+ }},
+ {caption:'الخلاصة: النوع هو نقطة البداية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(200,400,600,240,'rgba(214,167,86,0.18)',GOLD,a);
+lbl('النوع أولًا',500,470,GOLD,40,a);
+arw(500,505,500,570,TQ,6,20,a);
+lbl('وبعده الحساب',500,610,WH,26,a);
+   }
+   row(1790,380,'ابدأ من نوع الساحل',WH,seg(p,0.11,0.34),44);
+   row(1790,480,'هو اللي بيقول الرمل بييجي من فين',WH,seg(p,0.17,0.39),30);
+   row(1790,560,'والطاقة بتضرب بأي اتجاه',WH,seg(p,0.23,0.45),30);
+   row(1790,640,'والتراجع هيحصل بأي سرعة',WH,seg(p,0.28,0.50),30);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>
