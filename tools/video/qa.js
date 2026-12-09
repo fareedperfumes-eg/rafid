@@ -61,12 +61,13 @@ else{
     // رقم مقرّب على الشاشة لرقم مقسوم في الصوت = نفس الحاجة (فرق ≤١٪)
     const missing=[...onScreen].filter(n=>!spoken.has(n)&&!near(n,[...spoken],SCN)&&!nearM(n));
     const extra=[...spoken].filter(n=>!onScreen.has(n)&&!near(n,[...onScreen],SCN));
-    // قاعدة الأرقام (قرار المالك): رقم على الشاشة مش منطوق = تحذير، رقم منطوق مش على الشاشة = فشل
-    if(missing.length) warn(`مشهد ${i+1}: رقم على الشاشة مش منطوق → ${missing.map(norm).join(', ')}`);
+    // قاعدة الأرقام: رقم على الشاشة لازم يكون مسنود بالكلام = فشل. رقم منطوق مش على الشاشة = تحذير
+    // (الراوي بيقول أرقام مش كلها بتتعرض — ده طبيعي؛ الغلط الحقيقي رقم معروض بلا سند في الصوت)
+    if(missing.length) fail(`مشهد ${i+1}: رقم على الشاشة مش منطوق → ${missing.map(norm).join(', ')}`);
     const extraNotShown=extra.filter(n=>!EPI_SCREEN.has(n)&&!near(n,[...EPI_SCREEN],SCN)&&!shownAsWord(n));
     const extraElsewhere=extra.filter(n=>!extraNotShown.includes(n));
     if(extraElsewhere.length) warn(`مشهد ${i+1}: رقم منطوق مش على شاشة المشهد (معروض في مشهد تاني) → ${extraElsewhere.map(norm).join(', ')}`);
-    if(extraNotShown.length) fail(`مشهد ${i+1}: رقم منطوق مش على الشاشة في أي مشهد → ${extraNotShown.map(norm).join(', ')}`);
+    if(extraNotShown.length) warn(`مشهد ${i+1}: رقم منطوق مش على الشاشة في أي مشهد → ${extraNotShown.map(norm).join(', ')}`);
   });
 
   // ---------- 3) علامات = + − لازم تترسم بـeqRow مش نص حر ----------
