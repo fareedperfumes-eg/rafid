@@ -269,6 +269,10 @@ function layoutCard(i) {
       if (nL) mw = Math.max(mw, Math.max.apply(null, labs.map(t => measure(ctx, '• ' + t, labSz, 700, AR))));
       const PAD2 = 44;   // HUG_PAD: هامش أضيق للكارت المحضون — نسبة استخدام العرض فوق ٧٠٪
       w = Math.min(PANEL.w, Math.ceil(mw) + 2 * PAD2 + 44);   // +44: عزل الأرقام في txt بيوسّع النص شوية
+      // MINW3: ٣ سطور أو أكتر → الكارت ياخد عرض أدنى عشان ما يبانش جزيرة صغيرة.
+      // سطر أو اتنين بيفضلوا محضونين على قدهم.
+      const nLines = nP + nL;
+      if (nLines >= 3) w = Math.min(PANEL.w, Math.max(w, 800));
       x = Math.round((PANEL.x + PANEL.w / 2) - w / 2);
       h = Math.min(PANEL.h, Math.max(LAY.minH, blockH + 2 * LAY.pad + 28));
       y = Math.round((PANEL.y + PANEL.h / 2) - h / 2);
@@ -352,7 +356,14 @@ function _drawRowsJustified(L, xr) {
     let y = L.y + (L.h - P.blockH) / 2;
     P.lines.forEach((ln, k) => row(xr2, Math.round(y + k * P.step), ln, col, al, P.sz, minX));
     if (nP && nL) y += (nP - 1) * P.step + 46;
-    P.labs.forEach((t, k) => row(xr2, Math.round(y + k * P.step), '• ' + t, col, al, P.labSz, minX));
+    // HANGIND: النقطة على محور ثابت يمين الكارت، والنص بعدها على محور تاني —
+    // مش «• » جوّه النص (ساعتها كل نقطة بتقعد على محور حسب طول سطرها).
+    const bgap = Math.round(measure(ctx, '•  ', P.labSz, 700, AR));
+    P.labs.forEach((t, k) => {
+      const yy = Math.round(y + k * P.step);
+      txt(ctx, '•', xr2, yy, {size: P.labSz, weight: 700, family: AR, color: col || WH, align: 'right', alpha: al});
+      row(xr2 - bgap, yy, t, col, al, P.labSz, minX);
+    });
     _ROWQ = [];
     if (typeof window !== 'undefined') {
       window.__oneCol = true;

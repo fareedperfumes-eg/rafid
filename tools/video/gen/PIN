@@ -11,7 +11,7 @@ commit f04c0f0
 
 tools/video/gen/build_ep.py bf7b38b250fd6f52cbc99a153fcf9eb39c1ebb02
 tools/video/gen/fig_render.py 26b65d226fd18cb7d6ec95390839dfa2c156e3b4
-tools/video/layout.js bfb31a17a0eaff4b6082f5bda311366c2f8a86c4
+tools/video/layout.js d1f69b2d509238b722ce2b217967316912b857b2
 tools/video/engine.js 997440c91a34734d254fef588d6c1e28200a6782
 tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
 tools/video/gen/tpl_head.py 9dfddf51fc658c3531a581cf1a6f3cb98083e012
