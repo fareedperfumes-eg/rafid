@@ -135,6 +135,7 @@ function measureScene(i) {
 
 function layoutCard(i) {
   const m = measureScene(i);
+  if (typeof window !== 'undefined') { (window.__M || (window.__M = []))[i] = m; }
   const cw = Math.max(1, m.x1 - m.x0 + 1), ch = Math.max(1, m.y1 - m.y0 + 1);
   let w = Math.min(PANEL.w, Math.max(LAY.minW, cw + 2 * LAY.pad));
   let h = Math.min(PANEL.h, Math.max(LAY.minH, ch + 2 * LAY.pad));
@@ -279,6 +280,8 @@ function _drawRowsJustified(L, xr) {
     paint(q, xr, L.hasShapeL ? (xr > LAY.splitX ? LAY.splitX + 10 : L.x + LAY.pad) : L.x + LAY.pad);
   }
   _ROWQ = [];
+  // ONECOL_FLAG: الفحص ٨ بيسأل «القالب بيقول عمودين؟» — العلم ده هو الجواب لكل مشهد
+  if (typeof window !== 'undefined') window.__oneCol = !twoCol;
   return {twoCol: twoCol, gapX: gapX};
 }
 
@@ -300,6 +303,7 @@ function _drawStatement(s, p, t, dur) {
 
 function drawSceneInPanel(s, i, p, t, dur) {
   const L = drawPanel(i, p);
+  if (typeof window !== 'undefined') { (window.__LAY || (window.__LAY = []))[i] = L; }
   if (L.statement) { _drawStatement(s, p, t, dur); return L; }
   _ROWQ = []; _COLLECT = true; _QI = i;
   try {
@@ -370,17 +374,11 @@ function srcLine(ctx,s,xRight,y,o){
   o=o||{};
   const fam=o.family||ARB, weight=o.weight||700, color=o.color||'rgba(246,243,236,0.92)',
         maxW=o.maxW||1600, minSize=o.minSize||15;
-  // SRC_PARTS: الترتيب ثابت — اسم المصدر ثم القسم ثم الصفحات (المقاطع بتفصل بـ«—»).
-  // كل مقطع بيتقري باتجاهه (أول حرف قوي)، والمختلط بيتعزل LRI..PDI، ومفيش إعادة تجميع للمقاطع.
-  let parts=(function(){
-    const L=_cleanSrc(s).split(/\s+\u2014\s+/).filter(Boolean);
-    return L.map(t=>{
-      let dir='rtl';
-      for(const ch of t){ if(/[\u0600-\u06FF]/.test(ch)){dir='rtl';break;} if(/[A-Za-z]/.test(ch)){dir='ltr';break;} }
-      const ar=/[\u0600-\u06FF]/.test(t), lat=/[A-Za-z]/.test(t);
-      return {t:(ar&&lat)?('\u2066'+t+'\u2069'):t, dir:dir, sep:false};
-    });
-  })();
+  // SRC_ONE: سطر المصدر بيتـرسم كنص واحد باتجاه rtl — نفس مرجع الكروم للـbidi،
+  // فالترتيب اللي بيتقري هو ترتيب الخوارزمية نفسها، ومفيش إعادة تجميع ولا لصق مقاطع.
+  // SRC_ISO: كل تسلسل لاتيني/أرقام جوه النص العربي بيتعزل LRI..PDI (qa-render فحص ٨)
+  const isoRuns=t=>t.replace(/[A-Za-z0-9][A-Za-z0-9'\u2019_\u00B2\u00B3\u00B5\u00B0%.,:\/\u2013-]*/g, m=>'\u2066'+m+'\u2069');
+  let parts=[{t:isoRuns(_cleanSrc(s)), dir:'rtl', sep:false}];
   let size=o.size||26;
   const fontOf=sz=>`${weight} ${sz}px ${fam},'Noto Sans'`;
   const wOf=(g,sz)=>{ctx.save();ctx.font=fontOf(sz);ctx.direction=g.sep?'ltr':g.dir;const w=ctx.measureText(g.t).width;ctx.restore();return w;};

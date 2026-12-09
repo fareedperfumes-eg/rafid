@@ -46,7 +46,14 @@ function topBar(i,total){
   num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
   let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
   txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
-  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+  // EN_FIT: العنوان الإنجليزي يصغّر نفسه لحد ما يدخل الكادر (مفيش قص ولا بتر)
+  (function(){ let sz=18, ls=5;
+    const wOf=s=>{ctx.save();ctx.font="600 "+s+"px 'Noto Sans'";try{ctx.letterSpacing=(ls*sz/18).toFixed(2)+'px';}catch(e){}
+      const w=ctx.measureText(String(META.en||'')).width;ctx.restore();return w;};
+    const limit=1840-170;
+    while(sz>8 && wOf(sz)>limit) sz-=1;
+    num(ctx,META.en,1840,204,{size:sz,weight:600,color:GOLD,align:'right',ls:Math.max(1,Math.round(ls*sz/18))});
+  })();
 }
 function cap(t,a){
   if(a<=0.01)return;
@@ -64,11 +71,24 @@ function row(xr,y,text,color,a,size,minX){
   if(w(text)<=maxW){ txt(ctx,text,xr,y,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}); return; }
   while(sz>26 && w(text)>maxW) sz-=1;
   if(w(text)<=maxW){ txt(ctx,text,xr,y,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}); return; }
-  const words=String(text).split(/\s+/), lines=[]; let cur='';
-  for(const wd of words){ const t=cur?cur+' '+wd:wd; if(w(t)>maxW && cur){ lines.push(cur); cur=wd; } else cur=t; }
-  if(cur) lines.push(cur);
-  // WRAP_STEP: سطر اللف تاني لازم يقع جوه خطوة الصف (١٠٤) — ٦٢ كان بيخلي سطر اللف يقع على الصف اللي بعده
-  // ROW_ALL_LINES: مفيش قصّ لسطر تالت — كل سطور اللف بتترسم
+  const words=String(text).split(/\s+/);
+  const wrapAt=z=>{ const W=t=>measure(ctx,t,z,700,AR); const ls=[]; let cur='';
+    for(const wd of words){ const t=cur?cur+' '+wd:wd; if(W(t)>maxW && cur){ ls.push(cur); cur=wd; } else cur=t; }
+    if(cur) ls.push(cur); return ls; };
+  const isWid=ls=>ls.length>1 && ls[ls.length-1].split(/\s+/).filter(Boolean).length===1;
+  const fixWid=ls=>{ if(!isWid(ls)) return ls;
+    const a=ls[ls.length-2].split(/\s+/).filter(Boolean);
+    if(a.length<=2) return ls;
+    ls[ls.length-2]=a.slice(0,-1).join(' ');
+    ls[ls.length-1]=a[a.length-1]+' '+ls[ls.length-1];
+    return ls; };
+  let lines=fixWid(wrapAt(sz,maxW));
+  // WIDOW_MAX3: الحل الأول إعادة توزيع؛ الصغر درجة واحدة بس وكحل أخير — مفيش تصغير تدريجي
+  if(isWid(lines) || lines.length>3){
+    const z2=Math.max(24, sz-2);
+    if(z2<sz){ const l2=fixWid(wrapAt(z2,maxW));
+      if((!isWid(l2) && l2.length<=3) || (lines.length>3 && l2.length<lines.length)){ sz=z2; lines=l2; } }
+  }
   lines.forEach((ln,k)=>txt(ctx,ln,xr,y+k*44,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}));
   return lines.length;
 }
