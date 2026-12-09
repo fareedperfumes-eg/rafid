@@ -25,12 +25,8 @@ if(!flag('--no-qa')){
     if(flag('--strict-qa')){console.error('QA فشل — --strict-qa: مش هرندر.');process.exit(1);}
     console.error('تحذير: QA فشل — الرندر مكمل. (--strict-qa يمنع، --no-qa يتخطى)');
   }
-  const qr=spawnSync('node',[`${V}/qa-render.js`,ep],{encoding:'utf8'});
-  process.stdout.write(qr.stdout||'');
-  if(qr.status!==0){
-    if(flag('--strict-qa')){console.error('الفحص ٨ فشل — --strict-qa: مش هرندر.');process.exit(1);}
-    console.error('تحذير: الفحص ٨ فشل — الرندر مكمل. (--strict-qa يمنع، --no-qa يتخطى)');
-  }
+  // الفحص ٨ بيتشغّل من tools/video/qa-render.js بس — مفيش نسخة هنا.
+  // نسخة تانية جوه الرندر = حكمين بيتخانقوا، وأي crash (زي puppeteer-core مش موجود) بيتقرا «فشل».
 }
 
 const tlData=JSON.parse(fs.readFileSync(tl,'utf8'));

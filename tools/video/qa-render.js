@@ -20,6 +20,10 @@ for(let si=0;si<tl.scenes.length;si++){
     const orig=c.fillText.bind(c);
     c.fillText=function(t,x,y){out.push({t,x:Math.round(x),y:Math.round(y),w:Math.round(c.measureText(t).width),al:c.textAlign});return orig(t,x,y);};
     window.renderFrame(si,lt); c.fillText=orig; return out;},si,tl.scenes[si].dur*0.95);
+  // (و) هروب نص: أي \ أو \u أو & أو &# في نص معروض = FAIL — حرف غلط مش بيعدّي على الشاشة
+  for(const k of calls){
+    if(/[\\]|&(#\d+|[a-zA-Z]+);/.test(k.t)) say(`مشهد ${si+1}: هروب نص في «${k.t.replace(/[\u2066\u2069]/g,'').slice(0,40)}»`);
+  }
   for(const k of calls){
     if(!/[A-Za-z0-9]/.test(k.t)) continue;
     const plain=k.t.replace(/[\u2066\u2069]/g,'');
