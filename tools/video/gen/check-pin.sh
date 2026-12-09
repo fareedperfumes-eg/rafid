@@ -108,5 +108,15 @@ if [ "$FIG_RC" -eq 2 ]; then
   echo "⚠ مفيش content/series في الشجرة دي — فحص الـfig ماتنفّذش."
 fi
 
+# ٦) اعتماديات qa-render: فشل الاستيراد مش فحص فاشل
+if command -v node >/dev/null 2>&1; then
+  if ! node -e "require.resolve('puppeteer-core')" >/dev/null 2>&1; then
+    echo
+    echo "⚠ qa-render.js محتاج puppeteer-core. من غير NODE_PATH هيرمي"
+    echo "  Cannot find module ويخرج بكود مش صفر — وده مش فحص، مش FAIL محتوى."
+    echo "  شغّله: NODE_PATH=/tmp/vid/node_modules node tools/video/qa-render.js <ep>"
+  fi
+fi
+
 echo "PASS — كل ملفات القفل مطابقة ($n ملف)."
 exit 0
