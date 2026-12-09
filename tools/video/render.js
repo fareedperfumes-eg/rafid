@@ -35,18 +35,20 @@ console.log(`الحلقة ${ep}: ${tlData.scenes.length} مشاهد · ${total.t
 
 // 0) بصمة القالب — مفتاح الكاش. أي تغيير في أي ملف من دول = شرائح جديدة.
 const crypto=require('crypto');
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const TFILES=['layout.js','drawlib.js','engine.js','gen/tpl_head.py'];
-const TH=crypto.createHash('sha256')
-  .update(TFILES.map(f=>crypto.createHash('sha256').update(fs.readFileSync(path.join(V,f))).digest('hex')).join('|'))
-  .digest('hex').slice(0,8);
-console.log(`template: ${TH}`);
+const TH=sha(TFILES.map(f=>sha(fs.readFileSync(path.join(V,f)))).join('|')).slice(0,8);
+// بصمة الحلقة = html الحلقة + التايم‌لاين + بصمة القالب. تغيير المحتوى بيبطل شرائح الحلقة دي بس،
+// وتغيير القالب بيبطل الكل. الاتنين لازم يكونوا في المفتاح.
+const EH=sha(sha(fs.readFileSync(html))+sha(fs.readFileSync(tl))+TH).slice(0,8);
+console.log(`template: ${TH} · episode: ${EH}`);
 
 // 1) رندر على شرائح (كل شريحة تحت حد التنفيذ)
 const parts=[]; let t=0, i=0, nDrawn=0, nReused=0;
 const tRender=Date.now();
 while(t<total-0.01){
   const end=Math.min(t+chunk,total);
-  const part=`/tmp/${ep}_${TH}_part${i}.mp4`;
+  const part=`/tmp/${ep}_${EH}_part${i}.mp4`;
   // استئناف: لو الشريحة اتعملت قبل كده وبطولها الصح، متعملهاش تاني
   const want=+(end-t).toFixed(2);
   if(fs.existsSync(part)){
@@ -70,7 +72,7 @@ while(t<total-0.01){
   nDrawn++; parts.push(part); t=end; i++;
 }
 const rsec=(Date.now()-tRender)/1000;
-console.log(`slices drawn: ${nDrawn} · slices reused: ${nReused} · template: ${TH}`);
+console.log(`template: ${TH} · episode: ${EH} · drawn: ${nDrawn} · reused: ${nReused} · expected: ${i}`);
 if(rsec < total*0.5) console.log(`⚠ SPEED-SUSPECT: ${rsec.toFixed(1)}s لـ${total.toFixed(1)}s مدة — أسرع من نص المدة، راجع الشرائح`);
 fs.writeFileSync(`/tmp/${ep}_concat.txt`, parts.map(p=>`file '${p}'`).join('\n'));
 let r=spawnSync('ffmpeg',['-v','error','-f','concat','-safe','0','-i',`/tmp/${ep}_concat.txt`,'-c','copy','-y',`/tmp/${ep}_silent.mp4`],{encoding:'utf8'});
