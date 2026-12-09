@@ -155,37 +155,14 @@ def wrap(text, width):
 
 
 def draw_module(series, ep):
-    """موديول رسم اختياري: gen/draw_<series>_e<N>.py فيه META و SCENES.
-
-    MODULE_NAMES: الشجرة فيها تلات تسميات — `draw_ex_s1_e2.py` و`cl-s1-e4.py` و`fd_s1_e2.py`.
-    الباني كان بيبني اسم واحد بس، فـ٢٥ حلقة مكتوبة بالإيد كانت بتنزل generic بصمت.
-    """
-    n = int(ep)
-    cands = []
-    for s in (series, series.replace("-", "_")):
-        for pat in ("draw_%s_e%d", "%s-e%d", "%s_e%d"):
-            c = pat % (s, n)
-            if c not in cands:
-                cands.append(c)
-    path = name = None
-    for c in cands:
-        p = os.path.join(HERE, c + ".py")
-        if os.path.exists(p):
-            path, name = p, c
-            break
-    if not path:
+    """موديول رسم اختياري: gen/draw_<series>_e<N>.py فيه META و SCENES."""
+    name = "draw_%s_e%d" % (series.replace("-", "_"), int(ep))
+    path = os.path.join(HERE, name + ".py")
+    if not os.path.exists(path):
         return None
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), path)
-    mod = importlib.util.module_from_spec(spec)
-    try:
-        spec.loader.exec_module(mod)
-    except ImportError as e:
-        # MODULE_BROKEN: موديول بيستورد حاجة مش على الفرع (مثال: _mine) — منسقطش بصمت
-        sys.stderr.write("\n\u26a0 موديول %s.py موجود ومش بيتحمّل (%s) — الحلقة هتنزل generic\n" % (name, e))
-        return None
-    meta = getattr(mod, "META", None) or getattr(mod, "M", None)
-    scenes = getattr(mod, "SCENES", None) or getattr(mod, "S", None)
+    mod = importlib.import_module(name)
+    meta = getattr(mod, "META", None)
+    scenes = getattr(mod, "SCENES", None)
     if not scenes:
         # السقوط الصامت لمشاهد عامة خلّى حلقة رديئة تعدّي --check وqa.js:
         # الملف موجود، فالمقصود إنه هو اللي يرسم. لو مفيهوش SCENES يبقى فيه غلط يتقال.
