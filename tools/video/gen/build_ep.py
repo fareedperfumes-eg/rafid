@@ -33,6 +33,9 @@ VIDEO_DIR = os.path.abspath(os.path.join(HERE, ".."))
 ROOT = os.path.abspath(os.path.join(VIDEO_DIR, "..", ".."))
 sys.path.insert(0, HERE)
 
+# card() و divider() إطار اللوحة — بيتحسبوا مرة واحدة في layout.js مش في المشهد.
+_FRAME_CALL = re.compile(r'\b(?:card|divider)\s*\(')
+
 from tpl_head import HEAD, FOOT  # noqa: E402
 
 WH = "WH"
@@ -263,6 +266,13 @@ def has_left(sc):
 def scene_body(sc):
     out = []
     n = 0
+    # حارس الإطار: لو أي مولّد طبع card()/divider() جوّه المشهد، الكارت بيطلع مرتين.
+    _js = sc.get("js", [])
+    js = [c for c in _js if not _FRAME_CALL.search(c)]
+    if len(js) != len(_js):
+        print("WARN: اتشال card/divider من مشهد — الإطار بيترسم مرة واحدة من layout",
+              file=sys.stderr)
+        sc = dict(sc, js=js)
     if is_statement(sc):
         rows = sc.get("rows", [])
         ys = [440, 620] if len(rows) == 2 else [520]
