@@ -34,6 +34,7 @@ ROOT = os.path.abspath(os.path.join(VIDEO_DIR, "..", ".."))
 sys.path.insert(0, HERE)
 
 from tpl_head import HEAD, FOOT  # noqa: E402
+import fig_render  # noqa: E402
 
 WH = "WH"
 TQ = "TQ"
@@ -86,8 +87,14 @@ def json_scenes(doc):
 
 
 def generic_scenes(doc):
-    """مشاهد من نص الحلقة لما مفيش موديول رسم: عنوان المشهد + سطر النص."""
+    """مشاهد من نص الحلقة لما مفيش موديول رسم: عنوان المشهد + سطر النص.
+
+    المشهد اللي فيه `fig` بياخد كمان رسمة موثّقة في العمود الشمال، والراسم
+    بيقرا أرقامها من `numbers[]` الحلقة نفسها ويطبع `src` + `page` (شوف
+    fig_render.py وSCHEMA-fig.md).
+    """
     out = []
+    numbers = doc.get("numbers") or []
     for sc in json_scenes(doc):
         screen = (sc.get("screen") or "").strip()
         vo = (sc.get("vo") or "").strip()
@@ -98,7 +105,11 @@ def generic_scenes(doc):
             for chunk in wrap(vo, 46)[:4]:
                 rows.append((y, chunk, WH, 34))
                 y += 62
-        out.append({"cap": cap, "rows": rows, "subs": [], "js": []})
+        js = []
+        if sc.get("fig"):
+            where = "%s e%s مشهد %s" % (doc.get("id") or "؟", doc.get("n") or "؟", sc.get("n"))
+            js.append(fig_render.fig_js(sc["fig"], numbers, where))
+        out.append({"cap": cap, "rows": rows, "subs": [], "js": js})
     return out
 
 
