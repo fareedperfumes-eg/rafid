@@ -7,7 +7,7 @@ META = {
  'title': 'المستخلصات والتقارير: الفلوس بتمشي على ورق مكتوب',
  'en': 'PROGRESS PAYMENTS AND REPORTS: MONEY MOVES ON PAPER',
  'src': 'USACE Contractor Guide (2002) · FHWA Construction Guide (2004)',
- 'src2': 'نموذج صوت — الحلقة 19',
+ 'src2': '',
  'next': 'التخطيط والبرامج الزمنية',
 }
 SCENES = [

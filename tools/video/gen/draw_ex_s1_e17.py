@@ -7,7 +7,7 @@ META = {
  'title': 'Submittals · RFIs: السؤال المكتوب اللي بيمنع الغلط',
  'en': 'SUBMITTALS AND RFIS: THE WRITTEN QUESTION',
  'src': 'USACE Contractor Guide (2002) · سجل الإرسالات',
- 'src2': 'نموذج صوت — الحلقة 17',
+ 'src2': '',
  'next': 'As-Built Drawings',
 }
 SCENES = [

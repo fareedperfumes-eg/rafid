@@ -7,7 +7,7 @@ META = {
  'title': 'Method Statement: وصف طريقة التنفيذ قبل ما تبدأ',
  'en': 'METHOD STATEMENT: DESCRIBING HOW THE WORK WILL BE BUILT',
  'src': 'USACE Contractor Guide (2002) · نظام الإرسالات',
- 'src2': 'نموذج صوت — الحلقة 15',
+ 'src2': '',
  'next': 'ITPs · QA/QC',
 }
 SCENES = [

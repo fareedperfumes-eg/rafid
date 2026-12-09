@@ -7,7 +7,7 @@ META = {
  'title': 'الشدات والحدادة والخرسانة: تلات مسؤوليات في وثيقة واحدة',
  'en': 'FORMWORK, REINFORCEMENT AND CONCRETE',
  'src': 'UFGS 03 30 00 — Cast-In-Place Concrete · NAVFAC',
- 'src2': 'نموذج صوت — الحلقة 6',
+ 'src2': '',
 }
 SCENES = [
 # 1 — تلات وثائق في مواصفة واحدة

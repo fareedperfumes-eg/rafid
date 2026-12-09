@@ -7,7 +7,7 @@ META = {
  'title': 'دورة حياة المشروع: من الورق للموقع، ومين مسؤول في كل مرحلة',
  'en': 'PROJECT LIFE CYCLE: WHO OWNS EACH STAGE',
  'src': 'FHWA Construction Program Management and Inspection Guide (2004) — الفصل 1 و3',
- 'src2': 'نموذج صوت — الحلقة 1',
+ 'src2': '',
  'next': 'قراءة وفهم مستندات المشروع',
 }
 SCENES = [

@@ -7,7 +7,7 @@ META = {
  'title': 'إدارة الموقع والتواصل المهني: التقرير اللي بيغيّر حاجة',
  'en': 'SITE MANAGEMENT AND PROFESSIONAL COMMUNICATION: THE REPORT THAT CHANGES SOMETHING',
  'src': 'FHWA Construction Inspection Guide (2004)',
- 'src2': 'نموذج صوت — الحلقة 25',
+ 'src2': '',
  'next': 'إغلاق السلسلة: مراجعة القواعد كلها',
 }
 SCENES = [

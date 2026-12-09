@@ -7,7 +7,7 @@ META = {
  'title': 'تنفيذ الترع وأعمال التبطين: من الوتد لحد الخرسانة',
  'en': 'CANAL CONSTRUCTION AND LINING WORKS',
  'src': 'USBR Canal Lining Manual · UFGS 31 00 00 Earthwork',
- 'src2': 'نموذج صوت — الحلقة 10',
+ 'src2': '',
  'next': 'المنشآت على الترعة',
 }
 SCENES = [

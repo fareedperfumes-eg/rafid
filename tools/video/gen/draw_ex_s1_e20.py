@@ -7,7 +7,7 @@ META = {
  'title': 'التخطيط والبرامج الزمنية: الجدول اللي بيتحاكم عليه',
  'en': 'PLANNING AND SCHEDULES: THE PROGRAMME EVERYTHING IS JUDGED AGAINST',
  'src': 'NYSDOT Oracle Primavera P6 CPM User Guide (2017)',
- 'src2': 'نموذج صوت — الحلقة 20',
+ 'src2': '',
  'next': 'التكلفة وإدارة الموارد',
 }
 SCENES = [

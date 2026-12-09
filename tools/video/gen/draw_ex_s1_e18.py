@@ -7,7 +7,7 @@ META = {
  'title': 'As-Built Drawings: الخريطة اللي بتوصف اللي اتبنى فعلاً',
  'en': 'AS-BUILT DRAWINGS: THE RECORD OF WHAT WAS BUILT',
  'src': 'USACE Contractor Guide (2002) · FHWA Construction Guide (2004)',
- 'src2': 'نموذج صوت — الحلقة 18',
+ 'src2': '',
  'next': 'المستخلصات والتقارير',
 }
 SCENES = [

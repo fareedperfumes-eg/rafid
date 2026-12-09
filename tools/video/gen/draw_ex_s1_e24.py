@@ -7,7 +7,7 @@ META = {
  'title': 'الاختبارات والتشغيل والتسليم: اللحظة اللي بيتحول فيها المشروع لمسؤولية',
  'en': 'TESTING, COMMISSIONING AND HANDOVER: WHEN THE PROJECT CHANGES HANDS',
  'src': 'USACE ER 1110-1-8153 · FIDIC Conditions of Contract',
- 'src2': 'نموذج صوت — الحلقة 24',
+ 'src2': '',
  'next': 'إغلاق المشروع والدروس',
 }
 SCENES = [

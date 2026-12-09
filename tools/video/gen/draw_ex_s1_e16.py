@@ -7,7 +7,7 @@ META = {
  'title': 'ITP · ضبط الجودة: خطة الفحص مكتوبة قبل أول بند',
  'en': 'INSPECTION AND TEST PLANS: WRITING THE CHECKS FIRST',
  'src': 'USACE Contractor Guide (2002) · FHWA Construction Guide (2004)',
- 'src2': 'نموذج صوت — الحلقة 16',
+ 'src2': '',
  'next': 'Submittals · RFIs',
 }
 SCENES = [

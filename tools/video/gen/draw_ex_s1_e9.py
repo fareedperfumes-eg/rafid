@@ -7,7 +7,7 @@ META = {
  'title': 'تركيب خطوط الأنابيب: الجريان والغطاء ومقاومة الدفع',
  'en': 'PIPELINE INSTALLATION: FLOW, COVER AND THRUST RESTRAINT',
  'src': 'NRCS NEH 634 Hydraulics · UFC 3-230-01 · UFGS 31 00 00',
- 'src2': 'نموذج صوت — الحلقة 9',
+ 'src2': '',
  'next': 'اختبار الضغط والتطهير',
 }
 SCENES = [

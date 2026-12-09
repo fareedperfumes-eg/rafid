@@ -7,7 +7,7 @@ META = {
  'title': 'HSE والسلامة: العتبة اللي عندها تبدأ الحماية',
  'en': 'HSE: THE THRESHOLD WHERE PROTECTION STARTS',
  'src': 'OSHA 29 CFR 1926 Subpart M · EM 385-1-1 USACE Safety Manual',
- 'src2': 'نموذج صوت — الحلقة 23',
+ 'src2': '',
  'next': 'الجودة والفحص والقبول',
 }
 SCENES = [

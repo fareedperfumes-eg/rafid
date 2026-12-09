@@ -7,7 +7,7 @@ META = {
  'title': 'المواصفات الفنية: النص اللي بيحدد المقبول من المرفوض',
  'en': 'TECHNICAL SPECIFICATIONS: THE TEXT THAT DEFINES ACCEPTANCE',
  'src': 'مواصفة شبكات مياه · ISO 9001 · DIN 28600 · USACE',
- 'src2': 'نموذج صوت — الحلقة 14',
+ 'src2': '',
  'next': 'المواصفات والاستلام',
 }
 SCENES = [

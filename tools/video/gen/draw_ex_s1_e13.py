@@ -7,7 +7,7 @@ META = {
  'title': 'حصر الكميات · BOQ: أربع طرق لحساب رقم واحد',
  'en': 'QUANTITY TAKE-OFF AND BOQ: FOUR WAYS TO ONE NUMBER',
  'src': 'USACE Contractor Guide (2002) · FHWA Construction Guide (2004)',
- 'src2': 'نموذج صوت — الحلقة 13',
+ 'src2': '',
  'next': 'الكميات والبنود',
 }
 SCENES = [

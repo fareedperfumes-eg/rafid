@@ -7,7 +7,7 @@ META = {
  'title': 'المعالجة والعزل والفواصل: المسافة اللي تقطع بيها، والمدة اللي تحافظ بيها',
  'en': 'CURING, WATERPROOFING AND JOINTS',
  'src': 'USBR Joint Spacing for Concrete Structures (2016) · USBR Concrete Manual',
- 'src2': 'نموذج صوت — الحلقة 7',
+ 'src2': '',
 }
 SCENES = [
 # 1 — تلات قرارات

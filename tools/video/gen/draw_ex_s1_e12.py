@@ -7,7 +7,7 @@ META = {
  'title': 'الرسومات التنفيذية: أرقام الرسم ودورة المراجعة والاعتماد',
  'en': 'SHOP DRAWINGS: DRAWING NUMBERS AND THE REVIEW CYCLE',
  'src': 'USACE EM 1110-2-2104 · USACE Contractor Guide (2002) · FHWA Guide (2004)',
- 'src2': 'نموذج صوت — الحلقة 12',
+ 'src2': '',
  'next': 'التفريد والتفصيل',
 }
 SCENES = [

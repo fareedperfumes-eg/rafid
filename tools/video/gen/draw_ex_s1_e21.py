@@ -7,7 +7,7 @@ META = {
  'title': 'التكلفة وإدارة الموارد: تقدير بيعرف حدود نفسه',
  'en': 'COST AND RESOURCES: AN ESTIMATE THAT KNOWS ITS OWN ERROR BAND',
  'src': 'AACE International Recommended Practice · FHWA Cost Estimating Guide',
- 'src2': 'نموذج صوت — الحلقة 21',
+ 'src2': '',
  'next': 'إدارة الوقت والتأخير',
 }
 SCENES = [

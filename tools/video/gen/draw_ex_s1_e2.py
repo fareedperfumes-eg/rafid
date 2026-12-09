@@ -7,7 +7,7 @@ META = {
  'title': 'مستندات المشروع: مين بيملك تفسيرها، ومين مايقدرش يغيّرها',
  'en': 'PROJECT DOCUMENTS: WHO OWNS THE INTERPRETATION',
  'src': 'USACE Contractor Guide to Contract Administration (2002) — الفصل 2',
- 'src2': 'نموذج صوت — الحلقة 2',
+ 'src2': '',
  'next': 'استلام الموقع والتوقيع المساحي',
 }
 SCENES = [

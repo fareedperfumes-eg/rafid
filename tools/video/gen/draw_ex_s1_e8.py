@@ -7,7 +7,7 @@ META = {
  'title': 'تنفيذ المنشآت المائية: الحفر والردم والتحكم في الرشح',
  'en': 'WATER STRUCTURES: EXCAVATION, FILL AND SEEPAGE CONTROL',
  'src': 'UFGS 31 00 00 Earthwork (USACE 2023) · USBR Design of Small Dams',
- 'src2': 'نموذج صوت — الحلقة 8',
+ 'src2': '',
  'next': 'الخرسانة في المنشآت المائية',
 }
 SCENES = [

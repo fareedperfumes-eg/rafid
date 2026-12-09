@@ -7,7 +7,7 @@ META = {
  'title': 'العقود والمشتريات والمطالبات: الضمانات اللي بتحمي الطرفين',
  'en': 'CONTRACTS AND PROCUREMENT: THE SECURITIES THAT PROTECT BOTH SIDES',
  'src': 'World Bank Standard Bidding Documents · FIDIC Conditions of Contract',
- 'src2': 'نموذج صوت — الحلقة 22',
+ 'src2': '',
  'next': 'المطالبات والتأخير',
 }
 SCENES = [

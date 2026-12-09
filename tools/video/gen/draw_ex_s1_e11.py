@@ -7,7 +7,7 @@ META = {
  'title': 'تنفيذ محطات الرفع: الحدود اللي بتحكم الحوض والبوابات والطلمبة',
  'en': 'PUMPING STATION: LIMITS FOR SUMP, GATES AND PUMP',
  'src': 'USACE EM 1110-2-3105 · Hydraulic Institute Standards',
- 'src2': 'نموذج صوت — الحلقة 11',
+ 'src2': '',
  'next': 'التشغيل والصيانة',
 }
 SCENES = [
