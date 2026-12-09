@@ -370,19 +370,24 @@ function srcLine(ctx,s,xRight,y,o){
   o=o||{};
   const fam=o.family||ARB, weight=o.weight||700, color=o.color||'rgba(246,243,236,0.92)',
         maxW=o.maxW||1600, minSize=o.minSize||15;
-  let parts=srcSegs(s);
+  // SRC_PARTS: الترتيب ثابت — اسم المصدر ثم القسم ثم الصفحات (المقاطع بتفصل بـ«—»).
+  // كل مقطع بيتقري باتجاهه (أول حرف قوي)، والمختلط بيتعزل LRI..PDI، ومفيش إعادة تجميع للمقاطع.
+  let parts=(function(){
+    const L=_cleanSrc(s).split(/\s+\u2014\s+/).filter(Boolean);
+    return L.map(t=>{
+      let dir='rtl';
+      for(const ch of t){ if(/[\u0600-\u06FF]/.test(ch)){dir='rtl';break;} if(/[A-Za-z]/.test(ch)){dir='ltr';break;} }
+      const ar=/[\u0600-\u06FF]/.test(t), lat=/[A-Za-z]/.test(t);
+      return {t:(ar&&lat)?('\u2066'+t+'\u2069'):t, dir:dir, sep:false};
+    });
+  })();
   let size=o.size||26;
   const fontOf=sz=>`${weight} ${sz}px ${fam},'Noto Sans'`;
   const wOf=(g,sz)=>{ctx.save();ctx.font=fontOf(sz);ctx.direction=g.sep?'ltr':g.dir;const w=ctx.measureText(g.t).width;ctx.restore();return w;};
   const totalOf=sz=>parts.reduce((a,g)=>a+wOf(g,sz),0);
   let total=totalOf(size);
   while(size>minSize && total>maxW){size-=1;total=totalOf(size);}
-  while(total>maxW && parts.filter(g=>!g.sep).length>1){
-    let k=parts.length-1; while(k>=0 && parts[k].sep)k--; parts.splice(k,1);
-    let j=parts.length-1; while(j>=0 && parts[j].sep)j--;
-    if(j>=0)parts[j].t+='\u2026';
-    total=totalOf(size);
-  }
+  // SRC_NO_ELLIPSIS: مفيش «…» ولا قصّ — بنصغّر لحد ما يدخل (بدون أرضية عالية)
   ctx.save();ctx.globalAlpha=ctx.globalAlpha*(o.a==null?1:o.a);ctx.fillStyle=color;ctx.textBaseline='alphabetic';
   let x=xRight;const placed=[];
   for(const g of parts){
