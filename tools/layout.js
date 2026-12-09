@@ -44,12 +44,21 @@ function _prepareAll() {
   _PREPPING = false; _PREP = true;
 }
 
+let _MB = null;
+function markBB(x, y, w, h) {
+  if (x == null) return;
+  const b = {x0: x, y0: y, x1: x + (w || 0), y1: y + (h || 0)};
+  if (!_MB) { _MB = b; return; }
+  _MB.x0 = Math.min(_MB.x0, b.x0); _MB.y0 = Math.min(_MB.y0, b.y0);
+  _MB.x1 = Math.max(_MB.x1, b.x1); _MB.y1 = Math.max(_MB.y1, b.y1);
+}
+
 function measureScene(i) {
   if (!_PREP && !_PREPPING) _prepareAll();
   if (_BB[i]) return _BB[i];
   const s = SCENES[i];
   _installHooks();
-  _ROWQ = []; _COLLECT = true;           // بنسجّل السطور وبنرسمها في نفس الوقت
+  _ROWQ = []; _COLLECT = true; _MB = null;   // بنسجّل السطور وبنرسمها في نفس الوقت
   try { s.draw(1, 0, s.dur || 10); } catch (e) { }
   _COLLECT = false;
   const rowCount = _ROWQ.filter(r => r[1] === 'row').length;
@@ -68,6 +77,12 @@ function measureScene(i) {
       if (X > x1) x1 = X; if (Y > y1) y1 = Y;
       if (X < LAY.splitX) hasL = true; else hasR = true;
     }
+  }
+  if (_MB) {   // حدود الأشكال المسجّلة (drawlib) — القياس بالبكسل لوحده بيضيّع الخطوط الرفيعة
+    if (_MB.x0 < x0) x0 = _MB.x0; if (_MB.y0 < y0) y0 = _MB.y0;
+    if (_MB.x1 > x1) x1 = _MB.x1; if (_MB.y1 > y1) y1 = _MB.y1;
+    if (_MB.x0 < LAY.splitX) hasL = true;
+    if (_MB.x1 >= LAY.splitX) hasR = true;
   }
   // فجوة حقيقية: أطول مقطع فاضي بيغطي منطقة الفاصل
   const sx = LAY.splitX - PANEL.x;

@@ -113,8 +113,6 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 }
 const SCENES=[
  {caption:'الهيدرولوجيا مسار واحد من المطر للتصريف', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 box(160,560,200,110,'مطر',TQ,a,26);
 box(400,560,200,110,'فواقد',SOFT,a,26);
@@ -130,8 +128,6 @@ lbl('الباقي بيتحول لتصريف',520,720,WH,22);
    row(1790,720,'اللي بيحول الباقي لتصريف',WH,seg(p,0.170,0.290),24);
  }},
  {caption:'تعريف هيدروجراف الوحدة: عاصفة ساعة ببوصة واحدة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 rectFill(160,470,420,220,'rgba(79,195,192,0.10)',TQ);
 lbl('حوض التجربة',370,510,WH,22);
@@ -149,8 +145,6 @@ lbl('1-hour unit hydrograph',520,790,WH,24);
    row(1790,710,'والوحدة ساعة',WH,seg(p,0.170,0.290),28);
  }},
  {caption:'والخطية هي اللي بتخلي الأداة مفيدة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(180,700);ctx.quadraticCurveTo(300,560,420,700);ctx.lineWidth=5;ctx.strokeStyle='#4FC3C0';ctx.stroke();ctx.beginPath();ctx.moveTo(460,700);ctx.quadraticCurveTo(640,470,820,700);ctx.lineWidth=5;ctx.strokeStyle='#D6A756';ctx.stroke();ctx.restore();
 lbl('بوصة',300,740,TQ,22);
@@ -164,8 +158,6 @@ lbl('الضعف بنفس النسبة',640,790,SOFT,22);
    row(1790,710,'بيشتغل بنفس النسبة',WH,seg(p,0.170,0.290),26);
  }},
  {caption:'العواصف الحقيقية بتتفكك لزيادات', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 for(let i=0;i<5;i++){rectFill(180+i*80,600-i*26,60,140+i*26,'rgba(79,195,192,0.30)',TQ);}
 lbl('شدة متغيرة',420,470,WH,22);
@@ -180,8 +172,6 @@ lbl('كل زيادة منحنى',760,760,SOFT,20);
    row(1790,720,'وبعدين بيتجمعوا في واحد',WH,seg(p,0.170,0.290),24);
  }},
  {caption:'والمثال في الشكل خمس زيادات والمجموع هو الهيدروجراف الكلي', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 for(let i=0;i<5;i++){ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.7;ctx.beginPath();ctx.moveTo(170+i*30,740);ctx.quadraticCurveTo(230+i*30,600-i*10,290+i*30,740);ctx.lineWidth=3;ctx.strokeStyle='#9AB0C2';ctx.stroke();ctx.restore();}
 ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;ctx.beginPath();ctx.moveTo(170,750);ctx.quadraticCurveTo(520,440,880,750);ctx.lineWidth=6;ctx.strokeStyle='#D6A756';ctx.stroke();ctx.restore();
@@ -195,8 +185,6 @@ lbl('خمس زيادات كل واحدة منحنى',520,800,SOFT,22);
    row(1790,700,'هو الهيدروجراف الكلي عند المحطة',WH,seg(p,0.170,0.290),24);
  }},
  {caption:'ولما مفيش قياسات، الحل مش التخمين', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 rectFill(160,470,260,220,'rgba(184,83,58,0.15)',GOLD);
 lbl('موقع بدون محطة',290,530,WH,22);
@@ -213,8 +201,6 @@ box(540,650,180,60,'وحدة صناعي',TQ,a,20);
    row(1790,720,'وهيدروجراف وحدة صناعي',WH,seg(p,0.170,0.290),24);
  }},
  {caption:'وإعادة تركيب الأحداث المشاهدة بتدي نوعين من المعلومات', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 rectFill(160,470,220,240,'rgba(154,176,194,0.12)',SOFT);
 lbl('حدث قديم',270,530,WH,22);
@@ -233,8 +219,6 @@ lbl('اقتراح Sherman',490,750,WH,22);
    row(1790,710,'الطريقة اقترحها Sherman سنة 1932',WH,seg(p,0.170,0.290),22);
  }},
  {caption:'والعلاقة بتستخدم أبعاد الحوض', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 rectFill(160,460,600,250,'rgba(79,195,192,0.10)',TQ);
 line2(200,680,540,540,WH,4);
@@ -250,8 +234,6 @@ lbl('بالقدم لكل ميل',560,700,SOFT,18);
    row(1790,630,'والميل الكلي بالقدم لكل ميل',WH,seg(p,0.144,0.264),20);
  }},
  {caption:'والتحليلات وصلت لثابتين', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 rectFill(180,470,160,80,'rgba(79,195,192,0.12)',TQ);
 lbl('0.33',260,520,TQ,26);
@@ -267,8 +249,6 @@ lbl('والمعامل C من متوسط n للشبكة',480,700,SOFT,22);
    eqRow(680,'=','26','المعامل C',GOLD,seg(p,0.118,0.238));
  }},
  {caption:'وقيمة المعامل مش رقم واحد', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 bar(180,540,700,44,1.0,SOFT,seg(p,0.10,0.35),'');
 lbl('0.130',200,520,SOFT,20);
@@ -286,8 +266,6 @@ lbl('0.073',290,720,TQ,20);
    row(1790,620,'وعاصفة الرعد: 0.050 إلى 0.073',WH,seg(p,0.144,0.264),22);
  }},
  {caption:'والقيم الأعلى بتناسب أحداث أكتر تكرارًا', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 line2(180,660,880,660,WH,4);
 lbl('PMF',250,620,GOLD,26);
@@ -302,8 +280,6 @@ lbl('القيم بتزيد',540,740,SOFT,22);
    row(1790,710,'ونفس العلاقة بمقياسين',WH,seg(p,0.170,0.290),24);
  }},
  {caption:'اللي الحلقة ما بتحلوش واضح كمان', draw(p){
-   card(80,232,1760,604,seg(p,0,0.18),GOLD);
-   divider(seg(p,0.05,0.24));
    {const a=seg(p,0.040,0.160);
 card(110,590,860,170,seg(p,0.30,0.55),TQ);
 txt(ctx,'الحلقة الجاية',540,638,{size:22,weight:600,family:ARB,color:TQ});

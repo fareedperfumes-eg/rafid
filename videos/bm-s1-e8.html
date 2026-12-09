@@ -2,6 +2,7 @@
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
+<script src="../layout.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
 const META={series:'مَجْرَى · المسار ٢١ · النمذجة وإدارة البيانات الهندسية',ep:'ir-s1 · bm-s1 · e8',
@@ -125,8 +126,6 @@ const SCENES=[
    lbl('سطح مسطح جدًا وقوى مؤثرة عليه بأسهم',960,534,WH,66,seg(p,0.11,0.31),'center');
  }},
  {caption:'والفكرة اللي تحت القائمة إن السريان الثابت', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    row(1790,392,'ولو الحدث لسه بيتغير',WH,seg(p,0.06,0.26),44);
    row(1790,470,'منحنى تصريف بيتغير',WH,seg(p,0.11,0.31),30);
    row(1790,544,'وخط أفقي بيدعي الثبات',WH,seg(p,0.16,0.36),30);
@@ -182,12 +181,13 @@ const SCENES=[
 
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
   txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
   txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  s.draw(clamp(t/dur),t,dur);
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };
