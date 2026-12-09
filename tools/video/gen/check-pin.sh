@@ -79,7 +79,18 @@ if [ "${1:-}" != "--no-build" ]; then
   fi
 fi
 
-# ٤) الحاكم على خانة fig: المشهد بيشاور على أرقام موثّقة، ومفيش إشارة مكسورة
+# ٤) كل رقم في numbers[] لازم يكون له id ثابت — الراسم بيشاور عليه
+echo
+echo "فحص معرّفات الأرقام…"
+IDS_OUT="$(python3 "$HERE/add-number-ids.py" --check 2>&1)"; IDS_RC=$?
+printf '%s\n' "$IDS_OUT" | grep -E 'add-number-ids:|FAIL|PASS' || true
+if [ "$IDS_RC" -eq 1 ]; then
+  echo
+  echo "FAIL — فيه أرقام من غير id. شغّل: python3 tools/video/gen/add-number-ids.py"
+  exit 1
+fi
+
+# ٥) الحاكم على خانة fig: المشهد بيشاور على أرقام موثّقة، ومفيش إشارة مكسورة
 echo
 echo "فحص خانة fig…"
 FIG_OUT="$(python3 "$HERE/check-fig.py" 2>&1)"; FIG_RC=$?

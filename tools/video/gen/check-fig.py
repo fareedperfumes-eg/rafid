@@ -7,14 +7,14 @@
 موثّقة بصفحتها من المصدر.
 
 الشكل المسموح (خانة واحدة بس، ومفيش مفاتيح زيادة):
-    fig: {"type": "table" | "curve" | "bars" | "diagram", "codes": ["141","142"]}
+    fig: {"type": "table" | "curve" | "bars" | "diagram", "ids": ["141","142"]}
 
 بيرفض:
   ١) `type` مش من الأربعة
-  ٢) `codes` مش لستة، أو فيها أقل من رقمين، أو فيها تكرار أو قيمة مش نصية
+  ٢) `ids` مش لستة، أو فيها أقل من رقمين، أو فيها تكرار أو قيمة مش نصية
   ٣) `code` مش موجود في `numbers[].code` بتاع نفس الحلقة
   ٤) رقم مشار إليه من غير `src` أو من غير `page`
-  ٥) ولا رقم واحد من `codes` مذكور في نص المشهد نفسه (التثبيت) —
+  ٥) ولا رقم واحد من `ids` مذكور في نص المشهد نفسه (التثبيت) —
      النوع `diagram` معفى من دي، ولازم بدالها `src` + `page` على مستوى المشهد
   ٦) أي مفتاح زيادة جوه `fig`
 
@@ -30,7 +30,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
 TYPES = ('table', 'curve', 'bars', 'diagram')
-KEYS = {'type', 'codes', 'src', 'page'}   # src/page للـdiagram بس
+KEYS = {'type', 'ids', 'src', 'page'}   # src/page للـdiagram بس
 ISO = re.compile('[\u2066\u2067\u2068\u2069\u200e\u200f]')
 NUMWORDS = {
     'نص': 0.5, 'تلت': 1 / 3, 'ربع': 0.25,
@@ -174,11 +174,11 @@ def main():
             errors.append('%s — JSON مش مقروء: %s' % (tag, exc))
             continue
         numbers = doc.get('numbers') or []
-        by_code = {}
+        by_id = {}
         for n in numbers:
-            c = n.get('code')
-            if c is not None:
-                by_code.setdefault(str(c), []).append(n)
+            c = n.get('id')
+            if c:
+                by_id.setdefault(str(c), []).append(n)
         scenes = (doc.get('script') or {}).get('scenes') or []
         episode_text = [norm_text(doc.get('transcript') or '')]
         episode_text += [norm_text((s.get('vo') or '') + '\n' + (s.get('screen') or '')) for s in scenes]
@@ -203,9 +203,9 @@ def main():
                 types_seen[t] = types_seen.get(t, 0) + 1
             if t != 'diagram' and ({'src', 'page'} & set(fig)):
                 errors.append('%s — src/page للـdiagram بس؛ %s بيتثبّت برقم' % (where, t))
-            codes = fig.get('codes') or []
-            if not isinstance(codes, list) or any(not isinstance(c, str) for c in codes):
-                errors.append('%s — codes لازم تكون لستة نصوص' % where)
+            ids = fig.get('ids') or []
+            if not isinstance(ids, list) or any(not isinstance(c, str) for c in ids):
+                errors.append('%s — ids لازم تكون لستة نصوص' % where)
                 continue
             if t == 'diagram':
                 # الشكل معفى من التثبيت الرقمي، بس مش معفى من المصدر
@@ -214,26 +214,26 @@ def main():
                 if fig.get('page') in (None, ''):
                     errors.append('%s — diagram من غير page' % where)
             else:
-                if len(codes) < 2:
-                    errors.append('%s — fig فيها %d رقم، والحد الأدنى ٢' % (where, len(codes)))
-            if len(set(codes)) != len(codes):
-                errors.append('%s — codes فيها تكرار' % where)
+                if len(ids) < 2:
+                    errors.append('%s — fig فيها %d رقم، والحد الأدنى ٢' % (where, len(ids)))
+            if len(set(ids)) != len(ids):
+                errors.append('%s — ids فيها تكرار' % where)
             raw_scene = (sc.get('vo') or '') + '\n' + (sc.get('screen') or '')
             scene_text = [norm_text(raw_scene) + ' ' + ' '.join(arabic_numbers(norm_text(raw_scene)))]
-            for c in codes:
-                if c not in by_code:
-                    errors.append('%s — code «%s» مش موجود في numbers[]' % (where, c))
+            for c in ids:
+                if c not in by_id:
+                    errors.append('%s — id «%s» مش موجود في numbers[]' % (where, c))
                     continue
-                for entry in by_code[c]:
+                for entry in by_id[c]:
                     if not str(entry.get('src') or '').strip():
-                        errors.append('%s — code «%s» من غير src' % (where, c))
+                        errors.append('%s — id «%s» من غير src' % (where, c))
                     if entry.get('page') in (None, ''):
-                        errors.append('%s — code «%s» من غير page' % (where, c))
-            anchored = [c for c in codes if c in by_code and
-                        any(mentioned(e.get('v'), scene_text) for e in by_code[c])]
-            if t != 'diagram' and codes and not anchored:
-                errors.append('%s — ولا code من (%s) مذكور في نص المشهد نفسه — مفيش تثبيت'
-                              % (where, ' · '.join(codes)))
+                        errors.append('%s — id «%s» من غير page' % (where, c))
+            anchored = [c for c in ids if c in by_id and
+                        any(mentioned(e.get('v'), scene_text) for e in by_id[c])]
+            if t != 'diagram' and ids and not anchored:
+                errors.append('%s — ولا id من (%s) مذكور في نص المشهد نفسه — مفيش تثبيت'
+                              % (where, ' · '.join(ids)))
 
     print('check-fig: %d حلقة · %d مشهد فيه fig · الأنواع: %s'
           % (len(eps), scenes_with_fig,
