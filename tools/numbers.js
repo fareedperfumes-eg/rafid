@@ -20,7 +20,12 @@ function wordsToNumbersAll(text){
   // الأسعار: عملة + كسر + سنت/قرش · «دولارين واتنين وتلاتين سنت» = 2.32 · «خمسة وعشرين سنت» = 0.25
   // «سنت» لازم تكون كلمة كاملة: «سنتيمتر» مش سنتات
   const CURV={'دولارين':2,'دولار':1,'جنيهين':2,'جنيه':1,'يورو':1,'ريال':1};
-  const val0=w=>{let x=String(w).replace(/[أإآ]/g,'ا'); for(let n=0;n<3;n++){ if(x in NUMWORDS) return NUMWORDS[x]; if(!/^[ولبفك]/.test(x)) break; x=x.slice(1);} return null;};
+  const GLUED_H={'واحد':1,'اتنين':2,'تنين':2,'تلاتة':3,'تلات':3,'تلت':3,'اربعة':4,'اربع':4,
+    'خمسة':5,'خمس':5,'ستة':6,'ست':6,'سبعة':7,'سبع':7,'تمانية':8,'تمان':8,'تمن':8,'تسعة':9,'تسع':9};
+  const val0=w=>{let x=String(w).replace(/[أإآ]/g,'ا'); for(let n=0;n<3;n++){ if(x in NUMWORDS) return NUMWORDS[x];
+    const g=/^([\u0621-\u064A]+?)ماي?ة$/.exec(x);   // GLUED_HUNDREDS: ستماية = 600
+    if(g && GLUED_H[g[1]]!=null) return GLUED_H[g[1]]*100;
+    if(!/^[ولبفك]/.test(x)) break; x=x.slice(1);} return null;};
   const sumPh=ph=>{let v=0,hit=false; for(const w of ph.split(/\s+/)){ const x=val0(w); if(x!=null){v+=x;hit=true;} } return hit?v:null;};
   const pre=[];
   let T=String(text);
@@ -71,7 +76,8 @@ function wordsToNumbersAll(text){
           // «ستة عشر» = 16 في الكسر العشري كمان
           if(j<W.length && W[j]==='عشر' && fv>=3 && fv<=9){ fv+=10; j++; }
           frac=String(fv);
-          while(j<W.length && DIG[W[j].replace(/^و/,'')]!=null){ frac+=DIG[W[j].replace(/^و/,'')]; j++; } }
+          const digOf=w=>{ if(DIG[w]!=null) return DIG[w]; const t=w.replace(/^و/,''); return DIG[t]!=null?DIG[t]:null; };
+          while(j<W.length && digOf(W[j])!=null){ frac+=digOf(W[j]); j++; } }
         if(frac) cur=parseFloat((Math.trunc(cur)+'.'+frac));
       }
       if(j<W.length && MUL[W[j]]){ total+=(cur||1)*MUL[W[j]]; cur=0; j++; parts++; scaled=true; }
