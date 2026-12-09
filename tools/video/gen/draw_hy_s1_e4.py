@@ -7,7 +7,7 @@ META = {
  'title': 'الحوض: مساحة ومسار وميل',
  'en': 'THE CATCHMENT: AREA, PATH, SLOPE',
  'src': 'Hydrology & Water Resources · Ch. 110',
- 'src2': 'نموذج صوت — الحلقة 4',
+ 'src2': '',
  'next': 'الميزان المائي في الحوض',
 }
 SCENES = [

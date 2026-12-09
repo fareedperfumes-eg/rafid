@@ -7,7 +7,7 @@ META = {
  'title': 'الدورة الهيدرولوجية: حساب مقفول',
  'en': 'THE HYDROLOGICAL CYCLE: A CLOSED ACCOUNT',
  'src': 'Hydrology & Water Resources · Ch. 101',
- 'src2': 'نموذج صوت — الحلقة 1',
+ 'src2': '',
  'next': 'الفواقد: الأرض بتاخد نصيبها الأول',
 }
 SCENES = [

@@ -7,7 +7,7 @@ META = {
  'title': 'الهطول والتبخر: رقمين بيحكموا البلد',
  'en': 'RAIN AND EVAPORATION: TWO NUMBERS THAT RULE THE COUNTRY',
  'src': 'FAO Irrigation and Drainage Paper 56 (1998)',
- 'src2': 'نموذج صوت — الحلقة 2',
+ 'src2': '',
  'next': 'الفواقد: الأرض بتاخد نصيبها الأول',
 }
 SCENES = [

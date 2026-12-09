@@ -7,7 +7,7 @@ META = {
  'title': 'الفواقد: الأرض بتاخد نصيبها الأول',
  'en': 'LOSSES: THE GROUND TAKES ITS SHARE FIRST',
  'src': 'USDA NRCS National Engineering Handbook · TR-55 (1986)',
- 'src2': 'نموذج صوت — الحلقة 3',
+ 'src2': '',
  'next': 'الحوض: مساحة ومسار وميل',
 }
 SCENES = [
