@@ -308,6 +308,43 @@ def _drawn_strings(sc):
     return out
 
 
+def _js_balanced(code):
+    """قوس مفتوح في عنصر js ومقفول في عنصر تاني = صفحة بتكسر. العنصر لازم يكون متوازن لوحده."""
+    depth = {"(": 0, "{": 0, "[": 0}
+    pair = {")": "(", "}": "{", "]": "["}
+    q = None
+    i = 0
+    while i < len(code):
+        ch = code[i]
+        if q:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == q:
+                q = None
+        elif ch in "\"'`":
+            q = ch
+        elif ch in depth:
+            depth[ch] += 1
+        elif ch in pair:
+            depth[pair[ch]] -= 1
+            if depth[pair[ch]] < 0:
+                return False
+        i += 1
+    return q is None and all(v == 0 for v in depth.values())
+
+
+def guard_js(series, ep, scenes):
+    """يرفض البناء لو عنصر js مش متوازن (الحالة دي الصفحة بتطلع SyntaxError وبتفضل فاضية)."""
+    bad = []
+    for i, sc in enumerate(scenes, 1):
+        for j, code in enumerate(sc.get("js") or [], 1):
+            if not _js_balanced(str(code)):
+                bad.append("مشهد %d · عنصر js %d" % (i, j))
+    if bad:
+        raise SystemExit("FAIL — عنصر js مش متوازن (قوس اتفتح في عنصر واتقفل في تاني): " + " · ".join(bad))
+
+
 def guard_text(series, ep, scenes):
     """يرفض البناء لو فيه علامة أو كسر بمسافات في نص عربي مرسوم."""
     bad = []
@@ -468,6 +505,7 @@ def build_ep(series, ep, meta, scenes, out_name=None):
     """يبني videos/<series>-e<N>.html بالقالب الوحيد."""
     assert scenes, "مفيش مشاهد"
     scenes = digitize_scenes(scenes)
+    guard_js(series, ep, scenes)
     guard_text(series, ep, scenes)
     ep = str(ep).strip().lstrip("eE")  # بيقبل 5 و e5
     label = series_label(series)

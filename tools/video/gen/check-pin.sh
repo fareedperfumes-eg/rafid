@@ -80,6 +80,8 @@ if [ "${1:-}" != "--no-build" ]; then
   if [ "$BUILD_RC" -eq 2 ]; then
     echo
     echo "⚠ مفيش content/series في الشجرة دي — البناء ماتنفّذش، فمفيش مخرَج يتقاس."
+    echo "FAIL — مفيش content/series في الشجرة: بوابة من غير محتوى مش بوابة."
+    exit 1
   fi
 fi
 
@@ -106,6 +108,8 @@ if [ "$FIG_RC" -eq 1 ]; then
 fi
 if [ "$FIG_RC" -eq 2 ]; then
   echo "⚠ مفيش content/series في الشجرة دي — فحص الـfig ماتنفّذش."
+  echo "FAIL — مفيش content/series: فحص الـfig ماتنفّذش."
+  exit 1
 fi
 
 # ٦) اعتماديات qa-render: فشل الاستيراد مش فحص فاشل

@@ -76,7 +76,7 @@ function measureScene(i) {
   _ROWQ = []; _COLLECT = true; _MB = null; _MEASURING = true; _SHAPES = 0;   // قياس: نسجّل ونرسم
   try { s.draw(1, 0, s.dur || 10); } catch (e) { }
   _COLLECT = false; _MEASURING = false;
-  const _MBM = _MB ? {x0: _MB.x0, y0: _MB.y0, x1: _MB.x1, y1: _MB.y1} : null;
+  const _MBM = _MB ? {x0: _MB.x0, y0: _MB.y0, x1: _MB.x1, y1: _MB.y1} : null;   // MB_COPY: نسخة ثابتة، مش المرجع الحي
   _MB = null;
   const rowCount = _ROWQ.filter(r => r[1] === 'row').length;
   _ROWQ = [];
@@ -175,7 +175,45 @@ function _drawDivider(L, gapX, p) {
   ctx.restore();
 }
 
+// SPLIT_SENTENCE: القسمة بين العمودين عند نهاية جملة (ثم فاصلة)، مش في نص عبارة.
+// الصفوف القصيرة (قوايم/تسميات) بتفضل على القسمة القديمة k=ceil(n/2).
+function _splitIndex(q) {
+  const n = q.length, half = Math.ceil(n / 2);
+  const txts = q.map(r => String(r[2] || '').replace(/[\u2066\u2069\u200e\u200f]/g, '').trim());
+  // SPLIT_PARA (الافتراضي): عمودين بس لو كل صف مش أخير بينتهي بعلامة نهاية.
+  // صف واحد مقطوع في نص الجملة = فقرة ملفوفة، فالنص عمود واحد بعرض الكارت ومفيش فاصل.
+  const mode = (typeof window !== 'undefined' && window.__SPLITMODE) || 'para';
+  if (mode === 'para') {
+    const END = /[.!?\u061f\u2026:;\u061b][\)\]\u00bb"']*$/;
+    for (let i = 0; i < n - 1; i++) {
+      if (q[i][1] !== 'row') return 0;
+      if (!END.test(txts[i])) return 0;
+    }
+    return half;
+  }
+  const body = txts.slice(0, -1);
+  const avg = body.length ? body.reduce((a, t) => a + t.length, 0) / body.length : 0;
+  const T = (typeof window !== 'undefined' && window.__SPLITMIN) || 30;
+  if (avg < T) return half;                   // مش فقرة ملفوفة
+  const pick = (re) => {
+    let best = -1;
+    for (let k = 1; k < n; k++) {
+      if (q[k - 1][1] !== 'row' || q[k][1] !== 'row') continue;
+      if (!re.test(txts[k - 1])) continue;
+      if (Math.max(k, n - k) > half + 1) continue;     // مش متوازن قوي
+      if (best < 0 || Math.abs(k - n / 2) < Math.abs(best - n / 2)) best = k;
+    }
+    return best;
+  };
+  const a = pick(/[.!?\u061f\u2026][\)\]\u00bb"']*$/);
+  if (a > 0) return a;
+  const b = pick(/[\u060c,;\u061b:][\)\]\u00bb"']*$/);
+  if (b > 0) return b;
+  return 0;                                    // عمود واحد
+}
+
 function _drawRowsJustified(L, xr) {
+  if (typeof window !== 'undefined') window.__oneCol = false;
   const n = _ROWQ.filter(r => r[6] === _QI).length;
   if (!n) return {twoCol: false};
   const q = _ROWQ.filter(r => r[6] === _QI).sort((a, b) => a[0] - b[0]);
@@ -199,13 +237,22 @@ function _drawRowsJustified(L, xr) {
     }
   };
   // ROWS_TWOCOL: أكتر من صفين ومفيش عنصر شمال ولا شكل → نصهم يمين ونصهم شمال والفاصل بينهم
-  const twoCol = (n > 2) && !L.hasShapeL && !L.hasDraw;
+  const twoCol = (n > 2) && !L.hasShapeL && !L.hasDraw && !L.hasL;   // hasL: حبر شمال مقاس بالبكسل (تسميات رسم)
   if (twoCol) {
     // الكارت ياخد اللوحة كلها: العمود الشمال لازم يبقى جوه بادينج الكارت مش على حده
     L.x = PANEL.x; L.w = PANEL.w;
-    const k = Math.ceil(n / 2);
+    const k = _splitIndex(q);
+    if (k <= 0 || k >= n) {
+      // SPLIT_SENTENCE: فقرة جملة واحدة من غير حد وسطي مناسب → عمود واحد على عرض اللوحة، مفيش فاصل
+      paint(q, L.x + L.w - LAY.pad, L.x + LAY.pad);
+      if (typeof window !== 'undefined') { window.__oneCol = true; window.__split = {n: n, k: 0, twoCol: false}; }
+      _ROWQ = [];
+      return {twoCol: false, gapX: gapX};
+    }
     paint(q.slice(0, k), L.x + L.w - LAY.pad, LAY.splitX + 10);
     paint(q.slice(k), gapX - LAY.pad, L.x + 10);
+    if (typeof window !== 'undefined') window.__split = {n: n, k: k, twoCol: true,
+      lastRight: String(q[k - 1][2] || ''), firstLeft: String(q[k][2] || '')};
   } else if (L.hasDraw && !L.hasShapeL) {
     // الصفوف كلها في عمود واحد وشكل في اليمين → الصفوف تتوسّع على عرض اللوحة
     paint(q, gapX - LAY.pad, L.x + LAY.pad);

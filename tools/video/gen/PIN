@@ -8,9 +8,9 @@
 # الصيغة: <مسار الملف من جذر الريبو> <git blob sha1>
 # ملاحظة: __pycache__ و *.pyc مش متتبّعين خلاص — لو لقيتهم في شجرتك امسحهم، check-pin.sh بيمسحهم بنفسه.
 
-tools/video/gen/build_ep.py b6d447d9c610c4f8702e6d8216b24fcbbca06c92
+tools/video/gen/build_ep.py 889cb235047ad5053da257987a0e9ea3cef747e2
 tools/video/gen/fig_render.py 26b65d226fd18cb7d6ec95390839dfa2c156e3b4
-tools/video/layout.js 3d3db84e08c9a5ff85f730642b615ebda628b719
+tools/video/layout.js 3bd86f4af46d081af5cb6293b31e06d6f585c8ca
 tools/video/engine.js 4a569f644813169e9f67a2a1dd485cb6a6d69f7f
 tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
 tools/video/gen/tpl_head.py 90848a399480f0a7dccc821e5b2369b785097417
@@ -18,4 +18,4 @@ tools/video/render.js 765f817397765d6a2496f03fa2fd13f36a6b5bc2
 tools/video/numbers.js 327ac3bbd0f974f37cc7aa2fe2ab9cac36186224
 tools/video/qa.js dc74638c05978321745a7769cccb6b1f73420914
 tools/video/qa-numbers.test.js a130a815b59ca66cc5b8881db2028266c8a76341
-tools/video/qa-render.js e787b5f6b5ac3504e34e57a2f86b5112896624d4
+tools/video/qa-render.js 310bf22032fe2e8e582d0f6720485ab51bc81938
