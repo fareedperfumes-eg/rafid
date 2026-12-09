@@ -102,7 +102,7 @@ def generic_scenes(doc):
         rows = []
         if vo:
             where = "%s مشهد %s" % (doc.get("id") or "؟", sc.get("n"))
-            lines, size, _trunc = fit_card(vo, where)
+            lines, size, _trunc = fit_sentences(vo, where)
             y = 380
             step = 62 if size >= 30 else 56
             for chunk in lines:
@@ -167,6 +167,35 @@ def sentence_rows(vo, max_rows=4, width=46, hard_max=5, min_rows=3, stub=20):
         if allr[k - 1].rstrip().endswith(END):
             return allr[:k]
     return allr[:fwd] if fwd else head
+
+
+_SENT = re.compile(r'(?<=[.!?\u061f\u2026])\s+')
+
+
+def split_sentences(text):
+    """SENT_ROWS: يقسم النص لجمل عند علامة نهاية + مسافة. مفيش قسمة على فاصلة."""
+    parts = [p.strip() for p in _SENT.split(str(text).strip()) if p.strip()]
+    return parts or [str(text).strip()]
+
+
+def sentence_lines(text, width):
+    """صف لكل جملة. الجملة اللي أطول من عرض الكارت بس هي اللي بتتلف."""
+    out = []
+    for p in split_sentences(text):
+        out.extend(wrap(p, width) if len(p) > width else [p])
+    return out
+
+
+def fit_sentences(vo, where=""):
+    """زي fit_card بس صف لكل جملة. لو الصفوف عدّت السقف، بيرجع لـfit_card (لف عادي)."""
+    text = str(vo).strip()
+    if not text:
+        return [], 34, False
+    for width, size, max_rows in ((46, 34, 6), (46, 32, 7), (52, 30, 7), (58, 28, 8), (64, 26, 9)):
+        lines = sentence_lines(text, width)
+        if len(lines) <= max_rows:
+            return lines, size, False
+    return fit_card(text, where)
 
 
 def wrap(text, width):

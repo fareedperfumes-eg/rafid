@@ -292,6 +292,7 @@ function drawSceneInPanel(s, i, p, t, dur) {
   } finally {
     _COLLECT = false;
   }
+  if (typeof window !== 'undefined') window.__L = {hasL: L.hasL, hasShapeL: L.hasShapeL, hasDraw: L.hasDraw, hasShape: L.hasShape, gap: L.gap, n: _ROWQ.filter(r => r[6] === _QI).length};
   const R = _drawRowsJustified(L, L.x + L.w - LAY.pad);
   // الفاصل بس لما له معنى: عمودين صفوف، أو عنصر شمال حقيقي
   if (R.twoCol || (L.gap && L.hasShapeL)) _drawDivider(L, R.gapX || L.gapX, p);
