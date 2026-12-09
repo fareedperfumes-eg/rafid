@@ -226,7 +226,8 @@ window.renderFrame=(i,t)=>{
   // CAP_DUP: الكابشن اللي هو نفسه نص الكارت مش بيتكرر على الشاشة
   (function(){ const ct=(window.__CARDTXT&&window.__CARDTXT[i])||'';
     const cn=String(s.caption||'').replace(/[\u2066\u2069]/g,'').replace(/\s+/g,' ').trim();
-    if(!cn || ct.indexOf(cn)<0) cap(s.caption,eo(seg(t,0.05,0.45))); })();
+    const tt=String(META.title||'').replace(/[\u2066\u2069]/g,'').replace(/\s+/g,' ').trim();
+    if(!cn || (ct.indexOf(cn)<0 && tt!==cn)) cap(s.caption,eo(seg(t,0.05,0.45))); })();
   dots(i,SCENES.length);
 };
 window.META=META; window.SCENES=SCENES;

@@ -10,10 +10,10 @@
 
 tools/video/gen/build_ep.py bf7b38b250fd6f52cbc99a153fcf9eb39c1ebb02
 tools/video/gen/fig_render.py 26b65d226fd18cb7d6ec95390839dfa2c156e3b4
-tools/video/layout.js 4260dbf50b1bc8a59e205264daaf7f9b44b7010c
+tools/video/layout.js 64300a5bb0f7bdbcd2ec02ea4680f6c663dd394e
 tools/video/engine.js 4a569f644813169e9f67a2a1dd485cb6a6d69f7f
 tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
-tools/video/gen/tpl_head.py f69807bb37e7ceabd01b34def054d20c8a2353e3
+tools/video/gen/tpl_head.py 9dfddf51fc658c3531a581cf1a6f3cb98083e012
 tools/video/render.js 765f817397765d6a2496f03fa2fd13f36a6b5bc2
 tools/video/numbers.js 327ac3bbd0f974f37cc7aa2fe2ab9cac36186224
 tools/video/qa.js dc74638c05978321745a7769cccb6b1f73420914

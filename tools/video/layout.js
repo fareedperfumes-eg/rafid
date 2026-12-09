@@ -40,7 +40,7 @@ function _installHooks() {
   for (const nm of SH) {
     const f = window[nm];
     if (typeof f !== 'function' || f._hooked) continue;
-    const w = function () { if (_MEASURING) _SHAPES++; if (_NOFIG) return; return f.apply(this, arguments); };
+    const w = function () { if (_MEASURING) _SHAPES++; if (_NOFIG && _INSCENE) return; return f.apply(this, arguments); };
     w._hooked = true; window[nm] = w;
   }
   if (window.lbl && !window.lbl._hooked) {
@@ -231,7 +231,7 @@ function layoutCard(i) {
     let lines = [], sz2 = 0, joined = '';
     if (!m.statement && tx.length >= 2 && avg >= 25) {
       joined = tx.join(' ').replace(/\s+/g, ' ').trim();
-      const innerW = PANEL.w - 2 * LAY.pad;
+      const innerW = Math.round((PANEL.w - 2 * LAY.pad) * 0.94);
       for (const sz of [34, 32, 30, 28, 26]) {
         const ls = fixW(wrapAt(joined, sz, innerW));
         if (ls.length <= 3 && !isW(ls)) { lines = ls; sz2 = sz; break; }
@@ -239,6 +239,12 @@ function layoutCard(i) {
       if (!lines.length) { sz2 = 26; lines = wrapAt(joined, 26, innerW); }
     } else if (tx.length) {
       sz2 = 34; lines = tx.map(t => String(t).trim()).filter(Boolean);
+      const lastW = lines.length ? lines[lines.length - 1].split(/\s+/).filter(Boolean).length : 0;
+      if (lines.length > 1 && lastW === 1) {
+        const merged = lines[lines.length - 2] + ' ' + lines[lines.length - 1];
+        const l2 = fixW(wrapAt(merged, sz2, Math.round((PANEL.w - 2 * LAY.pad) * 0.94)));
+        if (l2.length <= 2) lines = lines.slice(0, -2).concat(l2);
+      }
     }
     const norm = _norm;
     const rowAll = norm(tx.join(' ')), jn = norm(joined);
@@ -251,14 +257,14 @@ function layoutCard(i) {
     for (const c of [[46, 30], [42, 28], [38, 26], [34, 24], [30, 22]]) {
       step = c[0]; labSz = Math.min(c[1], sz2 || 30);
       nL = labs.length;
-      let bh = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 30 : 0) + (nL > 1 ? (nL - 1) * step : 0);
+      let bh = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 46 : 0) + (nL > 1 ? (nL - 1) * step : 0);
       while (bh > capH && nL > 0) { nL--; labs = labs.slice(0, nL); m.cut = (m.cut || 0) + 1;
-        bh = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 30 : 0) + (nL > 1 ? (nL - 1) * step : 0); }
+        bh = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 46 : 0) + (nL > 1 ? (nL - 1) * step : 0); }
       if (bh <= capH) break;
     }
     nL = labs.length;
     if (nP || nL) {
-      const blockH = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 30 : 0) + (nL > 1 ? (nL - 1) * step : 0);
+      const blockH = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 46 : 0) + (nL > 1 ? (nL - 1) * step : 0);
       let mw = nP ? Math.max.apply(null, lines.map(t => measure(ctx, t, sz2, 700, AR))) : 0;
       if (nL) mw = Math.max(mw, Math.max.apply(null, labs.map(t => measure(ctx, '• ' + t, labSz, 700, AR))));
       const PAD2 = 44;   // HUG_PAD: هامش أضيق للكارت المحضون — نسبة استخدام العرض فوق ٧٠٪
@@ -345,7 +351,7 @@ function _drawRowsJustified(L, xr) {
     const P = L.para, nP = P.lines.length, nL = P.labs.length;
     let y = L.y + (L.h - P.blockH) / 2;
     P.lines.forEach((ln, k) => row(xr2, Math.round(y + k * P.step), ln, col, al, P.sz, minX));
-    if (nP && nL) y += (nP - 1) * P.step + 30;
+    if (nP && nL) y += (nP - 1) * P.step + 46;
     P.labs.forEach((t, k) => row(xr2, Math.round(y + k * P.step), '• ' + t, col, al, P.labSz, minX));
     _ROWQ = [];
     if (typeof window !== 'undefined') {
@@ -458,7 +464,7 @@ function drawSceneInPanel(s, i, p, t, dur) {
   }
   const R = _drawRowsJustified(L, L.x + L.w - LAY.pad);
   // الفاصل بس لما له معنى: عمودين صفوف، أو عنصر شمال حقيقي
-  if (R.twoCol || (L.gap && L.hasShapeL)) _drawDivider(L, R.gapX || L.gapX, p);
+  if (!L.para && (R.twoCol || (L.gap && L.hasShapeL))) _drawDivider(L, R.gapX || L.gapX, p);
   return L;
 }
 
