@@ -67,7 +67,8 @@ function row(xr,y,text,color,a,size,minX){
   const words=String(text).split(/\s+/), lines=[]; let cur='';
   for(const wd of words){ const t=cur?cur+' '+wd:wd; if(w(t)>maxW && cur){ lines.push(cur); cur=wd; } else cur=t; }
   if(cur) lines.push(cur);
-  lines.slice(0,2).forEach((ln,k)=>txt(ctx,ln,xr,y+k*62,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}));
+  // WRAP_STEP: سطر اللف تاني لازم يقع جوه خطوة الصف (١٠٤) — ٦٢ كان بيخلي سطر اللف يقع على الصف اللي بعده
+  lines.slice(0,2).forEach((ln,k)=>txt(ctx,ln,xr,y+k*44,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}));
 }
 function sub(xr,y,text,a,minX){
   if(a<=0.01)return;
@@ -80,6 +81,9 @@ function sub(xr,y,text,a,minX){
       t+='…';
     }
   }
+  // SUB_BB: سطر الـsub لونه SOFT وقياس البكسل بيعديه (تحت ١٢٠ سطوع) — نسجّل حدوده بإيدينا
+  const wS=measure(ctx,t,sz,600,ARB);
+  if(typeof markBB==='function') markBB(xr-wS, y-sz, wS, sz+10);
   txt(ctx,t,xr,y,{size:sz,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
 }
 function eqRow(y,sign,numTxt,arTxt,color,a,size){

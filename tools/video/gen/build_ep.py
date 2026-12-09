@@ -102,7 +102,7 @@ def generic_scenes(doc):
         rows = []
         if vo:
             y = 380
-            for chunk in wrap(vo, 46)[:4]:
+            for chunk in sentence_rows(vo):
                 rows.append((y, chunk, WH, 34))
                 y += 62
         js = []
@@ -111,6 +111,28 @@ def generic_scenes(doc):
             js.append(fig_render.fig_js(sc["fig"], numbers, where))
         out.append({"cap": cap, "rows": rows, "subs": [], "js": js})
     return out
+
+
+def sentence_rows(vo, max_rows=4, width=46, hard_max=5, min_rows=3):
+    """CARD_SENT: الكارت مايقفش في نص جملة.
+    ١) لو السطر الرابع بينتهي بجملة كاملة → زي ما هو.
+    ٢) وإلا نكمّل لحد آخر جملة كاملة بحد أقصى hard_max سطور.
+    ٣) ولو مفيش، نرجع لآخر جملة كاملة جوه الحد (بس مش أقل من min_rows).
+    اللفّ نفسه هو `wrap(vo,width)` بالحرف — مفيش إعادة لفّ جملة جملة (كان بيعمل سطور يتيمة)."""
+    allr = wrap(vo, width)
+    if len(allr) <= max_rows:
+        return allr
+    END = ('.', '!', '؟', '…')
+    head = allr[:max_rows]
+    if head[-1].rstrip().endswith(END):
+        return head
+    for k in range(max_rows + 1, min(len(allr), hard_max) + 1):
+        if allr[k - 1].rstrip().endswith(END):
+            return allr[:k]
+    for k in range(max_rows - 1, min_rows - 1, -1):
+        if allr[k - 1].rstrip().endswith(END):
+            return allr[:k]
+    return head
 
 
 def wrap(text, width):
@@ -341,9 +363,53 @@ def _jsq(v):
             .replace('\n', ' ').replace('\r', ' '))
 
 
+_NUMJS = os.path.join(os.path.dirname(HERE), "numbers.js")
+
+
+def digitize_scenes(scenes):
+    """CARD_NUM: أرقام نص الكارت تتطلع أرقام — نفس مفكك numbers.js. الصوت (vo) مش بيتلمس."""
+    texts = []
+    for sc in scenes:
+        for t in (sc.get("rows") or []):
+            texts.append(t[1])
+        for t in (sc.get("subs") or []):
+            texts.append(t[1])
+    if not texts:
+        return scenes
+    try:
+        import subprocess, tempfile
+        js = ("const fs=require('fs');const {digitizeText}=require(%r);"
+              "const d=JSON.parse(fs.readFileSync(process.env.P,'utf8'));"
+              "console.log(JSON.stringify(d.map(digitizeText)));" % _NUMJS)
+        with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
+            f.write(js); tmp = f.name
+        with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8') as f:
+            json.dump(texts, f, ensure_ascii=False); tmpj = f.name
+        out = subprocess.check_output(['node', tmp], env=dict(os.environ, P=tmpj),
+                                      stderr=subprocess.PIPE).decode()
+        conv = json.loads(out)
+        os.unlink(tmp); os.unlink(tmpj)
+    except Exception:
+        return scenes
+    k = 0
+    res = []
+    for sc0 in scenes:
+        sc = dict(sc0)
+        for key in ("rows", "subs"):
+            if sc.get(key):
+                items = []
+                for t in sc[key]:
+                    items.append(tuple([t[0], conv[k]] + list(t[2:])))
+                    k += 1
+                sc[key] = items
+        res.append(sc)
+    return res
+
+
 def build_ep(series, ep, meta, scenes, out_name=None):
     """يبني videos/<series>-e<N>.html بالقالب الوحيد."""
     assert scenes, "مفيش مشاهد"
+    scenes = digitize_scenes(scenes)
     guard_text(series, ep, scenes)
     ep = str(ep).strip().lstrip("eE")  # بيقبل 5 و e5
     label = series_label(series)

@@ -192,7 +192,7 @@ function _drawRowsJustified(L, xr) {
     L.x = PANEL.x; L.w = PANEL.w;
     const k = Math.ceil(n / 2);
     paint(q.slice(0, k), L.x + L.w - LAY.pad, LAY.splitX + 10);
-    paint(q.slice(k), gapX - LAY.pad, L.x + LAY.pad);
+    paint(q.slice(k), gapX - LAY.pad, L.x + 10);
   } else {
     paint(q, xr, xr > LAY.splitX ? LAY.splitX + 10 : L.x + LAY.pad);
   }

@@ -208,4 +208,53 @@ function scalesFor(voText,scrText){
 // رقم مقرّب على الشاشة لرقم بوحدة تانية = نفس الحاجة (96 سم = 0.96 متر)
 const near=(n,arr,scales)=>arr.some(x=>(scales||[1,1e6,1e9]).some(k=>Math.abs(n-x*k)<=TOL*Math.max(Math.abs(x*k),1e-9)));
 
-module.exports={toLatin,digitsIn,norm,near,unitsIn,scalesFor,UNITMAP,NUMWORDS,MIDDLE_QA,SCALES,TOL,wordsToNumbers,voNumbers};
+
+// ---- CARD_NUM: أرقام نص الكارت — «مية وستين» → ١٦٠ · «واحد فاصلة سبعة عشر» → ١٫١٧ ----
+const ARD='٠١٢٣٤٥٦٧٨٩';
+function arNum(n){
+  let v=Number(n);
+  if(!isFinite(v)) return String(n);
+  let s=String(Math.round(v*1000)/1000);
+  return s.replace('.','\u066B').replace(/[0-9]/g,d=>ARD[d]);
+}
+const NUMTOK=new Set(['فاصلة','مية','الف','ألف','مليون','مليار','نص','عشر','عشرة','عشرين','تلاتين','اربعين','خمسين','ستين','سبعين','تمانين','تسعين','ميتين','تلاتمية','اربعمية','خمسمية','ستمبة','سبعمية','تمنمية','تسعمية','الفين','مليونين','مليارين']);
+function isNumTok(w){
+  const s=String(w).replace(/[أإآ]/g,'ا');
+  if(s in NUMWORDS) return true;
+  if(s.length>2 && s[0]==='و'){ const r=s.slice(1); if((r in NUMWORDS)||NUMTOK.has(r)) return true; }
+  return NUMTOK.has(s);
+}
+function digitizeText(text){
+  const src=String(text||'');
+  if(!src.trim()) return src;
+  const split=w=>{ const m=String(w).match(/^([\s\S]*?)([،؛:.!؟…"'»«)(\]]*)$/); return m?[m[1],m[2]]:[String(w),'']; };
+  const toks=src.split(/(\s+)/);
+  const out=[]; let i=0;
+  while(i<toks.length){
+    if(/^\s*$/.test(toks[i])){ out.push(toks[i++]); continue; }
+    let [core,tail]=split(toks[i]);
+    let lead='';
+    if(!isNumTok(core) && core.length>2 && core[0]==='\u0644' && isNumTok(core.slice(1))){ lead='\u0644'; core=core.slice(1); }
+    // LEAD_FRAC: «فاصلة» في أول الران مش رقم لوحدها — دي كسر تابع لرقم مكتوب قبله
+    if(!isNumTok(core) || core.replace(/[أإآ]/g,'ا')==='فاصلة'){ out.push(toks[i++]); continue; }
+    let last=i, run=[core], k=i+1;
+    while(k<toks.length){
+      if(/^\s*$/.test(toks[k])){ k++; continue; }
+      const [ck,tk]=split(toks[k]);
+      if(ck.length>2 && ck[0]==='\u0644' && isNumTok(ck.slice(1))) break;
+      if(!isNumTok(ck)) break;
+      run.push(ck); last=k; tail=tk; k++;
+    }
+    const runText=run.join(' ');
+    const parseText=runText.replace(/(^|\s)وفاصلة(?=\s|$)/g,'$1فاصلة');
+    const vals=wordsToNumbersAll(parseText);
+    const one0=run.length===1?run[0].replace(/[أإآ]/g,'ا'):'';
+    const one=one0.replace(/^و/,'');
+    const FRAC=['نصف','ربع','نص','واحد','واحدة','واحده'];
+    const guard=!(run.length===1 && (/^[لبفك]*مية$/.test(one) || FRAC.includes(one0) || FRAC.includes(one)));
+    out.push((vals.length===1 && isFinite(vals[0]) && guard) ? lead+arNum(vals[0])+tail : lead+runText+tail);
+    i=last+1;
+  }
+  return out.join('');
+}
+module.exports={arNum,digitizeText,toLatin,digitsIn,norm,near,unitsIn,scalesFor,UNITMAP,NUMWORDS,MIDDLE_QA,SCALES,TOL,wordsToNumbers,voNumbers};
