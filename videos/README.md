@@ -1,26 +1,25 @@
-# videos/ — تجميع ملفات html للرندر
+# videos/ — مخرَج بناء، مش مصدر
 
-البرانش ده مستودع تجميع مؤقت: كل وكيل بيدفع فيه ملفات `videos/<series>-e<N>.html`
-اللي عنده، عشان نعرف كام حلقة اتألفت فعلًا وكام لأ.
+الـhtml هنا **بيتولّد** من `content/series/<series>/e<N>.json` + موديول الرسم في
+`tools/video/gen/draw_<series>_e<N>.py`. مش متتبَّع في الريبو، ومفيش نسخة قديمة تتحسب
+إنها الشغل الحالي.
 
-## الاسم
+## سجل التغطية
 
-`videos/<series>-e<N>.html` — نفس الاسم اللي في `majra-platform/tools/video/videos/`.
-مثال: `videos/hy-s1-e1.html`.
-
-## الدفع
-
-```sh
-git clone --depth 1 -b render-consolidation https://github.com/fareedperfumes-eg/rafid.git rafid-html
-cd rafid-html
-mkdir -p videos
-cp /path/to/videos/<series>-e*.html videos/
-git add videos
-git commit -m "html: <series> (<N> ملف)"
-git pull --no-rebase --no-edit origin render-consolidation
-git push origin HEAD:render-consolidation
+```
+bash tools/video/gen/build-all.sh
 ```
 
-- `git pull --no-rebase` قبل الدفع عشان لو وكيل تاني دفع قبلك.
-- ادفع ملفاتك بس. متمسحش ملف حد تاني.
-- متعملش rebase ومتعملش force.
+بيبني كل الحلقات من المولّد المقفول ويطبع آخر سطر:
+
+```
+build-all: 418 حلقة · 414 تمام · 4 فيها مشكلة
+```
+
+وبيسمّي كل حلقة فشلت وسببها. السطر ده هو سجل التغطية — قياس حي على الشجرة اللي معاك،
+مش ملف html محفوظ.
+
+## قبل أي رندر
+
+`bash tools/video/gen/check-pin.sh` — بيتحقق من القفل، وبعدها بينده `build-all.sh`.
+أي `git checkout` بيرجّع الشجرة، فالـhtml لازم يتبني تاني قبل ما `render.js` يقراه.

@@ -11,3 +11,4 @@ __pycache__/
 
 # مخرَج بناء، مش مصدر — بيتولّد بـ gen/build-all.sh
 tools/video/videos/*.html
+videos/*.html

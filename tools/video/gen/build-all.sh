@@ -72,7 +72,7 @@ for r in rows:
               '' if not why else '   ✗ ' + why))
 
 print('')
-print('build-all: %d حلقة · %d تمام · %d فيها مشكلة' % (len(rows), len(rows) - len(bad), len(bad)))
+print('build-all: تغطية %d/%d حلقة اتبنت · %d فيها مشكلة' % (len(rows) - len(bad), len(rows), len(bad)))
 for r, why in bad:
     print('  ✗ %s e%s — %s' % (r['ser'], r['ep'], why))
     if r.get('stale'):
