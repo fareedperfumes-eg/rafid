@@ -70,6 +70,18 @@ def unit_of(what):
     return m[-1].strip() if m else ''
 
 
+def row_label(entry, labels, fallback=None):
+    """نص الصف: من `fig.labels` لو الكاتب كتبه، وإلا `what` من numbers[].
+
+    `what` موثّق بس طويل (٦٠–٨٠ حرف)، والجدول اللي فيه ٦ صفوف مش هيستحمل
+    الأسطر دي. اللي بيكتب الـfig بيختصر الصف بكلمة أو اتنين، والأصل بيفضل
+    في numbers[] زي ما هو.
+    """
+    key = str(entry.get('id') or '')
+    v = (labels or {}).get(key)
+    return clean(v) if str(v or '').strip() else clean(fallback if fallback is not None else entry.get('what'))
+
+
 def trunc(s, n):
     s = clean(s)
     return s if len(s) <= n else s[:n - 1].rstrip() + '…'
@@ -196,7 +208,7 @@ def _src_js(entries):
 
 
 # --- الأنواع -------------------------------------------------------------------
-def _table_js(picked):
+def _table_js(picked, labels=None):
     """صف لكل رقم: القيمة في عمود على الشمال، والوصف ملفوف على اليمين.
 
     الوصف في المحتوى الحقيقي طويل (٦٠–٨٠ حرف)، فالسطر الواحد كان بيزحف على
@@ -212,7 +224,7 @@ def _table_js(picked):
     top = 26.0
     for k, (i, e) in enumerate(picked):
         y0 = top + row_h * k
-        lines = _wrap_est(e.get('what'), size, desc_w, lines_max)
+        lines = _wrap_est(row_label(e, labels), size, desc_w, lines_max)
         base = y0 + row_h * (0.34 if len(lines) >= 3 else (0.44 if len(lines) == 2 else 0.60))
         out.append("   lbl('%s',%d,FY+%.1f,GOLD,%d,a,'right');"
                    % (jsq(safe(clean(e.get('v')))), FX + PAD + VAL_COL, base, size + 3))
@@ -285,8 +297,9 @@ def _curve_js(picked, vals):
 def fig_js(fig, numbers, where='fig'):
     """كود JS لرسمة واحدة جوه المشهد. بيرفع SystemExit لو fig مش قابلة للرسم."""
     t, picked = _resolve(fig, numbers, where)
+    labels = fig.get('labels') or {}
     if t == 'table':
-        block, body = _table_block(len(picked)), _table_js(picked)
+        block, body = _table_block(len(picked)), _table_js(picked, labels)
     elif t == 'bars':
         vals = _need_plottable(t, picked, where)
         block, body = _bars_block(len(picked)), _bars_js(picked, vals)

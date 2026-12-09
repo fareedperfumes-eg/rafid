@@ -34,7 +34,7 @@ TYPES = ('table', 'curve', 'bars', 'diagram')
 # تتولّد أوتوماتيك من أرقام الحلقة (جرّبناها: طلعت بتقارن ٣٠٪ بنسبة ٦٠٪ بحاجة
 # تالتة مالهاش علاقة). القفل بيتفتح بإضافة النوع هنا بقرار.
 OPEN_TYPES = ('table',)
-KEYS = {'type', 'ids', 'src', 'page'}   # src/page للـdiagram بس
+KEYS = {'type', 'ids', 'labels', 'src', 'page'}   # src/page للـdiagram بس
 ISO = re.compile('[\u2066\u2067\u2068\u2069\u200e\u200f]')
 NUMWORDS = {
     'نص': 0.5, 'تلت': 1 / 3, 'ربع': 0.25,
@@ -236,6 +236,16 @@ def main():
                         errors.append('%s — id «%s» من غير src' % (where, c))
                     if entry.get('page') in (None, ''):
                         errors.append('%s — id «%s» من غير page' % (where, c))
+            labels = fig.get('labels')
+            if labels is not None:
+                if not isinstance(labels, dict):
+                    errors.append('%s — labels لازم تكون كائن {id: نص}' % where)
+                else:
+                    for k, v in labels.items():
+                        if k not in ids:
+                            errors.append('%s — labels فيها «%s» مش من الـids' % (where, k))
+                        if not str(v or '').strip():
+                            errors.append('%s — labels فيها «%s» بنص فاضي' % (where, k))
             anchored = [c for c in ids if c in by_id and
                         any(mentioned(e.get('v'), scene_text) for e in by_id[c])]
             if t != 'diagram' and ids and not anchored:
