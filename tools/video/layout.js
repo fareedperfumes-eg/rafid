@@ -134,7 +134,7 @@ function layoutCard(i) {
   x = Math.max(PANEL.x, Math.min(x, PANEL.x + PANEL.w - w));
   y = Math.max(PANEL.y, Math.min(y, PANEL.y + PANEL.h - h));
   // ROWS_FULLCARD: مشهد صفوف بس (مفيش شكل شمال) — الكارت ياخد اللوحة كلها
-  if (m.rows > 2 && !(_MB && _MB.x0 < LAY.splitX)) {
+  if (m.rows > 2 && !m.mb) {
     w = PANEL.w; x = PANEL.x; h = PANEL.h; y = PANEL.y;
   }
   const inner = h - 2 * LAY.pad;
@@ -143,6 +143,7 @@ function layoutCard(i) {
   if (m.gap) fit = Math.min(fit, inner / Math.max(1, ch));
   let s = Math.max(1, Math.min(LAY.maxScale, fit));
   return {x: x, y: y, w: w, h: h, s: s, cx: ccx, cy: ccy, gap: m.gap, hasL: m.hasL,
+          hasShape: !!m.mb,
           hasShapeL: !!(m.mb && m.mb.x0 < LAY.splitX),
           gapX: m.gapX, rows: m.rows, statement: m.statement};
 }
@@ -168,7 +169,8 @@ function _drawRowsJustified(L, xr) {
   if (!n) return {twoCol: false};
   const q = _ROWQ.filter(r => r[6] === _QI).sort((a, b) => a[0] - b[0]);
   const top = L.y + LAY.pad, avail = L.h - 2 * LAY.pad - 40;
-  const gapX = L.gap ? L.gapX : Math.round(L.x + L.w / 2);
+  const gapX = ((n > 2) && !L.hasShape) ? Math.round(L.x + L.w / 2)
+    : (L.gap ? L.gapX : Math.round(L.x + L.w / 2));
   // ROWS_TIGHT: مسافة ثابتة بين الصفوف، والمجموعة متوسّطة رأسيًا كوحدة واحدة
   const paint = (arr, xr2) => {
     const m = arr.length;
