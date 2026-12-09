@@ -1,0 +1,220 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · شبكات الري · ir-s1',ep:'ir-s1 · e17',
+ title:'أربع منشآت لتقاطع واحد',en:'FOUR WAYS TO CROSS',
+ src:'شبكات الري والصرف — الباب الأول: منشآت التقاطعات',src2:'نموذج صوت — الحلقة ١٧',
+ next:{label:'الحلقة الجاية',title:'الماء الزائد: فين تعمل مصب وإمتى'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'سؤال واحد عند كل تقاطع: المنشأة تبقى إيه؟', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(140,470,760,100,'rgba(46,127,150,0.30)',TQ);
+rectFill(430,330,130,400,'rgba(154,176,194,0.16)','rgba(154,176,194,0.65)');
+rectFill(450,490,90,60,'rgba(214,167,86,0.45)',GOLD);
+lbl('ترعة',770,455,TQ,26);
+lbl('طريق',495,362,SOFT,24);
+   }
+   row(1790,380,'ترعة تقابل طريق أو مصرف',WH,seg(p,0.11,0.34),40);
+   row(1790,600,'القرار: المنشأة تبقى إيه؟',WH,seg(p,0.17,0.39),40);
+   sub(1790,650,'سؤال واحد في كل تقاطع',seg(p,0.23,0.45));
+   sub(1790,720,'الكتاب بيحصر الاختيارات في أربعة',seg(p,0.28,0.50));
+ }},
+ {caption:'العبارة: مجرى مغلق بيعدّي تحت الطريق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(140,360,760,110,'rgba(154,176,194,0.16)','rgba(154,176,194,0.65)');
+lbl('الطريق',520,432,SOFT,26);
+rectFill(430,500,130,220,'rgba(46,127,150,0.30)',TQ);
+rectFill(180,560,190,70,'rgba(46,127,150,0.30)',TQ);
+rectFill(670,560,190,70,'rgba(46,127,150,0.30)',TQ);
+lbl('مجرى مغلق',495,780,TQ,26);
+   }
+   row(1790,380,'مجرى مائي مغلق تحت الطريق',WH,seg(p,0.11,0.34),38);
+   row(1790,470,'محورها عمودي على الطريق',WH,seg(p,0.17,0.39),38);
+   sub(1790,520,'القطاع: دائري أو مربع أو مستطيل',seg(p,0.23,0.45));
+   sub(1790,600,'حديد أو خرسانة مسلحة',seg(p,0.28,0.50));
+ }},
+ {caption:'الكوبري: نفس الغرض والمجرى تحته مكشوف', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(260,700,260,430,SOFT,6);line2(740,700,740,430,SOFT,6);line2(260,700,740,700,SOFT,6);
+rectFill(260,590,480,110,'rgba(46,127,150,0.30)',TQ);
+rectFill(180,380,640,40,'rgba(214,167,86,0.35)',GOLD);
+lbl('كوبري',520,352,GOLD,26);
+lbl('مجرى مكشوف',500,790,TQ,26);
+   }
+   row(1790,380,'نفس غرض العبارة',WH,seg(p,0.11,0.34),40);
+   row(1790,470,'لكن المجرى تحته مكشوف',WH,seg(p,0.17,0.39),38);
+   sub(1790,520,'بيستوعب مجرى عريض وتصرف كبير',seg(p,0.23,0.45));
+   sub(1790,600,'أحسن من ماسورة مغلقة',seg(p,0.28,0.50));
+ }},
+ {caption:'بين مجريين: سحارة تحت القاع أو بدالة فوق السطح', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(140,540,360,80,'rgba(46,127,150,0.22)',TQ);
+rectFill(280,620,80,120,'rgba(214,167,86,0.30)',GOLD);
+lbl('السحارة',320,790,GOLD,26);
+lbl('تحت القاع',320,822,SOFT,22);
+rectFill(540,540,360,80,'rgba(46,127,150,0.22)',TQ);
+rectFill(680,400,80,140,'rgba(214,167,86,0.30)',GOLD);
+lbl('البدالة',720,368,GOLD,26);
+lbl('فوق السطح',720,338,SOFT,22);
+   }
+   row(1790,380,'السحارة: ممر تحت قاع المجرى التاني',WH,seg(p,0.11,0.34),34);
+   row(1790,470,'البدالة: تصرف فوق سطحه',WH,seg(p,0.17,0.39),34);
+   sub(1790,520,'التقاطع بين مجريين مائيين',seg(p,0.23,0.45));
+   sub(1790,610,'وقطاعهم بيشبه قطاع العبارة',seg(p,0.28,0.50));
+ }},
+ {caption:'المفاضلة مش مزاج: تصرف ومناسيب وملاحة وتكلفة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   box(150,360,330,110,'التصرف',TQ,seg(p,0.06,0.28),30);
+   box(520,360,330,110,'المناسيب النسبية',TQ,seg(p,0.11,0.34),26);
+   box(150,510,330,110,'أغراض الملاحة',TQ,seg(p,0.17,0.39),26);
+   box(520,510,330,110,'الاقتصاد',TQ,seg(p,0.23,0.45),30);
+   row(1790,380,'المفاضلة مش مزاج',WH,seg(p,0.28,0.50),42);
+   row(1790,560,'بتخضع لأربع حاجات',WH,seg(p,0.34,0.56),36);
+   sub(1790,700,'يعني بالمنسوب والتصرف والتكلفة',seg(p,0.39,0.61));
+   sub(1790,750,'مش بالشكل',seg(p,0.45,0.67));
+ }},
+ {caption:'القرار في الموقع: مع طريق عبارة أو كوبري، وبين مجريين سحارة أو بدالة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+lbl('مع طريق',720,368,GOLD,24);
+lbl('بين مجريين',300,368,GOLD,24);
+lbl('حسب العرض والتصرف',720,690,SOFT,22);
+lbl('حسب المنسوب والتكلفة',300,690,SOFT,22);
+   }
+   box(560,400,320,100,'عبارة',TQ,seg(p,0.11,0.34),30);
+   box(560,520,320,100,'كوبري',TQ,seg(p,0.17,0.39),30);
+   box(140,400,320,100,'سحارة',TQ,seg(p,0.23,0.45),30);
+   box(140,520,320,100,'بدالة',TQ,seg(p,0.28,0.50),30);
+   row(1790,380,'قرار الموقع بيتحدد بنوع التقاطع',WH,seg(p,0.34,0.56),34);
+   sub(1790,740,'والملاحة بتدخل في التقاطع بين مجريين',seg(p,0.39,0.61));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

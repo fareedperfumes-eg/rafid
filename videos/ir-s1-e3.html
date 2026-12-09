@@ -1,0 +1,249 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · شبكات الري من الكتاب · ir-s1',ep:'ir-s1 · e3',
+ title:'الزمام التصميمي بيتجمع على القناطر',en:'DESIGN AREA ACCUMULATES AT EVERY REGULATOR',
+ src:'كتاب شبكات الري والصرف — الباب الأول: حساب الزمامات التصميمية',src2:'نموذج صوت — الحلقة ٣',
+ next:{label:'الحلقة الجاية',title:'لما ترعة تقابل طريق'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'قنطرة مأخذ وشبكة فروع وراها على الخريطة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(220,340,720,60,'#0E2233',GOLD,1);
+lbl('قنطرة مأخذ',580,380,GOLD,24);
+line2(580,400,580,450,SOFT,4);
+rectFill(160,450,840,58,'#0E2233',TQ,1);
+lbl('ترعة فرعية',580,488,WH,24);
+line2(360,508,360,570,SOFT,4);
+line2(800,508,800,570,SOFT,4);
+rectFill(220,570,300,56,'#0E2233',WH,1);
+lbl('فروع',370,606,WH,22);
+rectFill(660,570,300,56,'#0E2233',WH,1);
+lbl('فروع',810,606,WH,22);
+lbl('الشبكة كلها',580,680,SOFT,24);
+   }
+   row(1790,350,'الزمام التصميمي مش زمام القنطرة',WH,seg(p,0.11,0.34),30);
+   row(1790,430,'هو كل الأرض اللي وراها',TQ,seg(p,0.17,0.39),32);
+   row(1790,510,'لحد آخر نقطة في الشبكة',WH,seg(p,0.23,0.45),30);
+   sub(1790,600,'السؤال: الترعة بتخدم كام فدان؟',seg(p,0.28,0.50));
+ }},
+ {caption:'الزمام بيتناقص على خط الترعة الرئيسية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(140,560,940,560,WH,6);
+lbl('خط الترعة الرئيسية',540,600,SOFT,22);
+rectFill(780,470,160,50,'#0E2233',GOLD,1);
+lbl('7150',860,504,GOLD,26);
+arw(860,470,300,470,GOLD,3,12);
+lbl('الطرح',560,440,GOLD,22);
+line2(300,520,300,600,SOFT,3);
+line2(620,520,620,600,SOFT,3);
+   }
+   row(1790,350,'الحساب من المأخذ للآخر',WH,seg(p,0.11,0.34),30);
+   row(1790,430,'بالطرح مش بالجمع',TQ,seg(p,0.17,0.39),32);
+   row(1790,510,'خلف المأخذ الرئيسي: 7150 فدان',WH,seg(p,0.23,0.45),30);
+   row(1790,590,'وكل فرع بيخرج الزمام ينزل بمقداره',WH,seg(p,0.28,0.50),28);
+   sub(1790,670,'الرقم بيخدم الشبكة كلها',seg(p,0.34,0.56));
+ }},
+ {caption:'أربع قناطر وأربع أرقام زمام جنب كل واحدة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,560,940,560,WH,5);
+line2(300,520,300,600,TQ,3);
+line2(600,520,600,600,TQ,3);
+lbl('أ · ب',300,470,WH,24);
+lbl('1200 · 1000',300,420,TQ,24);
+lbl('ج · د',600,470,WH,24);
+lbl('1100 · 1200',600,420,TQ,24);
+lbl('4950',450,640,GOLD,26);
+lbl('2650',750,640,GOLD,26);
+   }
+   row(1790,330,'بعد أ و ب: 1200 و1000',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'الزمام ينزل لـ4950',TQ,seg(p,0.17,0.39),32);
+   row(1790,490,'بعد ج و د: 1100 و1200',WH,seg(p,0.23,0.45),30);
+   row(1790,570,'ينزل لـ2650',TQ,seg(p,0.28,0.50),32);
+   row(1790,650,'الأرقام دي اللي بتتصمم عليها القناطر',WH,seg(p,0.34,0.56),26);
+   sub(1790,730,'بالترتيب من المأخذ للآخر',seg(p,0.39,0.61));
+ }},
+ {caption:'زمام مباشر على جانب الترعة، ونسبة إضافية بتتحسب عليه', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(180,700,880,700,WH,6);
+lbl('الترعة',150,700,SOFT,22);
+rectFill(560,420,220,110,'#0E2233',TQ,1);
+lbl('زمام مباشر',670,482,WH,24);
+line2(670,530,670,700,TQ,3);
+lbl('+ 40%',670,390,GOLD,28);
+lbl('0.4',670,350,GOLD,26);
+   }
+   row(1790,350,'أراضي بتروي مباشرة من غير فرع',WH,seg(p,0.11,0.34),28);
+   row(1790,430,'الكتاب بيضيف نسبة كمعامل أمان',WH,seg(p,0.17,0.39),28);
+   row(1790,510,'النسبة 40% يعني 0.4',TQ,seg(p,0.23,0.45),34);
+   row(1790,590,'لأن التصرف المخصص مش مضمون يتستخدم كله',WH,seg(p,0.28,0.50),26);
+   sub(1790,670,'النسبة بتتحسب على الزمام المباشر',seg(p,0.34,0.56));
+ }},
+ {caption:'الخطوتين بالتعويض ظاهرين بالأرقام', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(200,360,300,90,'#0E2233',TQ,1);
+lbl('250',350,420,TQ,32);
+lbl('+',530,420,GOLD,30);
+rectFill(560,360,300,90,'#0E2233',TQ,1);
+lbl('80',710,420,TQ,32);
+lbl('=',530,520,GOLD,30);
+rectFill(560,480,300,90,'#0E2233',GOLD,1);
+lbl('330',710,540,GOLD,34);
+   }
+   row(1790,330,'الزمام المباشر التاني: 250 فدان',WH,seg(p,0.11,0.34),30);
+   row(1790,410,'40% من 200 فدان بتدي 80 فدان',WH,seg(p,0.17,0.39),30);
+   row(1790,490,'يبقى الزمام التصميمي 330 فدان',TQ,seg(p,0.23,0.45),34);
+   row(1790,570,'ونهاية الرئيسية: 40% من 450 بتدي 180 فدان',WH,seg(p,0.28,0.50),28);
+   sub(1790,650,'التعويض خطوة ورا خطوة',seg(p,0.34,0.56));
+ }},
+ {caption:'سلم زمامات من المأخذ للآخر، والتصرف بيتحسب بعد كل درجة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(600,320,340,60,'#0E2233',GOLD,1);
+lbl('آلاف',770,362,GOLD,26);
+rectFill(640,400,300,56,'#0E2233',TQ,1);
+lbl('4950',790,440,TQ,24);
+rectFill(680,476,260,52,'#0E2233',TQ,1);
+lbl('2650',810,514,TQ,24);
+rectFill(720,548,220,48,'#0E2233',WH,1);
+lbl('مئات',830,582,WH,24);
+arw(560,580,560,330,SOFT,3,12);
+lbl('ناحية المأخذ',510,455,SOFT,20);
+   }
+   row(1790,350,'اللي بيتغير من قنطرة لقنطرة هو الزمام',WH,seg(p,0.11,0.34),28);
+   row(1790,430,'التصرف بيتحسب بعد كده',WH,seg(p,0.17,0.39),30);
+   row(1790,510,'من الزمام والاحتياجات المائية للفدان',WH,seg(p,0.23,0.45),26);
+   row(1790,590,'قنطرة آخر الشبكة: مئات الأفدنة',TQ,seg(p,0.28,0.50),30);
+   row(1790,670,'قنطرة المأخذ الرئيسي: آلاف',TQ,seg(p,0.34,0.56),30);
+   sub(1790,740,'نفس الترعة — أرقام مختلفة',seg(p,0.39,0.61));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>
