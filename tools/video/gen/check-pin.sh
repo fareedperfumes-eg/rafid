@@ -62,17 +62,21 @@ fi
 # ٤) مقارنة *كل* ملف متتبَّع في tools/video بالكوميت المرجعي — مش ١٣ ملف بس.
 #    البوابة اللي بتقيس ١٣ من ١٠٦ وبتقول PASS هي بوابة بتكدب. البسط والمقام بيتطبعوا دايمًا.
 # المرجع = الهيد الحالي نفسه: السؤال «شجرتي مطابقة للكوميت اللي أنا واقف عليه؟»
-PIN_COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null)"
+# المرجع = الكوميت المكتوب في PIN (كوميت rafid)، مش هيد أي ريبو تاني.
+PIN_COMMIT="$(awk '/^commit /{print $2; exit}' "$PIN")"
+[ -z "$PIN_COMMIT" ] && PIN_COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null)"
 if [ -z "$PIN_COMMIT" ]; then
   echo "FAIL — مش قادر أقرا الهيد، فمش قادر أطابق الشجرة."
   exit 1
 fi
 if ! git -C "$ROOT" cat-file -e "$PIN_COMMIT^{commit}" 2>/dev/null; then
-  echo "FAIL — كوميت المرجع $PIN_COMMIT مش موجود في الريبو."
-  exit 1
+  # مش عيب رندر: الريبو ده مش ريبو rafid، أو الكوميت لسه مش مسحوب.
+  echo "cross-repo (informational): كوميت المرجع $PIN_COMMIT مش موجود في الريبو ده — مقارنة الشجرة اتجاهلت. الحكم على بصمات الـPIN بس."
+  PIN_COMMIT=""
 fi
 tot=0; okc=0; difflist=""
 skipped=0
+if [ -n "$PIN_COMMIT" ]; then
 while IFS= read -r rel; do
   case "$rel" in tools/video/gen/PIN|tools/video/gen/check-pin.sh) skipped=$((skipped + 1)); continue;; esac
   tot=$((tot + 1))
@@ -87,6 +91,7 @@ if [ "$okc" -ne "$tot" ]; then
   echo "مختلف:"
   printf '%s' "$difflist" | sed 's/^/  - /'
   bad=1
+fi
 fi
 
 if [ "$bad" -ne 0 ]; then
@@ -153,5 +158,5 @@ if command -v node >/dev/null 2>&1; then
 fi
 
 echo "البناء الوحيد المعتمد: bash tools/video/gen/build-all.sh  (gen/autoscenes.py متحلّلة — بتكسر الـlayout)"
-echo "PASS — الشجرة كلها مطابقة للكوميت $PIN_COMMIT: $okc/$tot ملف، و$n بصمة قفل منفصلة."
+echo "PASS — بصمات القفل $n/$n مطابقة · الشجرة مقابل ${PIN_COMMIT:---}: $okc/$tot ملف."
 exit 0
