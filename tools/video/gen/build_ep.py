@@ -101,16 +101,45 @@ def generic_scenes(doc):
         cap = screen or (vo[:70] + "…" if len(vo) > 70 else vo) or ("مشهد %s" % sc.get("n"))
         rows = []
         if vo:
+            where = "%s مشهد %s" % (doc.get("id") or "؟", sc.get("n"))
+            lines, size, _trunc = fit_card(vo, where)
             y = 380
-            for chunk in sentence_rows(vo):
-                rows.append((y, chunk, WH, 34))
-                y += 62
+            step = 62 if size >= 30 else 56
+            for chunk in lines:
+                rows.append((y, chunk, WH, size))
+                y += step
         js = []
         if sc.get("fig"):
             where = "%s e%s مشهد %s" % (doc.get("id") or "؟", doc.get("n") or "؟", sc.get("n"))
             js.append(fig_render.fig_js(sc["fig"], numbers, where))
         out.append({"cap": cap, "rows": rows, "subs": [], "js": js})
     return out
+
+
+def fit_card(vo, where=""):
+    """CARD_FIT: الكارت بياخد النص كامل — صفر قطع.
+    بيجرّب (عرض اللف · حجم الخط · أقصى عدد صفوف) من الأوسع للأضيق:
+    وسّع السطور الأول، وبعدين صغّر الخط لحد أرضية ٢٦px.
+    لو النص لسه مش داخل: قصّ على آخر جملة كاملة (مش في نص جملة) واطبع TRUNC.
+    يرجّع (rows, size, trunc)."""
+    text = str(vo).strip()
+    if not text:
+        return [], 34, False
+    for width, size, max_rows in ((46, 34, 4), (46, 32, 5), (52, 30, 5), (58, 28, 6), (64, 26, 7)):
+        lines = wrap(text, width)
+        if len(lines) <= max_rows:
+            return lines, size, False
+    # مش داخل: آخر جملة كاملة عند أوسع إعداد
+    lines = wrap(text, 64)
+    END = ('.', '!', '؟', '…')
+    keep = 0
+    for i, ln in enumerate(lines):
+        if ln.rstrip().endswith(END):
+            keep = i + 1
+    rows = lines[:keep] if keep else lines[:7]
+    print("TRUNC %s" % (where or "?"))
+    return rows, 26, True
+
 
 
 def sentence_rows(vo, max_rows=4, width=46, hard_max=5, min_rows=3, stub=20):
@@ -152,6 +181,30 @@ def wrap(text, width):
     if cur:
         lines.append(cur)
     return lines
+
+
+def fmt_nums(t):
+    """AR_NUM_FMT: رقم على الشاشة أكتر من ٦ أرقام معنوية يتقرّب لـ٦.
+    0.0004931506849315068 · 1.0000000000000002e-06 · 1,500,000.0 مش أرقام تتقري على شاشة.
+    الأعداد المستديرة زي 1,000,000 بتفضل زي ما هي (نفس القيمة، الفواصل بتتحفظ)."""
+    def one(m):
+        s = m.group(0)
+        raw = s.replace(',', '')
+        try:
+            v = float(raw)
+        except ValueError:
+            return s
+        mant = re.split('[eE]', raw)[0]
+        sig = len(re.sub(r'[^0-9]', '', mant).lstrip('0'))
+        if sig <= 6:
+            return s[:-2] if s.endswith('.0') else s
+        r = float('%.6g' % v)
+        if float(r).is_integer() and abs(r) < 1e15:
+            return '{:,}'.format(int(r)) if ',' in s else '%d' % r
+        if r and abs(r) < 1e-4:
+            return ('%.20f' % r).rstrip('0')
+        return ('%.6f' % r).rstrip('0').rstrip('.')
+    return re.sub(r'\d[\d,]*\.?\d*(?:[eE][+-]?\d+)?', one, str(t))
 
 
 def draw_module(series, ep):
@@ -308,11 +361,11 @@ def scene_body(sc):
         for i, (y, text, color, _sz) in enumerate(rows):
             a = win(n); n += 1
             out.append("   txt(ctx,'%s',960,%d,{size:%d,weight:700,family:AR,color:%s,align:'center',alpha:%s});"
-                       % (text, ys[i], size, color, a))
+                       % (_jsq(fmt_nums(text)), ys[i], size, color, a))
         for (y, text) in sc.get("subs", []):
             a = win(n); n += 1
             out.append("   txt(ctx,'%s',960,780,{size:36,weight:600,family:ARB,color:SOFT,align:'center',alpha:%s});"
-                       % (text, a))
+                       % (_jsq(fmt_nums(text)), a))
         return "\n".join(out)
     # FULL: مشهد نص بس (مفيش عنصر شمال) — النص ياخد اللوحة كلها ويتوسّط، والمسطرة تختفي
     for code in sc.get("js", []):
@@ -322,19 +375,19 @@ def scene_body(sc):
     for (x, y, w, h, label, color, size) in sc.get("boxes", []):
         a = win(n)
         n += 1
-        out.append("   box(%d,%d,%d,%d,'%s',%s,%s,%d);" % (x, y, w, h, _jsq(label), color, a, size))
+        out.append("   box(%d,%d,%d,%d,'%s',%s,%s,%d);" % (x, y, w, h, _jsq(fmt_nums(label)), color, a, size))
     for (y, text, color, size) in sc.get("rows", []):
         a = win(n)
         n += 1
-        out.append("   row(1790,%d,'%s',%s,%s,%d);" % (y, _jsq(text), color, a, size))
+        out.append("   row(1790,%d,'%s',%s,%s,%d);" % (y, _jsq(fmt_nums(text)), color, a, size))
     for (y, text) in sc.get("subs", []):
         a = win(n)
         n += 1
-        out.append("   sub(1790,%d,'%s',%s);" % (y, _jsq(text), a))
+        out.append("   sub(1790,%d,'%s',%s);" % (y, _jsq(fmt_nums(text)), a))
     for (y, sign, numt, label, color) in sc.get("eqs", []):
         a = win(n)
         n += 1
-        out.append("   eqRow(%d,'%s','%s','%s',%s,%s);" % (y, _jsq(sign), _jsq(numt), _jsq(label), color, a))
+        out.append("   eqRow(%d,'%s','%s','%s',%s,%s);" % (y, _jsq(sign), _jsq(fmt_nums(numt)), _jsq(fmt_nums(label)), color, a))
     return "\n".join(out)
 
 

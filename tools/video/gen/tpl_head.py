@@ -62,13 +62,15 @@ function row(xr,y,text,color,a,size,minX){
   const maxW = Math.max(240, xr - leftB - 10);
   const w=t=>measure(ctx,t,sz,700,AR);
   if(w(text)<=maxW){ txt(ctx,text,xr,y,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}); return; }
-  while(sz>28 && w(text)>maxW) sz-=1;
+  while(sz>26 && w(text)>maxW) sz-=1;
   if(w(text)<=maxW){ txt(ctx,text,xr,y,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}); return; }
   const words=String(text).split(/\s+/), lines=[]; let cur='';
   for(const wd of words){ const t=cur?cur+' '+wd:wd; if(w(t)>maxW && cur){ lines.push(cur); cur=wd; } else cur=t; }
   if(cur) lines.push(cur);
   // WRAP_STEP: سطر اللف تاني لازم يقع جوه خطوة الصف (١٠٤) — ٦٢ كان بيخلي سطر اللف يقع على الصف اللي بعده
-  lines.slice(0,2).forEach((ln,k)=>txt(ctx,ln,xr,y+k*44,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}));
+  // ROW_ALL_LINES: مفيش قصّ لسطر تالت — كل سطور اللف بتترسم
+  lines.forEach((ln,k)=>txt(ctx,ln,xr,y+k*44,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}));
+  return lines.length;
 }
 function sub(xr,y,text,a,minX){
   if(a<=0.01)return;

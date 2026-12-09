@@ -176,7 +176,9 @@ function _drawRowsJustified(L, xr) {
   const paint = (arr, xr2, minX) => {
     const m = arr.length;
     const sz = Math.max(34, ...arr.map(r => r[5] || 34));
-    const step = Math.round(Math.max(104, sz * 2.2));
+    // ROWS_FIT: لحد ٤ صفوف الخطوة زي ما هي؛ فوق كده بنضغط المسافة عشان الكارت يستحمل النص كامل
+    const base = Math.round(Math.max(104, sz * 2.2));
+    const step = m <= 4 ? base : Math.round(Math.min(base, Math.max(64, avail / Math.max(1, m - 1))));
     const y0 = L.y + (L.h - (m - 1) * step) / 2;
     for (let i = 0; i < m; i++) {
       const [yy, kind, text, color, a, size] = arr[i];
