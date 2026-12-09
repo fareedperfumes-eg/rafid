@@ -5,13 +5,15 @@ src:"vo" للأرقام >2 (مؤكدة من الصوت)، وsrc:"vo-guess" لـ0
 """
 import json, os, re, subprocess, sys, glob
 
-ROOT = '/tmp/mp-main'
+HERE = os.path.dirname(os.path.abspath(__file__))          # .../tools/video
+ROOT = os.environ.get('FILL_NUMBERS_ROOT') or os.path.dirname(os.path.dirname(HERE))  # جذر الريبو
+EXPECT_FILES = 418
 JS = r'''
 const fs=require('fs');const {voNumbers}=require('%s/numbers.js');
 const p=process.env.P;const doc=JSON.parse(fs.readFileSync(p,'utf8'));
 const vo=((doc.script||{}).scenes||[]).map(s=>s.vo||'').join(' ');
 console.log(JSON.stringify([...voNumbers(vo).spoken]));
-''' % '/tmp/mp-main/tools/video'
+''' % os.path.join(HERE)
 
 
 def spoken(path):
@@ -19,8 +21,15 @@ def spoken(path):
     return json.loads(out)
 
 
-def main(apply=False):
+def main(apply=False, force=False):
+    print('root:', ROOT)
+    print('numbers.js:', os.path.join(HERE, 'numbers.js'))
     files = sorted(glob.glob(ROOT + '/content/series/*/e*.json'))
+    print('files found:', len(files))
+    if len(files) != EXPECT_FILES:
+        print('STOP: متوقع %d ملف، لقيت %d — المسار غالبًا غلط. مفيش كتابة.' % (EXPECT_FILES, len(files)))
+        if not force:
+            return {'aborted': True, 'files': len(files), 'root': ROOT}
     stat = dict(files=0, empty=0, filled=0, added_vo=0, added_guess=0, untouched=0)
     for p in files:
         doc = json.load(open(p, encoding='utf-8'))
@@ -61,4 +70,8 @@ def main(apply=False):
 
 if __name__ == '__main__':
     apply = '--apply' in sys.argv
-    print(json.dumps(main(apply), ensure_ascii=False))
+    force = '--force' in sys.argv
+    root_i = sys.argv.index('--root') if '--root' in sys.argv else -1
+    if root_i > 0:
+        ROOT = os.path.abspath(sys.argv[root_i + 1])
+    print(json.dumps(main(apply, force), ensure_ascii=False))
