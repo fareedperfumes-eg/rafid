@@ -232,7 +232,12 @@ function srcSegs(s){
     }
     lastDir=r.dir;
   }
-  if(sepAcc)order.push({t:sepAcc,sep:true});
+  // NEUTRAL_GLUE: neutral في الآخر يتلزق بآخر مجموعة حقيقية (وإلا بيتقسم run لوحده)
+  if(sepAcc){
+    let k=order.length-1; while(k>=0&&order[k].sep)k--;
+    if(k>=0) order[k].t+=sepAcc; else order.push({t:sepAcc,sep:true});
+    sepAcc='';
+  }
   return order.map(g=>g.sep?({t:g.t,dir:'ltr',sep:true}):({t:'\u2066'+g.t+'\u2069',dir:g.dir||'ltr',sep:false}));
 }
 function _cleanSrc(s){
@@ -240,7 +245,9 @@ function _cleanSrc(s){
   s=s.replace(/§{2,}/g,'§').replace(/\s*[|]\s*$/,'').replace(/\s{2,}/g,' ').trim();
   const parts=s.split(/\s*·\s*/), seen=new Set(), uniq=[];
   for(const p of parts){ const k=p.trim(); if(!k||seen.has(k)) continue; seen.add(k); uniq.push(k); }
-  return uniq.join(' · ');
+  // NEUTRAL_GLUE: علامات محايدة في الأول/الآخر تتلزق بالمجموعة الحقيقية
+  const t=uniq.join(' · ');
+  return t;
 }
 
 function srcLine(ctx,s,xRight,y,o){
