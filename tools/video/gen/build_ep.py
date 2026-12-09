@@ -113,12 +113,13 @@ def generic_scenes(doc):
     return out
 
 
-def sentence_rows(vo, max_rows=4, width=46, hard_max=5, min_rows=3):
+def sentence_rows(vo, max_rows=4, width=46, hard_max=5, min_rows=3, stub=20):
     """CARD_SENT: الكارت مايقفش في نص جملة.
-    ١) لو السطر الرابع بينتهي بجملة كاملة → زي ما هو.
-    ٢) وإلا نكمّل لحد آخر جملة كاملة بحد أقصى hard_max سطور.
-    ٣) ولو مفيش، نرجع لآخر جملة كاملة جوه الحد (بس مش أقل من min_rows).
-    اللفّ نفسه هو `wrap(vo,width)` بالحرف — مفيش إعادة لفّ جملة جملة (كان بيعمل سطور يتيمة)."""
+    ١) السطر الرابع بينتهي بجملة كاملة → زي ما هو.
+    ٢) نكمّل لحد آخر جملة كاملة (بحد أقصى hard_max) بس بشرط مايطلعش سطر يتيم
+       (آخر سطر أقصر من stub حرف) — لو طلع، نرجع لآخر جملة كاملة جوه الحد.
+    ٣) الرجوع مش أقل من min_rows، وإلا نسيب الأربعة.
+    اللفّ هو `wrap(vo,width)` بالحرف — مفيش إعادة لفّ جملة جملة."""
     allr = wrap(vo, width)
     if len(allr) <= max_rows:
         return allr
@@ -126,13 +127,17 @@ def sentence_rows(vo, max_rows=4, width=46, hard_max=5, min_rows=3):
     head = allr[:max_rows]
     if head[-1].rstrip().endswith(END):
         return head
+    fwd = 0
     for k in range(max_rows + 1, min(len(allr), hard_max) + 1):
         if allr[k - 1].rstrip().endswith(END):
-            return allr[:k]
+            fwd = k
+            break
+    if fwd and len(allr[fwd - 1].strip()) >= stub:
+        return allr[:fwd]
     for k in range(max_rows - 1, min_rows - 1, -1):
         if allr[k - 1].rstrip().endswith(END):
             return allr[:k]
-    return head
+    return allr[:fwd] if fwd else head
 
 
 def wrap(text, width):
