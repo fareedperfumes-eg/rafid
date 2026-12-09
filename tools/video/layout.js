@@ -169,12 +169,15 @@ function _drawRowsJustified(L, xr) {
   const q = _ROWQ.slice().sort((a, b) => a[0] - b[0]);
   const top = L.y + LAY.pad, avail = L.h - 2 * LAY.pad - 40;
   const gapX = L.gap ? L.gapX : Math.round(L.x + L.w / 2);
+  // ROWS_TIGHT: مسافة ثابتة بين الصفوف، والمجموعة متوسّطة رأسيًا كوحدة واحدة
   const paint = (arr, xr2) => {
     const m = arr.length;
-    const step = m > 1 ? avail / (m - 1) : 0;
+    const sz = Math.max(34, ...arr.map(r => r[5] || 34));
+    const step = Math.round(Math.max(104, sz * 2.2));
+    const y0 = L.y + (L.h - (m - 1) * step) / 2;
     for (let i = 0; i < m; i++) {
-      const [y0, kind, text, color, a, size] = arr[i];
-      const y = m > 1 ? top + i * step : top + avail / 2;
+      const [yy, kind, text, color, a, size] = arr[i];
+      const y = y0 + i * step;
       if (kind === 'sub') sub(xr2, Math.round(y), text, a);
       else row(xr2, Math.round(y), text, color, a, size);
     }
