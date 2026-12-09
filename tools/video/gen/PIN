@@ -7,7 +7,7 @@
 #
 # الصيغة: <مسار الملف من جذر الريبو> <git blob sha1>
 # ملاحظة: __pycache__ و *.pyc مش متتبّعين خلاص — لو لقيتهم في شجرتك امسحهم، check-pin.sh بيمسحهم بنفسه.
-commit 2202ee4
+commit b54c3b2
 
 tools/video/gen/build_ep.py bf7b38b250fd6f52cbc99a153fcf9eb39c1ebb02
 tools/video/gen/fig_render.py 26b65d226fd18cb7d6ec95390839dfa2c156e3b4
