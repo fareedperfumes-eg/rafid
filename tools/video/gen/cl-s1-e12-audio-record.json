@@ -1,0 +1,78 @@
+{
+ "episode": "cl-s1-e12",
+ "audio_fixed": "/downloads/cl-s1-e12-fixed-142.08.wav",
+ "audio_original": "/downloads/cl-s1-e12-pres11-original.wav",
+ "duration_s": 142.08,
+ "sha256_fixed": "3f53ae2f4d6678c8a96a38ce030a55376b1bfc974287a5dce4ea4bc82628cbf1",
+ "sha256_original": "a1209f82783bdee4d5c48bce8565785a4abeb03f555577e3ca8d7cf775e3d3d3",
+ "new_scene11_clip": {
+  "file": "cl-s1-e12-s11-b484da46.m4a",
+  "bytes": 281262,
+  "dur_s": 13.7,
+  "sha16": "2cfa9e29cd036bb2"
+ },
+ "splice": "head 0 -> 128.37 of the original + new scene-11 clip (converted to 44100 mono pcm_s16le)",
+ "scene11_bounds": {
+  "start": 128.37,
+  "end": 142.08,
+  "dur": 13.71
+ },
+ "note": "boundaries.js re-derives all cuts globally and pulled scene 11 start to 123.66 (4.7 s of scene-10 speech would sit under the scene-11 card). The timeline was overridden: scenes 1-10 keep their original bounds (audio before 128.37 is byte-identical), scene 11 = 128.37 -> 142.08.",
+ "timeline_bounds": [
+  {
+   "scene": 1,
+   "start": 0,
+   "dur": 15.2
+  },
+  {
+   "scene": 2,
+   "start": 15.2,
+   "dur": 13.92
+  },
+  {
+   "scene": 3,
+   "start": 29.12,
+   "dur": 15.72
+  },
+  {
+   "scene": 4,
+   "start": 44.84,
+   "dur": 11.17
+  },
+  {
+   "scene": 5,
+   "start": 56.01,
+   "dur": 12.64
+  },
+  {
+   "scene": 6,
+   "start": 68.65,
+   "dur": 10.33
+  },
+  {
+   "scene": 7,
+   "start": 78.98,
+   "dur": 12.25
+  },
+  {
+   "scene": 8,
+   "start": 91.23,
+   "dur": 12.02
+  },
+  {
+   "scene": 9,
+   "start": 103.25,
+   "dur": 13.66
+  },
+  {
+   "scene": 10,
+   "start": 116.91,
+   "dur": 11.46
+  },
+  {
+   "scene": 11,
+   "start": 128.37,
+   "dur": 13.71
+  }
+ ]
+}
