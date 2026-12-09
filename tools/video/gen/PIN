@@ -7,14 +7,14 @@
 #
 # الصيغة: <مسار الملف من جذر الريبو> <git blob sha1>
 # ملاحظة: __pycache__ و *.pyc مش متتبّعين خلاص — لو لقيتهم في شجرتك امسحهم، check-pin.sh بيمسحهم بنفسه.
-commit b54c3b2
+commit 0bb89c0
 
 tools/video/gen/build_ep.py bf7b38b250fd6f52cbc99a153fcf9eb39c1ebb02
 tools/video/gen/fig_render.py 26b65d226fd18cb7d6ec95390839dfa2c156e3b4
-tools/video/layout.js d1f69b2d509238b722ce2b217967316912b857b2
-tools/video/engine.js 997440c91a34734d254fef588d6c1e28200a6782
+tools/video/layout.js a04a70d8f674f61a09bd276b6ea506465a07883d
+tools/video/engine.js 585a0559ba48c2f13db8503952cd444531b1ba57
 tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
-tools/video/gen/tpl_head.py 9dfddf51fc658c3531a581cf1a6f3cb98083e012
+tools/video/gen/tpl_head.py 3c3a69304d925c705070973a28b190108c7d52cd
 tools/video/render.js b6e90db2883e9f2a18ab24c3d4d1230b7a910906
 tools/video/numbers.js c649d3f881f19d03f2b483021e5a0dd3d94ca8b8
 tools/video/qa.js dc74638c05978321745a7769cccb6b1f73420914
