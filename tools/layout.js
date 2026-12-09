@@ -133,6 +133,10 @@ function layoutCard(i) {
   if (!m.gap) x = Math.round((PANEL.x + PANEL.w / 2) - w / 2);
   x = Math.max(PANEL.x, Math.min(x, PANEL.x + PANEL.w - w));
   y = Math.max(PANEL.y, Math.min(y, PANEL.y + PANEL.h - h));
+  // ROWS_FULLCARD: مشهد صفوف بس (مفيش شكل شمال) — الكارت ياخد اللوحة كلها
+  if (m.rows > 2 && !(_MB && _MB.x0 < LAY.splitX)) {
+    w = PANEL.w; x = PANEL.x; h = PANEL.h; y = PANEL.y;
+  }
   const inner = h - 2 * LAY.pad;
   // مقياس واحد للمشهد كله: أصغر مقياس بين العمودين + سقف العرض
   let fit = (w - 2 * LAY.pad) / cw;
@@ -163,7 +167,7 @@ function _drawRowsJustified(L, xr) {
   const n = _ROWQ.length;
   if (!n) return {twoCol: false};
   const q = _ROWQ.slice().sort((a, b) => a[0] - b[0]);
-  const top = L.y + LAY.pad, avail = L.h - 2 * LAY.pad;
+  const top = L.y + LAY.pad, avail = L.h - 2 * LAY.pad - 40;
   const gapX = L.gap ? L.gapX : Math.round(L.x + L.w / 2);
   const paint = (arr, xr2) => {
     const m = arr.length;
