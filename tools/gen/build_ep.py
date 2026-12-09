@@ -265,6 +265,10 @@ def build_ep(series, ep, meta, scenes, out_name=None):
     old2 = "ep:'ir-s1 · __EP__'"
     assert old2 in h, "سطر ep في HEAD اتغير — راجع tpl_head.py"
     h = h.replace(old2, "ep:'%s · __EP__'" % series)
+    # PROD_LABEL: ليبل إنتاج داخلي («نموذج صوت — الحلقة N») ميتعرضش للطالب
+    for _k in ("src2", "src"):
+        if "نموذج صوت" in str(meta.get(_k) or ""):
+            meta[_k] = ""
     for k, v in (("__EP__", "e%s" % int(ep)), ("__TITLE__", meta["title"]), ("__EN__", meta["en"]),
                  ("__SRC__", meta["src"]), ("__SRC2__", meta["src2"]), ("__NEXT__", meta["next"])):
         assert k in h, "placeholder ناقص: " + k

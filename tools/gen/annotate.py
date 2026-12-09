@@ -38,6 +38,8 @@ def nums_in(vo, numbers):
     vd = set(re.findall(r'\d+(?:\.\d+)?', re.sub(r'[\u0660-\u0669]', lambda m: str(ord(m.group()) - 0x0660), str(vo))))
     out = []
     for n in numbers or []:
+        if n.get('src') == 'vo-guess':
+            continue
         d = re.findall(r'\d+(?:\.\d+)?', str(n.get('v')))
         if d and all(x in vd for x in d):
             out.append(n)

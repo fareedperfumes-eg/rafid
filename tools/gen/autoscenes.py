@@ -26,11 +26,17 @@ def _clean(s):
     return re.sub(r'\s+', ' ', str(s or '')).strip(' ،.')
 
 
+def _unit_m(s):
+    return re.sub(r'(\d)\s*م(?![\u0621-\u064A])', r'\1 متر', str(s))
+
+
 def nums_in(vo, numbers):
     """أرقام الحلقة اللي منطوقة في المشهد ده (بالأرقام، مش بالكلمات)."""
     vd = set(_digits(vo))
     out = []
     for n in numbers or []:
+        if n.get('src') == 'vo-guess':   # تخمين — ميتـرسمش على الشاشة قبل التأكيد
+            continue
         d = _digits(n.get('v'))
         if d and all(x in vd for x in d):
             out.append(n)
@@ -40,7 +46,7 @@ def nums_in(vo, numbers):
 def _row_text(n):
     lab = _clean(n.get('what')).replace('،', ' ·').replace(',', ' ·')
     lab = re.sub(r'\s*·\s*', ' · ', lab)
-    return '%s · %s' % (lab, _clean(n.get('v')))
+    return _unit_m('%s · %s' % (lab, _clean(n.get('v'))))
 
 
 def _left_lines(vo, n=4, width=34):
@@ -58,7 +64,27 @@ def _draw_js(spec, lines):
     return js
 
 
-def build_scenes(doc, specs=None):
+def scene_spoken(doc, ep_path=None):
+    """أرقام كل مشهد منطوقة — من numbers.js على نص المشهد (ملف مؤقت، مش -e)."""
+    import json as _json, subprocess, tempfile
+    if not ep_path or not os.path.exists(ep_path):
+        return []
+    js = ("const fs=require('fs');const {voNumbers}=require(%r);"
+          "const d=JSON.parse(fs.readFileSync(process.env.P,'utf8'));"
+          "console.log(JSON.stringify(((d.script||{}).scenes||[]).map(s=>[...voNumbers(s.vo||'').spoken])));"
+          % os.path.join(HERE, 'numbers.js'))
+    try:
+        with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
+            f.write(js); tmp = f.name
+        out = subprocess.check_output(['node', tmp], env=dict(os.environ, P=ep_path),
+                                      stderr=subprocess.PIPE).decode()
+        os.unlink(tmp)
+        return _json.loads(out)
+    except Exception:
+        return []
+
+
+def build_scenes(doc, specs=None, spoken=None):
     """يرجّع (scenes, report) — report فيه عدّادات وملاحظات لكل مشهد."""
     numbers = doc.get('numbers') or []
     scenes, rep = [], {'scenes': 0, 'needs_drawing': [], 'needs_content': [], 'shapes': {}, 'notes': []}
@@ -70,6 +96,7 @@ def build_scenes(doc, specs=None):
         hit = nums_in(vo, numbers)
         cap = screen or (vo[:60] + '…' if len(vo) > 60 else vo)
         rows, subs, js = [], [], []
+        spoken_fallback = (spoken or [{}] * 99)[len(scenes)] if spoken else []
         sp = (specs or {}).get(str(i))
         if sp:
             shape = 'draw'
@@ -104,6 +131,15 @@ def build_scenes(doc, specs=None):
                     rep['needs_drawing'].append(i)
                 if drawn_words < 0.35 * len(vo.split()):
                     rep['needs_content'].append(i)
+        if spoken_fallback:
+            covered = set()
+            for n in hit:
+                for d in _digits(n.get('v')):
+                    covered.add(float(d))
+            miss = [v for v in spoken_fallback if not any(abs(v - c) <= 0.02 * max(abs(v), abs(c), 1e-9) for c in covered)]
+            base_y = 700
+            for k, v in enumerate(miss[:3]):
+                rows.append((base_y + 70 * k, 'منطوق · %g' % v, 'WH', 34))
         rep['shapes'][shape] = rep['shapes'].get(shape, 0) + 1
         scenes.append({'cap': cap, 'rows': rows, 'subs': subs, 'js': js,
                        'dur': dur, 'shape': shape})
@@ -121,7 +157,8 @@ def main(argv=None):
     doc = B.load_episode(a.series, a.ep)
     import annotate
     specs, _miss = annotate.annotate(doc, a.series, a.ep)
-    scenes, rep = build_scenes(doc, specs)
+    ep_path = os.path.join(B.ROOT, 'content', 'series', a.series, 'e%d.json' % int(a.ep))
+    scenes, rep = build_scenes(doc, specs, None)   # FALLBACK_OFF
     meta = B.meta_of(doc, a.series, a.ep)
     p = B.build_ep(a.series, a.ep, meta, scenes, out_name=a.out)
     if a.json:
