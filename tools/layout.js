@@ -4,7 +4,7 @@ const _BB = {};
 const PANEL = {x: 80, y: 232, w: 1760, h: 604};
 const LAY = {pad: 60, minW: 480, minH: 240, maxScale: 1.8, splitX: 975, gapMin: 40};
 
-let _ROWQ = [], _COLLECT = false;
+let _ROWQ = [], _COLLECT = false, _QI = -1;
 let _PREP = false, _PREPPING = false;
 let _MEASURING = false;
 
@@ -14,7 +14,7 @@ function _installHooks() {
     const o = window.row;
     const h = function (xr, y, text, color, a, size) {
       if (_COLLECT) {
-        _ROWQ.push([y, 'row', text, color, a, size || 34]);
+        _ROWQ.push([y, 'row', text, color, a, size || 34, _QI]);
         if (!_MEASURING) return;      // اتسجّل — _drawRowsJustified هيرسمه مرة واحدة
       }
       return o(xr, y, text, color, a, size);
@@ -25,7 +25,7 @@ function _installHooks() {
     const o2 = window.sub;
     const h2 = function (xr, y, text, a) {
       if (_COLLECT) {
-        _ROWQ.push([y, 'sub', text, null, a, 26]);
+        _ROWQ.push([y, 'sub', text, null, a, 26, _QI]);
         if (!_MEASURING) return;
       }
       return o2(xr, y, text, a);
@@ -111,10 +111,10 @@ function measureScene(i) {
   const empty = x1 < 0;
   const m = empty
     ? {x0: PANEL.x, y0: PANEL.y, x1: PANEL.x + PANEL.w - 1, y1: PANEL.y + PANEL.h - 1,
-       hasL: false, hasR: false, gap: false, gapX: LAY.splitX, rows: rowCount}
+       hasL: false, hasR: false, gap: false, gapX: LAY.splitX, rows: rowCount, mb: null}
     : {x0: x0, y0: y0, x1: x1, y1: y1, hasL: hasL, hasR: hasR,
        gap: gapL >= 0, gapX: gapL >= 0 ? Math.round((gapL + gapR) / 2) + PANEL.x : LAY.splitX,
-       rows: rowCount};
+       rows: rowCount, mb: _MB};
   // تصريح: مفيش فجوة (عمود واحد) وسطرين أو أقل
   // تصريح: مفيش فجوة + ≤٢ سطر + المنطوق ≤٦ ثانية (القرار من الصوت مش من الشاشة)
   const dur = (typeof SCENES[i].dur === 'number') ? SCENES[i].dur : 99;
@@ -143,7 +143,7 @@ function layoutCard(i) {
   if (m.gap) fit = Math.min(fit, inner / Math.max(1, ch));
   let s = Math.max(1, Math.min(LAY.maxScale, fit));
   return {x: x, y: y, w: w, h: h, s: s, cx: ccx, cy: ccy, gap: m.gap, hasL: m.hasL,
-          hasShapeL: !!(_MB && _MB.x0 < LAY.splitX),
+          hasShapeL: !!(m.mb && m.mb.x0 < LAY.splitX),
           gapX: m.gapX, rows: m.rows, statement: m.statement};
 }
 
@@ -164,9 +164,9 @@ function _drawDivider(L, gapX, p) {
 }
 
 function _drawRowsJustified(L, xr) {
-  const n = _ROWQ.length;
+  const n = _ROWQ.filter(r => r[6] === _QI).length;
   if (!n) return {twoCol: false};
-  const q = _ROWQ.slice().sort((a, b) => a[0] - b[0]);
+  const q = _ROWQ.filter(r => r[6] === _QI).sort((a, b) => a[0] - b[0]);
   const top = L.y + LAY.pad, avail = L.h - 2 * LAY.pad - 40;
   const gapX = L.gap ? L.gapX : Math.round(L.x + L.w / 2);
   // ROWS_TIGHT: مسافة ثابتة بين الصفوف، والمجموعة متوسّطة رأسيًا كوحدة واحدة
@@ -214,13 +214,16 @@ function _drawStatement(s, p, t, dur) {
 function drawSceneInPanel(s, i, p, t, dur) {
   const L = drawPanel(i, p);
   if (L.statement) { _drawStatement(s, p, t, dur); return L; }
-  _ROWQ = []; _COLLECT = true;
-  ctx.save();
-  ctx.translate(L.x + L.w / 2 - L.s * L.cx, L.y + L.h / 2 - L.s * L.cy);
-  ctx.scale(L.s, L.s);
-  s.draw(p, t, dur);
-  ctx.restore();
-  _COLLECT = false;
+  _ROWQ = []; _COLLECT = true; _QI = i;
+  try {
+    ctx.save();
+    ctx.translate(L.x + L.w / 2 - L.s * L.cx, L.y + L.h / 2 - L.s * L.cy);
+    ctx.scale(L.s, L.s);
+    s.draw(p, t, dur);
+    ctx.restore();
+  } finally {
+    _COLLECT = false;
+  }
   const R = _drawRowsJustified(L, L.x + L.w - LAY.pad);
   // الفاصل بس لما له معنى: عمودين صفوف، أو عنصر شمال حقيقي
   if (R.twoCol || (L.gap && L.hasShapeL)) _drawDivider(L, R.gapX || L.gapX, p);

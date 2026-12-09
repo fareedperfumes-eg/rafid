@@ -111,6 +111,7 @@ function subc(y,text,a){
   txt(ctx,text,960,y,{size:26,weight:600,family:ARB,color:SOFT,align:'center',alpha:a});
 }
 function box(x,y,w,h,label,color,a,size){
+  if(window.markBB) window.markBB(x,y,w,h);
   card(x,y,w,h,a,color);
   txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
 }
@@ -125,6 +126,7 @@ function dots(idx,total){
     rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
 }
 function bar(x,y,w,h,frac,color,a,label){
+  if(window.markBB) window.markBB(x,y,w,h);
   ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
   rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
   rrect(ctx,x,y,w*frac,h,8,color,null);
