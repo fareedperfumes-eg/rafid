@@ -76,6 +76,8 @@ function measureScene(i) {
   _ROWQ = []; _COLLECT = true; _MB = null; _MEASURING = true; _SHAPES = 0;   // قياس: نسجّل ونرسم
   try { s.draw(1, 0, s.dur || 10); } catch (e) { }
   _COLLECT = false; _MEASURING = false;
+  const _MBM = _MB ? {x0: _MB.x0, y0: _MB.y0, x1: _MB.x1, y1: _MB.y1} : null;
+  _MB = null;
   const rowCount = _ROWQ.filter(r => r[1] === 'row').length;
   _ROWQ = [];
 
@@ -93,11 +95,11 @@ function measureScene(i) {
       if (X < LAY.splitX) hasL = true; else hasR = true;
     }
   }
-  if (_MB) {   // حدود الأشكال المسجّلة (drawlib) — القياس بالبكسل لوحده بيضيّع الخطوط الرفيعة
-    if (_MB.x0 < x0) x0 = _MB.x0; if (_MB.y0 < y0) y0 = _MB.y0;
-    if (_MB.x1 > x1) x1 = _MB.x1; if (_MB.y1 > y1) y1 = _MB.y1;
-    if (_MB.x0 < LAY.splitX) hasL = true;
-    if (_MB.x1 >= LAY.splitX) hasR = true;
+  if (_MBM) {   // حدود الأشكال المسجّلة (drawlib) — القياس بالبكسل لوحده بيضيّع الخطوط الرفيعة
+    if (_MBM.x0 < x0) x0 = _MBM.x0; if (_MBM.y0 < y0) y0 = _MBM.y0;
+    if (_MBM.x1 > x1) x1 = _MBM.x1; if (_MBM.y1 > y1) y1 = _MBM.y1;
+    if (_MBM.x0 < LAY.splitX) hasL = true;
+    if (_MBM.x1 >= LAY.splitX) hasR = true;
   }
   // فجوة حقيقية: أطول مقطع فاضي بيغطي منطقة الفاصل
   const sx = LAY.splitX - PANEL.x;
@@ -122,7 +124,7 @@ function measureScene(i) {
        hasL: false, hasR: false, gap: false, gapX: LAY.splitX, rows: rowCount, mb: null, shapes: 0}
     : {x0: x0, y0: y0, x1: x1, y1: y1, hasL: hasL, hasR: hasR,
        gap: gapL >= 0, gapX: gapL >= 0 ? Math.round((gapL + gapR) / 2) + PANEL.x : LAY.splitX,
-       rows: rowCount, mb: _MB, shapes: _SHAPES};
+       rows: rowCount, mb: _MBM, shapes: _SHAPES};
   // تصريح: مفيش فجوة (عمود واحد) وسطرين أو أقل
   // تصريح: مفيش فجوة + ≤٢ سطر + المنطوق ≤٦ ثانية (القرار من الصوت مش من الشاشة)
   const dur = (typeof SCENES[i].dur === 'number') ? SCENES[i].dur : 99;

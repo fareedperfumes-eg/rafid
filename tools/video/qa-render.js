@@ -70,7 +70,7 @@ for(let si=0;si<tl.scenes.length;si++){
   const isContent=k=>k.x<975 && k.y>=140 && k.y<=940 && !/^e\d+$/i.test(k.t.replace(/[\u2066\u2069]/g,'').trim());
   const left=calls.filter(isContent);
   if(process.env.QA_LEFT_REPORT) console.log(`  · مشهد ${si+1}: ${left.length} شمال / ${calls.length} إجمالي` + (left.length?` — ${left.slice(0,3).map(k=>`«${k.t.replace(/[\u2066\u2069]/g,'').slice(0,18)}»@${k.x},${k.y}`).join(' · ')}`:''));
-  const leftShape = (shapes||[]).some(s=>s[0] < 975 && s[2] > 0 && s[3] > 0);
+  const leftShape = (shapes||[]).some(s=>s[0] < 975 && (s[2] > 0 || s[3] > 0));
   if(!left.length && !leftShape){
     say(`مشهد ${si+1}: مفيش ولا عنصر في العمود الشمال (كل عناصر المشهد x ≥ ٩٧٥) — القالب بيقول عمودين`);
   }
