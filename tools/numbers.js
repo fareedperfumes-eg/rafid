@@ -77,7 +77,11 @@ function wordsToNumbersAll(text){
           if(j<W.length && W[j]==='عشر' && fv>=3 && fv<=9){ fv+=10; j++; }
           frac=String(fv);
           const digOf=w=>{ if(DIG[w]!=null) return DIG[w]; const t=w.replace(/^و/,''); return DIG[t]!=null?DIG[t]:null; };
-          while(j<W.length && digOf(W[j])!=null){ frac+=digOf(W[j]); j++; } }
+          while(j<W.length && digOf(W[j])!=null){ frac+=digOf(W[j]); j++; }
+          { let k=j, comp=fv;
+            while(k<W.length && val(W[k])!=null){ const x=val(W[k]);
+              comp = (x===100) ? (comp==null?100:comp*100) : ((comp==null?0:comp)+x); k++; }
+            if(comp!=null && comp>=100){ frac=String(comp); j=k; } } }
         if(frac) cur=parseFloat((Math.trunc(cur)+'.'+frac));
       }
       if(j<W.length && MUL[W[j]]){ total+=(cur||1)*MUL[W[j]]; cur=0; j++; parts++; scaled=true; }
