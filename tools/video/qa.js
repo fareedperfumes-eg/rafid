@@ -61,8 +61,8 @@ else{
     // رقم مقرّب على الشاشة لرقم مقسوم في الصوت = نفس الحاجة (فرق ≤١٪)
     const missing=[...onScreen].filter(n=>!spoken.has(n)&&!near(n,[...spoken],SCN)&&!nearM(n));
     const extra=[...spoken].filter(n=>!onScreen.has(n)&&!near(n,[...onScreen],SCN));
-    // قاعدة الأرقام: رقم على الشاشة لازم يكون مسنود بالكلام = فشل. رقم منطوق مش على الشاشة = تحذير
-    // (الراوي بيقول أرقام مش كلها بتتعرض — ده طبيعي؛ الغلط الحقيقي رقم معروض بلا سند في الصوت)
+    // رقم معروض مش مسنود بالكلام = فشل. رقم منطوق مش معروض = تحذير.
+    // (التعليق القديم نسب القاعدة دي للمالك؛ مفيش أثر ليها في كلامه، والبند نفسه بيقول العكس — راجع ٩ ديسمبر.)
     if(missing.length) fail(`مشهد ${i+1}: رقم على الشاشة مش منطوق → ${missing.map(norm).join(', ')}`);
     const extraNotShown=extra.filter(n=>!EPI_SCREEN.has(n)&&!near(n,[...EPI_SCREEN],SCN)&&!shownAsWord(n));
     const extraElsewhere=extra.filter(n=>!extraNotShown.includes(n));
