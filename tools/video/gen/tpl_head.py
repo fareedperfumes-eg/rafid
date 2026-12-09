@@ -223,7 +223,10 @@ window.renderFrame=(i,t)=>{
   srcLine(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',maxW:1600});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
   drawSceneInPanel(s,i,clamp(t/dur),t,dur);
-  cap(s.caption,eo(seg(t,0.05,0.45)));
+  // CAP_DUP: الكابشن اللي هو نفسه نص الكارت مش بيتكرر على الشاشة
+  (function(){ const ct=(window.__CARDTXT&&window.__CARDTXT[i])||'';
+    const cn=String(s.caption||'').replace(/[\u2066\u2069]/g,'').replace(/\s+/g,' ').trim();
+    if(!cn || ct.indexOf(cn)<0) cap(s.caption,eo(seg(t,0.05,0.45))); })();
   dots(i,SCENES.length);
 };
 window.META=META; window.SCENES=SCENES;

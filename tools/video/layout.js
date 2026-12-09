@@ -5,12 +5,25 @@ const PANEL = {x: 80, y: 232, w: 1760, h: 604};
 const LAY = {pad: 60, minW: 480, minH: 240, maxScale: 1.8, splitX: 975, gapMin: 40};
 
 let _ROWQ = [], _COLLECT = false, _QI = -1;
+// NOFIG (facdec2): مفيش رسمات في الدفعة دي — الأشكال بتتشال، والتسميات بتتحول قايمة في عمود النص
+const _NOFIG = true;
+let _LBLQ = [], _TXQ = [];
+// TXGATE: جوه مشهد، النص المسموح هو نص الصفوف بس — أي نص بإحداثي حر بيتشال من الرسم
+let _INSCENE = false, _ALLOWTX = false;
+function _installTxGate() {
+  if (typeof ctx === 'undefined' || !ctx || !ctx.fillText || ctx.fillText._gated) return;
+  const _FT = ctx.fillText.bind(ctx);
+  const g = function (t, x, y) { if (_INSCENE && !_ALLOWTX) return; return _FT(t, x, y); };
+  g._gated = true;
+  ctx.fillText = g;
+}
 let _PREP = false, _PREPPING = false;
 let _MEASURING = false;
 let _SHAPES = 0;
 
 function _installHooks() {
   if (typeof window === 'undefined') return;
+  _installTxGate();
   if (window.row && !window.row._hooked) {
     const o = window.row;
     const h = function (xr, y, text, color, a, size, minX) {
@@ -18,7 +31,8 @@ function _installHooks() {
         _ROWQ.push([y, 'row', text, color, a, size || 34, _QI]);
         if (!_MEASURING) return;      // اتسجّل — _drawRowsJustified هيرسمه مرة واحدة
       }
-      return o(xr, y, text, color, a, size, minX);
+      _ALLOWTX = true;
+      try { return o(xr, y, text, color, a, size, minX); } finally { _ALLOWTX = false; }
     };
     h._hooked = true; window.row = h;
   }
@@ -26,8 +40,25 @@ function _installHooks() {
   for (const nm of SH) {
     const f = window[nm];
     if (typeof f !== 'function' || f._hooked) continue;
-    const w = function () { if (_MEASURING) _SHAPES++; return f.apply(this, arguments); };
+    const w = function () { if (_MEASURING) _SHAPES++; if (_NOFIG) return; return f.apply(this, arguments); };
     w._hooked = true; window[nm] = w;
+  }
+  if (window.lbl && !window.lbl._hooked) {
+    const o3 = window.lbl;
+    const h3 = function (t, x, y, color, size, a, align) {
+      if (_COLLECT) { _LBLQ.push(String(t == null ? '' : t)); return; }
+      return o3.apply(this, arguments);
+    };
+    h3._hooked = true; window.lbl = h3;
+  }
+  for (const nm of ['txt', 'num']) {
+    const o4 = window[nm];
+    if (typeof o4 !== 'function' || o4._hooked2) continue;
+    const h4 = function (c2, s2, x, y, o2) {
+      if (_COLLECT) { _TXQ.push({ t: String(s2 == null ? '' : s2), x: x, y: y }); return; }
+      return o4.apply(this, arguments);
+    };
+    h4._hooked2 = true; window[nm] = h4;
   }
   if (window.sub && !window.sub._hooked) {
     const o2 = window.sub;
@@ -36,13 +67,15 @@ function _installHooks() {
         _ROWQ.push([y, 'sub', text, null, a, 26, _QI]);
         if (!_MEASURING) return;
       }
-      return o2(xr, y, text, a, minX);
+      _ALLOWTX = true;
+      try { return o2(xr, y, text, a, minX); } finally { _ALLOWTX = false; }
     };
     h2._hooked = true; window.sub = h2;
   }
 }
 
 function _ink(x) { return false; }
+function _norm(t) { return String(t == null ? '' : t).replace(/[\u2066\u2069]/g, '').replace(/\s+/g, ' ').trim(); }
 
 function _prepareAll() {
   if (_PREP || _PREPPING) return;
@@ -68,18 +101,50 @@ function markBB(x, y, w, h) {
   _MB.x1 = Math.max(_MB.x1, b.x1); _MB.y1 = Math.max(_MB.y1, b.y1);
 }
 
+// FREE_PASS: نص الرسمة اللي بيتحط بإحداثيات حرة (ومش بيعدي على row/sub) بيتجمّع هنا
+function _freeLines(i) {
+  const s = SCENES[i];
+  const rec = [];
+  const of = ctx.fillText;
+  ctx.fillText = function (t, x, y) { rec.push({ t: String(t), x: x, y: y }); };
+  const prevC = _COLLECT, prevM = _MEASURING, prevQ = _ROWQ, prevL = _LBLQ, prevT = _TXQ;
+  _COLLECT = true; _MEASURING = false; _ROWQ = []; _LBLQ = []; _TXQ = [];
+  try { ctx.setTransform(1, 0, 0, 1, 0, 0); s.draw(1, 0, s.dur || 10); } catch (e) { }
+  ctx.fillText = of;
+  _COLLECT = prevC; _MEASURING = prevM; _ROWQ = prevQ; _LBLQ = prevL; _TXQ = prevT;
+  const g = {}, out = [];
+  for (const e of rec) { const k = Math.round(e.y / 8) * 8; (g[k] || (g[k] = [])).push(e); }
+  Object.keys(g).map(Number).sort((a, b) => a - b).forEach(k => {
+    const line = g[k].sort((a, b) => b.x - a.x).map(e => e.t).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    if (line) out.push(line);
+  });
+  return out;
+}
+
 function measureScene(i) {
   if (!_PREP && !_PREPPING) _prepareAll();
   if (_BB[i]) return _BB[i];
   const s = SCENES[i];
   _installHooks();
-  _ROWQ = []; _COLLECT = true; _MB = null; _MEASURING = true; _SHAPES = 0;   // قياس: نسجّل ونرسم
+  _ROWQ = []; _LBLQ = []; _TXQ = []; _COLLECT = true; _MB = null; _MEASURING = true; _SHAPES = 0;   // قياس: نسجّل ونرسم
   try { s.draw(1, 0, s.dur || 10); } catch (e) { }
   _COLLECT = false; _MEASURING = false;
   const _MBM = _MB ? {x0: _MB.x0, y0: _MB.y0, x1: _MB.x1, y1: _MB.y1} : null;   // MB_COPY: نسخة ثابتة، مش المرجع الحي
   _MB = null;
   const rowCount = _ROWQ.filter(r => r[1] === 'row').length;
-  _ROWQ = [];
+  const rowTexts = _ROWQ.filter(r => r[1] === 'row').map(r => String(r[2] || ''));
+  // FREE_TEXT: نص الرسمة اللي كان بيتحط بإحداثيات حرة بيتجمّع سطور (y واحد = سطر، ترتيب من اليمين)
+  const freeL = [];
+  { const g = {};
+    for (const e of _TXQ) { const k = Math.round(e.y / 8) * 8; (g[k] || (g[k] = [])).push(e); }
+    Object.keys(g).map(Number).sort((a, b) => a - b).forEach(k => {
+      const line = g[k].sort((a, b) => b.x - a.x).map(e => e.t).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      if (line) freeL.push(line);
+    }); }
+  let freeP = [];
+  try { freeP = _freeLines(i); } catch (e) { freeP = []; }
+  const labels = _LBLQ.filter(t => String(t).trim()).map(t => String(t).trim()).concat(freeL).concat(freeP);
+  _ROWQ = []; _LBLQ = []; _TXQ = [];
 
   const d = ctx.getImageData(PANEL.x, PANEL.y, PANEL.w, PANEL.h).data;
   const colInk = new Uint8Array(PANEL.w);
@@ -129,6 +194,7 @@ function measureScene(i) {
   // تصريح: مفيش فجوة + ≤٢ سطر + المنطوق ≤٦ ثانية (القرار من الصوت مش من الشاشة)
   const dur = (typeof SCENES[i].dur === 'number') ? SCENES[i].dur : 99;
   m.statement = (!m.gap && m.rows <= 2 && !empty && dur <= 6);
+  m.rowTexts = rowTexts; m.labels = labels;
   _BB[i] = m;
   return m;
 }
@@ -144,9 +210,63 @@ function layoutCard(i) {
   if (!m.gap) x = Math.round((PANEL.x + PANEL.w / 2) - w / 2);
   x = Math.max(PANEL.x, Math.min(x, PANEL.x + PANEL.w - w));
   y = Math.max(PANEL.y, Math.min(y, PANEL.y + PANEL.h - h));
-  // ROWS_FULLCARD: مفيش شكل شمال — الكارت ياخد اللوحة كلها والصفوف تتوسّع على العرض
-  if (!(m.mb && m.mb.x0 < LAY.splitX)) {
+  // HUG (facdec2): الكارت يحضن النص — اللفّ والقياس قبل رسم الكارت، والتسميات قايمة في عمود النص
+  let para = null;
+  if (!m.statement) {
     w = PANEL.w; x = PANEL.x; h = PANEL.h; y = PANEL.y;
+    const tx = (m.rowTexts || []);
+    const avg = tx.length ? tx.reduce((a, t) => a + t.length, 0) / tx.length : 0;
+    const isW = ls => ls.length > 1 && ls[ls.length - 1].split(/\s+/).filter(Boolean).length === 1;
+    const fixW = ls => { if (!isW(ls)) return ls;
+      const a = ls[ls.length - 2].split(/\s+/).filter(Boolean);
+      if (a.length <= 2) return ls;
+      ls[ls.length - 2] = a.slice(0, -1).join(' ');
+      ls[ls.length - 1] = a[a.length - 1] + ' ' + ls[ls.length - 1];
+      return ls; };
+    const wrapAt = (txt, sz, mw) => { const ls = []; let cur = '';
+      for (const wd of txt.split(/\s+/).filter(Boolean)) {
+        const t = cur ? cur + ' ' + wd : wd;
+        if (measure(ctx, t, sz, 700, AR) > mw && cur) { ls.push(cur); cur = wd; } else cur = t; }
+      if (cur) ls.push(cur); return ls; };
+    let lines = [], sz2 = 0, joined = '';
+    if (!m.statement && tx.length >= 2 && avg >= 25) {
+      joined = tx.join(' ').replace(/\s+/g, ' ').trim();
+      const innerW = PANEL.w - 2 * LAY.pad;
+      for (const sz of [34, 32, 30, 28, 26]) {
+        const ls = fixW(wrapAt(joined, sz, innerW));
+        if (ls.length <= 3 && !isW(ls)) { lines = ls; sz2 = sz; break; }
+      }
+      if (!lines.length) { sz2 = 26; lines = wrapAt(joined, 26, innerW); }
+    } else if (tx.length) {
+      sz2 = 34; lines = tx.map(t => String(t).trim()).filter(Boolean);
+    }
+    const norm = _norm;
+    const rowAll = norm(tx.join(' ')), jn = norm(joined);
+    let labs = (m.labels || []).map(norm).filter(t => t.length > 0 && !jn.includes(t) && !rowAll.includes(t));
+    { const seen = {}; labs = labs.filter(t => (seen[t] ? false : (seen[t] = 1))); }
+    let labSz = Math.min(sz2 || 30, 30);
+    let step = 46;
+    let nP = lines.length, nL = labs.length;
+    const capH = PANEL.h - 2 * LAY.pad - 28;
+    for (const c of [[46, 30], [42, 28], [38, 26], [34, 24], [30, 22]]) {
+      step = c[0]; labSz = Math.min(c[1], sz2 || 30);
+      nL = labs.length;
+      let bh = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 30 : 0) + (nL > 1 ? (nL - 1) * step : 0);
+      while (bh > capH && nL > 0) { nL--; labs = labs.slice(0, nL); m.cut = (m.cut || 0) + 1;
+        bh = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 30 : 0) + (nL > 1 ? (nL - 1) * step : 0); }
+      if (bh <= capH) break;
+    }
+    nL = labs.length;
+    if (nP || nL) {
+      const blockH = (nP > 1 ? (nP - 1) * step : 0) + (nP && nL ? 30 : 0) + (nL > 1 ? (nL - 1) * step : 0);
+      let mw = nP ? Math.max.apply(null, lines.map(t => measure(ctx, t, sz2, 700, AR))) : 0;
+      if (nL) mw = Math.max(mw, Math.max.apply(null, labs.map(t => measure(ctx, '• ' + t, labSz, 700, AR))));
+      w = Math.min(PANEL.w, Math.ceil(mw) + 2 * LAY.pad + 22);
+      x = Math.round((PANEL.x + PANEL.w / 2) - w / 2);
+      h = Math.min(PANEL.h, Math.max(LAY.minH, blockH + 2 * LAY.pad + 28));
+      y = Math.round((PANEL.y + PANEL.h / 2) - h / 2);
+      para = {sz: sz2, lines: lines, labs: labs, labSz: labSz, step: step, blockH: blockH};
+    }
   }
   const inner = h - 2 * LAY.pad;
   // مقياس واحد للمشهد كله: أصغر مقياس بين العمودين + سقف العرض
@@ -157,7 +277,7 @@ function layoutCard(i) {
           hasShape: !!m.mb,
           hasDraw: (m.shapes || 0) > 0,
           hasShapeL: !!(m.mb && m.mb.x0 < LAY.splitX),
-          gapX: m.gapX, rows: m.rows, statement: m.statement};
+          gapX: m.gapX, rows: m.rows, statement: m.statement, para: para};
 }
 
 function drawPanel(i, p) {
@@ -215,6 +335,23 @@ function _splitIndex(q) {
 
 function _drawRowsJustified(L, xr) {
   if (typeof window !== 'undefined') window.__oneCol = false;
+  if (L.para) {
+    const rr = _ROWQ.filter(r => r[6] === _QI && r[1] === 'row');
+    const xr2 = L.x + L.w - LAY.pad, minX = L.x + LAY.pad;
+    const al = rr.length ? Math.max.apply(null, rr.map(r => r[4] || 1)) : 1;
+    const col = rr.length ? rr[0][3] : null;
+    const P = L.para, nP = P.lines.length, nL = P.labs.length;
+    let y = L.y + (L.h - P.blockH) / 2;
+    P.lines.forEach((ln, k) => row(xr2, Math.round(y + k * P.step), ln, col, al, P.sz, minX));
+    if (nP && nL) y += (nP - 1) * P.step + 30;
+    P.labs.forEach((t, k) => row(xr2, Math.round(y + k * P.step), '• ' + t, col, al, P.labSz, minX));
+    _ROWQ = [];
+    if (typeof window !== 'undefined') {
+      window.__oneCol = true;
+      (window.__CARDTXT || (window.__CARDTXT = []))[_QI] = _norm(P.lines.join(' ') + ' ' + P.labs.join(' '));
+    }
+    return {twoCol: false, gapX: Math.round(L.x + L.w / 2)};
+  }
   const n = _ROWQ.filter(r => r[6] === _QI).length;
   if (!n) return {twoCol: false};
   const q = _ROWQ.filter(r => r[6] === _QI).sort((a, b) => a[0] - b[0]);
@@ -310,10 +447,12 @@ function drawSceneInPanel(s, i, p, t, dur) {
     ctx.save();
     ctx.translate(L.x + L.w / 2 - L.s * L.cx, L.y + L.h / 2 - L.s * L.cy);
     ctx.scale(L.s, L.s);
+    _INSCENE = true;
     s.draw(p, t, dur);
+    _INSCENE = false;
     ctx.restore();
   } finally {
-    _COLLECT = false;
+    _COLLECT = false; _INSCENE = false;
   }
   const R = _drawRowsJustified(L, L.x + L.w - LAY.pad);
   // الفاصل بس لما له معنى: عمودين صفوف، أو عنصر شمال حقيقي
