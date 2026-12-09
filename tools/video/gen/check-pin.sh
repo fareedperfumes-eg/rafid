@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# check-pin.sh — هل باني الرندر في الشجرة دي هو نفسه اللي الدفعة بتترندر بيه؟
+#
+# الاستخدام (من أي مكان، أي شجرة):
+#   bash tools/video/gen/check-pin.sh
+#   rc=0  كل الخمسة مطابقين
+#   rc=1  فيه ملف ناقص أو مختلف (وبيقول أنهي واحد)
+#
+# بيمسح __pycache__ و *.pyc قبل الفحص، عشان البايت كود المترجم ميتحسبش.
+set -u
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/../../.." && pwd)"
+PIN="$HERE/PIN"
+
+if [ ! -f "$PIN" ]; then
+  echo "check-pin: مفيش ملف القفل: $PIN"
+  exit 1
+fi
+
+# ١) امسح البايت كود المترجم
+find "$ROOT/tools/video" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null
+find "$ROOT/tools/video" -name '*.pyc' -delete 2>/dev/null
+
+# ٢) بصمة الملف = git blob sha1 (نفس اللي في PIN). لو مفيش git، نحسبها بإيدينا.
+blob() {
+  local p="$1"
+  if command -v git >/dev/null 2>&1; then
+    git hash-object "$p" 2>/dev/null && return 0
+  fi
+  { printf 'blob %s\0' "$(wc -c < "$p" | tr -d ' ')"; cat "$p"; } | sha1sum | cut -d' ' -f1
+}
+
+bad=0
+n=0
+while read -r f b; do
+  case "$f" in ''|\#*) continue;; esac
+  n=$((n + 1))
+  p="$ROOT/$f"
+  if [ ! -f "$p" ]; then
+    echo "MISSING  $f"
+    bad=1
+    continue
+  fi
+  got="$(blob "$p")"
+  if [ "$got" = "$b" ]; then
+    echo "OK       $f  ${got:0:16}"
+  else
+    echo "CHANGED  $f"
+    echo "         المتوقع ${b:0:16}   الموجود ${got:0:16}"
+    bad=1
+  fi
+done < "$PIN"
+
+echo
+if [ -d "$ROOT/.git" ] || git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+  echo "HEAD: $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)  ($(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null))"
+fi
+
+if [ "$bad" -ne 0 ]; then
+  echo "FAIL — الشجرة دي مش هي باني الدفعة. اسحب من render-consolidation قبل أي رندر."
+  exit 1
+fi
+echo "PASS — الخمسة مطابقين ($n ملف)."
+exit 0
