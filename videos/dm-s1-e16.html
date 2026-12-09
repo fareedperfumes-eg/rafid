@@ -1,0 +1,305 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · السدود والخزانات من الكتاب · dm-s1',ep:'dm-s1 · e16',
+ title:'التنفيذ وإعادة التأهيل',en:'CONSTRUCTION AND REHABILITATION',
+ src:'الدرس: التنفيذ وإعادة التأهيل · مَجْرَى',src2:'USBR — Design of Small Dams · الفصل 9',
+ next:{label:'الحلقة الجاية',title:'دراسات الحالة والفشل'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'السد بيتبني بالأرقام مش بالشكل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,480,220,70,'الشكل',SOFT,a,20);
+box(430,480,240,70,'الرقم',TQ,a,22);
+lbl('الشكل بيخدع والرقم لأ',520,650,WH,20);
+   }
+   row(1790,360,'مش بالشكل',TQ,seg(p,0.066,0.186),26);
+   row(1790,450,'السد بيتبني بالأرقام',WH,seg(p,0.092,0.212),24);
+   row(1790,540,'في التنفيذ وفي التأهيل',WH,seg(p,0.118,0.238),20);
+   row(1790,630,'القرار على معايير قابلة للقياس',WH,seg(p,0.144,0.264),16);
+ }},
+ {caption:'خمس كلمات بنبني عليها الحلقة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(140,470,240,70,'الطبقة المدموكة',TQ,a,16);
+box(400,470,240,70,'اختبار الردم',TQ,a,18);
+box(660,470,240,70,'التخشين',TQ,a,20);
+box(140,570,240,70,'جدار القطع',TQ,a,19);
+box(400,570,240,70,'حالة السلامة الأساسية',TQ,a,13);
+lbl('خمس كلمات',520,700,WH,22);
+   }
+   row(1790,360,'خمس كلمات',TQ,seg(p,0.066,0.186),30);
+   row(1790,450,'كل واحدة هتتفتح لوحدها',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'بعد شوية على الشاشة',WH,seg(p,0.118,0.238),22);
+ }},
+ {caption:'سمك الطبقة المدموكة بيتحدد بالمادة والمعدات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,470,260,70,'6 إلى 9 بوصة',GOLD,a,18);
+box(450,470,260,70,'8 إلى 12 مرور',GOLD,a,18);
+lbl('بمدحلة أرجل الغنم أو الوسادية',520,600,WH,18);
+lbl('للتربة الصماء وشبه الصماء',520,660,WH,18);
+   }
+   row(1790,360,'سمك الطبقة المدموكة',TQ,seg(p,0.066,0.186),22);
+   row(1790,450,'حسب نوع المادة والمعدات',WH,seg(p,0.092,0.212),18);
+   row(1790,540,'من 6 إلى 9 بوصة',WH,seg(p,0.118,0.238),20);
+   row(1790,630,'و8 إلى 12 مرور',WH,seg(p,0.144,0.264),20);
+ }},
+ {caption:'واختيار المدحلة مش ذوق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(180,470,320,140,'rgba(79,195,192,0.12)',TQ);
+lbl('أرجل الغنم',340,530,TQ,20);
+lbl('للتربة الطينية',340,580,WH,18);
+rectFill(560,470,320,140,'rgba(214,167,86,0.12)',GOLD);
+lbl('الوسادية',720,530,GOLD,20);
+lbl('للتربة الطميية',720,580,WH,18);
+lbl('والكثافة الدنيا لازم تتحقق',520,690,WH,18);
+   }
+   row(1790,360,'اختيار المدحلة',TQ,seg(p,0.066,0.186),26);
+   row(1790,450,'أرجل الغنم للطينية',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'والوسادية للطميية',WH,seg(p,0.118,0.238),20);
+   row(1790,630,'والمقاول يثبت الكثافة',WH,seg(p,0.144,0.264),16);
+ }},
+ {caption:'ولو المدحلة بتسيب سطح أملس لازم تخشين', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(180,470,700,50,'rgba(154,176,194,0.18)',SOFT);
+lbl('سطح أملس',520,505,WH,18);
+line2(190,540,870,540,GOLD,4);
+lbl('تخشين قبل الطبقة اللي بعدها',520,590,GOLD,18);
+box(180,640,340,70,'4 بوصات',TQ,a,22);
+lbl('أقصى سمك بالدكّاكة اليدوية',520,730,WH,16);
+   }
+   row(1790,360,'التخشين للرابطة',TQ,seg(p,0.066,0.186),26);
+   row(1790,450,'سطح أملس بيضعف التماسك',WH,seg(p,0.092,0.212),18);
+   row(1790,540,'وفي الأماكن الضيقة',WH,seg(p,0.118,0.238),20);
+   row(1790,630,'أقصى سمك 4 بوصات',WH,seg(p,0.144,0.264),18);
+ }},
+ {caption:'السطح الحلو مش دليل الرقم هو الدليل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(160,480,240,70,'شكل حلو',SOFT,a,18);
+arw(420,515,520,515,WH,4,14);
+box(560,480,280,70,'رقم الكثافة',TQ,a,18);
+lbl('جوه الطبقة وبينها وبين اللي تحتها',520,640,WH,16);
+   }
+   row(1790,360,'الشكل بيخدع',GOLD,seg(p,0.066,0.186),26);
+   row(1790,450,'الدليل رقم الكثافة',WH,seg(p,0.092,0.212),24);
+   row(1790,540,'جوه الطبقة',WH,seg(p,0.118,0.238),22);
+   row(1790,630,'والرابطة مع اللي تحتها',WH,seg(p,0.144,0.264),18);
+ }},
+ {caption:'ولما مفيش خبرة سابقة اختبار الردم هو الحكم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,470,240,70,'السمك',TQ,a,20);
+box(420,470,240,70,'عدد المرات',TQ,a,18);
+box(690,470,180,70,'الرطوبة',TQ,a,19);
+lbl('توزيع منتظم للمحتوى المائي',520,650,WH,18);
+   }
+   row(1790,360,'اختبار الردم',TQ,seg(p,0.066,0.186),28);
+   row(1790,450,'بيحدد السمك والمرات',WH,seg(p,0.092,0.212),20);
+   row(1790,540,'وبيختار المعدات',WH,seg(p,0.118,0.238),22);
+   row(1790,630,'ومعالجة الرطوبة',WH,seg(p,0.144,0.264),22);
+ }},
+ {caption:'والاختبار على حساب المقاول لو المعدات مش مسموح بيها', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,470,260,70,'على حساب المقاول',GOLD,a,16);
+box(440,470,260,70,'جزء من جسم السد',TQ,a,16);
+lbl('بشرط منطقة غير حرجة',520,610,WH,18);
+lbl('ونتايج مرضية',520,670,WH,20);
+   }
+   row(1790,360,'الاختبار على المقاول',TQ,seg(p,0.066,0.186),20);
+   row(1790,450,'لو عايز معدات غير مسموح بيها',WH,seg(p,0.092,0.212),15);
+   row(1790,540,'ولازم يثبت الكثافة',WH,seg(p,0.118,0.238),18);
+   row(1790,630,'وممكن يبقى جزء من الجسم',WH,seg(p,0.144,0.264),16);
+ }},
+ {caption:'وفي الردم الصخري الكثافة بتتقاس بطرق كبيرة الحجم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,470,240,70,'سمك الطبقات',TQ,a,17);
+box(420,470,240,70,'قياس الهبوط',TQ,a,17);
+lbl('هبوط الطبقة نفسها',520,610,WH,18);
+lbl('مش هبوط الأساس أو اللي تحتها',520,670,GOLD,16);
+   }
+   row(1790,360,'الردم الصخري',TQ,seg(p,0.066,0.186),26);
+   row(1790,450,'سمك الطبقات بيتقاس',WH,seg(p,0.092,0.212),18);
+   row(1790,540,'والكثافة بطرق كبيرة الحجم',WH,seg(p,0.118,0.238),16);
+   row(1790,630,'أو من قياس الهبوط',WH,seg(p,0.144,0.264),20);
+ }},
+ {caption:'وفي التأهيل برنامجين لاول', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+rectFill(180,470,320,140,'rgba(79,195,192,0.12)',TQ);
+lbl('إعادة تأهيل رئيسي',340,530,TQ,17);
+lbl('مرة واحدة ومكلفة',340,580,WH,17);
+rectFill(560,470,320,140,'rgba(214,167,86,0.12)',GOLD);
+lbl('ضمان سلامة',720,530,GOLD,18);
+lbl('للمشروعات اللي بقت مخاطر',720,580,WH,13);
+lbl('ومثال الرئيسي جدار قطع للتحكم في التسرب',520,690,WH,15);
+   }
+   row(1790,360,'برنامجين',TQ,seg(p,0.066,0.186),30);
+   row(1790,450,'إعادة تأهيل رئيسي',WH,seg(p,0.092,0.212),20);
+   row(1790,540,'بيرجّع المشروع لحالته الأصلية',WH,seg(p,0.118,0.238),14);
+   row(1790,630,'وضمان سلامة',WH,seg(p,0.144,0.264),22);
+ }},
+ {caption:'ومشاكل ضمان السلامة فئتين هيدرولوجية وزليزية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(160,480,260,70,'هيدرولوجية',TQ,a,18);
+box(460,480,260,70,'زليزية',TQ,a,20);
+lbl('والتعديل مش صيانة روتينية',520,630,GOLD,18);
+lbl('وده داخل سلطة رئيس المهندسين',520,690,WH,16);
+   }
+   row(1790,360,'فئتين',TQ,seg(p,0.066,0.186),30);
+   row(1790,450,'هيدرولوجية وزليزية',WH,seg(p,0.092,0.212),22);
+   row(1790,540,'معايير حالية أشد',WH,seg(p,0.118,0.238),22);
+   row(1790,630,'وتعديل مش روتيني',WH,seg(p,0.144,0.264),20);
+ }},
+ {caption:'والخطة لازم تحقق حالة السلامة الأساسية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.18),GOLD);
+   divider(seg(p,0.05,0.24));
+   {const a=seg(p,0.040,0.160);
+box(150,470,300,70,'فشل السد',SOFT,a,18);
+arw(470,505,570,505,GOLD,4,14);
+box(590,470,280,70,'خطر المصب',SOFT,a,18);
+lbl('ميزوّدش الخطر زيادة معتبرة',520,630,TQ,18);
+   }
+   row(1790,360,'حالة السلامة الأساسية',TQ,seg(p,0.066,0.186),20);
+   row(1790,450,'فشل السد ميزوّدش',WH,seg(p,0.092,0.212),20);
+   row(1790,540,'الخطر في المصب',WH,seg(p,0.118,0.238),22);
+   row(1790,630,'زيادة معتبرة',WH,seg(p,0.144,0.264),22);
+   sub(1790,770,'ومعدات التنفيذ وتصميم جدار القطع ونماذج التفتيش',seg(p,0.170,0.290));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>

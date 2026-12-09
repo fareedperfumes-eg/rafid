@@ -1,0 +1,296 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · التربة والخرسانة من الكود · gt-s1',ep:'gt-s1 · e7',
+ title:'قدرة التحمل والهبوط: الضغط اللي التربة بتقبله، والحركة اللي المنشأ بيستحملها',en:'BEARING CAPACITY AND SETTLEMENT: WHAT THE SOIL TAKES, WHAT THE STRUCTURE TOLERATES',
+ src:'المصدر: USBR — Design of Small Dams 1973',src2:'الفصل 4 · قدرة التحمل والهبوط',
+ next:{label:'الحلقة الجاية',title:'ثبات الميول والمنحدرات: كل حالة تحميل ليها معامل أمانها'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'مفيش انهيار فيه حركة والقاعدة بتنزل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(300,300,520,80,SOFT,null,a);
+lbl('القاعدة',500,345,WH,15);
+arw(560,390,560,470,GOLD,4,18,1);
+lbl('هبوط شوية مش انهيار',960,600,WH,16);
+   }
+   row(1790,380,'حمل ثابت',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'والقاعدة بتنزل',WH,seg(p,0.17,0.39),17);
+   row(1790,560,'حركة مش انهيار',WH,seg(p,0.23,0.45),16);
+   row(1790,650,'والحلقة عن الهبوط',WH,seg(p,0.28,0.50),15);
+ }},
+ {caption:'القدرة القصوى بتقول إمتى تنهار والهبوط بيحكم المقاس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,320,90,'القدرة القصوى',TQ,a,15);
+box(500,330,320,90,'الهبوط',GOLD,a,16);
+lbl('الضغط لازم يبقى أقل من القدرة على معامل أمان',960,620,WH,13);
+   }
+   row(1790,380,'رقمين',TQ,seg(p,0.11,0.34),26);
+   row(1790,470,'القدرة القصوى للانهيار',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'والهبوط للمقاس',WH,seg(p,0.23,0.45),16);
+   row(1790,650,'والحساب بالاتنين',WH,seg(p,0.28,0.50),16);
+ }},
+ {caption:'والتصميم دورة مش رقم من أول مرة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,320,280,80,'قدّر الهبوط',TQ,a,15);
+box(460,320,280,80,'مش مقبول',GOLD,a,15);
+box(780,320,280,80,'غيّر المقاس',TQ,a,15);
+lbl('وأعد التقدير',960,450,WH,15);
+lbl('التغيير قلل الهبوط ولا نقل المشكلة',960,560,WH,13);
+   }
+   row(1790,380,'دورة',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'قدّر',WH,seg(p,0.17,0.39),18);
+   row(1790,560,'غيّر وأعد',WH,seg(p,0.23,0.45),17);
+   row(1790,650,'واسأل عن مكان المشكلة',WH,seg(p,0.28,0.50),12);
+ }},
+ {caption:'والمرجع بيربط الطرق بحركة من واحد لخمسة في المية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,240,90,'1',TQ,a,26);
+box(440,330,240,90,'5',GOLD,a,26);
+lbl('في المية من عرض القاعدة',700,375,WH,14);
+lbl('ولو التقدير عدى خمسة في المية الضغط لازم يقل',960,620,WH,12);
+   }
+   row(1790,380,'نطاق الطرق',TQ,seg(p,0.11,0.34),20);
+   row(1790,470,'من واحد لخمسة في المية',WH,seg(p,0.17,0.39),13);
+   row(1790,560,'من عرض القاعدة',WH,seg(p,0.23,0.45),16);
+   row(1790,650,'وفوق الخمسة الضغط يقل',WH,seg(p,0.28,0.50),12);
+ }},
+ {caption:'والحد مربوط بالعرض مش بالطول', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,330,240,140,TQ,null,a);
+lbl('قاعدة صغيرة',280,500,WH,14);
+rectFill(520,330,420,140,GOLD,null,a);
+lbl('قاعدة كبيرة',730,500,WH,14);
+lbl('نفس الهبوط مقبول هنا ومرفوض هناك',960,620,WH,13);
+   }
+   row(1790,380,'مربوط بالعرض',TQ,seg(p,0.11,0.34),18);
+   row(1790,470,'العرض بيحدد الحركة',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'والكبيرة تقبل أكثر',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'فالحكم بيتغير',WH,seg(p,0.28,0.50),15);
+ }},
+ {caption:'والهبوط مش دايماً من الحمل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,320,300,80,'منسوب المياه بينزل',TQ,a,13);
+box(480,320,300,80,'ردم فوق التربة',TQ,a,15);
+box(140,450,300,80,'إزالة حمل بالحفر',GOLD,a,14);
+box(480,450,300,80,'حركة في العكس',GOLD,a,14);
+   }
+   row(1790,380,'أسباب تانية',TQ,seg(p,0.11,0.34),22);
+   row(1790,470,'انخفاض المنسوب',WH,seg(p,0.17,0.39),16);
+   row(1790,560,'وردم فوق التربة',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'وحفر بيحرك بالعكس',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'والهبوط الكلي تلات مكوّنات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,320,280,80,'الفوري',TQ,a,16);
+box(460,320,280,80,'التصلد الأولي',TQ,a,14);
+box(780,320,280,80,'الثانوي',GOLD,a,16);
+lbl('والتفكيك هو اللي بيحدد الاختبار والمعامل',960,600,WH,13);
+   }
+   row(1790,380,'تلات مكوّنات',TQ,seg(p,0.11,0.34),18);
+   row(1790,470,'فوري',WH,seg(p,0.17,0.39),18);
+   row(1790,560,'وتصلد أولي',WH,seg(p,0.23,0.45),16);
+   row(1790,650,'وثانوي',WH,seg(p,0.28,0.50),18);
+ }},
+ {caption:'وطريقة العرض بتسمّي الناتج هبوط من غير تفصيل', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,520,90,'هبوط من غير تفصيل لفوري وأولي',TQ,a,12);
+lbl('والثانوي بيتعالج لوحده',960,560,GOLD,15);
+lbl('فالرقم الطالع مش تلات مكوّنات منفصلة',960,630,WH,13);
+   }
+   row(1790,380,'تفصيلة عرض',TQ,seg(p,0.11,0.34),16);
+   row(1790,470,'الطريقة بتسمّي الناتج هبوط',WH,seg(p,0.17,0.39),12);
+   row(1790,560,'والثانوي لوحده',WH,seg(p,0.23,0.45),16);
+   row(1790,650,'فالرقم مش تلاتة',WH,seg(p,0.28,0.50),14);
+ }},
+ {caption:'وفي الرمل الفوري بيتشكل وحجمه بيتغير', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,320,90,'تغير الحجم',TQ,a,16);
+box(500,330,320,90,'والتشكل',GOLD,a,16);
+lbl('والمعامل يتقاس عند انفعال قريب من الموقع',960,600,WH,13);
+lbl('مش عند مستوى الانهيار',960,670,WH,14);
+   }
+   row(1790,380,'في الرمل',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'حجم وتشكل مع بعض',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'والمعامل عند انفعال الموقع',WH,seg(p,0.23,0.45),12);
+   row(1790,650,'مش عند الانهيار',WH,seg(p,0.28,0.50),15);
+ }},
+ {caption:'واختبارات الاختراق بتدفع للانهيار', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,320,90,'اختبار الاختراق',TQ,a,14);
+lbl('انفعالات كبيرة جدًا',300,460,WH,14);
+box(500,330,320,90,'اختبار التشكل',GOLD,a,14);
+lbl('انفعالات أقل بكتير',660,460,WH,14);
+lbl('والمرجع بيوصي بيه للمشروعات المهمة',960,620,WH,13);
+   }
+   row(1790,380,'فرق عملي',TQ,seg(p,0.11,0.34),20);
+   row(1790,470,'الاختراق للانهيار',WH,seg(p,0.17,0.39),14);
+   row(1790,560,'والتشكل لانفعال أقل',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'فارتباطه أفضل',WH,seg(p,0.28,0.50),15);
+ }},
+ {caption:'وفي الطين الطريق مختلف', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(140,330,420,90,'اختبار التصلد في الإسطوانة',TQ,a,12);
+lbl('حجم ومعدل التصلد',350,460,WH,14);
+box(560,330,320,90,'ومؤشرات الانضغاط',GOLD,a,13);
+lbl('ومعدل انفعال ثابت',700,460,WH,14);
+   }
+   row(1790,380,'في الطين',TQ,seg(p,0.11,0.34),24);
+   row(1790,470,'تصلد في الإسطوانة',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'ومؤشر الانضغاط',WH,seg(p,0.23,0.45),15);
+   row(1790,650,'وإعادة الانضغاط',WH,seg(p,0.28,0.50),15);
+ }},
+ {caption:'واللي تاخده معاك', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+box(160,330,520,90,'الحركة بتحكم المقاس والحد نسبة من العرض',TQ,a,12);
+lbl('والهبوط تلات مكوّنات',960,560,WH,14);
+lbl('والمعامل بيتقاس عند انفعال الموقع',960,630,GOLD,13);
+   }
+   row(1790,380,'الخلاصة',TQ,seg(p,0.11,0.34),28);
+   row(1790,470,'الحركة بتحكم المقاس',WH,seg(p,0.17,0.39),15);
+   row(1790,560,'والحد نسبة من العرض',WH,seg(p,0.23,0.45),14);
+   row(1790,650,'والمعامل عند انفعال الموقع',WH,seg(p,0.28,0.50),12);
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>
