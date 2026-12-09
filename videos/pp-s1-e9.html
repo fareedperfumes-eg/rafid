@@ -1,0 +1,349 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../engine.js"></script>
+<script>
+const c=document.getElementById('c'), ctx=c.getContext('2d');
+const META={series:'مَجْرَى · الأنابيب من الصفر · pp-s1',ep:'pp-s1 · e9',
+ title:'توالي وتوازي: التصرف بيتجمع، ولا الفقد؟',en:'SERIES AND PARALLEL',
+ src:'دليل هندسي حكومي — شبكات الأنابيب: التوالي والتوازي والفواقد الموضعية',src2:'مثالا الفواقد الموضعية والتوازي',
+ next:{label:'الحلقة الجاية',title:'الأنابيب المكافئة: وصلتك بطول ماسورة'}};
+const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
+let _db=null;
+// --- screen rule: Latin digits only, numeric runs isolated LTR inside RTL lines ---
+const _TXT=txt;
+function fixNums(s){
+  if(typeof s!=='string')return s;
+  s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
+  if(!/[A-Za-z0-9]/.test(s)) return s;
+  const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
+  return s.replace(R,m=>'\u2066'+m+'\u2069');
+}
+txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
+
+function darkBg(){
+  if(_db){ctx.drawImage(_db,0,0);return;}
+  const off=document.createElement('canvas');off.width=1920;off.height=1080;
+  const g=off.getContext('2d'); g.fillStyle=BG;g.fillRect(0,0,1920,1080);
+  const rg=g.createRadialGradient(960,420,120,960,560,1300);
+  rg.addColorStop(0,'rgba(214,167,86,0.10)');rg.addColorStop(1,'rgba(11,22,34,0)');
+  g.fillStyle=rg;g.fillRect(0,0,1920,1080);
+  g.strokeStyle='rgba(214,167,86,0.07)';g.lineWidth=1;
+  for(let y=0;y<1080;y+=72){g.beginPath();g.moveTo(0,y);g.lineTo(1920,y);g.stroke();}
+  _db=off; ctx.drawImage(_db,0,0);
+}
+function card(x,y,w,h,a,accent){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,22,CARD,accent||'rgba(214,167,86,0.45)',2.5);
+  ctx.restore();
+}
+function topBar(i,total){
+  txt(ctx,META.series,1840,64,{size:24,weight:600,family:ARB,color:SOFT,align:'right'});
+  ctx.save();ctx.beginPath();ctx.arc(96,80,42,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GOLD;ctx.stroke();ctx.restore();
+  num(ctx,META.ep.split('·').pop().trim(),96,90,{size:28,weight:700,color:WH});
+  let ts=46; const tw=measure(ctx,META.title,ts,700,AR); if(tw>980) ts=Math.floor(ts*980/tw);
+  txt(ctx,META.title,1840,164,{size:ts,weight:700,color:WH,align:'right'});
+  num(ctx,META.en,1840,204,{size:18,weight:600,color:GOLD,align:'right',ls:5});
+}
+function cap(t,a){
+  if(a<=0.01)return;
+  const maxW=1700; let size=52;
+  const w=measure(ctx,t,size,700,AR);
+  if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
+  txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
+}
+function row(xr,y,text,color,a,size){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:size||34,weight:700,family:AR,color:color||WH,align:'right',alpha:a});
+}
+function sub(xr,y,text,a){
+  if(a<=0.01)return;
+  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+}
+function eqRow(y,sign,numTxt,arTxt,color,a,size){
+  if(a<=0.01)return;
+  const sz=size||48, gap=16; let x=1790;
+  const wS=measure(ctx,sign,sz,700,LA), wN=measure(ctx,numTxt,sz,700,LA), wA=measure(ctx,arTxt,sz,700,AR);
+  txt(ctx,arTxt,x,y,{size:sz,weight:700,family:AR,color:color,align:'right',alpha:a}); x-=wA+gap;
+  txt(ctx,sign,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a}); x-=wS+gap;
+  txt(ctx,numTxt,x,y,{size:sz,weight:700,family:LA,color:color,align:'right',dir:'ltr',alpha:a});
+}
+function box(x,y,w,h,label,color,a,size){
+  card(x,y,w,h,a,color);
+  txt(ctx,label,x+w/2,y+h/2+((size||32)*0.35),{size:size||32,weight:700,family:AR,color:color||WH,alpha:a});
+}
+function divider(a){
+  if(a<=0.01)return;
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a*0.35;
+  ctx.beginPath();ctx.moveTo(975,300);ctx.lineTo(975,770);ctx.lineWidth=2;ctx.strokeStyle='rgba(214,167,86,0.8)';ctx.stroke();ctx.restore();
+}
+function dots(idx,total){
+  const w=44,gap=12,tot=total*w+(total-1)*gap,x0=960-tot/2,y=1038;
+  for(let i=0;i<total;i++){ctx.save();ctx.globalAlpha=(i===idx?1:0.28);
+    rrect(ctx,x0+i*(w+gap),y,w,7,3.5,i<=idx?WH:SOFT,null);ctx.restore();}
+}
+function bar(x,y,w,h,frac,color,a,label){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*a;
+  rrect(ctx,x,y,w,h,8,'rgba(246,243,236,0.10)',null);
+  rrect(ctx,x,y,w*frac,h,8,color,null);
+  ctx.restore();
+  if(label) txt(ctx,label,x+w+18,y+h*0.72,{size:26,weight:700,family:ARB,color:color,align:'right',alpha:a});
+}
+// --- diagram helpers ---
+function rectFill(x,y,w,h,fill,stroke,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  rrect(ctx,x,y,w,h,8,fill,stroke||null,3);ctx.restore();
+}
+function lbl(t,x,y,color,size,a,align){
+  txt(ctx,t,x,y,{size:size||26,weight:700,family:ARB,color:color||WH,alpha:(a==null?1:a),align:align||'center'});
+}
+function line2(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||4;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function dash(x1,y1,x2,y2,color,w,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.setLineDash([12,12]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=w||3;ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+}
+function arw(x1,y1,x2,y2,color,w,head,a){
+  ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);
+  arrow(ctx,x1,y1,x2,y2,color,w||5,head||16);ctx.restore();
+}
+const SCENES=[
+ {caption:'توالي أو توازي: السلوك بيتغيّر تمامًا', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(150,450,280,70,'rgba(46,127,150,0.22)',TQ);
+rectFill(470,450,280,70,'rgba(46,127,150,0.22)',TQ);
+lbl('ورا بعض',450,570,GOLD,22);
+rectFill(150,640,280,60,'rgba(46,127,150,0.16)',TQ);
+rectFill(150,720,280,60,'rgba(46,127,150,0.16)',TQ);
+lbl('جنب بعض',450,690,GOLD,22);
+   }
+   row(1790,380,'ماسورتين ورا بعض',WH,seg(p,0.11,0.34),38);
+   row(1790,470,'أو ماسورتين جنب بعض',WH,seg(p,0.17,0.39),36);
+   sub(1790,650,'السلوك بيتغيّر تمامًا',seg(p,0.23,0.45));
+   sub(1790,720,'والفواقد الصغيرة ممكن تقلب النتيجة',seg(p,0.28,0.50));
+ }},
+ {caption:'التوالي: مسار واحد بس', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,500,820,500,TQ,10);
+arw(300,560,700,560,GOLD,4,16);
+lbl('تصرف واحد',500,610,GOLD,24);
+lbl('ماسورة',300,460,SOFT,22);lbl('ماسورة',680,460,SOFT,22);
+   }
+   row(1790,380,'الماسورات متوصلة واحدة ورا التانية',WH,seg(p,0.11,0.34),28);
+   row(1790,470,'والمية ماشية في مسار واحد',WH,seg(p,0.17,0.39),30);
+   sub(1790,650,'التصرف هو نفسه في كل ماسورة',seg(p,0.23,0.45));
+   sub(1790,720,'مهما كان طول الخط',seg(p,0.28,0.50));
+ }},
+ {caption:'التوالي: الفقد بيتجمع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(200,650,140,90,'rgba(46,127,150,0.22)',TQ);
+rectFill(200,560,140,90,'rgba(46,127,150,0.22)',TQ);
+rectFill(200,470,140,90,'rgba(46,127,150,0.22)',TQ);
+lbl('فقد الماسورة الأولى',420,690,SOFT,20);
+lbl('فقد الماسورة التانية',420,600,SOFT,20);
+lbl('فقد الماسورة التالتة',420,510,SOFT,20);
+   }
+   row(1790,380,'كل ماسورة بتضيف فقدها',WH,seg(p,0.11,0.34),36);
+   row(1790,470,'والفقد الكلي مجموع الفواقد',WH,seg(p,0.17,0.39),32);
+   sub(1790,650,'المقاومة بتتراكم',seg(p,0.23,0.45));
+   sub(1790,720,'وكل متر بيخصم من الطاقة المتاحة',seg(p,0.28,0.50));
+ }},
+ {caption:'التوازي: فقد واحد لكل الفروع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(180,520,420,520,TQ,8);
+line2(420,520,640,450,TQ,6);
+line2(420,520,640,590,TQ,6);
+line2(640,450,820,520,TQ,6);
+line2(640,590,820,520,TQ,6);
+lbl('نفس المنسوبين',510,680,GOLD,22);
+   }
+   row(1790,380,'الخط بيتفرّع وبيرجع يتجمع',WH,seg(p,0.11,0.34),32);
+   row(1790,470,'والفقد واحد بين النقطتين',WH,seg(p,0.17,0.39),32);
+   sub(1790,650,'والتصرف بيتوزع على الفروع',seg(p,0.23,0.45));
+   sub(1790,720,'حسب مقاومة كل فرع',seg(p,0.28,0.50));
+ }},
+ {caption:'التوازي: التصرف بيتجمع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(180,450,820,450,TQ,4);
+line2(180,560,820,560,TQ,8);
+line2(180,670,820,670,TQ,4);
+arw(700,450,820,450,GOLD,3,12);arw(700,560,820,560,GOLD,5,16);arw(700,670,820,670,GOLD,3,12);
+lbl('المجموع',760,610,GOLD,22);
+   }
+   row(1790,380,'التصرف الكلي مجموع الفروع',WH,seg(p,0.11,0.34),36);
+   row(1790,470,'وده بيزوّد السعة',WH,seg(p,0.17,0.39),36);
+   sub(1790,650,'من غير ما تزوّد المضخة',seg(p,0.23,0.45));
+ }},
+ {caption:'تغيّر القطر المفاجئ بيعمل فقد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(150,470,300,150,'rgba(46,127,150,0.24)',TQ);
+rectFill(450,520,350,50,'rgba(46,127,150,0.24)',TQ);
+lbl('انضغاط مفاجئ',600,640,'#C2553A',22);
+rectFill(150,700,650,40,'rgba(154,176,194,0.14)','rgba(154,176,194,0.5)');
+lbl('دوامة عند نقطة التغيّر',480,780,GOLD,20);
+   }
+   row(1790,380,'التمدد المفاجئ بيعمل فقد',WH,seg(p,0.11,0.34),32);
+   row(1790,470,'والانضغاط المفاجئ بيعمل فقد أكبر',WH,seg(p,0.17,0.39),26);
+   sub(1790,650,'والاتنين بيتحسبوا بمعامل K',seg(p,0.23,0.45));
+   sub(1790,720,'في خانة السرعة',seg(p,0.28,0.50));
+ }},
+ {caption:'معامل الانضغاط: من 0.45 لـ0.00', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(200,460,820,460,GOLD,4);
+line2(200,510,780,510,SOFT,4);
+line2(200,560,700,560,SOFT,4);
+line2(200,610,600,610,SOFT,4);
+lbl('نسبة عُشر',200,440,GOLD,20);
+lbl('تساوي القطرين',820,650,SOFT,20);
+   }
+   row(1790,380,'عند نسبة عُشر · 0.45',WH,seg(p,0.11,0.34),34);
+   row(1790,470,'وبينزل بالتدريج',WH,seg(p,0.17,0.39),32);
+   row(1790,560,'وعند تساوي القطرين · 0.00',WH,seg(p,0.23,0.45),32);
+   sub(1790,700,'مفيش تغيّر يعني مفيش فقد',seg(p,0.28,0.50));
+ }},
+ {caption:'المعيار: خمسة في المية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(160,560,820,560,'#C2553A',4);
+lbl('الحد الفاصل',490,520,'#C2553A',22);
+rectFill(160,590,660,90,'rgba(194,85,58,0.10)','#C2553A');
+lbl('فوق الحد: لازم تتحسب',490,645,'#C2553A',22);
+   }
+   row(1790,380,'لو الفواقد الموضعية أكتر من 5 في المية',WH,seg(p,0.11,0.34),24);
+   row(1790,470,'من الفقد الكلي — لازم تتحسب',WH,seg(p,0.17,0.39),28);
+   sub(1790,720,'المعيار ده من الدليل نفسه',seg(p,0.23,0.45));
+ }},
+ {caption:'الفرق مقاس على مثال واحد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+bar(200,470,520,60,0.85,TQ,1);
+bar(200,570,520,60,1.0,GOLD,1);
+lbl('بالفواقد',760,505,TQ,20);
+lbl('من غيرها',760,605,GOLD,20);
+   }
+   row(1790,380,'بالفواقد الموضعية · 12.58',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'من غيرها · 14.79',WH,seg(p,0.17,0.39),30);
+   sub(1790,650,'دارسي-فايسباخ على نفس المثال',seg(p,0.23,0.45));
+   sub(1790,720,'قدم مكعب في التانية',seg(p,0.28,0.50));
+ }},
+ {caption:'الفرق 17.56 في المية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,450,660,110,'rgba(194,85,58,0.12)','#C2553A');
+lbl('مش تقريب — تغيير في التصرف',490,515,'#C2553A',24);
+lbl('بنسبة تكفي تغيّر مقاس الماسورة',490,610,SOFT,22);
+   }
+   row(1790,380,'الفرق · 17.56 في المية',WH,seg(p,0.11,0.34),36);
+   row(1790,470,'والتصرف اتغيّر بنسبة كبيرة',WH,seg(p,0.17,0.39),30);
+   sub(1790,700,'إهمال الفواقد مش تبسيط',seg(p,0.23,0.45));
+ }},
+ {caption:'التوازي: فرق منسوب متاح', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+line2(180,480,420,480,TQ,8);
+line2(420,480,700,420,TQ,5);
+line2(420,480,700,500,TQ,5);
+line2(420,480,700,570,TQ,5);
+lbl('فرع أول',740,425,SOFT,20);lbl('فرع تاني',740,505,SOFT,20);lbl('فرع تالت',740,575,SOFT,20);
+   }
+   row(1790,380,'فرق المنسوب المتاح · 30 قدم',WH,seg(p,0.11,0.34),32);
+   row(1790,470,'وتلاتة فروع بأطوال وأقطار مختلفة',WH,seg(p,0.17,0.39),26);
+   sub(1790,650,'الفرق المتاح هو الفقد في كل فرع',seg(p,0.23,0.45));
+ }},
+ {caption:'تصرف كل فرع والمجموع', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+bar(160,450,420,50,0.72,TQ,1);
+bar(160,520,420,50,1.0,GOLD,1);
+bar(160,590,420,50,0.997,SOFT,1);
+lbl('المجموع 56.44',700,700,TQ,22);
+   }
+   row(1790,400,'الفرع الأول · 14.95',WH,seg(p,0.11,0.34),30);
+   row(1790,470,'الفرع التاني · 20.78',WH,seg(p,0.17,0.39),30);
+   row(1790,540,'الفرع التالت · 20.71',WH,seg(p,0.23,0.45),30);
+   row(1790,610,'المجموع · 56.44',WH,seg(p,0.28,0.50),30);
+   sub(1790,720,'التصرف الكلي اللي بيدخل الشبكة',seg(p,0.34,0.56));
+ }},
+ {caption:'القطر لوحده مش بيحكم', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(160,460,300,120,'rgba(46,127,150,0.22)',TQ);
+lbl('قطر واحد',310,525,TQ,22);
+rectFill(560,460,300,120,'rgba(214,167,86,0.16)',GOLD);
+lbl('قطر واحد',710,525,GOLD,22);
+arw(480,520,540,520,SOFT,4,14);
+lbl('تصرف مختلف',510,610,'#C2553A',22);
+   }
+   row(1790,380,'فرعين بنفس القطر',WH,seg(p,0.11,0.34),36);
+   row(1790,470,'وتصرف مختلف تمامًا',WH,seg(p,0.17,0.39),34);
+   sub(1790,650,'الطول ومعامل الخشونة بيفرقوا',seg(p,0.23,0.45));
+   sub(1790,720,'المقاومة الكلية هي اللي بتحكم',seg(p,0.28,0.50));
+ }},
+ {caption:'شكل الشبكة قبل أي حساب', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(150,450,280,60,'rgba(46,127,150,0.20)',TQ);
+rectFill(150,530,280,60,'rgba(46,127,150,0.20)',TQ);
+lbl('توالي',290,650,GOLD,22);
+rectFill(560,450,280,60,'rgba(46,127,150,0.20)',TQ);
+rectFill(560,530,280,60,'rgba(46,127,150,0.20)',TQ);
+lbl('توازي',700,650,GOLD,22);
+   }
+   row(1790,380,'نفس الأطوال والأقطار',WH,seg(p,0.11,0.34),36);
+   row(1790,470,'وتوصيل مختلف = تصرف مختلف',WH,seg(p,0.17,0.39),32);
+   sub(1790,700,'اعرف شكل الشبكة قبل ما تحسب أي ماسورة',seg(p,0.23,0.45));
+ }},
+ {caption:'اللي تاخده معاك', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   {const a=seg(p,0.06,0.28);
+rectFill(180,440,300,110,'rgba(79,195,192,0.16)',TQ);
+lbl('توالي',330,505,TQ,24);
+rectFill(520,440,300,110,'rgba(214,167,86,0.16)',GOLD);
+lbl('توازي',670,505,GOLD,24);
+lbl('التوالي: تصرف واحد وفقد بيتجمع',330,600,SOFT,18);
+lbl('التوازي: فقد واحد وتصرف بيتجمع',670,600,SOFT,18);
+   }
+   row(1790,380,'التوالي: التصرف واحد والفقد بيتجمع',WH,seg(p,0.11,0.34),24);
+   row(1790,470,'التوازي: الفقد واحد والتصرف بيتجمع',WH,seg(p,0.17,0.39),24);
+   sub(1790,700,'ولو الفواقد الموضعية عدّت 5 في المية متهملهاش',seg(p,0.23,0.45));
+ }}
+];
+
+window.renderFrame=(i,t)=>{
+  const s=SCENES[i], dur=s.dur;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
+  darkBg(); topBar(i,SCENES.length);
+  txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
+  txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
+  ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
+  s.draw(clamp(t/dur),t,dur);
+  cap(s.caption,eo(seg(t,0.05,0.45)));
+  dots(i,SCENES.length);
+};
+window.META=META; window.SCENES=SCENES;
+</script></body></html>
