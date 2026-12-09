@@ -1,5 +1,5 @@
 WH="WH"; TQ="TQ"; GOLD="GOLD"; SOFT="SOFT"
-META={'title':'التبطين الخرساني المصبوب: التفاصيل اللي بتحدد إذا كان هيعيش ولا هيتشقق','en':'CAST-IN-PLACE CONCRETE LINING',
+META={'title':'التبطين الخرساني المصبوب: التفاصيل اللي بتحدد إذا كان هيعيش ولا هيتشقق','en':'CAST-IN-PLACE CONCRETE LINING: THE DETAILS THAT DECIDE WHETHER IT LASTS',
    'src':'تقرير المكتب الفني للاستصلاح — التبطين الخرساني المصبوب',
    'src2':'المقطع والمجاري والخلطة والتكلفة',
    'next':'البلاطات سابقة الصب: تبطين بيتعمل بالإيد، وحدوده واضحة'}

@@ -1,5 +1,5 @@
 WH="WH"; TQ="TQ"; GOLD="GOLD"; SOFT="SOFT"
-META={'title':'المطرقة المائية: موجة ضغط بتمشي وترجع','en':'WATER HAMMER',
+META={'title':'المطرقة المائية: موجة ضغط بتمشي وترجع','en':'WATER HAMMER: THE PRESSURE WAVE THAT TRAVELS AND RETURNS',
    'src':'دليل هندسي حكومي — اندفاع الضغط في خطوط الأنابيب',
    'src2':'معادلة ارتفاع الضغط اللحظي وثوابت المية',
    'next':'الشبكات الحلقية: مسارين لنفس النقطة'}

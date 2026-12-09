@@ -5,7 +5,7 @@ GOLD = 'GOLD'
 SOFT = 'SOFT'
 META = {
  'title': 'Submittals · RFIs: السؤال المكتوب اللي بيمنع الغلط',
- 'en': 'SUBMITTALS AND RFIS: THE WRITTEN QUESTION',
+ 'en': 'SUBMITTALS AND RFIS: THE WRITTEN QUESTION THAT PREVENTS THE MISTAKE',
  'src': 'USACE Contractor Guide (2002) · سجل الإرسالات',
  'src2': '',
  'next': 'As-Built Drawings',

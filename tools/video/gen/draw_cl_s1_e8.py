@@ -1,5 +1,5 @@
 WH="WH"; TQ="TQ"; GOLD="GOLD"; SOFT="SOFT"
-META={'title':'البلاطات سابقة الصب: تبطين بيتعمل بالإيد، وحدوده واضحة','en':'PRECAST CONCRETE SLABS',
+META={'title':'البلاطات سابقة الصب: تبطين بيتعمل بالإيد، وحدوده واضحة','en':'PRECAST CONCRETE SLABS: A LINING BUILT BY HAND, WITH CLEAR LIMITS',
    'src':'تقرير المكتب الفني للاستصلاح — البلاطات سابقة الصب وبلوكات المونة',
    'src2':'يوما وروزا ودي لاين',
    'next':'الأغشية الجيوممبرين: نفس المادة بتفشل مكشوفة وتنجح مدفونة'}

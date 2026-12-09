@@ -1,5 +1,5 @@
 WH="WH"; TQ="TQ"; GOLD="GOLD"; SOFT="SOFT"
-META={'title':'اختيار المواد والسماكات: تلات قرارات بترتيب، مش قرار واحد','en':'CHOOSING MATERIALS AND THICKNESS',
+META={'title':'اختيار المواد والسماكات: تلات قرارات بترتيب، مش قرار واحد','en':'CHOOSING MATERIALS AND THICKNESSES: THREE DECISIONS IN ORDER',
    'src':'تقرير المكتب الفني للاستصلاح — اختيار المادة والسماكة',
    'src2':'معامل الخشونة والسعة والتكلفة',
    'next':'الفواصل الإنشائية والتمدد: إزاي نجبر الشق يحصل في المكان اللي إحنا عايزينه'}

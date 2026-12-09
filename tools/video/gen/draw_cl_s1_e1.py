@@ -1,5 +1,5 @@
 WH="WH"; TQ="TQ"; GOLD="GOLD"; SOFT="SOFT"
-META={'title':'التبطين مش كسوة: قرار بيبدأ من مية ضايعة','en':'LINING IS NOT A FINISH',
+META={'title':'التبطين مش كسوة: قرار بيبدأ من مية ضايعة','en':'LINING IS NOT A FINISH: A DECISION THAT STARTS WITH WATER LOST',
    'src':'تقرير المكتب الفني للاستصلاح — برنامج التبطين منخفض التكلفة',
    'src2':'جدول كميات وتكلفة على أنواع تبطين مختلفة',
    'next':'أنواع التبطين: مين ينفع فين'}

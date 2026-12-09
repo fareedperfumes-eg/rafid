@@ -1,5 +1,5 @@
 WH="WH"; TQ="TQ"; GOLD="GOLD"; SOFT="SOFT"
-META={'title':'معايير اختيار نظام التبطين: كل نوع ليه شرط بيشتغل فيه','en':'CHOOSING A LINING SYSTEM',
+META={'title':'معايير اختيار نظام التبطين: كل نوع ليه شرط بيشتغل فيه','en':'CHOOSING A LINING SYSTEM: EACH TYPE HAS A CONDITION IT WORKS IN',
    'src':'تقرير المكتب الفني للاستصلاح — معايير اختيار نظام التبطين',
    'src2':'الخرسانة والشوتكريت والأسفلت والأغشية',
    'next':'الغمر وملوحة الأرض'}

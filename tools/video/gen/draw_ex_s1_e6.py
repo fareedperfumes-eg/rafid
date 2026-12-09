@@ -5,7 +5,7 @@ GOLD = 'GOLD'
 SOFT = 'SOFT'
 META = {
  'title': 'الشدات والحدادة والخرسانة: تلات مسؤوليات في وثيقة واحدة',
- 'en': 'FORMWORK, REINFORCEMENT AND CONCRETE',
+ 'en': 'FORMWORK, REINFORCEMENT AND CONCRETE: THREE RESPONSIBILITIES IN ONE DOCUMENT',
  'src': 'UFGS 03 30 00 — Cast-In-Place Concrete · NAVFAC',
  'src2': '',
 }

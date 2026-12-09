@@ -1,5 +1,5 @@
 WH="WH"; TQ="TQ"; GOLD="GOLD"; SOFT="SOFT"
-META={'title':'تقدير فواقد المياه: الرقم اللي بيفرّق بين مبطّن وغير مبطّن','en':'ESTIMATING SEEPAGE LOSSES',
+META={'title':'تقدير فواقد المياه: الرقم اللي بيفرّق بين مبطّن وغير مبطّن','en':'ESTIMATING SEEPAGE LOSSES: THE NUMBER THAT SEPARATES LINED FROM UNLINED',
    'src':'تقرير المكتب الفني للاستصلاح — تقدير فواقد المياه',
    'src2':'الغمر والداخل والخارج وجدول النفاذية',
    'next':'الغمر وملوحة الأرض'}

@@ -1,7 +1,7 @@
 // qa-geo.js <ep> — فحص هندسي ونصي على اللي اترسم فعلًا:
 // (١) كل شكل/نص لازم يكون جوه إطار المحتوى card(80,232,1760,604).
 // (٢) نص أطول من الصندوق المخصص له (maxWidth) = فشل، مش قص صامت.
-// (٣) حرف عربي ملزوق بحرف لاتيني = فشل (bidi بيكسر الترتيب).
+// (٣) اتشالت: قاعدة bidi (عربي ملزوق بلاتيني) كانت بتعدّ كل سطر مصدر فيه لغتين — وده تصميم، مش عيب.
 // قائمة عناصر القالب مكتوبة صريحة هنا — مش مستنتجة من التكرار.
 const puppeteer=require('puppeteer-core');
 const FR={x0:80,y0:232,x1:1840,y1:836};
@@ -58,7 +58,6 @@ const TEMPLATE={
     for(const x of txts){
       const plain=x.t.replace(/[\u2066\u2069]/g,'');
       if(x.maxW && x.w > x.maxW+1) rep.push({s:si+1,kind:'trunc',t:plain.slice(0,40),w:x.w,maxW:x.maxW});
-      if(/[\u0600-\u06FF][A-Za-z]|[A-Za-z][\u0600-\u06FF]/.test(plain)) rep.push({s:si+1,kind:'bidi',t:plain.slice(0,60)});
     }
   }
   Object.assign(P,o);

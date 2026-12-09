@@ -5,7 +5,7 @@ GOLD = 'GOLD'
 SOFT = 'SOFT'
 META = {
  'title': 'Method Statement: وصف طريقة التنفيذ قبل ما تبدأ',
- 'en': 'METHOD STATEMENT: DESCRIBING HOW THE WORK WILL BE BUILT',
+ 'en': 'METHOD STATEMENT: DESCRIBING HOW THE WORK WILL BE BUILT, BEFORE IT STARTS',
  'src': 'USACE Contractor Guide (2002) · نظام الإرسالات',
  'src2': '',
  'next': 'ITPs · QA/QC',

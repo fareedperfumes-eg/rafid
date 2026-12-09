@@ -5,7 +5,7 @@ GOLD = 'GOLD'
 SOFT = 'SOFT'
 META = {
  'title': 'المعالجة والعزل والفواصل: المسافة اللي تقطع بيها، والمدة اللي تحافظ بيها',
- 'en': 'CURING, WATERPROOFING AND JOINTS',
+ 'en': 'CURING, WATERPROOFING AND JOINTS: WHERE TO CUT, HOW LONG TO KEEP IT WET',
  'src': 'USBR Joint Spacing for Concrete Structures (2016) · USBR Concrete Manual',
  'src2': '',
 }

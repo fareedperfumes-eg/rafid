@@ -5,7 +5,7 @@ GOLD = 'GOLD'
 SOFT = 'SOFT'
 META = {
  'title': 'مستندات المشروع: مين بيملك تفسيرها، ومين مايقدرش يغيّرها',
- 'en': 'PROJECT DOCUMENTS: WHO OWNS THE INTERPRETATION',
+ 'en': 'PROJECT DOCUMENTS: WHO OWNS THE INTERPRETATION, AND WHO CANNOT CHANGE THEM',
  'src': 'USACE Contractor Guide to Contract Administration (2002) — الفصل 2',
  'src2': '',
  'next': 'استلام الموقع والتوقيع المساحي',
