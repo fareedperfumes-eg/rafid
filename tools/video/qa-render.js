@@ -16,15 +16,17 @@ await p.evaluate(async(tl)=>{await document.fonts.ready; tl.scenes.forEach((s,i)
 let bad=0; const say=(m)=>{bad++;console.log('  ✗ '+m);};
 for(let si=0;si<tl.scenes.length;si++){
   const _r=await p.evaluate((si,lt)=>{
+    try{ window.renderFrame(si,lt); }catch(e){}   // إحماء: أول رسم للمشهد بيقيس التخطيط بس (من غيره الصفوف الشمال مش بتتسجّل)
     const out=[], sh=[]; const c=document.querySelector('canvas').getContext('2d');
     const orig=c.fillText.bind(c);
-    c.fillText=function(t,x,y){out.push({t,x:Math.round(x),y:Math.round(y),w:Math.round(c.measureText(t).width),al:c.textAlign});return orig(t,x,y);};
+    c.fillText=function(t,x,y){out.push({t,x:Math.round(x),y:Math.round(y),w:Math.round(c.measureText(t).width),al:c.textAlign,f:c.font});return orig(t,x,y);};
     const omb=window.markBB;
     window.markBB=function(x,y,w,h){ sh.push([Math.round(x),Math.round(y),Math.round(w||0),Math.round(h||0)]); return omb?omb.apply(this,arguments):undefined; };
     window.renderFrame(si,lt);
+    const oneCol=!!window.__oneCol;
     c.fillText=orig; if(omb) window.markBB=omb;
-    return {calls:out, shapes:sh};},si,tl.scenes[si].dur*0.95);
-  const calls=_r.calls, shapes=_r.shapes;
+    return {calls:out, shapes:sh, oneCol:oneCol};},si,tl.scenes[si].dur*0.95);
+  const calls=_r.calls, shapes=_r.shapes, oneCol=_r.oneCol;
   // (و) هروب نص: أي \ أو \u أو & أو &# في نص معروض = FAIL — حرف غلط مش بيعدّي على الشاشة
   for(const k of calls){
     if(/[\\]|&(#\d+|[a-zA-Z]+);/.test(k.t)) say(`مشهد ${si+1}: هروب نص في «${k.t.replace(/[\u2066\u2069]/g,'').slice(0,40)}»`);
@@ -71,8 +73,22 @@ for(let si=0;si<tl.scenes.length;si++){
   const left=calls.filter(isContent);
   if(process.env.QA_LEFT_REPORT) console.log(`  · مشهد ${si+1}: ${left.length} شمال / ${calls.length} إجمالي` + (left.length?` — ${left.slice(0,3).map(k=>`«${k.t.replace(/[\u2066\u2069]/g,'').slice(0,18)}»@${k.x},${k.y}`).join(' · ')}`:''));
   const leftShape = (shapes||[]).some(s=>s[0] < 975 && s[2] > 0 && s[3] > 0);
-  if(!left.length && !leftShape){
+  if(!left.length && !leftShape && !oneCol){
     say(`مشهد ${si+1}: مفيش ولا عنصر في العمود الشمال (كل عناصر المشهد x ≥ ٩٧٥) — القالب بيقول عمودين`);
+  }
+  // (ز) القسمة بين العمودين لازم تيجي عند نهاية جملة أو فاصلة: آخر صف في اليمين لو مش منتهي
+  // بـ . ! ؟ … ، : ؛ والشمال بيكمّل → قطع جوه جملة. بتتطبق بس على فقرة ملفوفة (متوسط الصف ≥ ٣٠ حرف).
+  {
+    const clean=t=>t.replace(/[\u2066\u2069\u200e\u200f]/g,'').trim();
+    const body=calls.filter(k=>/Kufi/.test(k.f||'')&&k.y>=260&&k.y<=860&&clean(k.t)!=='');
+    const Rr=body.filter(k=>k.x>1000), Ll=body.filter(k=>k.x<=975);
+    if(Rr.length&&Ll.length){
+      const all=[...Rr,...Ll].map(k=>clean(k.t));
+      const avg=all.reduce((a,t)=>a+t.length,0)/all.length;
+      const lastR=Rr.reduce((a,b)=>b.y>=a.y?b:a), firstL=Ll.reduce((a,b)=>b.y<=a.y?b:a);
+      if(avg>=30 && !/[.!?\u061f\u2026\u060c,:\u061b][\)\]\u00bb"']*$/.test(clean(lastR.t)))
+        say(`مشهد ${si+1}: القسمة قطعت جوه جملة — آخر صف يمين «${clean(lastR.t).slice(-22)}» وأول صف شمال «${clean(firstL.t).slice(0,22)}»`);
+    }
   }
   // ترتيب صفوف المعادلة: علامة = لاتينية لوحدها؛ لازم تيجي بين التسمية (يمين) والرقم (شمال)
   calls.forEach(sg=>{

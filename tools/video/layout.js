@@ -76,6 +76,8 @@ function measureScene(i) {
   _ROWQ = []; _COLLECT = true; _MB = null; _MEASURING = true; _SHAPES = 0;   // قياس: نسجّل ونرسم
   try { s.draw(1, 0, s.dur || 10); } catch (e) { }
   _COLLECT = false; _MEASURING = false;
+  const _MBM = _MB ? {x0: _MB.x0, y0: _MB.y0, x1: _MB.x1, y1: _MB.y1} : null;   // MB_COPY: نسخة ثابتة، مش المرجع الحي
+  _MB = null;
   const rowCount = _ROWQ.filter(r => r[1] === 'row').length;
   _ROWQ = [];
 
@@ -93,11 +95,11 @@ function measureScene(i) {
       if (X < LAY.splitX) hasL = true; else hasR = true;
     }
   }
-  if (_MB) {   // حدود الأشكال المسجّلة (drawlib) — القياس بالبكسل لوحده بيضيّع الخطوط الرفيعة
-    if (_MB.x0 < x0) x0 = _MB.x0; if (_MB.y0 < y0) y0 = _MB.y0;
-    if (_MB.x1 > x1) x1 = _MB.x1; if (_MB.y1 > y1) y1 = _MB.y1;
-    if (_MB.x0 < LAY.splitX) hasL = true;
-    if (_MB.x1 >= LAY.splitX) hasR = true;
+  if (_MBM) {   // حدود الأشكال المسجّلة (drawlib) — القياس بالبكسل لوحده بيضيّع الخطوط الرفيعة
+    if (_MBM.x0 < x0) x0 = _MBM.x0; if (_MBM.y0 < y0) y0 = _MBM.y0;
+    if (_MBM.x1 > x1) x1 = _MBM.x1; if (_MBM.y1 > y1) y1 = _MBM.y1;
+    if (_MBM.x0 < LAY.splitX) hasL = true;
+    if (_MBM.x1 >= LAY.splitX) hasR = true;
   }
   // فجوة حقيقية: أطول مقطع فاضي بيغطي منطقة الفاصل
   const sx = LAY.splitX - PANEL.x;
@@ -122,7 +124,7 @@ function measureScene(i) {
        hasL: false, hasR: false, gap: false, gapX: LAY.splitX, rows: rowCount, mb: null, shapes: 0}
     : {x0: x0, y0: y0, x1: x1, y1: y1, hasL: hasL, hasR: hasR,
        gap: gapL >= 0, gapX: gapL >= 0 ? Math.round((gapL + gapR) / 2) + PANEL.x : LAY.splitX,
-       rows: rowCount, mb: _MB, shapes: _SHAPES};
+       rows: rowCount, mb: _MBM, shapes: _SHAPES};
   // تصريح: مفيش فجوة (عمود واحد) وسطرين أو أقل
   // تصريح: مفيش فجوة + ≤٢ سطر + المنطوق ≤٦ ثانية (القرار من الصوت مش من الشاشة)
   const dur = (typeof SCENES[i].dur === 'number') ? SCENES[i].dur : 99;
@@ -173,7 +175,34 @@ function _drawDivider(L, gapX, p) {
   ctx.restore();
 }
 
+// SPLIT_SENTENCE: القسمة بين العمودين عند نهاية جملة (ثم فاصلة)، مش في نص عبارة.
+// الصفوف القصيرة (قوايم/تسميات) بتفضل على القسمة القديمة k=ceil(n/2).
+function _splitIndex(q) {
+  const n = q.length, half = Math.ceil(n / 2);
+  const txts = q.map(r => String(r[2] || '').replace(/[\u2066\u2069\u200e\u200f]/g, '').trim());
+  const body = txts.slice(0, -1);
+  const avg = body.length ? body.reduce((a, t) => a + t.length, 0) / body.length : 0;
+  const T = (typeof window !== 'undefined' && window.__SPLITMIN) || 30;
+  if (avg < T) return half;                   // مش فقرة ملفوفة
+  const pick = (re) => {
+    let best = -1;
+    for (let k = 1; k < n; k++) {
+      if (q[k - 1][1] !== 'row' || q[k][1] !== 'row') continue;
+      if (!re.test(txts[k - 1])) continue;
+      if (Math.max(k, n - k) > half + 1) continue;     // مش متوازن قوي
+      if (best < 0 || Math.abs(k - n / 2) < Math.abs(best - n / 2)) best = k;
+    }
+    return best;
+  };
+  const a = pick(/[.!?\u061f\u2026][\)\]\u00bb"']*$/);
+  if (a > 0) return a;
+  const b = pick(/[\u060c,;\u061b:][\)\]\u00bb"']*$/);
+  if (b > 0) return b;
+  return 0;                                    // عمود واحد
+}
+
 function _drawRowsJustified(L, xr) {
+  if (typeof window !== 'undefined') window.__oneCol = false;
   const n = _ROWQ.filter(r => r[6] === _QI).length;
   if (!n) return {twoCol: false};
   const q = _ROWQ.filter(r => r[6] === _QI).sort((a, b) => a[0] - b[0]);
@@ -201,7 +230,14 @@ function _drawRowsJustified(L, xr) {
   if (twoCol) {
     // الكارت ياخد اللوحة كلها: العمود الشمال لازم يبقى جوه بادينج الكارت مش على حده
     L.x = PANEL.x; L.w = PANEL.w;
-    const k = Math.ceil(n / 2);
+    const k = _splitIndex(q);
+    if (k <= 0 || k >= n) {
+      // SPLIT_SENTENCE: فقرة جملة واحدة من غير حد وسطي مناسب → عمود واحد على عرض اللوحة، مفيش فاصل
+      paint(q, L.x + L.w - LAY.pad, L.x + LAY.pad);
+      if (typeof window !== 'undefined') window.__oneCol = true;
+      _ROWQ = [];
+      return {twoCol: false, gapX: gapX};
+    }
     paint(q.slice(0, k), L.x + L.w - LAY.pad, LAY.splitX + 10);
     paint(q.slice(k), gapX - LAY.pad, L.x + 10);
   } else if (L.hasDraw && !L.hasShapeL) {
