@@ -11,7 +11,8 @@ const htmlPath=opt('--html',path.join(ROOT,'tools/video/videos',ep+'.html'));
 const J=JSON.parse(fs.readFileSync(epFile,'utf8'));
 const H=fs.existsSync(htmlPath)?fs.readFileSync(htmlPath,'utf8'):null;
 
-const out=[]; const fail=m=>out.push({level:'FAIL',m}); const warn=m=>out.push({level:'WARN',m}); const ok=m=>out.push({level:'OK',m});
+const out=[]; const nwarn=[];   // VOICE_ONLY_WARN: جدول «منطوق مش معروض»
+const fail=m=>out.push({level:'FAIL',m}); const warn=m=>out.push({level:'WARN',m}); const ok=m=>out.push({level:'OK',m});
 
 // ---------- helpers ----------
 const {toLatin,digitsIn,norm,NUMWORDS,MIDDLE_QA,SCALES,TOL,wordsToNumbers,voNumbers,near,unitsIn,scalesFor}=require('./numbers.js');
@@ -66,8 +67,11 @@ else{
     const extraNotShown=extra.filter(n=>!EPI_SCREEN.has(n)&&!near(n,[...EPI_SCREEN],SCN)&&!shownAsWord(n));
     const extraElsewhere=extra.filter(n=>!extraNotShown.includes(n));
     if(extraElsewhere.length) warn(`مشهد ${i+1}: رقم منطوق مش على شاشة المشهد (معروض في مشهد تاني) → ${extraElsewhere.map(norm).join(', ')}`);
-    if(extraNotShown.length) fail(`مشهد ${i+1}: رقم منطوق مش على الشاشة في أي مشهد → ${extraNotShown.map(norm).join(', ')}`);
+    // VOICE_ONLY_WARN: «منطوق مش معروض» قراره إنه مش عيب (الكارت مش لازم يشيل كل رقم) —
+    // WARN مش FAIL، وميأثرش على exit code. مسجّل ومقيس في سطر لوحده تحت.
+    if(extraNotShown.length){ nwarn.push({i:i+1,nums:extraNotShown.map(norm)}); warn(`مشهد ${i+1}: رقم منطوق مش على الشاشة في أي مشهد → ${extraNotShown.map(norm).join(', ')}`); }
   });
+
 
   // ---------- 3) علامات = + − لازم تترسم بـeqRow مش نص حر ----------
   const free=[];
@@ -140,4 +144,6 @@ else{
   out.forEach(o=>console.log(`  ${o.level==='OK'?'✓':o.level==='WARN'?'!':'✗'} ${o.m}`));
   console.log(`  ${fails.length?'FAIL':'PASS'} — ${fails.length} مشكلة`);
 }
+// جدول الـWARN: سطر لكل مشهد — مسجّل ومقيس، مش مخفي
+nwarn.forEach(x=>console.log(`WARN منطوق-مش-معروض: ${ep} مشهد ${x.i} → ${x.nums.join(', ')}`));
 process.exit(fails.length?1:0);
