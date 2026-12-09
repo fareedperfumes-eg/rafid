@@ -2,12 +2,11 @@
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
-<script src="../layout.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
 const META={series:'مَجْرَى · المسار ٢١ · النمذجة وإدارة البيانات الهندسية',ep:'ir-s1 · bm-s1 · e4',
- title:'Civil 3D: سطح المنشأ وكميات الحفر والردم',en:'CIVIL 3D: THE SITE MODEL AND THE QUANTITIES THAT COM',
- src:'الدرس: Civil 3D · مَجْرَى',src2:'المصدر: ⁦ERDC/ITL SR-24-3⁩ — ⁦§2.2.1 Modeling Area⁩',
+ title:'Civil 3D: سطح المنشأ وكميات الحفر والردم',en:'CIVIL 3D: THE SITE MODEL AND THE QUANTITIES',
+ src:'الدرس: Civil 3D · مَجْرَى',src2:'المصدر: ⁦ERDC/ITL SR-24-3⁩ — ⁦⁦§2⁩.2.1 Modeling Area⁩',
  next:{label:'الحلقة الجاية',title:'GIS وQGIS وArcGIS: الرقم اللي بيبقى مكان'}};
 const BG='#0B1622', CARD='#132437', GOLD='#D6A756', TQ='#4FC3C0', WH='#F6F3EC', SOFT='#9AB0C2';
 let _db=null;
@@ -113,6 +112,8 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 }
 const SCENES=[
  {caption:'معيار CAD بيبدأ من سؤال واحد', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    row(1790,392,'المكوّن الفيزيائي بيتترسم فين',WH,seg(p,0.06,0.26),44);
    row(1790,470,'مقطع في طريق',WH,seg(p,0.11,0.31),28);
    row(1790,530,'طبقات الأرض',WH,seg(p,0.16,0.36),28);
@@ -123,9 +124,10 @@ const SCENES=[
    box(675,340,210,160,'الرصيف',TQ,seg(p,0.41,0.61),26);
  }},
  {caption:'والأمثلة في المعيار نفسه', draw(p){
-   row(1790,392,'والأمثلة في المعيار نفسه',WH,seg(p,0.06,0.26),44);
-   row(1790,470,'أيقونات المكوّنات بتتجمع في نفس الإطار',WH,seg(p,0.11,0.31),30);
-   {const a=seg(p,0.16,0.36);
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,470,'أيقونات المكوّنات بتتجمع في نفس الإطار',WH,seg(p,0.06,0.26),30);
+   {const a=seg(p,0.11,0.31);
     {const a=seg(p,0.06,0.26);
     const docLine=(words,hl,y,size)=>{ctx.save();ctx.textAlign='right';ctx.textBaseline='middle';let x=830;for(const w of words){const hi=(w===hl||w.replace(/^و/,'')===hl);ctx.font=(hi?'700 ':'400 ')+size+'px '+AR;ctx.fillStyle=hi?GOLD:WH;const t=fixNums(w);ctx.fillText(t,x,y);x-=ctx.measureText(t).width+13;}ctx.restore();};
     docLine(["تضاريس", "وطرق", "وحواف", "أرصفة"],"",430,40);
@@ -135,6 +137,8 @@ const SCENES=[
    }
  }},
  {caption:'الملف الواحد بيتقسم تلات مناطق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    row(1790,392,'منطقة نمذجة',WH,seg(p,0.06,0.26),44);
    row(1790,470,'تلات ألواح جنب بعض',WH,seg(p,0.11,0.31),30);
    row(1790,544,'وسهم بينهم',WH,seg(p,0.16,0.36),30);
@@ -147,9 +151,10 @@ const SCENES=[
    }
  }},
  {caption:'والمعيار بيقول حاجة عملية', draw(p){
-   row(1790,392,'والمعيار بيقول حاجة عملية',WH,seg(p,0.06,0.26),44);
-   row(1790,470,'مقارنة بين ملف واحد بمنطقة واحدة وملف',WH,seg(p,0.11,0.31),30);
-   {const a=seg(p,0.16,0.36);
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,470,'مقارنة بين ملف واحد بمنطقة واحدة وملف',WH,seg(p,0.06,0.26),30);
+   {const a=seg(p,0.11,0.31);
     {const a=seg(p,0.06,0.26);
     const docLine=(words,hl,y,size)=>{ctx.save();ctx.textAlign='right';ctx.textBaseline='middle';let x=830;for(const w of words){const hi=(w===hl||w.replace(/^و/,'')===hl);ctx.font=(hi?'700 ':'400 ')+size+'px '+AR;ctx.fillStyle=hi?GOLD:WH;const t=fixNums(w);ctx.fillText(t,x,y);x-=ctx.measureText(t).width+13;}ctx.restore();};
     docLine(["ملف", "AutoCAD", "الواحد", "فيه"],"",430,40);
@@ -158,6 +163,8 @@ const SCENES=[
    }
  }},
  {caption:'وفيه سبب مذكور ليه النص بيقل في منطقة', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    row(1790,392,'اللي بيتحط في النمذجة هندسة',WH,seg(p,0.06,0.26),44);
    row(1790,470,'نص كتير في النموذج بيتحوّل علامات استفهام',WH,seg(p,0.11,0.31),30);
    row(1790,544,'والنص بيروح للوحة',WH,seg(p,0.16,0.36),30);
@@ -170,6 +177,8 @@ const SCENES=[
    }
  }},
  {caption:'ومنطقة الرسم هي اللي فيها المساقط والقطاعات', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    row(1790,392,'القص بيفضل مربوط بالموديل',WH,seg(p,0.06,0.26),44);
    row(1790,470,'منظر بيتقص من الموديل وسهم بيوصله',WH,seg(p,0.11,0.31),30);
    row(1790,544,'وجنبه رسم منفصل مقطوع السهم',WH,seg(p,0.16,0.36),30);
@@ -183,6 +192,8 @@ const SCENES=[
    }
  }},
  {caption:'وهنا يجي السؤال اللي بيفرق', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    row(1790,392,'الموديل ده بيطلع فلوس إزاي',WH,seg(p,0.06,0.26),44);
    row(1790,470,'وسهم لجدول كميات',WH,seg(p,0.11,0.31),30);
    row(1790,544,'مؤقت ونهائي',WH,seg(p,0.16,0.36),30);
@@ -195,6 +206,8 @@ const SCENES=[
    }
  }},
  {caption:'وكل حساب كمية ليه أربع أجزاء أساسية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    row(1790,392,'وصف تفصيلي لللي بيتحسب',WH,seg(p,0.06,0.26),44);
    row(1790,470,'ورقة حساب مقسمة أربع خانات',WH,seg(p,0.11,0.31),30);
    row(1790,544,'والخانة الناقصة بتتملى بالأحمر',WH,seg(p,0.16,0.36),30);
@@ -206,6 +219,8 @@ const SCENES=[
    }
  }},
  {caption:'والدليل بيقول جملة قوية', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    row(1790,392,'الإجابة من غير وحدة غلط',WH,seg(p,0.06,0.26),44);
    row(1790,470,'قراءة على مسطرة',WH,seg(p,0.11,0.31),30);
    row(1790,544,'وجنبها كتابة بأرقام زيادة مشطوبة',WH,seg(p,0.16,0.36),30);
@@ -217,19 +232,24 @@ const SCENES=[
    }
  }},
  {caption:'وللحجوم غير المنتظمة في المشاريع الخطية زي', draw(p){
-   row(1790,392,'وللحجوم غير المنتظمة في المشاريع الخطية زي الطريق أو السد',WH,seg(p,0.06,0.26),44);
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
+   row(1790,392,'الطريقة الشائعة هي متوسط المساحات',WH,seg(p,0.06,0.26),44);
    row(1790,470,'مقطعين عرضيين بينهم مسافة',WH,seg(p,0.11,0.31),30);
    row(1790,544,'والمساحة بتتحسب',WH,seg(p,0.16,0.36),30);
    row(1790,618,'وسهم بيوضح زيادة المقطاع بتقلل الدقة',WH,seg(p,0.21,0.41),30);
    {const a=seg(p,0.26,0.46);
     {const a=seg(p,0.06,0.26);
     const docLine=(words,hl,y,size)=>{ctx.save();ctx.textAlign='right';ctx.textBaseline='middle';let x=830;for(const w of words){const hi=(w===hl||w.replace(/^و/,'')===hl);ctx.font=(hi?'700 ':'400 ')+size+'px '+AR;ctx.fillStyle=hi?GOLD:WH;const t=fixNums(w);ctx.fillText(t,x,y);x-=ctx.measureText(t).width+13;}ctx.restore();};
-    docLine(["الطريقة", "الشائعة", "هي", "متوسط"],"",430,40);
-    docLine(["المساحات"],"",516,40);
+    docLine(["وللحجوم", "غير", "المنتظمة", "في"],"",430,40);
+    docLine(["المشاريع", "الخطية", "زي"],"",516,40);
+    docLine(["الطريق", "أو", "السد"],"",602,40);
     }
    }
  }},
  {caption:'وفي المسار المنحني فيه تصحيح اسمه تصحيح', draw(p){
+   card(80,232,1760,604,seg(p,0,0.24),GOLD);
+   divider(seg(p,0.08,0.30));
    row(1790,392,'وللحفر في مناطق التسوية',WH,seg(p,0.06,0.26),44);
    row(1790,470,'مسار منحني بقطاعات شعاعية',WH,seg(p,0.11,0.31),30);
    row(1790,544,'وجنبه شبكة حفر بنقاط وأعماق',WH,seg(p,0.16,0.36),30);
@@ -248,13 +268,12 @@ const SCENES=[
 
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
-  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
   txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
   txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
+  s.draw(clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };
