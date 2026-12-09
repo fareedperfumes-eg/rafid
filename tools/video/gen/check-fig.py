@@ -14,7 +14,8 @@
   ٢) `codes` مش لستة، أو فيها أقل من رقمين، أو فيها تكرار أو قيمة مش نصية
   ٣) `code` مش موجود في `numbers[].code` بتاع نفس الحلقة
   ٤) رقم مشار إليه من غير `src` أو من غير `page`
-  ٥) ولا رقم واحد من `codes` مذكور في نص المشهد نفسه (التثبيت)
+  ٥) ولا رقم واحد من `codes` مذكور في نص المشهد نفسه (التثبيت) —
+     النوع `diagram` معفى من دي، ولازم بدالها `src` + `page` على مستوى المشهد
   ٦) أي مفتاح زيادة جوه `fig`
 
 الاستخدام:
@@ -29,7 +30,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
 TYPES = ('table', 'curve', 'bars', 'diagram')
-KEYS = {'type', 'codes'}
+KEYS = {'type', 'codes', 'src', 'page'}   # src/page للـdiagram بس
 ISO = re.compile('[\u2066\u2067\u2068\u2069\u200e\u200f]')
 NUMWORDS = {
     'نص': 0.5, 'تلت': 1 / 3, 'ربع': 0.25,
@@ -121,12 +122,21 @@ def main():
                 errors.append('%s — type «%s» مش من: %s' % (where, t, ' · '.join(TYPES)))
             else:
                 types_seen[t] = types_seen.get(t, 0) + 1
-            codes = fig.get('codes')
+            if t != 'diagram' and ({'src', 'page'} & set(fig)):
+                errors.append('%s — src/page للـdiagram بس؛ %s بيتثبّت برقم' % (where, t))
+            codes = fig.get('codes') or []
             if not isinstance(codes, list) or any(not isinstance(c, str) for c in codes):
                 errors.append('%s — codes لازم تكون لستة نصوص' % where)
                 continue
-            if len(codes) < 2:
-                errors.append('%s — fig فيها %d رقم، والحد الأدنى ٢' % (where, len(codes)))
+            if t == 'diagram':
+                # الشكل معفى من التثبيت الرقمي، بس مش معفى من المصدر
+                if not str(fig.get('src') or '').strip():
+                    errors.append('%s — diagram من غير src (الوثيقة)' % where)
+                if fig.get('page') in (None, ''):
+                    errors.append('%s — diagram من غير page' % where)
+            else:
+                if len(codes) < 2:
+                    errors.append('%s — fig فيها %d رقم، والحد الأدنى ٢' % (where, len(codes)))
             if len(set(codes)) != len(codes):
                 errors.append('%s — codes فيها تكرار' % where)
             scene_text = [norm_text((sc.get('vo') or '') + '\n' + (sc.get('screen') or ''))]
@@ -141,7 +151,7 @@ def main():
                         errors.append('%s — code «%s» من غير page' % (where, c))
             anchored = [c for c in codes if c in by_code and
                         any(mentioned(e.get('v'), scene_text) for e in by_code[c])]
-            if codes and not anchored:
+            if t != 'diagram' and codes and not anchored:
                 errors.append('%s — ولا code من (%s) مذكور في نص المشهد نفسه — مفيش تثبيت'
                               % (where, ' · '.join(codes)))
 
