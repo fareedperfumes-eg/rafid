@@ -50,6 +50,85 @@ def digits(s):
     return v
 
 
+# ---- المطبِّع: أرقام مكتوبة بالكلام → أرقام ----
+# المحتوى بيتكلم بالأرقام العربية («مية وستين»)، والقاموس الرقمي في numbers[]
+# مكتوب أرقام. المطبِّع بيحوّل الكلام لأرقام عشان التثبيت يشتغل.
+_UNITS = {
+    'واحد': 1, 'واحدة': 1, 'اتنين': 2, 'اثنين': 2, 'اتنتين': 2, 'تون': 2,
+    'تلاتة': 3, 'ثلاثة': 3, 'تلات': 3, 'أربعة': 4, 'اربعة': 4, 'أربع': 4, 'اربع': 4,
+    'خمسة': 5, 'خمس': 5, 'ستة': 6, 'ست': 6, 'سبعة': 7, 'سبع': 7,
+    'تمانية': 8, 'ثمانية': 8, 'تمان': 8, 'ثمان': 8,
+    'تسعة': 9, 'تسع': 9, 'عشرة': 10, 'عشر': 10,
+}
+_TENS = {
+    'عشرين': 20, 'ثلاثين': 30, 'تلاتين': 30, 'أربعين': 40, 'اربعين': 40,
+    'خمسين': 50, 'ستين': 60, 'سبعين': 70, 'تمانين': 80, 'ثمانين': 80, 'تسعين': 90,
+}
+_HUND = {'مية': 100, 'ميت': 100, 'ماية': 100, 'مائة': 100, 'ميتين': 200, 'ميتان': 200,
+         'تلتمية': 300, 'تلتميت': 300, 'ربعمية': 400, 'خمسمية': 500, 'ستميت': 600,
+         'سبعمية': 700, 'تمنميت': 800, 'تسعمية': 900}
+_BIG = {'ألف': 1000, 'الف': 1000, 'آلاف': 1000, 'الاف': 1000,
+        'مليون': 1000000, 'مليين': 1000000}
+_FRAC = {'نص': 0.5, 'ربع': 0.25, 'تلت': 1 / 3}
+_WORDS = {}
+for _d in (_UNITS, _TENS, _HUND, _BIG):
+    _WORDS.update(_d)
+
+
+def arabic_numbers(text):
+    """بيرجّع صيغ رقمية للأرقام المكتوبة بالكلام في النص."""
+    out = []
+    cur = 0.0
+    frac = None
+    ndig = 0
+    started = False
+
+    def flush():
+        nonlocal cur, frac, ndig, started
+        if not started:
+            return
+        v = cur + ((frac / (10 ** ndig)) if ndig else 0.0)
+        out.append('%g' % v)
+        out.append('%.1f' % v)
+        if v != int(v):
+            out.append('%.2f' % v)
+        cur, frac, ndig, started = 0.0, None, 0, False
+
+    for raw in re.split(r'[\s،,؛;:.()\[\]«»\"\'!؟?—–-]+', text):
+        tok = raw.strip()
+        if not tok:
+            continue
+        # «و» بتتلزق في أول الكلمة في العربي: «وستين» = و + ستين
+        if len(tok) > 2 and tok.startswith('و') and (tok[1:] in _WORDS or tok[1:] in ('فاصلة',)):
+            tok = tok[1:]
+        if tok == 'فاصلة':
+            frac = 0.0
+            started = started or cur > 0
+            continue
+        if tok == 'و':
+            continue
+        if frac is not None and tok in _UNITS and _UNITS[tok] <= 9:
+            frac = frac * 10 + _UNITS[tok]
+            ndig += 1
+            started = True
+            continue
+        if tok in _FRAC:
+            cur += _FRAC[tok]
+            started = True
+            continue
+        v = _WORDS.get(tok)
+        if v is None:
+            flush()
+            continue
+        started = True
+        if v >= 1000:
+            cur = (cur or 1) * v
+        else:
+            cur += v
+    flush()
+    return out
+
+
 def norm_text(s):
     """نص عربي للمقارنة: من غير عزل، والأرقام الهندية تتحول ASCII."""
     s = ISO.sub('', str(s or ''))
@@ -139,7 +218,8 @@ def main():
                     errors.append('%s — fig فيها %d رقم، والحد الأدنى ٢' % (where, len(codes)))
             if len(set(codes)) != len(codes):
                 errors.append('%s — codes فيها تكرار' % where)
-            scene_text = [norm_text((sc.get('vo') or '') + '\n' + (sc.get('screen') or ''))]
+            raw_scene = (sc.get('vo') or '') + '\n' + (sc.get('screen') or '')
+            scene_text = [norm_text(raw_scene) + ' ' + ' '.join(arabic_numbers(norm_text(raw_scene)))]
             for c in codes:
                 if c not in by_code:
                     errors.append('%s — code «%s» مش موجود في numbers[]' % (where, c))
