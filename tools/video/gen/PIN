@@ -10,14 +10,14 @@
 
 tools/video/gen/build_ep.py bf7b38b250fd6f52cbc99a153fcf9eb39c1ebb02
 tools/video/gen/fig_render.py 26b65d226fd18cb7d6ec95390839dfa2c156e3b4
-tools/video/layout.js c1bd1bd84cd5faed0692160da1d5ae9b6e8baac7
+tools/video/layout.js 4260dbf50b1bc8a59e205264daaf7f9b44b7010c
 tools/video/engine.js 4a569f644813169e9f67a2a1dd485cb6a6d69f7f
 tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
-tools/video/gen/tpl_head.py 90848a399480f0a7dccc821e5b2369b785097417
+tools/video/gen/tpl_head.py f69807bb37e7ceabd01b34def054d20c8a2353e3
 tools/video/render.js 765f817397765d6a2496f03fa2fd13f36a6b5bc2
 tools/video/numbers.js 327ac3bbd0f974f37cc7aa2fe2ab9cac36186224
 tools/video/qa.js dc74638c05978321745a7769cccb6b1f73420914
 tools/video/qa-numbers.test.js a130a815b59ca66cc5b8881db2028266c8a76341
-tools/video/qa-render.js 310bf22032fe2e8e582d0f6720485ab51bc81938
+tools/video/qa-render.js 3547ca59eb440f72f1ce109b68da3a6c5e2ed6ae
 tools/video/capture.js e03f1b081edb76b92dbc98dd3f4845112aa2e608
 tools/video/boundaries.js 637a6d093d006c5c27345fcbdb795d3d421e4d6c
