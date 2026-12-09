@@ -236,6 +236,25 @@ function _drawRowsJustified(L, xr) {
       else row(xr2, Math.round(y), text, color, a, size, minX);
     }
   };
+  // ONECOL_FULL: العمود الواحد بياخد عرض الكارت كامل — الفقرة بتتعاد لفّتها على العرض الكامل
+  // (الصفوف اللي جاية من المولّد سطور ملفوفة من نفس الجملة، فجمعها وإعادة لفّها بيرجّع فقرة طبيعية)
+  const oneColFull = (arr) => {
+    const rows = arr.filter(r => r[1] === 'row');
+    const subs = arr.filter(r => r[1] === 'sub');
+    const texts = rows.map(r => String(r[2] || ''));
+    const avg = texts.length ? texts.reduce((a, t) => a + t.length, 0) / texts.length : 0;
+    const xr = L.x + L.w - LAY.pad, minX = L.x + LAY.pad;
+    if (texts.length < 2 || avg < 25) { paint(arr, xr, minX); return; }
+    const joined = texts.join(' ').replace(/\s+/g, ' ').trim();
+    const sz = Math.max(34, ...rows.map(r => r[5] || 34));
+    const maxW = Math.max(240, xr - minX - 10);
+    const wpx = measure(ctx, joined, sz, 700, AR);
+    const lines = Math.max(1, Math.ceil(wpx / maxW));
+    const y0 = L.y + (L.h - (lines - 1) * 46) / 2;
+    const al = Math.max(...rows.map(r => r[4] || 1));
+    row(xr, Math.round(y0), joined, rows[0][3], al, sz, minX);
+    subs.forEach(sp => sub(xr, Math.round(y0 + lines * 46 + 6), sp[2], sp[4], minX));
+  };
   // ROWS_TWOCOL: أكتر من صفين ومفيش عنصر شمال ولا شكل → نصهم يمين ونصهم شمال والفاصل بينهم
   const twoCol = (n > 2) && !L.hasShapeL && !L.hasDraw && !L.hasL;   // hasL: حبر شمال مقاس بالبكسل (تسميات رسم)
   if (twoCol) {
@@ -244,7 +263,7 @@ function _drawRowsJustified(L, xr) {
     const k = _splitIndex(q);
     if (k <= 0 || k >= n) {
       // SPLIT_SENTENCE: فقرة جملة واحدة من غير حد وسطي مناسب → عمود واحد على عرض اللوحة، مفيش فاصل
-      paint(q, L.x + L.w - LAY.pad, L.x + LAY.pad);
+      oneColFull(q);
       if (typeof window !== 'undefined') { window.__oneCol = true; window.__split = {n: n, k: 0, twoCol: false}; }
       _ROWQ = [];
       return {twoCol: false, gapX: gapX};

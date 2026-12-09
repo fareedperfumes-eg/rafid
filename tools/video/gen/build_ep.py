@@ -98,7 +98,8 @@ def generic_scenes(doc):
     for sc in json_scenes(doc):
         screen = (sc.get("screen") or "").strip()
         vo = (sc.get("vo") or "").strip()
-        cap = screen or (vo[:70] + "…" if len(vo) > 70 else vo) or ("مشهد %s" % sc.get("n"))
+        # CAP_NO_FIG: `screen` بريف للرسّام مش كابشن للطالب — ميتطبعش غير لما المشهد فيه رسمة (شوف fig)
+        cap = (screen if sc.get("fig") else "") or ""
         rows = []
         if vo:
             where = "%s مشهد %s" % (doc.get("id") or "؟", sc.get("n"))
