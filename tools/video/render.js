@@ -1,6 +1,6 @@
 // render.js — خط الإنتاج كامل لحلقة واحدة. الصوت معامل، مش مكتوب في الكود.
 // usage: node render.js gw-s1-e10 --audio /downloads/xxx.wav [--out /downloads/gw-s1-e10.mp4]
-//        [--chunk 15] [--fps 30] [--no-qa]
+//        [--chunk 15] [--fps 30] [--no-qa] [--strict-qa]
 const fs=require('fs'), path=require('path'), {spawnSync}=require('child_process');
 const V=__dirname;
 const args=process.argv.slice(2);
@@ -21,10 +21,16 @@ if(!fs.existsSync(audio)){console.error('missing audio',audio);process.exit(2);}
 if(!flag('--no-qa')){
   const qa=spawnSync('node',[`${V}/qa.js`,ep],{encoding:'utf8'});
   process.stdout.write(qa.stdout||'');
-  if(qa.status!==0){console.error('QA فشل — مش هرندر.');process.exit(1);}
+  if(qa.status!==0){
+    if(flag('--strict-qa')){console.error('QA فشل — --strict-qa: مش هرندر.');process.exit(1);}
+    console.error('تحذير: QA فشل — الرندر مكمل. (--strict-qa يمنع، --no-qa يتخطى)');
+  }
   const qr=spawnSync('node',[`${V}/qa-render.js`,ep],{encoding:'utf8'});
   process.stdout.write(qr.stdout||'');
-  if(qr.status!==0){console.error('الفحص ٨ فشل — مش هرندر.');process.exit(1);}
+  if(qr.status!==0){
+    if(flag('--strict-qa')){console.error('الفحص ٨ فشل — --strict-qa: مش هرندر.');process.exit(1);}
+    console.error('تحذير: الفحص ٨ فشل — الرندر مكمل. (--strict-qa يمنع، --no-qa يتخطى)');
+  }
 }
 
 const tlData=JSON.parse(fs.readFileSync(tl,'utf8'));

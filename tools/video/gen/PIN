@@ -12,3 +12,4 @@ tools/video/layout.js 77441923ef9ea321305d99bb20be9b66a29a31e1
 tools/video/engine.js 4a569f644813169e9f67a2a1dd485cb6a6d69f7f
 tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
 tools/video/gen/tpl_head.py 14a76c465310cf105bbac3ed547d8faed336e16e
+tools/video/render.js 662ed1c8703caf6fca0ccb05e694ae17bb320a84
