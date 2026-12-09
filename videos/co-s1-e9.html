@@ -2,6 +2,7 @@
 <style>html,body{margin:0;background:#0B1622}canvas{display:block}</style></head>
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="../engine.js"></script>
+<script src="../layout.js"></script>
 <script>
 const c=document.getElementById('c'), ctx=c.getContext('2d');
 const META={series:'مَجْرَى · الهندسة الساحلية · co-s1',ep:'co-s1 · e9',
@@ -113,8 +114,6 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 if(typeof cir!=='function'){var cir=function(x,y,r,fill,a){ctx.save();ctx.globalAlpha=ctx.globalAlpha*(a==null?1:a);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.restore();};}
 const SCENES=[
  {caption:'الحائط بيحمي الأرض، الحاجز بيحمي منطقة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(160,700,900,700,SOFT,4,a);
 rectFill(200,520,60,180,'rgba(154,176,194,0.6)',SOFT,a);
@@ -128,8 +127,6 @@ lbl('الأرض وراه',560,670,WH,22,a);
    row(1790,580,'لأنه بيحدد الحمل والمكان',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'التصنيف بالميل', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(180,640,320,480,TQ,5,a);
 rectFill(480,480,70,160,'rgba(154,176,194,0.6)',SOFT,a);
@@ -143,8 +140,6 @@ lbl('سد بحري',770,700,GOLD,20,a);
    row(1790,580,'الميل بيدخل في حساب الأمواج الراجعة',WH,seg(p,0.23,0.45),24);
  }},
  {caption:'توزيع الطاقة: ميل مقابل جدار', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(180,660,420,440,TQ,4,a);
 arw(300,420,380,560,GOLD,4,14,a);
@@ -158,8 +153,6 @@ lbl('مساحة صغيرة',640,720,WH,20,a);
    row(1790,580,'والاتنين بيفشلوا لو الطبقات مش مظبوطة',WH,seg(p,0.23,0.45),22);
  }},
  {caption:'فشل التكسية: الماء بيدخل من ورا', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(220,440,140,80,'rgba(214,167,86,0.5)',GOLD,a);
 rectFill(220,520,480,160,'rgba(46,127,150,0.30)',TQ,a);
@@ -172,8 +165,6 @@ lbl('ماء راجع',640,400,WH,20,a);
    row(1790,580,'والحبيبات بتيجي مع الماء',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'الحل: طبقة المرشح', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,440,700,70,'rgba(214,167,86,0.45)',GOLD,a);
 rectFill(180,510,700,70,'rgba(46,127,150,0.35)',TQ,a);
@@ -187,8 +178,6 @@ lbl('أساس',260,630,WH,20,a);
    row(1790,600,'ولو اتظبط غلط يتشقق من ورا',WH,seg(p,0.23,0.45),24);
  }},
  {caption:'أول شرط: الاحتفاظ', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(220,470,240,140,'rgba(46,127,150,0.40)',TQ,a);
 
@@ -210,8 +199,6 @@ lbl('المرشح',640,660,WH,20,a);
    row(1790,400,'نسبة وزن المرشح لوزن الأساس أقل من 15/20',WH,seg(p,0.39,0.61),38);
  }},
  {caption:'تاني شرط: النفاذية', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(220,470,240,140,'rgba(46,127,150,0.40)',TQ,a);
 
@@ -233,8 +220,6 @@ lbl('d15',640,660,WH,20,a);
    row(1790,400,'نسبة d15 للمرشح لـd15 للأساس أكبر من 4/5',TQ,seg(p,0.39,0.61),34);
  }},
  {caption:'تالت شرط: الاستقرار الداخلي', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 line2(200,660,860,660,SOFT,3,a);
 
@@ -256,8 +241,6 @@ lbl('الاستقرار الداخلي',470,700,WH,22,a);
    row(1790,400,'d60 / d10 للمرشح أقل من 10',GOLD,seg(p,0.39,0.61),40);
  }},
  {caption:'السماكات بالسنتيمتر', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(180,400,700,80,'rgba(46,127,150,0.20)',TQ,a);
 rectFill(180,500,700,80,'rgba(214,167,86,0.20)',GOLD,a);
@@ -269,8 +252,6 @@ lbl('طبقة',240,450,WH,20,a);
    row(1790,620,'تحت الماء 30 · والمياه الأعمق 50',TQ,seg(p,0.23,0.45),26);
  }},
  {caption:'جيوتكستايل: طبقة أساس فوقه', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    {const a=seg(p,0.06,0.28);
 rectFill(200,470,660,40,'rgba(154,176,194,0.65)',SOFT,a);
 rectFill(200,510,660,90,'rgba(214,167,86,0.35)',GOLD,a);
@@ -282,8 +263,6 @@ lbl('أساس 60',260,560,WH,18,a);
    row(1790,600,'والسماكة بتتحسب من المعايير',WH,seg(p,0.23,0.45),26);
  }},
  {caption:'احتفاظ، نفاذية، استقرار، سماكة', draw(p){
-   card(80,232,1760,604,seg(p,0,0.24),GOLD);
-   divider(seg(p,0.08,0.30));
    box(150,380,340,110,'ثلاث معايير',TQ,seg(p,0.06,0.28),22);
    box(530,380,340,110,'بعدهم السماكة',GOLD,seg(p,0.11,0.34),22);
    row(1790,400,'الحائط طبقات مش وش',WH,seg(p,0.17,0.39),30);
@@ -294,12 +273,13 @@ lbl('أساس 60',260,560,WH,18,a);
 
 window.renderFrame=(i,t)=>{
   const s=SCENES[i], dur=s.dur;
+  if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
   darkBg(); topBar(i,SCENES.length);
   txt(ctx,META.src,1840,872,{size:26,weight:700,family:ARB,color:'rgba(246,243,236,0.92)',align:'right'});
   txt(ctx,META.src2,1840,906,{size:24,weight:700,family:ARB,color:'rgba(214,167,86,0.95)',align:'right'});
   ctx.save();ctx.globalAlpha=0.55;sline(ctx,130,918,1840,918,11,{w:2.5,color:GOLD,jit:1});ctx.restore();
-  s.draw(clamp(t/dur),t,dur);
+  drawSceneInPanel(s,i,clamp(t/dur),t,dur);
   cap(s.caption,eo(seg(t,0.05,0.45)));
   dots(i,SCENES.length);
 };
