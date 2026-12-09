@@ -30,13 +30,13 @@ else{
 
   // ---------- 2) الأرقام: اللي على الشاشة لازم يكون في الصوت ----------
   const TEXTS=[
-    /(?:row|sub)\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*'([^']*)'/g,
-    /txt\(ctx,\s*'([^']*)'/g,
-    /box\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*'([^']*)'/g,
-    /eqRow\(\s*[\d.]+\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'/g,
-    /caption:'([^']*)'/g,
-    /lbl\(\s*'([^']*)'/g,
-    /bar\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*'([^']*)'/g
+    /(?:row|sub)\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*'((?:[^'\\]|\\.)*)'/g,
+    /txt\(ctx,\s*'((?:[^'\\]|\\.)*)'/g,
+    /box\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*'((?:[^'\\]|\\.)*)'/g,
+    /eqRow\(\s*[\d.]+\s*,\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'/g,
+    /caption:'((?:[^'\\]|\\.)*)'/g,
+    /lbl\(\s*'((?:[^'\\]|\\.)*)'/g,
+    /bar\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*'((?:[^'\\]|\\.)*)'/g
   ];
   function textsIn(block){
     const acc=[];
@@ -108,7 +108,7 @@ else{
 
   // ---------- 3) علامات = + − لازم تترسم بـeqRow مش نص حر ----------
   const free=[];
-  const nodeRx=/(?:row|sub)\(\s*\d+\s*,\s*\d+\s*,\s*'([^']*)'|txt\(ctx,\s*'([^']*)'|lbl\(\s*'([^']*)'/g;
+  const nodeRx=/(?:row|sub)\(\s*\d+\s*,\s*\d+\s*,\s*'((?:[^'\\]|\\.)*)'|txt\(ctx,\s*'((?:[^'\\]|\\.)*)'|lbl\(\s*'((?:[^'\\]|\\.)*)'/g;
   let m;
   while((m=nodeRx.exec(H))){
     const t=m[1]||m[2]||m[3]||'';
@@ -120,9 +120,9 @@ else{
 
   // ---------- 3-ب) الشارة في الركن لازم تطابق الحلقة ----------
   const expected=ep.split('-').pop();
-  const metaEp=(H.match(/ep:\s*'([^']*)'/)||[])[1]||'';
+  const metaEp=(H.match(/ep:\s*'((?:[^'\\]|\\.)*)'/)||[])[1]||'';
   const metaLast=(metaEp.split('·').pop()||'').trim();
-  const badgeLit=(H.match(/num\(ctx,\s*'([^']*)'\s*,\s*96\s*,\s*90/)||[])[1];
+  const badgeLit=(H.match(/num\(ctx,\s*'((?:[^'\\]|\\.)*)'\s*,\s*96\s*,\s*90/)||[])[1];
   if(metaLast && metaLast!==expected) fail(`META.ep بيقول «${metaLast}» والملف ${expected}`);
   if(badgeLit && badgeLit!==expected) fail(`الشارة مكتوبة «${badgeLit}» والحلقة ${expected}`);
   if(!badgeLit && !/num\(ctx,\s*META\.ep/.test(H)) fail('الشارة مش موجودة أو مش مربوطة بالحلقة');
@@ -149,7 +149,7 @@ else{
 
   // ---------- 4) الوحدات ----------
   const bare=[];
-  const all=H.match(/'([^']*)'/g)||[];
+  const all=H.match(/'((?:[^'\\]|\\.)*)'/g)||[];
   all.forEach(q=>{
     const t=q.slice(1,-1);
     if(!/[\u0621-\u064A]/.test(t)) return;

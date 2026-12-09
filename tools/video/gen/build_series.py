@@ -7,7 +7,9 @@ if HERE not in sys.path: sys.path.insert(0, HERE)
 from tpl_head import HEAD, FOOT
 
 WH='WH'; TQ='TQ'; GOLD='GOLD'; SOFT='SOFT'
-V='/tmp/mp-main/tools/video/videos'
+V=os.path.abspath(os.path.join(HERE,'..','videos'))
+if not os.path.isdir(V):
+    raise SystemExit('build_series: مجلد الخرج مش موجود: '+V)
 
 LABELS = {
  'cl-s1': 'تبطين الترع من التقرير',

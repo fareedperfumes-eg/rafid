@@ -15,11 +15,16 @@ const tl=fs.existsSync(tlPath)?JSON.parse(fs.readFileSync(tlPath,'utf8'))
 await p.evaluate(async(tl)=>{await document.fonts.ready; tl.scenes.forEach((s,i)=>{SCENES[i].dur=s.dur;});},tl);
 let bad=0; const say=(m)=>{bad++;console.log('  ✗ '+m);};
 for(let si=0;si<tl.scenes.length;si++){
-  const calls=await p.evaluate((si,lt)=>{
-    const out=[]; const c=document.querySelector('canvas').getContext('2d');
+  const _r=await p.evaluate((si,lt)=>{
+    const out=[], sh=[]; const c=document.querySelector('canvas').getContext('2d');
     const orig=c.fillText.bind(c);
     c.fillText=function(t,x,y){out.push({t,x:Math.round(x),y:Math.round(y),w:Math.round(c.measureText(t).width),al:c.textAlign});return orig(t,x,y);};
-    window.renderFrame(si,lt); c.fillText=orig; return out;},si,tl.scenes[si].dur*0.95);
+    const omb=window.markBB;
+    window.markBB=function(x,y,w,h){ sh.push([Math.round(x),Math.round(y),Math.round(w||0),Math.round(h||0)]); return omb?omb.apply(this,arguments):undefined; };
+    window.renderFrame(si,lt);
+    c.fillText=orig; if(omb) window.markBB=omb;
+    return {calls:out, shapes:sh};},si,tl.scenes[si].dur*0.95);
+  const calls=_r.calls, shapes=_r.shapes;
   // (و) هروب نص: أي \ أو \u أو & أو &# في نص معروض = FAIL — حرف غلط مش بيعدّي على الشاشة
   for(const k of calls){
     if(/[\\]|&(#\d+|[a-zA-Z]+);/.test(k.t)) say(`مشهد ${si+1}: هروب نص في «${k.t.replace(/[\u2066\u2069]/g,'').slice(0,40)}»`);
@@ -33,7 +38,16 @@ for(let si=0;si<tl.scenes.length;si++){
       if(open!==close) say(`مشهد ${si+1}: عزل مش متوازن في «${plain}»`);
       const stripped=k.t.replace(/\u2066[^\u2066\u2069]*\u2069/g,'');
       if(/[A-Za-z0-9\u00B2\u00B3]/.test(stripped)) say(`مشهد ${si+1}: مقطع لاتيني برّه العزل في «${plain}»`);
-      for(const r of runs){ if(/[²³]/.test(r) && !/[A-Za-z]/.test(r.replace(/[²³]/g,''))) say(`مشهد ${si+1}: أس من غير وحدة في «${r}»`); }
+      // الأس: مقبول لو قبله حرف/كلمة (أس على وحدة)
+    }
+  }
+  // (ب٢) الأس: مقبول لو قبله حرف/كلمة — FAIL لو ملزوق برقم مجرد أو واقف لوحده
+  for(const k of calls){
+    const p2=k.t.replace(/[\u2066\u2069\u200e\u200f]/g,'');
+    for(let j=0;j<p2.length;j++){
+      const ch=p2[j]; if(ch!=='\u00b2'&&ch!=='\u00b3') continue;
+      const prev=j>0?p2[j-1]:'';
+      if(!/[A-Za-z\u0600-\u06FF]/.test(prev)) say(`مشهد ${si+1}: أس من غير وحدة في «${p2.slice(Math.max(0,j-8),j+2)}»`);
     }
   }
   // (د) النص كله جوه الإطار: سطر المصدر المقطوع من الشمال مش بيبان في أي فحص تاني.
@@ -54,7 +68,8 @@ for(let si=0;si<tl.scenes.length;si++){
   const isContent=k=>k.x<975 && k.y>=140 && k.y<=940 && !/^e\d+$/i.test(k.t.replace(/[\u2066\u2069]/g,'').trim());
   const left=calls.filter(isContent);
   if(process.env.QA_LEFT_REPORT) console.log(`  · مشهد ${si+1}: ${left.length} شمال / ${calls.length} إجمالي` + (left.length?` — ${left.slice(0,3).map(k=>`«${k.t.replace(/[\u2066\u2069]/g,'').slice(0,18)}»@${k.x},${k.y}`).join(' · ')}`:''));
-  if(!left.length){
+  const leftShape = (shapes||[]).some(s=>s[0] < 975 && s[2] > 0 && s[3] > 0);
+  if(!left.length && !leftShape){
     say(`مشهد ${si+1}: مفيش ولا عنصر في العمود الشمال (كل عناصر المشهد x ≥ ٩٧٥) — القالب بيقول عمودين`);
   }
   // ترتيب صفوف المعادلة: علامة = لاتينية لوحدها؛ لازم تيجي بين التسمية (يمين) والرقم (شمال)

@@ -7,6 +7,7 @@ const LAY = {pad: 60, minW: 480, minH: 240, maxScale: 1.8, splitX: 975, gapMin: 
 let _ROWQ = [], _COLLECT = false, _QI = -1;
 let _PREP = false, _PREPPING = false;
 let _MEASURING = false;
+let _SHAPES = 0;
 
 function _installHooks() {
   if (typeof window === 'undefined') return;
@@ -20,6 +21,13 @@ function _installHooks() {
       return o(xr, y, text, color, a, size, minX);
     };
     h._hooked = true; window.row = h;
+  }
+  const SH = ['box','bar','rectFill','rrect','roundRect','arw','arrow','line2','dash','divider','poly','curve','grid','axes','dots','circle','cir','ellipse','polygon','path','paper','chip','stamp','rule','sline','arc','srect','strokeRect','line'];
+  for (const nm of SH) {
+    const f = window[nm];
+    if (typeof f !== 'function' || f._hooked) continue;
+    const w = function () { if (_MEASURING) _SHAPES++; return f.apply(this, arguments); };
+    w._hooked = true; window[nm] = w;
   }
   if (window.sub && !window.sub._hooked) {
     const o2 = window.sub;
@@ -65,7 +73,7 @@ function measureScene(i) {
   if (_BB[i]) return _BB[i];
   const s = SCENES[i];
   _installHooks();
-  _ROWQ = []; _COLLECT = true; _MB = null; _MEASURING = true;   // قياس: نسجّل ونرسم
+  _ROWQ = []; _COLLECT = true; _MB = null; _MEASURING = true; _SHAPES = 0;   // قياس: نسجّل ونرسم
   try { s.draw(1, 0, s.dur || 10); } catch (e) { }
   _COLLECT = false; _MEASURING = false;
   const rowCount = _ROWQ.filter(r => r[1] === 'row').length;
@@ -111,10 +119,10 @@ function measureScene(i) {
   const empty = x1 < 0;
   const m = empty
     ? {x0: PANEL.x, y0: PANEL.y, x1: PANEL.x + PANEL.w - 1, y1: PANEL.y + PANEL.h - 1,
-       hasL: false, hasR: false, gap: false, gapX: LAY.splitX, rows: rowCount, mb: null}
+       hasL: false, hasR: false, gap: false, gapX: LAY.splitX, rows: rowCount, mb: null, shapes: 0}
     : {x0: x0, y0: y0, x1: x1, y1: y1, hasL: hasL, hasR: hasR,
        gap: gapL >= 0, gapX: gapL >= 0 ? Math.round((gapL + gapR) / 2) + PANEL.x : LAY.splitX,
-       rows: rowCount, mb: _MB};
+       rows: rowCount, mb: _MB, shapes: _SHAPES};
   // تصريح: مفيش فجوة (عمود واحد) وسطرين أو أقل
   // تصريح: مفيش فجوة + ≤٢ سطر + المنطوق ≤٦ ثانية (القرار من الصوت مش من الشاشة)
   const dur = (typeof SCENES[i].dur === 'number') ? SCENES[i].dur : 99;
@@ -133,8 +141,8 @@ function layoutCard(i) {
   if (!m.gap) x = Math.round((PANEL.x + PANEL.w / 2) - w / 2);
   x = Math.max(PANEL.x, Math.min(x, PANEL.x + PANEL.w - w));
   y = Math.max(PANEL.y, Math.min(y, PANEL.y + PANEL.h - h));
-  // ROWS_FULLCARD: مشهد صفوف بس (مفيش شكل شمال) — الكارت ياخد اللوحة كلها
-  if (m.rows > 2 && !m.mb) {
+  // ROWS_FULLCARD: مفيش شكل شمال — الكارت ياخد اللوحة كلها والصفوف تتوسّع على العرض
+  if (!(m.mb && m.mb.x0 < LAY.splitX)) {
     w = PANEL.w; x = PANEL.x; h = PANEL.h; y = PANEL.y;
   }
   const inner = h - 2 * LAY.pad;
@@ -144,6 +152,7 @@ function layoutCard(i) {
   let s = Math.max(1, Math.min(LAY.maxScale, fit));
   return {x: x, y: y, w: w, h: h, s: s, cx: ccx, cy: ccy, gap: m.gap, hasL: m.hasL,
           hasShape: !!m.mb,
+          hasDraw: (m.shapes || 0) > 0,
           hasShapeL: !!(m.mb && m.mb.x0 < LAY.splitX),
           gapX: m.gapX, rows: m.rows, statement: m.statement};
 }
@@ -188,15 +197,18 @@ function _drawRowsJustified(L, xr) {
     }
   };
   // ROWS_TWOCOL: أكتر من صفين ومفيش عنصر شمال ولا شكل → نصهم يمين ونصهم شمال والفاصل بينهم
-  const twoCol = (n > 2) && !L.hasShapeL && !L.hasShape;
+  const twoCol = (n > 2) && !L.hasShapeL && !L.hasDraw;
   if (twoCol) {
     // الكارت ياخد اللوحة كلها: العمود الشمال لازم يبقى جوه بادينج الكارت مش على حده
     L.x = PANEL.x; L.w = PANEL.w;
     const k = Math.ceil(n / 2);
     paint(q.slice(0, k), L.x + L.w - LAY.pad, LAY.splitX + 10);
     paint(q.slice(k), gapX - LAY.pad, L.x + 10);
+  } else if (L.hasDraw && !L.hasShapeL) {
+    // الصفوف كلها في عمود واحد وشكل في اليمين → الصفوف تتوسّع على عرض اللوحة
+    paint(q, gapX - LAY.pad, L.x + LAY.pad);
   } else {
-    paint(q, xr, xr > LAY.splitX ? LAY.splitX + 10 : L.x + LAY.pad);
+    paint(q, xr, L.hasShapeL ? (xr > LAY.splitX ? LAY.splitX + 10 : L.x + LAY.pad) : L.x + LAY.pad);
   }
   _ROWQ = [];
   return {twoCol: twoCol, gapX: gapX};

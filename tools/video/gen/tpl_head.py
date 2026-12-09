@@ -178,22 +178,18 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 FOOT = r"""
 // --- بوابة الأشكال الفاضية: مستطيل جواه تسمية ومفيش أي رسم جواه = متترسمش (التسمية تفضل نص عادي) ---
 function _gateEmptyShapes(){
-  const INK=/\b(line2|dash|arw|arrow|bar|dots|divider|poly|curve|grid|axes|arc|moveTo|lineTo|fillRect|drawImage)\s*\(/;
+  const INK=/\b(line2|line|dash|arw|arrow|bar|dots|divider|poly|curve|grid|axes|rrect|roundRect|rect|strokeRect|srect|circle|cir|ellipse|polygon|path|paper|chip|stamp|rule|sline|arc|arcTo|moveTo|lineTo|fillRect|drawImage|fill|stroke|quadraticCurveTo|bezierCurveTo)\s*\(/;
   SCENES.forEach(function(s){
     var src=''; try{src=s.draw.toString();}catch(e){return;}
     if(INK.test(src)) return;
     var orig=s.draw;
     s.draw=function(p){
-      var b=window.box, rf=window.rectFill, rre=window.rrect, lb=window.lbl, dead=[];
-      window.box=function(){};
-      window.rectFill=function(x,y,w,h){dead.push([x,y,w,h]);};
-      window.rrect=function(ctx,x,y,w,h){dead.push([x,y,w,h]);};
-      window.lbl=function(t,x,y,color,size,a,align){
-        for(var i=0;i<dead.length;i++){var d=dead[i];
-          if(x>d[0]-10&&x<d[0]+d[2]+10&&y>d[1]-10&&y<d[1]+d[3]+10) return;}
-        if(typeof lb==='function') return lb.apply(this,arguments);
+      var b=window.box, rf=window.rectFill, rre=window.rrect;
+      window.box=function(x,y,w,h,label,color,a,size){
+        if(typeof lbl==='function') lbl(label,x+w/2,y+h/2+((size||32)*0.35),color,size||32,a,'center');
       };
-      try{ return orig.call(this,p); } finally { window.box=b; window.rectFill=rf; window.rrect=rre; window.lbl=lb; }
+      window.rectFill=function(){}; window.rrect=function(){};
+      try{ return orig.call(this,p); } finally { window.box=b; window.rectFill=rf; window.rrect=rre; }
     };
   });
 }
