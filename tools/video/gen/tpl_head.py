@@ -55,11 +55,11 @@ function cap(t,a){
   if(w>maxW) size=Math.max(30,Math.floor(size*maxW/w));
   txt(ctx,t,960,984,{size,weight:700,color:WH,alpha:a});
 }
-function row(xr,y,text,color,a,size){
+function row(xr,y,text,color,a,size,minX){
   if(a<=0.01)return;
   let sz=size||34;
-  const leftB = xr>1200 ? 985 : 90;
-  const maxW = xr - leftB - 10;
+  const leftB = (minX==null) ? (xr>1200 ? 985 : 90) : minX;
+  const maxW = Math.max(240, xr - leftB - 10);
   const w=t=>measure(ctx,t,sz,700,AR);
   if(w(text)<=maxW){ txt(ctx,text,xr,y,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}); return; }
   while(sz>28 && w(text)>maxW) sz-=1;
@@ -69,9 +69,18 @@ function row(xr,y,text,color,a,size){
   if(cur) lines.push(cur);
   lines.slice(0,2).forEach((ln,k)=>txt(ctx,ln,xr,y+k*62,{size:sz,weight:700,family:AR,color:color||WH,align:'right',alpha:a}));
 }
-function sub(xr,y,text,a){
+function sub(xr,y,text,a,minX){
   if(a<=0.01)return;
-  txt(ctx,text,xr,y,{size:26,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
+  let sz=26, t=String(text);
+  if(minX!=null){
+    const maxW = Math.max(120, xr - minX - 10);
+    while(sz>18 && measure(ctx,t,sz,600,ARB)>maxW) sz-=1;
+    if(measure(ctx,t,sz,600,ARB)>maxW){
+      while(t.length>4 && measure(ctx,t+'…',sz,600,ARB)>maxW) t=t.slice(0,-1);
+      t+='…';
+    }
+  }
+  txt(ctx,t,xr,y,{size:sz,weight:600,family:ARB,color:SOFT,align:'right',alpha:a});
 }
 function eqRow(y,sign,numTxt,arTxt,color,a,size){
   if(a<=0.01)return;

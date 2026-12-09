@@ -12,23 +12,23 @@ function _installHooks() {
   if (typeof window === 'undefined') return;
   if (window.row && !window.row._hooked) {
     const o = window.row;
-    const h = function (xr, y, text, color, a, size) {
+    const h = function (xr, y, text, color, a, size, minX) {
       if (_COLLECT) {
         _ROWQ.push([y, 'row', text, color, a, size || 34, _QI]);
         if (!_MEASURING) return;      // اتسجّل — _drawRowsJustified هيرسمه مرة واحدة
       }
-      return o(xr, y, text, color, a, size);
+      return o(xr, y, text, color, a, size, minX);
     };
     h._hooked = true; window.row = h;
   }
   if (window.sub && !window.sub._hooked) {
     const o2 = window.sub;
-    const h2 = function (xr, y, text, a) {
+    const h2 = function (xr, y, text, a, minX) {
       if (_COLLECT) {
         _ROWQ.push([y, 'sub', text, null, a, 26, _QI]);
         if (!_MEASURING) return;
       }
-      return o2(xr, y, text, a);
+      return o2(xr, y, text, a, minX);
     };
     h2._hooked = true; window.sub = h2;
   }
@@ -172,7 +172,8 @@ function _drawRowsJustified(L, xr) {
   const gapX = ((n > 2) && !L.hasShape) ? Math.round(L.x + L.w / 2)
     : (L.gap ? L.gapX : Math.round(L.x + L.w / 2));
   // ROWS_TIGHT: مسافة ثابتة بين الصفوف، والمجموعة متوسّطة رأسيًا كوحدة واحدة
-  const paint = (arr, xr2) => {
+  // COLBOUND: كل عمود بياخد حده الشمال صريح من اللّاي أوت — مفيش تخمين من xr
+  const paint = (arr, xr2, minX) => {
     const m = arr.length;
     const sz = Math.max(34, ...arr.map(r => r[5] || 34));
     const step = Math.round(Math.max(104, sz * 2.2));
@@ -180,18 +181,20 @@ function _drawRowsJustified(L, xr) {
     for (let i = 0; i < m; i++) {
       const [yy, kind, text, color, a, size] = arr[i];
       const y = y0 + i * step;
-      if (kind === 'sub') sub(xr2, Math.round(y), text, a);
-      else row(xr2, Math.round(y), text, color, a, size);
+      if (kind === 'sub') sub(xr2, Math.round(y), text, a, minX);
+      else row(xr2, Math.round(y), text, color, a, size, minX);
     }
   };
-  // ROWS_TWOCOL: أكتر من صفين ومفيش عنصر شمال → نصهم يمين ونصهم شمال والفاصل بينهم
-  const twoCol = (n > 2) && !L.hasShapeL;
+  // ROWS_TWOCOL: أكتر من صفين ومفيش عنصر شمال ولا شكل → نصهم يمين ونصهم شمال والفاصل بينهم
+  const twoCol = (n > 2) && !L.hasShapeL && !L.hasShape;
   if (twoCol) {
+    // الكارت ياخد اللوحة كلها: العمود الشمال لازم يبقى جوه بادينج الكارت مش على حده
+    L.x = PANEL.x; L.w = PANEL.w;
     const k = Math.ceil(n / 2);
-    paint(q.slice(0, k), L.x + L.w - LAY.pad);
-    paint(q.slice(k), gapX - LAY.pad);
+    paint(q.slice(0, k), L.x + L.w - LAY.pad, LAY.splitX + 10);
+    paint(q.slice(k), gapX - LAY.pad, L.x + LAY.pad);
   } else {
-    paint(q, xr);
+    paint(q, xr, xr > LAY.splitX ? LAY.splitX + 10 : L.x + LAY.pad);
   }
   _ROWQ = [];
   return {twoCol: twoCol, gapX: gapX};
