@@ -60,5 +60,5 @@ if [ "$bad" -ne 0 ]; then
   echo "FAIL — الشجرة دي مش هي باني الدفعة. اسحب من render-consolidation قبل أي رندر."
   exit 1
 fi
-echo "PASS — الخمسة مطابقين ($n ملف)."
+echo "PASS — كل ملفات القفل مطابقة ($n ملف)."
 exit 0
