@@ -224,7 +224,13 @@ function isNumTok(w){
   if(s.length>2 && s[0]==='و'){ const r=s.slice(1); if((r in NUMWORDS)||NUMTOK.has(r)) return true; }
   return NUMTOK.has(s);
 }
+// CARD_NUM_OFF: التحويل مقفول بأمر صاحب الشغل (٩ كروت بأرقام غلط على حصة وكيل واحد).
+// الرقم الغلط على الشاشة أسوأ من رقم مكتوب حروف — الكارت بيرجع يكتب النص زي ما هو.
+// التحويل محفوظ تحت باسم _digitizeTextOn لحد ما يبقى مضمون (كسر رقم-رقم، بـ/لـ ملزوقة، صفر داخلي بيسقط).
 function digitizeText(text){
+  return String(text || '');
+}
+function _digitizeTextOn(text){
   const src=String(text||'');
   if(!src.trim()) return src;
   const split=w=>{ const m=String(w).match(/^([\s\S]*?)([،؛:.!؟…"'»«)(\]]*)$/); return m?[m[1],m[2]]:[String(w),'']; };
