@@ -105,18 +105,27 @@ def generic_scenes(doc):
     return out
 
 
+# معاملات رياضية: القطع عندها بيلخبط المعادلة (التصرف = معامل / التصرف × المساحة ...)
+OPS = ("=", "×", "+", "÷", "√", "−", "-", "≤", "≥")
+
+
 def wrap(text, width):
+    """قطع نص لسطور بعرض تقريبي — بيمنع القطع عند معامل رياضي ويشيل الفاصلة الأخيرة."""
     words, lines, cur = str(text).split(), [], ""
-    for w in words:
+    for i, w in enumerate(words):
         cand = (cur + " " + w).strip()
-        if len(cand) > width and cur:
+        tail = cur.split()[-1] if cur.split() else ""
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        stuck = bool(cur) and (tail in OPS or w in OPS or w[:1] in "=×+÷√"
+                               or nxt in OPS or nxt[:1] in "=×+÷√")
+        if len(cand) > width and cur and not stuck:
             lines.append(cur)
             cur = w
         else:
             cur = cand
     if cur:
         lines.append(cur)
-    return lines
+    return [l.rstrip("،, ؛") for l in lines]
 
 
 def draw_module(series, ep):
