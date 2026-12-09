@@ -211,7 +211,7 @@ function srcSegs(s){
   const isLAT=ch=>/[A-Za-z0-9]/.test(ch);
   const runs=[]; let cur='', dir=null;
   for(const ch of s){
-    const d=isAR(ch)?'rtl':(isLAT(ch)?'ltr':'n');
+    const d=isAR(ch)?'rtl':(isLAT(ch)?'ltr':(/[()\[\]\u00a7%\/\-]/.test(ch)&&dir?dir:'n')); // PARENS_GLUE
     if(dir && d!==dir){runs.push({t:cur,dir:dir});cur='';dir=d;}
     if(!dir)dir=d;
     cur+=ch;
@@ -233,9 +233,18 @@ function srcSegs(s){
     lastDir=r.dir;
   }
   if(sepAcc)order.push({t:sepAcc,sep:true});
-  return order.map(g=>({t:g.t,dir:g.dir||'ltr',sep:!!g.sep}));
+  return order.map(g=>g.sep?({t:g.t,dir:'ltr',sep:true}):({t:'\u2066'+g.t+'\u2069',dir:g.dir||'ltr',sep:false}));
 }
+function _cleanSrc(s){
+  s=String(s||'');
+  s=s.replace(/§{2,}/g,'§').replace(/\s*[|]\s*$/,'').replace(/\s{2,}/g,' ').trim();
+  const parts=s.split(/\s*·\s*/), seen=new Set(), uniq=[];
+  for(const p of parts){ const k=p.trim(); if(!k||seen.has(k)) continue; seen.add(k); uniq.push(k); }
+  return uniq.join(' · ');
+}
+
 function srcLine(ctx,s,xRight,y,o){
+  s=_cleanSrc(s);
   o=o||{};
   const fam=o.family||ARB, weight=o.weight||700, color=o.color||'rgba(246,243,236,0.92)',
         maxW=o.maxW||1600, minSize=o.minSize||15;
