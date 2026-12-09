@@ -3,7 +3,7 @@ import json, os, sys
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from _mine import build_ep
 from build import WH, TQ, GOLD, SOFT
-ROOT='/tmp/mp-main'
+ROOT=os.path.abspath(os.path.join(HERE,'..','..','..'))
 D=json.load(open(os.path.join(ROOT,'content/series/fd-s1/e13.json'),encoding='utf-8'))
 NX=json.load(open(os.path.join(ROOT,'content/series/fd-s1/e14.json'),encoding='utf-8'))
 M={'title':D['title']['ar'],'en':D['title']['en'].upper(),

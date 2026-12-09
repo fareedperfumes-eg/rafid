@@ -45,10 +45,29 @@ function rrect(ctx,x,y,w,h,r,fill,stroke,lw=4){
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
   if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke();}
 }
+// NUMTOK: أي توكن رقمي فيه فاصل (2-1 · 0.5 · 2/3 · 10:30 · 145–147) بيتعزل لوحده.
+// العزل على الأرقام والفواصل بس — مش على العبارة العربية اللي حواليهم.
+const NUMTOK=/\d+(?:[-\/.:\u2013\u2212]\d+)+/g;
+function _isoSplit(s){
+  const r=[]; let i=0;
+  while(i<s.length){
+    const a=s.indexOf('\u2066',i);
+    if(a<0){ if(i<s.length) r.push({iso:false,t:s.slice(i)}); break; }
+    if(a>i) r.push({iso:false,t:s.slice(i,a)});
+    const b=s.indexOf('\u2069',a+1);
+    if(b<0){ r.push({iso:false,t:s.slice(a)}); break; }
+    r.push({iso:true,t:s.slice(a+1,b)}); i=b+1;
+  }
+  return r;
+}
 function isoWrap(s){
   if(typeof s!=='string') return s;
-  if(!/[\u0600-\u06FF]/.test(s) || !/[A-Za-z]/.test(s)) return s;
-  return s.replace(/[A-Za-z0-9\u00B5\u00B0%][A-Za-z0-9\u00B5\u00B0%.,:+\/\u2013\u2212-]*(?:[ ][A-Za-z0-9\u00B5\u00B0%][A-Za-z0-9\u00B5\u00B0%.,:+\/\u2013\u2212-]*)*/g, m=>'\u2066'+m+'\u2069');
+  if(!/[\u0600-\u06FF]/.test(s)) return s;
+  const LAT=/[A-Za-z0-9\u00B5\u00B0%][A-Za-z0-9\u00B5\u00B0%.,:+\/\u2013\u2212-]*(?:[ ][A-Za-z0-9\u00B5\u00B0%][A-Za-z0-9\u00B5\u00B0%.,:+\/\u2013\u2212-]*)*/g;
+  let out=s;
+  if(/[A-Za-z]/.test(out)) out=_isoSplit(out).map(p=>p.iso?'\u2066'+p.t+'\u2069':p.t.replace(LAT,m=>'\u2066'+m+'\u2069')).join('');
+  out=_isoSplit(out).map(p=>p.iso?'\u2066'+p.t+'\u2069':p.t.replace(NUMTOK,m=>'\u2066'+m+'\u2069')).join('');
+  return out;
 }
 function txt(ctx,s,x,y,o={}){
   const size=o.size??40,weight=o.weight??700,color=o.color??PAL.ink,align=o.align??'center',

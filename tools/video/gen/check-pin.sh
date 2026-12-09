@@ -59,6 +59,35 @@ if [ -d "$ROOT/.git" ] || git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; th
   echo "HEAD: $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)  ($(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null))"
 fi
 
+# ٤) مقارنة *كل* ملف متتبَّع في tools/video بالكوميت المرجعي — مش ١٣ ملف بس.
+#    البوابة اللي بتقيس ١٣ من ١٠٦ وبتقول PASS هي بوابة بتكدب. البسط والمقام بيتطبعوا دايمًا.
+PIN_COMMIT="$(awk '/^commit /{print $2; exit}' "$PIN")"
+if [ -z "$PIN_COMMIT" ]; then
+  echo "FAIL — مفيش سطر «commit <sha>» في PIN، فمش قادر أطابق كل الشجرة."
+  exit 1
+fi
+if ! git -C "$ROOT" cat-file -e "$PIN_COMMIT^{commit}" 2>/dev/null; then
+  echo "FAIL — كوميت المرجع $PIN_COMMIT مش موجود في الريبو."
+  exit 1
+fi
+tot=0; okc=0; difflist=""
+skipped=0
+while IFS= read -r rel; do
+  case "$rel" in tools/video/gen/PIN|tools/video/gen/check-pin.sh) skipped=$((skipped + 1)); continue;; esac
+  tot=$((tot + 1))
+  want="$(git -C "$ROOT" rev-parse "$PIN_COMMIT:$rel" 2>/dev/null)"
+  if [ ! -f "$ROOT/$rel" ]; then difflist="$difflist$rel (ناقص)"$'\n'; continue; fi
+  got="$(blob "$ROOT/$rel")"
+  if [ "$want" = "$got" ]; then okc=$((okc + 1)); else difflist="$difflist$rel"$'\n'; fi
+done < <(git -C "$ROOT" ls-tree -r --name-only "$PIN_COMMIT" -- tools/video)
+echo
+echo "الشجرة مقابل $PIN_COMMIT: متطابق $okc/$tot  (البوابة نفسها مستثناة: $skipped ملف)"
+if [ "$okc" -ne "$tot" ]; then
+  echo "مختلف:"
+  printf '%s' "$difflist" | sed 's/^/  - /'
+  bad=1
+fi
+
 if [ "$bad" -ne 0 ]; then
   echo "FAIL — الشجرة دي مش هي باني الدفعة. اسحب من render-consolidation قبل أي رندر."
   exit 1
@@ -123,5 +152,5 @@ if command -v node >/dev/null 2>&1; then
 fi
 
 echo "البناء الوحيد المعتمد: bash tools/video/gen/build-all.sh  (gen/autoscenes.py متحلّلة — بتكسر الـlayout)"
-echo "PASS — كل ملفات القفل مطابقة ($n ملف)."
+echo "PASS — الشجرة كلها مطابقة للكوميت $PIN_COMMIT: $okc/$tot ملف، و$n بصمة قفل منفصلة."
 exit 0

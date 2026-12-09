@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path');
 const {voNumbers}=require('./numbers.js');
-const ROOT='/tmp/mp-main/content/series';
+const ROOT=path.join(__dirname,'..','..','content','series');
 const dirs=fs.readdirSync(ROOT).filter(d=>fs.statSync(path.join(ROOT,d)).isDirectory());
 let eps=0,empty=0,partial=0,complete=0; const miss=[]; let totMiss=0;
 for(const d of dirs){

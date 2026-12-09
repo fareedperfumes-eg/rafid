@@ -525,7 +525,9 @@ function srcLine(ctx,s,xRight,y,o){
   // فالترتيب اللي بيتقري هو ترتيب الخوارزمية نفسها، ومفيش إعادة تجميع ولا لصق مقاطع.
   // SRC_ISO: كل تسلسل لاتيني/أرقام جوه النص العربي بيتعزل LRI..PDI (qa-render فحص ٨)
   // NO_ISOLATION (facdec): صفر عزل — أداة فريق ٦ هي الحكم، والنص المرجعي هو المصدر
-  const isoRuns=t=>t;
+  // P0 NUMTOK: التوكن الرقمي اللي فيه فاصل بيتعزل لوحده (U+2066..U+2069).
+  // العزل على الأرقام والفواصل بس — العربية اللي حواليهم مش بتتعزل، فترتيبها ما بيتغيّرش.
+  const isoRuns=t=>String(t).replace(/\d+(?:[-\/.:\u2013\u2212]\d+)+/g,m=>'\u2066'+m+'\u2069');
   let parts=[{t:isoRuns(_cleanSrc(s)), dir:'rtl', sep:false}];
   let size=o.size||26;
   const fontOf=sz=>`${weight} ${sz}px ${fam},'Noto Sans'`;
