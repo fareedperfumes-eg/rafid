@@ -215,8 +215,8 @@ function arNum(n){
   let v=Number(n);
   if(!isFinite(v)) return String(n);
   let s=String(Math.round(v*1000)/1000);
-  return s.replace('.','\u066B').replace(/[0-9]/g,d=>ARD[d]);
-}
+  // LATIN_OUT: المخرَج أرقام لاتينية (160 · 1.17) — كل الموقع والدفعة لاتينية
+  return String(Math.round(v*1000)/1000);
 const NUMTOK=new Set(['فاصلة','مية','الف','ألف','مليون','مليار','نص','عشر','عشرة','عشرين','تلاتين','اربعين','خمسين','ستين','سبعين','تمانين','تسعين','ميتين','تلاتمية','اربعمية','خمسمية','ستمبة','سبعمية','تمنمية','تسعمية','الفين','مليونين','مليارين']);
 function isNumTok(w){
   const s=String(w).replace(/[أإآ]/g,'ا');
