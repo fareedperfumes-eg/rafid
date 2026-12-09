@@ -27,6 +27,23 @@ function runNumberTests() {
   const sentVo = [...voNumbers('وبحلول 2100 الأرقام أكبر: مية تلاتة وستين، وتلات مية وخمسة وعشرين، وخمس مية اتنين وتلاتين.').spoken];
   if (JSON.stringify(sentVo) !== JSON.stringify([2100, 163, 325, 532])) fails.push('جملة vo → ' + JSON.stringify(sentVo));
   if (JSON.stringify(wordsToNumbers('خمسين وأربعين')) !== JSON.stringify([50, 40])) fails.push('قايمة أرقام');
+  // VO_CASES: أرقام منطوقة — لازم تتطابق بالحرف (t6 · 2026-12-09)
+  for (const [vo, exp] of [
+    ['مية وتنين وسبعين', [172]],
+    ['خمسة وخمسين ونص', [55.5]],
+    ['اتنين وتسعين ونص', [92.5]],
+    ['مليونين ونص', [2500000]],
+    ['تلاتة من عشرة وخمسة من عشرة', [0.3, 0.5]],
+    ['خمسة عشر من المية', [0.15]],
+    ['عشرين من الألف', [0.02]],
+    ['سبعتاشر ونص من الألف', [0.0175]],
+    ['نص البحث', []],
+    ['نص متر', [0.5]],
+  ]) {
+    const got = [...voNumbers(vo).spoken].sort((a, b) => a - b);
+    const want = exp.slice().sort((a, b) => a - b);
+    if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('vo «' + vo + '» → ' + JSON.stringify(got) + ' (المتوقع ' + JSON.stringify(want) + ')');
+  }
   for (const [s, exp] of [['2400', 2400], ['0.0422', 0.0422]]) {
     const got = [...voNumbers(s).spoken];
     if (!got.includes(exp)) fails.push('vo ' + s + ' → ' + JSON.stringify(got));
