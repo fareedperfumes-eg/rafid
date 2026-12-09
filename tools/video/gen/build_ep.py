@@ -294,19 +294,19 @@ def scene_body(sc):
     for (x, y, w, h, label, color, size) in sc.get("boxes", []):
         a = win(n)
         n += 1
-        out.append("   box(%d,%d,%d,%d,'%s',%s,%s,%d);" % (x, y, w, h, label, color, a, size))
+        out.append("   box(%d,%d,%d,%d,'%s',%s,%s,%d);" % (x, y, w, h, _jsq(label), color, a, size))
     for (y, text, color, size) in sc.get("rows", []):
         a = win(n)
         n += 1
-        out.append("   row(1790,%d,'%s',%s,%s,%d);" % (y, text, color, a, size))
+        out.append("   row(1790,%d,'%s',%s,%s,%d);" % (y, _jsq(text), color, a, size))
     for (y, text) in sc.get("subs", []):
         a = win(n)
         n += 1
-        out.append("   sub(1790,%d,'%s',%s);" % (y, text, a))
+        out.append("   sub(1790,%d,'%s',%s);" % (y, _jsq(text), a))
     for (y, sign, numt, label, color) in sc.get("eqs", []):
         a = win(n)
         n += 1
-        out.append("   eqRow(%d,'%s','%s','%s',%s,%s);" % (y, sign, numt, label, color, a))
+        out.append("   eqRow(%d,'%s','%s','%s',%s,%s);" % (y, _jsq(sign), _jsq(numt), _jsq(label), color, a))
     return "\n".join(out)
 
 
@@ -334,6 +334,12 @@ def _drawn_strings(sc):
     return out
 
 
+def _jsq(v):
+    """تهريب نص جوه لترال JS بـ quotes فردية: 'User's Manual' كان بيقتل الملف كله."""
+    return (str(v or '').replace('\\', '\\\\').replace("'", "\\'")
+            .replace('\n', ' ').replace('\r', ' '))
+
+
 def build_ep(series, ep, meta, scenes, out_name=None):
     """يبني videos/<series>-e<N>.html بالقالب الوحيد."""
     assert scenes, "مفيش مشاهد"
@@ -342,7 +348,7 @@ def build_ep(series, ep, meta, scenes, out_name=None):
     label = series_label(series)
     body = "const SCENES=[\n" + ",\n".join(
         " {caption:'%s', statement:%s, draw(p){\n%s\n }}" % (
-            s["cap"], "true" if is_statement(s) else "false", scene_body(s)) for s in scenes) + "\n];\n"
+            _jsq(s["cap"]), "true" if is_statement(s) else "false", scene_body(s)) for s in scenes) + "\n];\n"
     h = HEAD
     old1 = "series:'مَجْرَى · شبكات الري · ir-s1'"
     assert old1 in h, "سطر series في HEAD اتغير — راجع tpl_head.py"
@@ -354,8 +360,8 @@ def build_ep(series, ep, meta, scenes, out_name=None):
     for _k in ("src2", "src"):
         if "نموذج صوت" in str(meta.get(_k) or ""):
             meta[_k] = ""
-    for k, v in (("__EP__", "e%s" % int(ep)), ("__TITLE__", meta["title"]), ("__EN__", meta["en"]),
-                 ("__SRC__", meta["src"]), ("__SRC2__", meta["src2"]), ("__NEXT__", meta["next"])):
+    for k, v in (("__EP__", "e%s" % int(ep)), ("__TITLE__", _jsq(meta["title"])), ("__EN__", _jsq(meta["en"])),
+                 ("__SRC__", _jsq(meta["src"])), ("__SRC2__", _jsq(meta["src2"])), ("__NEXT__", _jsq(meta["next"]))):
         assert k in h, "placeholder ناقص: " + k
         h = h.replace(k, v)
     out_dir = os.path.join(VIDEO_DIR, "videos")
