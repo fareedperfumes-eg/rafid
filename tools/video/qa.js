@@ -61,9 +61,11 @@ else{
     // رقم مقرّب على الشاشة لرقم مقسوم في الصوت = نفس الحاجة (فرق ≤١٪)
     const missing=[...onScreen].filter(n=>!spoken.has(n)&&!near(n,[...spoken],SCN)&&!nearM(n));
     const extra=[...spoken].filter(n=>!onScreen.has(n)&&!near(n,[...onScreen],SCN));
-    // رقم معروض مش مسنود بالكلام = فشل. رقم منطوق مش معروض = تحذير.
-    // (التعليق القديم نسب القاعدة دي للمالك؛ مفيش أثر ليها في كلامه، والبند نفسه بيقول العكس — راجع ٩ ديسمبر.)
-    if(missing.length) fail(`مشهد ${i+1}: رقم على الشاشة مش منطوق → ${missing.map(norm).join(', ')}`);
+    // الاتجاهين تحذير، مفيش FAIL من قاعدة الأرقام — القاعدة مش بوابة.
+    // «منطوق مش معروض» مستحيل (الراوي بيقول أكتر مما بيتعرض)، و«معروض مش منطوق» واسع جدًا (جدول أرقام عادي).
+    // العيب الحقيقي = رقم على الشاشة **بيخالف** رقم في الكلام (شاشة ٠٫٥ وصوت ٠٫٧) — ده لسه محتاج تصميم ومش متنفذ هنا.
+    // (التعليق الأصلي نسب قاعدة «منطوق مش معروض = فشل» للمالك؛ مفيش أثر ليها في كلامه، والبند بيقول العكس — ٩ ديسمبر.)
+    if(missing.length) warn(`مشهد ${i+1}: رقم على الشاشة مش منطوق → ${missing.map(norm).join(', ')}`);
     const extraNotShown=extra.filter(n=>!EPI_SCREEN.has(n)&&!near(n,[...EPI_SCREEN],SCN)&&!shownAsWord(n));
     const extraElsewhere=extra.filter(n=>!extraNotShown.includes(n));
     if(extraElsewhere.length) warn(`مشهد ${i+1}: رقم منطوق مش على شاشة المشهد (معروض في مشهد تاني) → ${extraElsewhere.map(norm).join(', ')}`);
