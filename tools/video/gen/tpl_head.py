@@ -184,12 +184,16 @@ function _gateEmptyShapes(){
     if(INK.test(src)) return;
     var orig=s.draw;
     s.draw=function(p){
-      var b=window.box, rf=window.rectFill, rre=window.rrect;
-      window.box=function(x,y,w,h,label,color,a,size){
-        if(typeof lbl==='function') lbl(label,x+w/2,y+h/2+((size||32)*0.35),color,size||32,a,'center');
+      var b=window.box, rf=window.rectFill, rre=window.rrect, lb=window.lbl, dead=[];
+      window.box=function(){};
+      window.rectFill=function(x,y,w,h){dead.push([x,y,w,h]);};
+      window.rrect=function(ctx,x,y,w,h){dead.push([x,y,w,h]);};
+      window.lbl=function(t,x,y,color,size,a,align){
+        for(var i=0;i<dead.length;i++){var d=dead[i];
+          if(x>d[0]-10&&x<d[0]+d[2]+10&&y>d[1]-10&&y<d[1]+d[3]+10) return;}
+        if(typeof lb==='function') return lb.apply(this,arguments);
       };
-      window.rectFill=function(){}; window.rrect=function(){};
-      try{ return orig.call(this,p); } finally { window.box=b; window.rectFill=rf; window.rrect=rre; }
+      try{ return orig.call(this,p); } finally { window.box=b; window.rectFill=rf; window.rrect=rre; window.lbl=lb; }
     };
   });
 }

@@ -13,7 +13,7 @@ tools/video/gen/fig_render.py 26b65d226fd18cb7d6ec95390839dfa2c156e3b4
 tools/video/layout.js 8b017ed95f64bb5fde1992ac92eaa5cc0a4e3b54
 tools/video/engine.js 4a569f644813169e9f67a2a1dd485cb6a6d69f7f
 tools/video/drawlib.js bf6e83ead8790ca77f7beb3606d3b2a802907791
-tools/video/gen/tpl_head.py d1a697e9541c4fa8709cfb86854254b262d1afc9
+tools/video/gen/tpl_head.py c5ea01f2ebec68b9ae877eede6b0565863a72888
 tools/video/render.js 765f817397765d6a2496f03fa2fd13f36a6b5bc2
 tools/video/numbers.js 327ac3bbd0f974f37cc7aa2fe2ab9cac36186224
 tools/video/qa.js cfb8a0e9b2a76de036a47d0dac3ce56e8afa6f02
