@@ -176,7 +176,25 @@ function arw(x1,y1,x2,y2,color,w,head,a){
 """
 
 FOOT = r"""
+// --- بوابة الأشكال الفاضية: مستطيل جواه تسمية ومفيش أي رسم جواه = متترسمش (التسمية تفضل نص عادي) ---
+function _gateEmptyShapes(){
+  const INK=/\b(line2|dash|arw|arrow|bar|dots|divider|poly|curve|grid|axes|arc|moveTo|lineTo|fillRect|drawImage)\s*\(/;
+  SCENES.forEach(function(s){
+    var src=''; try{src=s.draw.toString();}catch(e){return;}
+    if(INK.test(src)) return;
+    var orig=s.draw;
+    s.draw=function(p){
+      var b=window.box, rf=window.rectFill, rre=window.rrect;
+      window.box=function(x,y,w,h,label,color,a,size){
+        if(typeof lbl==='function') lbl(label,x+w/2,y+h/2+((size||32)*0.35),color,size||32,a,'center');
+      };
+      window.rectFill=function(){}; window.rrect=function(){};
+      try{ return orig.call(this,p); } finally { window.box=b; window.rectFill=rf; window.rrect=rre; }
+    };
+  });
+}
 window.renderFrame=(i,t)=>{
+  if(!window._shapeGate){window._shapeGate=1;_gateEmptyShapes();}
   const s=SCENES[i], dur=s.dur;
   if(!_BB[i]){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);measureScene(i);}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1920,1080);
