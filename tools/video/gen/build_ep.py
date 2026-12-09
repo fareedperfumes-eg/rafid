@@ -546,7 +546,9 @@ def check(series, ep, scenes, doc):
     if len(scenes) != len(js):
         problems.append("عدد المشاهد %d في المولّد و%d في الحلقة" % (len(scenes), len(js)))
     for i, s in enumerate(scenes, 1):
-        if not str(s.get("cap", "")).strip():
+        # CAP_NO_FIG: مشهد بلا رسمة ومفيش كابشن = سليم (الكابشن بريف رسّام، مش عنوان)
+        _has_draw = any(s.get(k) for k in ("js", "boxes", "eqs"))
+        if not str(s.get("cap", "")).strip() and _has_draw:
             problems.append("مشهد %d بلا عنوان" % i)
         if not any(s.get(k) for k in ("js", "boxes", "rows", "subs", "eqs")):
             problems.append("مشهد %d بلا أي رسم" % i)
