@@ -16,6 +16,13 @@ console.log(JSON.stringify([...voNumbers(vo).spoken]));
 ''' % os.path.join(HERE)
 
 
+def fmt(v):
+    # من غير e-notation: «%g» بتكتب 3e+09 واللي بعدها بيتقري 3 و09
+    if v == int(v) and abs(v) < 1e15:
+        return str(int(v))
+    return ('%.10f' % v).rstrip('0').rstrip('.')
+
+
 def spoken(path):
     out = subprocess.check_output(['node', '-e', JS], env=dict(os.environ, P=path), stderr=subprocess.DEVNULL).decode()
     return json.loads(out)
@@ -60,7 +67,7 @@ def main(apply=False, force=False):
                 stat['added_vo'] += 1
             else:
                 stat['added_guess'] += 1
-            new.append({'v': ('%g' % v), 'what': 'منطوق في الحلقة', 'src': tag, 'type': 'vo'})
+            new.append({'v': fmt(v), 'what': 'منطوق في الحلقة', 'src': tag, 'type': 'vo'})
         stat['filled'] += 1
         if apply:
             doc['numbers'] = list(nums) + new

@@ -13,7 +13,7 @@ const SCALES=[1,100,1e3,1e6,1e9,0.01,0.001]; // تكافؤ المقاس: 96 سن
 const digitsIn=t=>toLatin(t).match(/\d[\d.,]*/g)?.map(x=>parseFloat(x.replace(/,/g,'')))||[];
 const norm=n=>Number(n).toString();
 
-function wordsToNumbers(text){
+function wordsToNumbersAll(text){
   // HALF_AFTER_NUM: «نص» = نصف بس لو بعد رقم («خمسة ونص»)؛ «نص بنود» = نص مكتوب ومش رقم
   text=String(text).replace(/([\u0621-\u064A]+)\s+و?\s*نص(?!ف)(?![\u0621-\u064A])/g,(m,w)=>{
     const ok=(w in NUMWORDS)||/^(مية|الف|ألف|مليون|مليار)$/.test(w); return ok?w+' ونصف':m;});
@@ -56,7 +56,8 @@ function wordsToNumbers(text){
         if(v<1){ cur+=v; }                                  // كسر بيلزق: اتنين وربع = 2.25
         else if(tp===1 && tv===2 && cur<=9){ cur=v+cur; }   // مركّب: خمسة وعشرين = 25
         else if(cur>=2 && cur<=9 && v===100){ cur=cur*100; }  // HUNDREDS_MUL: تلات مية = 300
-        else if(tv<tp){ cur+=v; }                           // نازل: مية وتمانين = 180
+        else if(tv<tp){ cur+=v; }
+        else if(cur>=100 && cur%100!==0 && v>=10 && v<100){ cur=Math.floor(cur/100)*100+(cur%100)+v; }  // HUNDREDS_TAIL: مية تلاتة وستين = 163                           // نازل: مية وتمانين = 180
         else break;                                         // قايمة: خمسين وأربعين
         parts++; j++;
       } else { cur+=v; parts++; j++; }
@@ -74,7 +75,8 @@ function wordsToNumbers(text){
         if(frac) cur=parseFloat((Math.trunc(cur)+'.'+frac));
       }
       if(j<W.length && MUL[W[j]]){ total+=(cur||1)*MUL[W[j]]; cur=0; j++; parts++; scaled=true; }
-      if(!(j<W.length && (/^و/.test(W[j]) || val(W[j])===100))) break;  // HUNDREDS_SPACE
+      // HUNDREDS_SPACE: كمّل كمان لو الرقم الحالي مئات صحيحة واللي بعده أقل من مية
+      if(!(j<W.length && (/^و/.test(W[j]) || val(W[j])===100 || (cur>=100 && cur%100===0 && val(W[j])!=null && val(W[j])>0 && val(W[j])<100)))) break;
     }
     if(parts===0){ i++; continue; }
     total+=cur;
@@ -82,10 +84,15 @@ function wordsToNumbers(text){
     if(parts===1 && !scaled && /^[ولبفك]*مية$/.test(W[i])){ i=j; continue; }
     out.push(total); i=j;
   }
-  // HUNDREDS_JOIN: «خمسمية» + «اتنين وتلاتين» = 532
-  for(let k=0;k<out.length-1;k++){
-    if(out[k]>=100 && out[k]%100===0 && out[k+1]>0 && out[k+1]<100){ out[k]=out[k]+out[k+1]; out.splice(k+1,1); k--; }
-  }
+  return out;
+}
+
+function wordsToNumbers(text){
+  // CLAUSE_SPLIT: الترقيم بيفصل أرقام مستقلة — «مية تلاتة وستين، وتلات مية» = [163,300]
+  const parts=String(text||'').split(/[،؛:.!؟\n]+/);
+  if(parts.length<2) return wordsToNumbersAll(text);
+  const out=[];
+  for(const q of parts){ for(const v of wordsToNumbersAll(q)) out.push(v); }
   return out;
 }
 
