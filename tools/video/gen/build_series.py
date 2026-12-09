@@ -41,11 +41,14 @@ def scene_body(sc):
     compact = nrows <= 4 and not sc.get('js') and not sc.get('boxes') and not sc.get('eqs')
     if compact:
         ch = 100 + 90*max(nrows,1)
-        out.append("   card(80,232,1760,%d,seg(p,0,0.24),GOLD);" % ch)
+        pass  # الكارت بيترسم في layout.js
         out.append("   {const a=seg(p,0.08,0.30);if(a>0.01){line2(975,256,975,%d,'rgba(214,167,86,0.8)',2,a);}}" % (232+ch-24))
     else:
-        out.append("   card(80,232,1760,604,seg(p,0,0.24),GOLD);")
-        out.append("   divider(seg(p,0.08,0.30));")
+        pass  # الكارت بيترسم في layout.js
+        pass  # الفاصل بيترسم في layout.js
+    # MARKBB: الرسمة الشمال لازم تتسجّل، وإلا layout بيحسب المشهد «من غير رسمة» ويرمي صف شمال فوقها
+    if sc.get('js') or sc.get('boxes') or sc.get('eqs'):
+        out.append("   markBB(480,540,2,2);")
     for code in sc.get('js',[]):
         a=win(n); n+=1
         out.append("   {const a=%s;\n%s\n   }" % (a, code.replace('{a}','a')))
