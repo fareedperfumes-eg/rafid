@@ -275,12 +275,7 @@ def scene_body(sc):
                        % (text, a))
         return "\n".join(out)
     # FULL: مشهد نص بس (مفيش عنصر شمال) — النص ياخد اللوحة كلها ويتوسّط، والمسطرة تختفي
-    full = bool(sc.get("rows")) and not sc.get("eqs") and not has_left(sc)
     for code in sc.get("js", []):
-        if full:
-            code = "\n".join(ln for ln in code.split("\n") if not re.match(r'\s*divider\(', ln))
-            if not code.strip():
-                continue
         a = win(n)
         n += 1
         out.append("   {const a=%s;\n%s\n   }" % (a, code.replace("{a}", "a")))
@@ -291,17 +286,11 @@ def scene_body(sc):
     for (y, text, color, size) in sc.get("rows", []):
         a = win(n)
         n += 1
-        if full:
-            out.append("   rowc(%d,'%s',%s,%s,%d);" % (y, text, color, a, size))
-        else:
-            out.append("   row(1790,%d,'%s',%s,%s,%d);" % (y, text, color, a, size))
+        out.append("   row(1790,%d,'%s',%s,%s,%d);" % (y, text, color, a, size))
     for (y, text) in sc.get("subs", []):
         a = win(n)
         n += 1
-        if full:
-            out.append("   subc(%d,'%s',%s);" % (y, text, a))
-        else:
-            out.append("   sub(1790,%d,'%s',%s);" % (y, text, a))
+        out.append("   sub(1790,%d,'%s',%s);" % (y, text, a))
     for (y, sign, numt, label, color) in sc.get("eqs", []):
         a = win(n)
         n += 1

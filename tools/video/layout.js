@@ -139,6 +139,7 @@ function layoutCard(i) {
   if (m.gap) fit = Math.min(fit, inner / Math.max(1, ch));
   let s = Math.max(1, Math.min(LAY.maxScale, fit));
   return {x: x, y: y, w: w, h: h, s: s, cx: ccx, cy: ccy, gap: m.gap, hasL: m.hasL,
+          hasShapeL: !!(_MB && _MB.x0 < LAY.splitX),
           gapX: m.gapX, rows: m.rows, statement: m.statement};
 }
 
@@ -175,7 +176,7 @@ function _drawRowsJustified(L, xr) {
     }
   };
   // ROWS_TWOCOL: أكتر من صفين ومفيش عنصر شمال → نصهم يمين ونصهم شمال والفاصل بينهم
-  const twoCol = (n > 2) && !L.hasL;
+  const twoCol = (n > 2) && !L.hasShapeL;
   if (twoCol) {
     const k = Math.ceil(n / 2);
     paint(q.slice(0, k), L.x + L.w - LAY.pad);
@@ -215,7 +216,7 @@ function drawSceneInPanel(s, i, p, t, dur) {
   _COLLECT = false;
   const R = _drawRowsJustified(L, L.x + L.w - LAY.pad);
   // الفاصل بس لما له معنى: عمودين صفوف، أو عنصر شمال حقيقي
-  if (R.twoCol || (L.gap && L.hasL)) _drawDivider(L, R.gapX || L.gapX, p);
+  if (R.twoCol || (L.gap && L.hasShapeL)) _drawDivider(L, R.gapX || L.gapX, p);
   return L;
 }
 
