@@ -224,9 +224,11 @@ def guard_text(series, ep, scenes):
         for kind, txt in _drawn_strings(sc):
             if not _AR.search(txt):
                 continue
+            # SYM_ISO: علامة مقارنة مسموحة لو كانت معزولة LRI..PDI (البايدي بيقلبها برّه العزل)
+            bare = re.sub(r'\u2066[^\u2066\u2069]*\u2069', '', txt)
             for ch in _SYM:
-                if ch in txt:
-                    bad.append((i, kind, 'علامة %s في نص عربي' % ch, txt[:70]))
+                if ch in bare:
+                    bad.append((i, kind, 'علامة %s برّه عزل — لفّها في \\u2066…\\u2069' % ch, txt[:70]))
                     break
             if _SPACED_RATIO.search(txt):
                 bad.append((i, kind, 'كسر بمسافات حول الشرطة', txt[:70]))
@@ -320,26 +322,6 @@ def _drawn_strings(sc):
     for e in sc.get('eqs', []):
         out.append(('eq', ' '.join(str(v) for v in e[1:4])))
     return out
-
-
-def guard_text(series, ep, scenes):
-    """يرفض البناء لو فيه علامة أو كسر بمسافات في نص عربي مرسوم."""
-    bad = []
-    for i, sc in enumerate(scenes, 1):
-        for kind, txt in _drawn_strings(sc):
-            if not _AR.search(txt):
-                continue
-            for ch in _SYM:
-                if ch in txt:
-                    bad.append((i, kind, 'علامة %s في نص عربي' % ch, txt[:70]))
-                    break
-            if _SPACED_RATIO.search(txt):
-                bad.append((i, kind, 'كسر بمسافات حول الشرطة', txt[:70]))
-    if bad:
-        msg = ['GUARD: FAIL — %d حالة ممنوعة في %s e%s' % (len(bad), series, ep)]
-        for i, kind, why, txt in bad:
-            msg.append('  مشهد %d (%s): %s → %s' % (i, kind, why, txt))
-        raise SystemExit('\n'.join(msg))
 
 
 def build_ep(series, ep, meta, scenes, out_name=None):
