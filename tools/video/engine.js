@@ -64,8 +64,11 @@ function isoWrap(s){
   if(typeof s!=='string') return s;
   if(!/[\u0600-\u06FF]/.test(s)) return s;
   const LAT=/[A-Za-z0-9\u00B5\u00B0%][A-Za-z0-9\u00B5\u00B0%.,:+\/\u2013\u2212-]*(?:[ ][A-Za-z0-9\u00B5\u00B0%][A-Za-z0-9\u00B5\u00B0%.,:+\/\u2013\u2212-]*)*/g;
+  // PUNCT_TAIL (2026-12-09): الرن المعزول ما يخلصش بعلامة ترقيم. «1.54.» كانت بتتعزل
+  // كلها فالنقطة تظهر على يمين الرقم بدل ما تقفل الجملة. بنقصّ ذيل الترقيم ونحطه برّه العزل.
+  const latIso=m=>{const t=m.replace(/[.,:+\/\u2013\u2212-]+$/,'');return t?('\u2066'+t+'\u2069'+m.slice(t.length)):m;};
   let out=s;
-  if(/[A-Za-z]/.test(out)) out=_isoSplit(out).map(p=>p.iso?'\u2066'+p.t+'\u2069':p.t.replace(LAT,m=>'\u2066'+m+'\u2069')).join('');
+  if(/[A-Za-z]/.test(out)) out=_isoSplit(out).map(p=>p.iso?'\u2066'+p.t+'\u2069':p.t.replace(LAT,latIso)).join('');
   out=_isoSplit(out).map(p=>p.iso?'\u2066'+p.t+'\u2069':p.t.replace(NUMTOK,m=>'\u2066'+m+'\u2069')).join('');
   return out;
 }

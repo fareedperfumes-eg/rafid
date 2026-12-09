@@ -19,7 +19,7 @@ function fixNums(s){
   s=s.replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660)).replace(/\u066B/g,'.').replace(/\u066A/g,'%');
   if(!/[A-Za-z0-9]/.test(s)) return s;
   const T='[A-Za-z0-9\\u00B2\\u00B3\\u00B5\\u00B0%][A-Za-z0-9\\u0027\\u2019_\\u00B2\\u00B3\\u00B5\\u00B0%.,:\\/\\u2013-]*', R=new RegExp(T+'(?: (?:[\\u00D7\\u00F7=+\\u2212] )?'+T+')*','g');
-  return s.replace(R,m=>'\u2066'+m+'\u2069');
+  return s.replace(R,m=>{const t=m.replace(/[.,:+\/\u2013\u2212-]+$/,'');return t?('\u2066'+t+'\u2069'+m.slice(t.length)):m;});
 }
 txt=function(ctx,s,x,y,o){return _TXT(ctx,fixNums(s),x,y,Object.assign({},o,{iso:false,family:((o&&o.family)||AR)+",'Noto Sans'"}));};
 

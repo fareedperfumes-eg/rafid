@@ -199,6 +199,17 @@ function measureScene(i) {
   return m;
 }
 
+// NEARDUP (2026-12-09): البند بيتشال بس لو نصه قريب المعنى من نص الكارت أو من بند قبله.
+// القاعدة: ≥٣ كلمات معنى، و≥٦٠٪ منها موجودة. المطابقة الحرفية وحدها كانت بتسيب المعاد صياغته.
+const _NDSTOP = {'في':1,'من':1,'على':1,'الى':1,'إلى':1,'ال':1,'و':1,'عن':1,'مع':1,'او':1,'أو':1,'اللي':1,'ده':1,'دي':1,'مش':1,'بس':1,'هي':1,'هو':1,'كان':1};
+function _ndWords(s){ return String(s||'').split(/[^\w\u0600-\u06FF]+/).filter(w => w && w.length > 1 && !_NDSTOP[w]).map(w => (w.length > 3 ? w.replace(/^[\u0648\u0627\u0644]+/, '') : w)).filter(w => w && w.length > 1 && !_NDSTOP[w]); }
+function _nearDup(t, other){
+  const w = _ndWords(t);
+  if (w.length < 3) return false;
+  const rw = new Set(_ndWords(other));
+  return w.filter(x => rw.has(x)).length / w.length >= 0.6;
+}
+
 function layoutCard(i) {
   const m = measureScene(i);
   if (typeof window !== 'undefined') { (window.__M || (window.__M = []))[i] = m; }
@@ -250,6 +261,16 @@ function layoutCard(i) {
     const rowAll = norm(tx.join(' ')), jn = norm(joined);
     let labs = (m.labels || []).map(norm).filter(t => t.length > 0 && !jn.includes(t) && !rowAll.includes(t));
     { const seen = {}; labs = labs.filter(t => (seen[t] ? false : (seen[t] = 1))); }
+    // NEARDUP: البند المكرر (قريب المعنى من نص الكارت أو من بند قبله) بيتشال، والباقي بيفضل.
+    // مشهد من غير rows مابيتلمسش — بنوده هي المحتوى الوحيد.
+    if ((m.rows || 0) > 0) {
+      const keep = [];
+      for (const t of labs) {
+        if (_nearDup(t, rowAll) || _nearDup(t, keep.join(' '))) continue;
+        keep.push(t);
+      }
+      labs = keep;
+    }
     let labSz = Math.min(sz2 || 30, 30);
     let step = 46;
     let nP = lines.length, nL = labs.length;
